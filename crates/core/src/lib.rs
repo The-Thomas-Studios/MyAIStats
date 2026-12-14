@@ -2,12 +2,16 @@
 //!
 //! This crate has no Tauri dependency so it can be unit-tested in isolation.
 
-pub const APP_NAME: &str = "MyAIStats";
+pub mod db;
+pub mod env;
+pub mod merge;
+pub mod model;
+pub mod pricing;
+pub mod project;
+pub mod scanner;
+pub mod sources;
+pub mod sqlite_ro;
+pub mod tz;
+pub mod util;
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn it_builds() {
-        assert_eq!(super::APP_NAME, "MyAIStats");
-    }
-}
+pub const APP_NAME: &str = "MyAIStats";
