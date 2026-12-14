@@ -9,7 +9,7 @@ const host = process.env.TAURI_DEV_HOST;
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
-    alias: { "@": path.resolve(__dirname, "src") },
+    alias: { "@": path.resolve(import.meta.dirname, "src") },
   },
   clearScreen: false,
   server: {
@@ -18,7 +18,10 @@ export default defineConfig({
     host: host || false,
     hmr: host ? { protocol: "ws", host, port: 1421 } : undefined,
     watch: { ignored: ["**/src-tauri/**", "**/crates/**", "**/target/**"] },
+    // Dev bridge (`cargo run -p myaistats-core --example serve`), used only outside Tauri.
+    proxy: { "/api": "http://127.0.0.1:1421" },
   },
+  preview: { proxy: { "/api": "http://127.0.0.1:1421" } },
   envPrefix: ["VITE_", "TAURI_ENV_*"],
   build: {
     target: "es2021",

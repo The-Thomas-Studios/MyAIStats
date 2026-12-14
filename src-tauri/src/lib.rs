@@ -71,6 +71,12 @@ async fn api(
     result
 }
 
+/// Write an export (PNG/CSV) to a path the user picked in the native save dialog.
+#[tauri::command]
+async fn save_bytes(path: String, bytes: Vec<u8>) -> Result<(), String> {
+    std::fs::write(&path, bytes).map_err(|e| e.to_string())
+}
+
 fn open_core(app: &AppHandle) -> anyhow::Result<Core> {
     if std::env::var("MYAISTATS_DEMO").is_ok_and(|v| v == "1") {
         // Synthetic data only: nothing on this machine is read.
@@ -133,7 +139,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![api])
+        .invoke_handler(tauri::generate_handler![api, save_bytes])
         .run(tauri::generate_context!())
         .expect("error while running MyAIStats");
 }

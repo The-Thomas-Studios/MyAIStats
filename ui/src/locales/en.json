@@ -1,0 +1,429 @@
+{
+  "app": {
+    "tagline": "AI coding usage, locally",
+    "demo": "demo"
+  },
+  "nav": {
+    "overview": "Overview",
+    "tokens": "Tokens & cost",
+    "tools": "Tools & models",
+    "time": "Time",
+    "projects": "Projects",
+    "sessions": "Sessions",
+    "limits": "Limits & budgets",
+    "wrapped": "Wrapped",
+    "achievements": "Achievements",
+    "sources": "Sources",
+    "settings": "Settings"
+  },
+  "common": {
+    "add": "Add",
+    "browse": "Browse…",
+    "cancel": "Cancel",
+    "cost": "Cost",
+    "date": "Date",
+    "delete": "Delete",
+    "done": "Done",
+    "edit": "Edit",
+    "events": "Requests",
+    "granularity": { "day": "Day", "week": "Week", "month": "Month" },
+    "hour": "Hour",
+    "lastUsed": "Last used",
+    "model": "Model",
+    "month": "Month",
+    "more": "More",
+    "noData": "No usage in this range",
+    "other": "Other",
+    "save": "Save",
+    "sessions": "Sessions",
+    "share": "Share",
+    "tokens": "Tokens",
+    "tool": "Tool",
+    "total": "Total",
+    "unknown": "Unknown",
+    "weekday": "Weekday"
+  },
+  "units": {
+    "lessThanMinute": "< 1 min",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "hours_one": "{{count}} h",
+    "hours_other": "{{count}} h",
+    "hoursMinutes": "{{h}} h {{m}} min",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
+  },
+  "chart": {
+    "csv": "Download CSV",
+    "png": "Download PNG",
+    "showChart": "Show chart",
+    "showTable": "Show as table"
+  },
+  "scan": {
+    "rescan": "Rescan",
+    "running": "Scanning…",
+    "progress": "Scanning {{done}} / {{total}} files",
+    "events_one": "{{n}} request",
+    "events_other": "{{n}} requests"
+  },
+  "filters": {
+    "range": "Date range",
+    "presets": { "today": "Today", "7d": "7D", "30d": "30D", "90d": "90D", "month": "Month", "year": "Year", "all": "All" },
+    "custom": "Custom",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
+    "tools": "Tools",
+    "models": "Models",
+    "projects": "Projects",
+    "machines": "Machines",
+    "search": "Search…",
+    "nothing": "Nothing matches",
+    "clear": "Clear selection",
+    "clearAll": "Clear all",
+    "thisComputer": "This computer"
+  },
+  "welcome": {
+    "title": "Welcome to MyAIStats",
+    "body": "Your AI coding usage, counted from the logs your tools already keep on this computer.",
+    "start": "Got it",
+    "reads": { "title": "Reads local logs", "body": "Claude Code, Codex, Gemini, Cursor, Copilot and more are found automatically. You can turn each one off in Sources." },
+    "local": { "title": "Stays on this computer", "body": "Numbers are stored in a local database. No account, no telemetry, no analytics." },
+    "network": { "title": "One network request", "body": "The only default request downloads public model prices once a day. Everything else is off until you opt in." },
+    "text": { "title": "No prompts, no code", "body": "Only token counts, model names, timestamps and project folders are read. Prompt and response text is never stored." }
+  },
+  "stat": { "new": "new" },
+  "overview": {
+    "title": "Overview",
+    "since": "since {{date}}",
+    "cards": { "today": "Today", "week": "This week", "month": "This month", "all": "All time" },
+    "vs": { "today": "vs yesterday", "week": "vs last week", "month": "vs last month" },
+    "sessions_one": "{{n}} session",
+    "sessions_other": "{{n}} sessions",
+    "chart": { "title": "Tokens by tool", "subtitle": "Daily, in the selected range" },
+    "highlights": "Highlights",
+    "streak": "Current streak",
+    "longest": "longest {{n}}",
+    "activeDays": "Active days",
+    "busiestDay": "Busiest day",
+    "priciestSession": "Priciest session",
+    "topTools": "Top tools",
+    "topModels": "Top models",
+    "inRange": "In the selected range · click to filter",
+    "empty": {
+      "title": "No usage found yet",
+      "body": "MyAIStats looks for logs of Claude Code, Codex, Gemini CLI, Cursor and other tools. If you use them, check Sources for where it looked.",
+      "action": "Open Sources"
+    }
+  },
+  "tokens": {
+    "title": "Tokens & cost",
+    "subtitle": "Where the tokens go and what they would cost at API prices",
+    "costMode": "Cost mode",
+    "modes": { "api": "API", "reported": "Reported", "best": "Best" },
+    "modeHint": {
+      "api": "API-equivalent: what the same tokens cost at pay-as-you-go prices",
+      "reported": "Only what tools reported themselves",
+      "best": "Reported where available, API-equivalent elsewhere"
+    },
+    "stat": {
+      "tokens": "Tokens",
+      "events": "{{n}} requests",
+      "cost": { "api": "API-equivalent cost", "reported": "Reported cost", "best": "Best-estimate cost" },
+      "cacheHit": "Cache hit rate",
+      "cacheHitHint": "of prompt tokens read from cache",
+      "perEvent": "Tokens per request",
+      "perEventHint": "average, all buckets"
+    },
+    "unpricedEvents": "{{n}} unpriced",
+    "buckets": { "input": "Input", "output": "Output", "reasoning": "Reasoning", "cacheRead": "Cache read", "cacheWrite": "Cache write" },
+    "chart": { "tokens": "Tokens by type", "tokensHint": "Disjoint buckets that add up to the total", "cost": "Cost" },
+    "mix": { "title": "Token mix", "subtitle": "Share of each bucket in the range" },
+    "whatIf": {
+      "title": "What if",
+      "subtitle": "Re-price the selection as if every request ran on one model",
+      "placeholder": "Model id, e.g. claude-sonnet-4-5",
+      "run": "Compare",
+      "actual": "Actual",
+      "onModel": "On {{model}}",
+      "difference": "Difference",
+      "unknown": "No price is known for “{{model}}”.",
+      "note": "Uses token totals per model, so long-context surcharges are not applied."
+    },
+    "unpriced": {
+      "title": "Models without a price",
+      "subtitle": "Their tokens count, but their cost shows as zero",
+      "action": "Add a price"
+    }
+  },
+  "tools": {
+    "title": "Tools & models",
+    "subtitle": "Which tools and models you reach for, and how that changes",
+    "dim": { "source": "Tools", "model": "Models" },
+    "metric": { "tokens": "Tokens", "cost": "Cost", "events": "Requests" },
+    "chart": { "title": "Month by month", "subtitle": "Top seven, the rest folded into Other" },
+    "abs": "Total",
+    "share": "Share",
+    "insights": {
+      "title": "Insights",
+      "subtitle": "Who led, and when that changed",
+      "none": "Not enough history for insights yet",
+      "dominant_shift": "{{name}} took over from {{prev}} ({{share}} of the month)",
+      "rising": "{{name}} is rising: {{share}} of the latest month",
+      "steady": "{{name}} leads steadily with {{share}}"
+    },
+    "table": { "source": "All tools", "model": "All models", "subtitle": "Click a row to filter by it" }
+  },
+  "time": {
+    "title": "Time",
+    "subtitle": "When you work with AI",
+    "chronotype": {
+      "title": "Your rhythm",
+      "night_owl": { "name": "Night owl", "body": "A big part of your AI work happens after midnight." },
+      "early_bird": { "name": "Early bird", "body": "You get going before 9 in the morning." },
+      "nine_to_five": { "name": "Nine to five", "body": "Most of your usage falls in office hours." },
+      "evening": { "name": "Evening coder", "body": "Your sessions pick up after 6 pm." },
+      "around_the_clock": { "name": "Around the clock", "body": "Your usage is spread across the whole day." },
+      "none": { "name": "Not enough data", "body": "Use your tools for a few days to see your rhythm." }
+    },
+    "peakHour": "Peak hour: {{hour}}",
+    "streak": { "current": "Current streak", "longest": "Longest streak", "active": "{{n}} active days" },
+    "session": { "avg": "Average session", "median": "median {{v}}", "longest": "Longest session" },
+    "calendar": { "title": "{{year}} at a glance", "subtitle": "Tokens per day" },
+    "heatmap": { "title": "Hour × weekday", "subtitle": "Tokens in the selected range, in your time zone" },
+    "hours": "By hour",
+    "weekdays": "By weekday"
+  },
+  "projects": {
+    "title": "Projects",
+    "subtitle": "{{n}} projects · worktrees are grouped with their repository",
+    "search": "Search projects",
+    "sort": { "tokens": "Tokens", "cost": "Cost", "sessions": "Sessions", "recent": "Recent" },
+    "empty": "No projects in this range",
+    "activeToday": "Active today",
+    "lastActive": "Last active {{date}}"
+  },
+  "sessions": {
+    "title": "Sessions",
+    "subtitle": "{{n}} sessions in the selected range",
+    "search": "Search project, model or id",
+    "empty": "No sessions match",
+    "cols": {
+      "start": "Started",
+      "tool": "Tool",
+      "project": "Project",
+      "model": "Main model",
+      "duration": "Duration",
+      "events": "Requests",
+      "tokens": "Tokens",
+      "cost": "Cost"
+    },
+    "active": "Active time",
+    "subagents": "Uses subagents",
+    "timeline": "Requests over time",
+    "truncated": "Showing the first 5,000 requests",
+    "models": "Models in this session"
+  },
+  "limits": {
+    "title": "Limits & budgets",
+    "subtitle": "Plan windows seen in your tools' logs, your budgets and what your plans are worth",
+    "estimate": "estimate",
+    "resets": "Resets {{when}}",
+    "observed": "Seen {{when}} · {{origin}}",
+    "windows": { "5h": "5-hour window", "weekly": "Weekly window", "modelWeekly": "Weekly · {{model}}" },
+    "origins": {
+      "codex_log": "Codex log",
+      "claude_transcript": "Claude transcript",
+      "claude_statusline": "Claude status line",
+      "claude_oauth": "Anthropic API",
+      "antigravity_statusline": "Antigravity",
+      "estimate": "estimate"
+    },
+    "empty": {
+      "title": "No limit data yet",
+      "body": "Codex writes its plan windows to its logs, and they show up here automatically. Claude limits need the status line or the Anthropic opt-in in Settings."
+    }
+  },
+  "budgets": {
+    "title": "Budgets",
+    "subtitle": "Get warned before you spend more than you meant to",
+    "add": "Add budget",
+    "edit": "Edit budget",
+    "empty": "No budgets yet",
+    "period": "Period",
+    "periods": { "daily": "Daily", "weekly": "Weekly", "monthly": "Monthly" },
+    "kind": "Limit on",
+    "kinds": { "usd": "Cost (USD)", "tokens": "Tokens" },
+    "amount": "Amount",
+    "tool": "Tool",
+    "allTools": "All tools",
+    "projected": "On pace for {{v}}",
+    "usdNote": "Cost budgets use the cost mode from Settings and are counted in USD."
+  },
+  "subs": {
+    "title": "Subscriptions",
+    "subtitle": "What your plans would have cost at API prices",
+    "add": "Add plan",
+    "edit": "Edit plan",
+    "plan": "Plan",
+    "price": "Monthly price",
+    "currency": "Currency",
+    "start": "Started",
+    "end": "Ended",
+    "perMonth": "/mo",
+    "value": "{{api}} of API-equivalent usage for {{paid}} paid over {{months}} months",
+    "empty": { "title": "No plans added", "body": "Add your Claude, ChatGPT or Cursor plan to see how much usage it bought you." }
+  },
+  "sources": {
+    "title": "Sources",
+    "subtitle": "{{active}} of {{total}} sources have data",
+    "beta": "beta",
+    "importOnly": "import",
+    "subscription": "subscription",
+    "enabled": "Enabled",
+    "status": { "active": "Has data", "found": "Found, no usage yet", "missing": "Not found", "off": "Off", "error": "Errors" },
+    "files": "Files",
+    "lastScan": "Last scan",
+    "parsed": "{{n}} parsed / {{seen}} seen",
+    "paths": "Folders",
+    "errors": "{{n}} files could not be read",
+    "sqliteCopy": "The tool's database was locked, so a temporary read-only copy was used.",
+    "addPath": "Add folder",
+    "addPathTitle": "Add a folder for {{name}}",
+    "addPathBody": "For backups, synced folders or logs copied from another computer. The folder is only read.",
+    "machine": "Machine label (optional)",
+    "machinePlaceholder": "e.g. work-laptop",
+    "forget": "Remove its data",
+    "forgetConfirm": "Remove all usage imported from {{name}}? Its log files are not touched; a rescan reads them again.",
+    "readOnly": "MyAIStats only reads these folders. It never changes files of other tools, and SQLite databases are opened read-only.",
+    "hints": {
+      "copilot": "Copilot keeps no token counts on disk by default. Turn on OpenTelemetry export in VS Code (github.copilot.chat.otel) to a local file, then add that file here.",
+      "cursor": "Cursor stores usage on its servers. Export a CSV from cursor.com/dashboard and import it, or enable Cursor sync in Settings.",
+      "antigravity": "Beta: Antigravity's format is undocumented and may change between versions.",
+      "zed": "Zed records only some agent threads locally; numbers can be incomplete."
+    },
+    "import": {
+      "button": "Import CSV / JSON",
+      "title": "Import usage from a file",
+      "body": "For tools without local logs. Map the file's columns to fields; rows already imported are skipped.",
+      "preview": "Preview",
+      "toolName": "Tool name",
+      "includesCache": "The input column already includes cached tokens",
+      "run": "Import",
+      "done": "Imported {{inserted}} new rows of {{rows}} ({{skipped}} skipped).",
+      "fields": {
+        "date": "Date",
+        "model": "Model",
+        "input": "Input tokens",
+        "output": "Output tokens",
+        "reasoning": "Reasoning tokens",
+        "cache_read": "Cache read",
+        "cache_write": "Cache write",
+        "cost": "Cost (USD)",
+        "session": "Session",
+        "project": "Project"
+      }
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Everything is stored on this computer",
+    "appearance": "Appearance",
+    "language": "Language",
+    "system": "System",
+    "theme": "Theme",
+    "themes": { "dark": "Dark", "light": "Light" },
+    "reduceMotion": "Reduce motion",
+    "reduceMotionHint": "Turn off animations and transitions",
+    "timeMoney": "Time & money",
+    "timezone": "Time zone",
+    "timezoneHint": "Days and hours are counted in {{tz}}",
+    "weekStart": "Week starts on",
+    "monday": "Monday",
+    "sunday": "Sunday",
+    "currency": "Currency",
+    "currencyHint": "Prices are in USD; other currencies use your rate",
+    "rate": "{{c}} per 1 USD",
+    "costMode": "Cost mode",
+    "notifications": "Notifications & app",
+    "notifyLimits": "Warn about plan limits",
+    "threshold": "Warn at",
+    "notifyBudgets": "Warn about budgets",
+    "launchAtLogin": "Launch at login",
+    "closeToTray": "Keep running in the tray when closed",
+    "network": "Network & privacy",
+    "networkIntro": "MyAIStats works offline. These are the only features that use the network; each is off until you turn it on.",
+    "priceDownload": "Download model prices",
+    "priceDownloadHint": "Once a day from LiteLLM's public price list on GitHub. A bundled copy is used when off.",
+    "optin": {
+      "cursorSync": {
+        "label": "Sync Cursor usage",
+        "hint": "Fetches your usage from cursor.com with Cursor's own login.",
+        "consent": [
+          "Your Cursor session token is read from Cursor's local storage at the moment of each request.",
+          "It is sent only to cursor.com, kept in memory, never saved, refreshed or logged.",
+          "Only usage numbers are downloaded."
+        ]
+      },
+      "claudeOauthLimits": {
+        "label": "Ask Anthropic for my Claude limits",
+        "hint": "Reads exact 5-hour and weekly usage of your Claude plan.",
+        "consent": [
+          "Your Claude Code login token is read from the system keychain or Claude's credentials file at the moment of each request.",
+          "It is sent only to api.anthropic.com, at most once a minute, kept in memory, never saved, refreshed or logged.",
+          "Only limit percentages and reset times are stored."
+        ]
+      },
+      "antigravityRpc": {
+        "label": "Read Antigravity quota",
+        "hint": "Asks the Antigravity app running on this computer (localhost only).",
+        "consent": [
+          "Connects to the language server Antigravity runs on this computer; nothing goes to the internet.",
+          "Only quota percentages and reset times are stored."
+        ]
+      }
+    },
+    "consent": {
+      "intro": "Please confirm you want to turn this on:",
+      "agree": "Turn on"
+    },
+    "prices": {
+      "title": "Prices",
+      "status": "{{n}} models · updated {{when}}",
+      "bundled": "from the bundled list",
+      "refresh": "Update now",
+      "add": "Custom price",
+      "error": "Last download failed: {{e}}",
+      "outcome": {
+        "downloaded": "Downloaded prices for {{n}} models.",
+        "fresh": "Prices are up to date.",
+        "disabled": "Price download is turned off.",
+        "failed": "Download failed; the previous prices are kept."
+      },
+      "noOverrides": "No custom prices. Add one for internal models or negotiated rates.",
+      "input": "Input $/M",
+      "output": "Output $/M",
+      "cacheRead": "Cache read $/M",
+      "cacheWrite": "Cache write $/M",
+      "note": "Custom prices win over downloaded ones and apply to past usage right away.",
+      "editTitle": "Custom price",
+      "editBody": "Prices per million tokens, in USD.",
+      "current": "Currently priced as {{key}} ({{how}} match)"
+    },
+    "about": "About",
+    "version": "Version",
+    "database": "Database",
+    "databaseHint": "Derived numbers only; delete it to start over"
+  },
+  "soon": {
+    "badge": "Coming in a later release",
+    "wrapped": {
+      "title": "Your year in AI coding",
+      "body": "A shareable recap: top tools and models, busiest days, longest streak and your coding rhythm."
+    },
+    "achievements": {
+      "title": "Achievements",
+      "body": "Milestones for streaks, token counts, tools tried and night-time sessions, unlocked from your own history."
+    }
+  }
+}

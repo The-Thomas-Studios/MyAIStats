@@ -206,7 +206,7 @@ pub fn generate(
         let start = bucketer.day_start_ms(day) + hour * 3_600_000 + rng.range(0, 3_599_999);
         let project = *rng.pick(PROJECTS);
         let main_model = *rng.pick(tool.models);
-        let n = rng.range(4, 160).min((events - made) as i64);
+        let n = rng.range(3, 90).min((events - made) as i64);
         let session = format!("demo-{session_no:08x}");
         let mut ts = start;
         let mut context = rng.range(8_000, 30_000);
@@ -221,6 +221,10 @@ pub fn generate(
                 main_model
             };
             context += rng.range(500, 6_000);
+            if context > 160_000 {
+                // Compaction.
+                context = rng.range(20_000, 40_000);
+            }
             let output = rng.range(80, 3_500);
             let reasoning = if model.starts_with("gpt-5") || model.contains("gemini") {
                 rng.range(0, 2_000)

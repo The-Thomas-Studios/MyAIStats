@@ -1,0 +1,375 @@
+import { Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { PageHeader } from "@/components/layout/AppShell";
+import { Card, CardHeader, Grid } from "@/components/ui/card";
+import { Field, Input, Select, Skeleton, Switch } from "@/components/ui/misc";
+import { Segmented } from "@/components/ui/segmented";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/overlay";
+import { useAction, useAppInfo, useCall, useSaveSettings, useSettings } from "@/hooks/api";
+import { fmtCompact, fmtRelative } from "@/lib/format";
+import type { AppSettings } from "@/bindings/AppSettings";
+import type { CostMode } from "@/bindings/CostMode";
+import type { PriceOverride } from "@/bindings/PriceOverride";
+import type { Price } from "@/bindings/Price";
+import type { Resolved } from "@/bindings/Resolved";
+import type { RefreshOutcome } from "@/bindings/RefreshOutcome";
+
+type OptIn = "cursorSync" | "claudeOauthLimits" | "antigravityRpc";
+const CURRENCIES = ["USD", "EUR", "GBP", "RUB", "JPY", "CNY", "INR", "BRL", "CAD", "AUD", "CHF", "PLN", "TRY", "KZT", "UAH"];
+
+export default function Settings() {
+  const { t } = useTranslation();
+  const s = useSettings().data;
+  const save = useSaveSettings();
+  const info = useAppInfo().data;
+  const [consent, setConsent] = useState<OptIn | null>(null);
+  const set = (patch: Partial<AppSettings>) => s && save.mutate({ ...s, ...patch });
+  const zones = useMemo(() => {
+    try {
+      return (Intl as unknown as { supportedValuesOf: (k: string) => string[] }).supportedValuesOf("timeZone");
+    } catch {
+      return [];
+    }
+  }, []);
+
+  useEffect(() => {
+    if (location.hash.endsWith("#prices")) document.getElementById("prices")?.scrollIntoView({ behavior: "smooth" });
+  }, []);
+
+  if (!s) return <Skeleton className="h-96 rounded-2xl" />;
+
+  return (
+    <>
+      <PageHeader title={t("settings.title")} subtitle={t("settings.subtitle")} />
+      <Grid className="grid-cols-1 xl:grid-cols-2">
+        <Section title={t("settings.appearance")}>
+          <Field label={t("settings.language")}>
+            <Segmented
+              value={s.language}
+              onChange={(v) => set({ language: v })}
+              options={[
+                { value: "system", label: t("settings.system") },
+                { value: "en", label: "English" },
+                { value: "ru", label: "Русский" },
+              ]}
+            />
+          </Field>
+          <Field label={t("settings.theme")}>
+            <Segmented
+              value={s.theme}
+              onChange={(v) => set({ theme: v })}
+              options={[
+                { value: "dark", label: t("settings.themes.dark") },
+                { value: "light", label: t("settings.themes.light") },
+                { value: "system", label: t("settings.system") },
+              ]}
+            />
+          </Field>
+          <Field label={t("settings.reduceMotion")} hint={t("settings.reduceMotionHint")}>
+            <Switch checked={s.reduceMotion} onChange={(v) => set({ reduceMotion: v })} label={t("settings.reduceMotion")} />
+          </Field>
+        </Section>
+
+        <Section title={t("settings.timeMoney")}>
+          <Field label={t("settings.timezone")} hint={t("settings.timezoneHint", { tz: info?.timezone ?? "" })}>
+            <Select value={s.timezone} onChange={(e) => set({ timezone: e.target.value })} className="w-52">
+              <option value="">{t("settings.system")}</option>
+              {zones.map((z) => (
+                <option key={z} value={z}>
+                  {z}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={t("settings.weekStart")}>
+            <Segmented
+              value={s.weekStartsMonday ? "mon" : "sun"}
+              onChange={(v) => set({ weekStartsMonday: v === "mon" })}
+              options={[
+                { value: "mon", label: t("settings.monday") },
+                { value: "sun", label: t("settings.sunday") },
+              ]}
+            />
+          </Field>
+          <Field label={t("settings.currency")} hint={t("settings.currencyHint")}>
+            <div className="flex items-center gap-2">
+              <Select value={s.currency} onChange={(e) => set({ currency: e.target.value, currencyRate: e.target.value === "USD" ? 1 : s.currencyRate })}>
+                {CURRENCIES.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </Select>
+              {s.currency !== "USD" && <RateInput value={s.currencyRate} onChange={(v) => set({ currencyRate: v })} label={t("settings.rate", { c: s.currency })} />}
+            </div>
+          </Field>
+          <Field label={t("settings.costMode")} hint={t(`tokens.modeHint.${s.costMode}`)}>
+            <Segmented<CostMode>
+              value={s.costMode}
+              onChange={(m) => set({ costMode: m })}
+              options={(["api", "reported", "best"] as CostMode[]).map((m) => ({ value: m, label: t(`tokens.modes.${m}`) }))}
+            />
+          </Field>
+        </Section>
+
+        <Section title={t("settings.notifications")}>
+          <Field label={t("settings.notifyLimits")}>
+            <Switch checked={s.notifyLimits} onChange={(v) => set({ notifyLimits: v })} label={t("settings.notifyLimits")} />
+          </Field>
+          <Field label={t("settings.threshold")}>
+            <div className="flex items-center gap-2">
+              <input
+                type="range"
+                min={50}
+                max={100}
+                step={5}
+                value={s.limitThreshold}
+                onChange={(e) => set({ limitThreshold: Number(e.target.value) })}
+                className="w-32 accent-[var(--accent)]"
+                aria-label={t("settings.threshold")}
+              />
+              <span className="tabular w-10 text-right text-xs">{s.limitThreshold}%</span>
+            </div>
+          </Field>
+          <Field label={t("settings.notifyBudgets")}>
+            <Switch checked={s.notifyBudgets} onChange={(v) => set({ notifyBudgets: v })} label={t("settings.notifyBudgets")} />
+          </Field>
+          <Field label={t("settings.launchAtLogin")}>
+            <Switch checked={s.launchAtLogin} onChange={(v) => set({ launchAtLogin: v })} label={t("settings.launchAtLogin")} />
+          </Field>
+          <Field label={t("settings.closeToTray")}>
+            <Switch checked={s.closeToTray} onChange={(v) => set({ closeToTray: v })} label={t("settings.closeToTray")} />
+          </Field>
+        </Section>
+
+        <Section title={t("settings.network")} icon={<ShieldCheck size={14} className="text-good" />}>
+          <p className="pb-2 pt-1 text-xs leading-relaxed text-fg-3">{t("settings.networkIntro")}</p>
+          <Field label={t("settings.priceDownload")} hint={t("settings.priceDownloadHint")}>
+            <Switch checked={s.priceDownload} onChange={(v) => set({ priceDownload: v })} label={t("settings.priceDownload")} />
+          </Field>
+          {(["cursorSync", "claudeOauthLimits", "antigravityRpc"] as OptIn[]).map((k) => (
+            <Field key={k} label={t(`settings.optin.${k}.label`)} hint={t(`settings.optin.${k}.hint`)}>
+              <Switch checked={s[k]} onChange={(v) => (v ? setConsent(k) : set({ [k]: false }))} label={t(`settings.optin.${k}.label`)} />
+            </Field>
+          ))}
+        </Section>
+      </Grid>
+
+      <Grid className="mt-4">
+        <Prices />
+      </Grid>
+
+      <Grid className="mt-4">
+        <Section title={t("settings.about")}>
+          <Field label={t("settings.version")}>
+            <span className="text-xs text-fg-2">{info?.version}</span>
+          </Field>
+          <Field label={t("settings.database")} hint={t("settings.databaseHint")}>
+            <span className="block max-w-md truncate font-mono text-[11px] text-fg-2" title={info?.dbPath}>
+              {info?.dbPath}
+            </span>
+          </Field>
+          <Field label={t("common.events")}>
+            <span className="text-xs text-fg-2">{fmtCompact(info?.events ?? 0)}</span>
+          </Field>
+        </Section>
+      </Grid>
+
+      {consent && (
+        <Dialog
+          open
+          onOpenChange={(o) => !o && setConsent(null)}
+          title={t(`settings.optin.${consent}.label`)}
+          description={t("settings.consent.intro")}
+          footer={
+            <>
+              <Button variant="ghost" onClick={() => setConsent(null)}>
+                {t("common.cancel")}
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  set({ [consent]: true });
+                  setConsent(null);
+                }}
+              >
+                {t("settings.consent.agree")}
+              </Button>
+            </>
+          }
+        >
+          <ul className="space-y-2 text-[13px] leading-relaxed text-fg-2">
+            {(t(`settings.optin.${consent}.consent`, { returnObjects: true }) as string[]).map((line) => (
+              <li key={line} className="flex gap-2">
+                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                {line}
+              </li>
+            ))}
+          </ul>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+function Section({ title, icon, children }: { title: string; icon?: ReactNode; children: ReactNode }) {
+  return (
+    <Card>
+      <CardHeader title={<span className="inline-flex items-center gap-1.5">{icon}{title}</span>} />
+      <div className="divide-y divide-line px-5 pb-2 pt-1">{children}</div>
+    </Card>
+  );
+}
+
+function RateInput({ value, onChange, label }: { value: number; onChange: (v: number) => void; label: string }) {
+  const [v, setV] = useState(String(value));
+  return (
+    <Input
+      aria-label={label}
+      title={label}
+      className="w-24"
+      type="number"
+      step="any"
+      min={0}
+      value={v}
+      onChange={(e) => setV(e.target.value)}
+      onBlur={() => Number(v) > 0 && onChange(Number(v))}
+    />
+  );
+}
+
+function Prices() {
+  const { t } = useTranslation();
+  const info = useAppInfo().data;
+  const overrides = useCall<PriceOverride[]>("price_overrides");
+  const refresh = useAction<{ force: boolean }, RefreshOutcome>("prices_refresh");
+  const del = useAction<{ model: string }>("price_override_delete");
+  const [edit, setEdit] = useState<{ model: string; price: Price } | null>(null);
+  const perM = (v: number | null) => (v == null ? "—" : `$${(v * 1e6).toFixed(v * 1e6 < 1 ? 3 : 2)}`);
+  return (
+    <Card id="prices">
+      <CardHeader
+        title={t("settings.prices.title")}
+        subtitle={t("settings.prices.status", {
+          n: fmtCompact(info?.priceModels ?? 0),
+          when: info?.pricesFetchedAt ? fmtRelative(info.pricesFetchedAt) : t("settings.prices.bundled"),
+        })}
+        right={
+          <>
+            <Button size="sm" onClick={() => refresh.mutate({ force: true })} disabled={refresh.isPending}>
+              <RefreshCw size={13} className={refresh.isPending ? "animate-spin" : ""} />
+              {t("settings.prices.refresh")}
+            </Button>
+            <Button size="sm" onClick={() => setEdit({ model: "", price: { provider: null, input: 0, output: 0, cache_read: null, cache_write: null, cache_write_1h: null, tier: null } })}>
+              <Plus size={13} />
+              {t("settings.prices.add")}
+            </Button>
+          </>
+        }
+      />
+      <div className="p-5 pt-3">
+        {info?.pricesError && <p className="mb-3 text-xs text-warn">{t("settings.prices.error", { e: info.pricesError })}</p>}
+        {refresh.data && <p className="mb-3 text-xs text-fg-2">{t(`settings.prices.outcome.${refresh.data.status}`, { n: refresh.data.models })}</p>}
+        {!overrides.data ? (
+          <Skeleton className="h-16" />
+        ) : overrides.data.length === 0 ? (
+          <p className="text-xs text-fg-3">{t("settings.prices.noOverrides")}</p>
+        ) : (
+          <table className="tabular w-full text-xs">
+            <thead className="text-fg-3">
+              <tr>
+                <th className="py-1.5 text-left font-medium">{t("common.model")}</th>
+                <th className="py-1.5 text-right font-medium">{t("settings.prices.input")}</th>
+                <th className="py-1.5 text-right font-medium">{t("settings.prices.output")}</th>
+                <th className="py-1.5 text-right font-medium">{t("settings.prices.cacheRead")}</th>
+                <th className="py-1.5 text-right font-medium">{t("settings.prices.cacheWrite")}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {overrides.data.map((o) => (
+                <tr key={o.model_key} className="border-t border-line">
+                  <td className="py-2 font-mono">{o.model_key}</td>
+                  <td className="py-2 text-right">{perM(o.price.input)}</td>
+                  <td className="py-2 text-right">{perM(o.price.output)}</td>
+                  <td className="py-2 text-right">{perM(o.price.cache_read)}</td>
+                  <td className="py-2 text-right">{perM(o.price.cache_write)}</td>
+                  <td className="py-2 text-right">
+                    <Button variant="ghost" size="iconSm" aria-label={t("common.edit")} onClick={() => setEdit({ model: o.model_key, price: o.price })}>
+                      <Pencil size={12} />
+                    </Button>
+                    <Button variant="ghost" size="iconSm" aria-label={t("common.delete")} onClick={() => del.mutate({ model: o.model_key })}>
+                      <Trash2 size={12} />
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <p className="mt-3 text-[11px] text-fg-3">{t("settings.prices.note")}</p>
+      </div>
+      {edit && <PriceDialog init={edit} onClose={() => setEdit(null)} />}
+    </Card>
+  );
+}
+
+function PriceDialog({ init, onClose }: { init: { model: string; price: Price }; onClose: () => void }) {
+  const { t } = useTranslation();
+  const [model, setModel] = useState(init.model);
+  // Edited per million tokens.
+  const toM = (v: number | null) => (v == null ? "" : String(+(v * 1e6).toFixed(6)));
+  const [f, setF] = useState({ input: toM(init.price.input), output: toM(init.price.output), cacheRead: toM(init.price.cache_read), cacheWrite: toM(init.price.cache_write) });
+  const lookup = useCall<{ resolved: Resolved | null; price: Price | null }>("price_lookup", { model }, model.trim().length > 2);
+  const save = useAction<{ model: string; price: Price }>("price_override_set");
+  const num = (s: string) => (s.trim() === "" ? null : Number(s) / 1e6);
+  const valid = model.trim() && Number(f.input) >= 0 && Number(f.output) >= 0 && f.input !== "" && f.output !== "";
+  return (
+    <Dialog
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t("settings.prices.editTitle")}
+      description={t("settings.prices.editBody")}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button
+            variant="primary"
+            disabled={!valid}
+            onClick={() =>
+              save.mutate(
+                {
+                  model: model.trim(),
+                  price: { ...init.price, input: num(f.input) ?? 0, output: num(f.output) ?? 0, cache_read: num(f.cacheRead), cache_write: num(f.cacheWrite) },
+                },
+                { onSuccess: onClose },
+              )
+            }
+          >
+            {t("common.save")}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-3">
+        <label className="block text-xs text-fg-3">
+          {t("common.model")}
+          <Input className="mt-1 font-mono" value={model} onChange={(e) => setModel(e.target.value)} placeholder="my-org/custom-model" disabled={!!init.model} />
+        </label>
+        {lookup.data?.resolved && (
+          <p className="text-[11px] text-fg-3">{t("settings.prices.current", { key: lookup.data.resolved.key, how: lookup.data.resolved.how })}</p>
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          {(["input", "output", "cacheRead", "cacheWrite"] as const).map((k) => (
+            <label key={k} className="text-xs text-fg-3">
+              {t(`settings.prices.${k}`)}
+              <Input className="mt-1" type="number" step="any" min={0} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+            </label>
+          ))}
+        </div>
+      </div>
+    </Dialog>
+  );
+}
