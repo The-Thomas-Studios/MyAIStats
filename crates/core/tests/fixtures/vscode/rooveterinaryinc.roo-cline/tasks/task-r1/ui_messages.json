@@ -1,0 +1,5 @@
+[
+ {"ts":1736499600000,"type":"say","say":"api_req_started","text":"{\"apiProtocol\":\"anthropic\",\"tokensIn\":1000,\"tokensOut\":50,\"cacheWrites\":100,\"cacheReads\":600,\"cost\":0.01}"},
+ {"ts":1736499700000,"type":"say","say":"api_req_started","text":"{\"apiProtocol\":\"openai\",\"tokensIn\":1000,\"tokensOut\":50,\"cacheWrites\":100,\"cacheReads\":600,\"cost\":0.01}"},
+ {"ts":1762100000000,"type":"say","say":"api_req_started","modelInfo":{"providerId":"openrouter","modelId":"anthropic/claude-sonnet-4.5"},"text":"{\"apiProtocol\":\"anthropic\",\"tokensIn\":2000,\"tokensOut\":80,\"cacheWrites\":0,\"cacheReads\":1500,\"cost\":0.02}"}
+]

@@ -8,10 +8,15 @@ use globset::{Glob, GlobSet, GlobSetBuilder};
 use crate::env::Env;
 use crate::model::{FileCursor, ParseOutput, SourceId};
 
+pub mod antigravity;
 pub mod claude_code;
 pub mod codex;
+pub mod copilot;
+pub mod cursor;
 pub mod extras;
 pub mod gemini;
+pub mod opencode;
+pub mod vscode_tasks;
 
 /// A tool whose local logs MyAIStats can read.
 pub trait Source: Send + Sync {
@@ -53,7 +58,28 @@ pub trait Source: Send + Sync {
 
 /// Every built-in source, in display order.
 pub fn all_sources() -> Vec<Box<dyn Source>> {
-    vec![Box::new(claude_code::ClaudeCode), Box::new(codex::Codex)]
+    use extras::{Amp, Droid, Goose, Grok, Kimi, Qwen, Zed};
+    vec![
+        Box::new(claude_code::ClaudeCode),
+        Box::new(codex::Codex),
+        Box::new(gemini::Gemini),
+        Box::new(antigravity::Antigravity),
+        Box::new(vscode_tasks::VsCodeTasks::cline()),
+        Box::new(vscode_tasks::VsCodeTasks::roo()),
+        Box::new(vscode_tasks::VsCodeTasks::kilo()),
+        Box::new(vscode_tasks::ClineCli),
+        Box::new(copilot::Copilot),
+        Box::new(cursor::CursorCsv),
+        Box::new(opencode::OpenCode::opencode()),
+        Box::new(opencode::OpenCode::kilo_cli()),
+        Box::new(Qwen),
+        Box::new(Droid),
+        Box::new(Goose),
+        Box::new(Kimi),
+        Box::new(Grok),
+        Box::new(Zed),
+        Box::new(Amp),
+    ]
 }
 
 pub fn source_by_id(id: &str) -> Option<Box<dyn Source>> {

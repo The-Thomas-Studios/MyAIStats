@@ -23,6 +23,7 @@ All token buckets are stored **disjoint**:
 | Cursor | stable (CSV) / opt-in sync | CSV export from cursor.com → Settings → Usage | — |
 | GitHub Copilot | stable | `~/.copilot/session-store.db`, `~/.copilot/otel/*.jsonl` | `COPILOT_OTEL_FILE_EXPORTER_PATH` |
 | Cline / Roo Code / Kilo Code | stable | VS Code-family `globalStorage/<ext-id>/tasks/*/ui_messages.json` | — |
+| Kilo CLI | stable | `~/.local/share/kilo/kilo.db` | `XDG_DATA_HOME` |
 | Cline CLI | stable | `~/.cline/data/sessions/` | `CLINE_SESSION_DATA_DIR`, `CLINE_DATA_DIR`, `CLINE_DIR` |
 | OpenCode | stable | `~/.local/share/opencode/opencode*.db`, `~/.local/share/opencode/storage/message/**/*.json` | `XDG_DATA_HOME` |
 | Zed Agent | stable | `~/.local/share/zed/threads/threads.db` (macOS `~/Library/Application Support/Zed/...`, Windows `%LOCALAPPDATA%\Zed\...`) | `XDG_DATA_HOME` |
@@ -151,21 +152,25 @@ MyAIStats fails soft and shows parse-error counts.
   * `#1.#4` `ModelUsageStats`: `#1` model enum (`MODEL_PLACEHOLDER_Mnnn`, stored as
     `1000 + nnn`), `#2` input (non-cached), `#3` total output, `#4` cache write, `#5` cache
     read, `#9` thinking output, `#10` response output, `#11` response id (dedup key).
-  * Sanity check `#3 == #9 + #10` (when `#3` is present); failing rows are dropped and counted.
-* **Timestamp.** `#1.#9.#4`; else (**Δ**, newer builds drop it) the `steps` table
+  * `output = #10` when present, else `#3 − #9` (`#3` is the total of thinking and response).
+    A repeated response id inside one file is counted once.
+* **Timestamp.** `#1.#9.#4`; else (**Δ**, agy 1.1.18+ drops it) the `steps` table
   (`step_type = 15`, `metadata.#1` timestamp, joined by `metadata.#9.#11` response id or
   `metadata.#20.#3` generation index); else the conversation created-at; else file mtime.
 * **`trajectory_metadata_blob`.** `#2` = created-at `{seconds, nanos}`, `#1.#1` = workspace
   URI (project).
+* **Δ vs Tokscale.** Tokscale also tries to decode an inferred agy 1.1.18 timestamp at
+  `#1.#9.#10` (8 opaque bytes, pinned to the session lifetime). MyAIStats does not; those rows are
+  dated from `steps`, else the created-at, which can move a turn to the session start day.
 * **Models.** Placeholder ids and internal ids (`gemini-pro-default`, `gemini-3-flash-agent`,
   …) are mapped to real models with Tokscale's alias table; unresolved ids are kept and show as
   "unpriced".
-* **Old `.pb` conversations** cannot be decoded offline. Optional, off by default (Sources →
-  "Read old Antigravity history"): while Antigravity runs, MyAIStats finds the language-server
+* **Old `.pb` conversations (planned).** They cannot be decoded offline. Not in v1: a future
+  opt-in, off by default, would read them while Antigravity runs, MyAIStats finds the language-server
   process, reads `--https_server_port` / `--csrf_token` (Windows: also
   `--extension_server_port` / `--extension_server_csrf_token`) from its command line and calls
   `GetAllCascadeTrajectories` and `GetCascadeTrajectoryGeneratorMetadata` on
-  `https://127.0.0.1:<port>` (Connect protocol). This is local-only traffic.
+  `https://127.0.0.1:<port>` (Connect protocol), local-only traffic.
 * **Cost.** Paid by a Google AI subscription: only "API equivalent" is shown.
 
 ## 5. Cursor
@@ -192,6 +197,9 @@ Cursor keeps no usage ledger on disk (`state.vscdb` only holds the login token).
   `WorkosCursorSessionToken=<accountId>%3A%3A<jwt>`. Undocumented endpoint (request shape
   from Tokscale). The token is never refreshed or stored. 401/403 → "open Cursor and sign in
   again".
+* **macOS limitation.** Newer Cursor builds on macOS store the token encrypted with Electron Safe
+  Storage (value prefixed `cursor-safe-storage:`). MyAIStats does not touch the Keychain; sync
+  reports "token is encrypted, use CSV import".
 
 ## 6. GitHub Copilot
 
@@ -203,6 +211,10 @@ Cursor keeps no usage ledger on disk (`state.vscdb` only holds the login token).
   `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`,
   `gen_ai.usage.cache_read.input_tokens`, `gen_ai.response.model`. The Sources screen shows how
   to enable it when nothing is found.
+* **Δ, beta.** OTEL handling is simplified versus Tokscale: chat spans and inference log records
+  are deduplicated by `gen_ai.response.id`; agent-turn / `invoke_agent` records are skipped so a
+  turn is not counted twice. Input is cache-inclusive and split before storing. Copilot CLI cost
+  comes from `nano_aiu / 1e11` when present.
 * Copilot bills premium requests, not tokens: costs are labelled "API equivalent".
 
 ## 7. Cline / Roo Code / Kilo Code
@@ -231,23 +243,35 @@ Cursor keeps no usage ledger on disk (`state.vscdb` only holds the login token).
 * Assistant messages: `tokens { input, output, reasoning, cache { read, write } }`,
   `modelID`, `providerID`, `time { created, completed }`, `cost` → `cost_reported`.
 * Dedup by message id (the same message may exist in the DB and in legacy JSON).
+* **Kilo CLI** uses the same schema in `~/.local/share/kilo/kilo.db` (separate tool id
+  `kilo_cli`).
 
 ## 9. Extra sources
 
 * **Zed Agent.** `threads.db`, table `threads` with zstd-compressed JSON `data`; per-request
-  `request_token_usage` map plus `model`.
+  `request_token_usage` map plus `model`. Only threads served by Zed's own provider (`zed.dev`)
+  or a subscription-linked OpenAI provider are counted (other providers are the user's own API
+  keys and already show in that provider's bill). One replaceable event per thread.
 * **Qwen CLI.** `~/.qwen/projects/*/chats/*.jsonl`, assistant lines with Gemini-style
   `usageMetadata { promptTokenCount, candidatesTokenCount, cachedContentTokenCount,
   thoughtsTokenCount }` (prompt is cache-inclusive).
 * **Droid.** `~/.factory/sessions/**/*.settings.json` with cumulative `tokenUsage {inputTokens,
   outputTokens, cacheCreationTokens, cacheReadTokens, thinkingTokens}` and `model`.
+  **Δ** Tokscale apportions the total across the transcript; MyAIStats stores one replaceable
+  event per session dated at its last write, so a multi-day session lands on its last day.
 * **Goose.** `sessions.db`, table `sessions` (`accumulated_input_tokens`,
-  `accumulated_output_tokens`, `model_config_json`, `working_dir`).
+  `accumulated_output_tokens`, `model_config_json`, `working_dir`). Dated rows of
+  `usage_ledger` are used when the table exists; the remainder of the session total is one
+  replaceable residual event.
 * **Kimi.** `wire.jsonl` `StatusUpdate` (`token_usage { input_other, output, input_cache_read,
   input_cache_creation }`) and Kimi Code `usage.record` lines.
-* **Grok Build.** `~/.grok/logs/unified.jsonl` per-inference token breakdowns. The legacy
-  `updates.jsonl` only has cumulative totals without an input/output split and is not used.
-* **Amp.** Only legacy local thread files. Current Amp keeps usage on its servers (Tokscale syncs
+* **Grok Build (beta).** `$GROK_HOME` or `~/.grok/logs/unified.jsonl`,
+  `shell.turn.inference_done` records with per-inference token breakdowns; the model comes from
+  the preceding "model changed" record. Projects come from the URL-encoded workspace folder
+  names in `sessions/<workspace>/<session id>/`. The legacy `updates.jsonl` only has cumulative
+  totals without an input/output split and is not used for tokens.
+* **Amp (beta).** Only legacy local thread files (`~/.local/share/amp/threads/*.json`,
+  per-message usage with a ledger fallback; credits → `cost_reported`). Current Amp keeps usage on its servers (Tokscale syncs
   it with an account token), which is outside MyAIStats' local-only rules.
 * **Kiro (planned).** Kiro mostly writes context percentages, not token counts; Tokscale
   reconstructs estimates from four different stores in ~6,600 lines. Not ported in v1.
@@ -256,7 +280,10 @@ Cursor keeps no usage ledger on disk (`state.vscdb` only holds the login token).
 
 A mapping dialog lets the user pick columns (CSV) or keys (JSON array of objects) for date,
 model, input, output, cache read, cache write, cost and tool name. Imported rows are
-deduplicated by row hash and tagged with the chosen tool name.
+deduplicated by row hash and tagged with the chosen tool name (`custom:<slug>`). Dates accept
+ISO 8601, epoch seconds/milliseconds, `YYYY-MM-DD` (stored at 12:00 UTC) and a few common
+local formats. "Input includes cache" subtracts cache read and write from input. Every import
+is recorded in `import_log`.
 
 ---
 

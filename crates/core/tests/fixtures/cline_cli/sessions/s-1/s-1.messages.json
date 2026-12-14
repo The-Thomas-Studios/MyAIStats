@@ -1,0 +1,4 @@
+{"sessionId":"s-1","agent":"cline","messages":[
+ {"id":"u1","role":"user","ts":1736499600000,"content":[{"type":"text","text":"redacted"}]},
+ {"id":"a1","role":"assistant","ts":1736499605000,"content":[{"type":"text","text":"redacted"}],"metrics":{"inputTokens":1000,"outputTokens":50,"cacheReadTokens":800,"cacheWriteTokens":100,"cost":0.012}}
+]}
