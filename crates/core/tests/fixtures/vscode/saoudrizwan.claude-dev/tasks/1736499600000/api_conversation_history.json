@@ -1,1 +1,1 @@
-[{"role":"user","content":[{"type":"text","text":"<task>redacted</task>"},{"type":"text","text":"<environment_details>\n# VSCode Visible Files\nredacted\n\n# Current Workspace Directory (/home/dev/cline-app) Files\nredacted\n</environment_details>"}]}]
+[{"role":"user","content":[{"type":"text","text":"<task>redacted</task>"},{"type":"text","text":"<environment_details>\n# VSCode Visible Files\nredacted\n\n# Current Workspace Directory (/home/demo/cline-app) Files\nredacted\n</environment_details>"}]}]

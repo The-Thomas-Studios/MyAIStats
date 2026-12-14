@@ -9,12 +9,17 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use anyhow::{bail, Context, Result};
+#[cfg(feature = "cursor-sync")]
 use serde_json::Value;
 
 use super::{infer_provider, parse_whole, short_hash, Source};
-use crate::env::{Env, Os};
+use crate::env::Env;
+#[cfg(feature = "cursor-sync")]
+use crate::env::Os;
 use crate::model::{FileCursor, ParseOutput, SourceId, Tokens, UsageEvent};
-use crate::util::{json_f64, json_i64, json_str, parse_ts};
+use crate::util::parse_ts;
+#[cfg(feature = "cursor-sync")]
+use crate::util::{json_f64, json_i64, json_str};
 
 pub const ID: SourceId = "cursor";
 
@@ -194,7 +199,11 @@ pub fn parse_csv(reader: impl Read, out: &mut ParseOutput) -> Result<()> {
 }
 
 // ---------------------------------------------------------------------------- sync (opt-in)
+//
+// Network sync with cursor.com is compiled only with the `cursor-sync` feature, which is off by
+// default and not exposed in the UI: v1 reads Cursor data from the CSV import only.
 
+#[cfg(feature = "cursor-sync")]
 /// `state.vscdb` candidates of the Cursor desktop app.
 pub fn state_vscdb_candidates(env: &Env) -> Vec<PathBuf> {
     let rel = "Cursor/User/globalStorage/state.vscdb";
@@ -208,6 +217,7 @@ pub fn state_vscdb_candidates(env: &Env) -> Vec<PathBuf> {
     }
 }
 
+#[cfg(feature = "cursor-sync")]
 /// Read `cursorAuth/accessToken` (read-only). Kept in memory by the caller, never stored.
 pub fn read_access_token(state_vscdb: &Path) -> Result<String> {
     let db = crate::sqlite_ro::open(state_vscdb)?;
@@ -228,6 +238,7 @@ pub fn read_access_token(state_vscdb: &Path) -> Result<String> {
     Ok(token)
 }
 
+#[cfg(feature = "cursor-sync")]
 fn base64url_decode(s: &str) -> Option<Vec<u8>> {
     let mut out = Vec::with_capacity(s.len() * 3 / 4);
     let (mut buf, mut bits) = (0u32, 0u32);
@@ -252,6 +263,7 @@ fn base64url_decode(s: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
+#[cfg(feature = "cursor-sync")]
 /// `WorkosCursorSessionToken` cookie value: `<user id>%3A%3A<jwt>`, user id from the JWT `sub`.
 pub fn session_cookie(access_token: &str) -> Result<String> {
     let payload = access_token
@@ -274,6 +286,7 @@ pub fn session_cookie(access_token: &str) -> Result<String> {
     Ok(format!("{}%3A%3A{access_token}", &rest[..end]))
 }
 
+#[cfg(feature = "cursor-sync")]
 /// Request body for one page of `POST https://cursor.com/api/dashboard/get-filtered-usage-events`.
 pub fn usage_events_request(page: usize, page_size: usize, start_ms: i64, end_ms: i64) -> Value {
     serde_json::json!({
@@ -284,6 +297,7 @@ pub fn usage_events_request(page: usize, page_size: usize, start_ms: i64, end_ms
     })
 }
 
+#[cfg(feature = "cursor-sync")]
 /// Events of one response page (`usageEventsDisplay[]`). Returns the events and the advertised
 /// total count.
 pub fn parse_usage_events(resp: &Value, out: &mut ParseOutput) -> Option<u64> {
@@ -393,6 +407,7 @@ mod tests {
         assert!(looks_like_cursor_csv(&fixture("cursor/usage-v2.csv")));
     }
 
+    #[cfg(feature = "cursor-sync")]
     #[test]
     fn api_events() {
         let resp: Value = serde_json::from_str(
@@ -410,6 +425,7 @@ mod tests {
         assert_eq!(out.events[0].tokens.cache_write_5m, 400);
     }
 
+    #[cfg(feature = "cursor-sync")]
     #[test]
     fn cookie_from_jwt() {
         // {"sub":"auth0|user_01ABC"} base64url-encoded.

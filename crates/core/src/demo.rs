@@ -131,17 +131,17 @@ const TOOLS: &[(ToolProfile, f64)] = &[
 ];
 
 const PROJECTS: &[(&str, f64)] = &[
-    ("/home/dev/work/atlas-api", 9.0),
-    ("/home/dev/work/atlas-web", 7.0),
-    ("/home/dev/oss/tinyparse", 4.0),
-    ("/home/dev/work/billing-service", 4.0),
-    ("/home/dev/side/myaistats", 3.0),
-    ("/home/dev/side/raytracer", 2.0),
-    ("/home/dev/work/infra", 2.0),
-    ("/home/dev/notes", 1.0),
-    ("/home/dev/oss/lsp-kit", 1.5),
-    ("/home/dev/side/game-jam", 1.0),
-    ("/home/dev/work/atlas-api/.claude/worktrees/feature-x", 1.5),
+    ("/home/demo/work/atlas-api", 9.0),
+    ("/home/demo/work/atlas-web", 7.0),
+    ("/home/demo/oss/tinyparse", 4.0),
+    ("/home/demo/work/billing-service", 4.0),
+    ("/home/demo/side/myaistats", 3.0),
+    ("/home/demo/side/raytracer", 2.0),
+    ("/home/demo/work/infra", 2.0),
+    ("/home/demo/notes", 1.0),
+    ("/home/demo/oss/lsp-kit", 1.5),
+    ("/home/demo/side/game-jam", 1.0),
+    ("/home/demo/work/atlas-api/.claude/worktrees/feature-x", 1.5),
 ];
 
 /// Hour-of-day weights: office hours with a late-evening tail.

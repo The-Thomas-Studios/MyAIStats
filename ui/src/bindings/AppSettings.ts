@@ -31,10 +31,6 @@ priceDownload: boolean, reduceMotion: boolean, launchAtLogin: boolean, closeToTr
  */
 limitThreshold: number, notifyBudgets: boolean, 
 /**
- * Opt-in: download Cursor usage from cursor.com (network, consent required).
- */
-cursorSync: boolean, 
-/**
  * Opt-in: ask Anthropic for Claude plan limits (network, consent required).
  */
 claudeOauthLimits: boolean, 

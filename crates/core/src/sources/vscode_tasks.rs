@@ -372,7 +372,7 @@ mod tests {
         );
         assert_eq!(e.cost_reported, Some(0.0321));
         assert_eq!(e.model_raw, "claude-sonnet-4-5");
-        assert_eq!(e.project_path.as_deref(), Some("/home/dev/cline-app"));
+        assert_eq!(e.project_path.as_deref(), Some("/home/demo/cline-app"));
         // In-flight request with no numbers yet is skipped.
         assert_eq!(out.skipped.zero_tokens, 1);
     }
@@ -413,6 +413,6 @@ mod tests {
             }
         );
         assert_eq!(e.model_raw, "claude-sonnet-4-5");
-        assert_eq!(e.project_path.as_deref(), Some("/home/dev/cli"));
+        assert_eq!(e.project_path.as_deref(), Some("/home/demo/cli"));
     }
 }

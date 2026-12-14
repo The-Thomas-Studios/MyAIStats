@@ -587,7 +587,7 @@ mod tests {
         assert_eq!(out.events.len(), 3, "{:?}", out.events);
         let e = &out.events[0];
         assert_eq!(e.model_raw, "gpt-5-codex");
-        assert_eq!(e.project_path.as_deref(), Some("/home/dev/api"));
+        assert_eq!(e.project_path.as_deref(), Some("/home/demo/api"));
         assert_eq!(
             e.session_id.as_deref(),
             Some("0194a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b")

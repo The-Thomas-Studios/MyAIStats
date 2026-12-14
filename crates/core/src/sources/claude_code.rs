@@ -352,7 +352,7 @@ mod tests {
     #[test]
     fn parses_and_dedups_streaming_copies() {
         let out = parse(
-            &fixture("claude_code/projects/-home-dev-app/session-a.jsonl"),
+            &fixture("claude_code/projects/-home-demo-app/session-a.jsonl"),
             None,
         )
         .unwrap();
@@ -380,7 +380,7 @@ mod tests {
                 cache_write_1h: 500,
             }
         );
-        assert_eq!(first.project_path.as_deref(), Some("/home/dev/app"));
+        assert_eq!(first.project_path.as_deref(), Some("/home/demo/app"));
         assert_eq!(first.session_id.as_deref(), Some("sess-a"));
         // Two streaming copies of msg_01 and the standard copy of msg_02.
         assert_eq!(out.skipped.duplicate, 3);
@@ -402,11 +402,11 @@ mod tests {
 
     #[test]
     fn incremental_append_reads_only_new_lines() {
-        let (_d, p) = temp_copy("claude_code/projects/-home-dev-app/session-a.jsonl");
+        let (_d, p) = temp_copy("claude_code/projects/-home-demo-app/session-a.jsonl");
         let first = parse(&p, None).unwrap();
         assert!(first.full_reparse);
         let mut f = std::fs::OpenOptions::new().append(true).open(&p).unwrap();
-        writeln!(f, r#"{{"type":"assistant","timestamp":"2025-01-10T12:00:00.000Z","sessionId":"sess-a","requestId":"req_09","cwd":"/home/dev/app","message":{{"id":"msg_09","model":"claude-haiku-4-5","usage":{{"input_tokens":7,"output_tokens":3}}}}}}"#).unwrap();
+        writeln!(f, r#"{{"type":"assistant","timestamp":"2025-01-10T12:00:00.000Z","sessionId":"sess-a","requestId":"req_09","cwd":"/home/demo/app","message":{{"id":"msg_09","model":"claude-haiku-4-5","usage":{{"input_tokens":7,"output_tokens":3}}}}}}"#).unwrap();
         let second = parse(&p, Some(&first.cursor)).unwrap();
         assert!(!second.full_reparse);
         assert_eq!(second.events.len(), 1);
@@ -420,7 +420,7 @@ mod tests {
     #[test]
     fn subagent_counts_toward_parent_session() {
         let out = parse(
-            &fixture("claude_code/projects/-home-dev-app/sess-a/subagents/agent-x1.jsonl"),
+            &fixture("claude_code/projects/-home-demo-app/sess-a/subagents/agent-x1.jsonl"),
             None,
         )
         .unwrap();
@@ -432,12 +432,12 @@ mod tests {
     #[test]
     fn resumed_session_copy_has_same_key() {
         let a = parse(
-            &fixture("claude_code/projects/-home-dev-app/session-a.jsonl"),
+            &fixture("claude_code/projects/-home-demo-app/session-a.jsonl"),
             None,
         )
         .unwrap();
         let b = parse(
-            &fixture("claude_code/projects/-home-dev-app/session-b-resumed.jsonl"),
+            &fixture("claude_code/projects/-home-demo-app/session-b-resumed.jsonl"),
             None,
         )
         .unwrap();

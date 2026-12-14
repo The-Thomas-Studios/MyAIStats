@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Enabled by `pnpm install` (core.hooksPath=.githooks). Blocks commits that would publish
+# local data, secrets, home paths or private names; see scripts/check-public.sh.
+exec "$(git rev-parse --show-toplevel)/scripts/check-public.sh" --staged

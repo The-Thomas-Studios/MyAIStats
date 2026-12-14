@@ -211,7 +211,7 @@ pub fn normalize_project(raw: &str) -> Option<String> {
     Some(s)
 }
 
-/// `file:///home/x/repo` → `/home/x/repo` (percent-decoded; Windows drive letters kept).
+/// `file:///home/demo/repo` → `/home/demo/repo` (percent-decoded; Windows drive letters kept).
 pub fn file_uri_to_path(uri: &str) -> Option<String> {
     let rest = uri.strip_prefix("file://")?;
     let decoded = percent_decode(rest);
@@ -308,17 +308,17 @@ mod tests {
     #[test]
     fn project_normalisation() {
         assert_eq!(
-            normalize_project("C:\\Users\\a\\repo\\").as_deref(),
-            Some("C:/Users/a/repo")
+            normalize_project("C:\\Users\\demo\\repo\\").as_deref(),
+            Some("C:/Users/demo/repo")
         );
         assert_eq!(
-            normalize_project("/home/a//repo/").as_deref(),
-            Some("/home/a/repo")
+            normalize_project("/home/demo//repo/").as_deref(),
+            Some("/home/demo/repo")
         );
         assert_eq!(normalize_project("  ").as_deref(), None);
         assert_eq!(
-            file_uri_to_path("file:///c%3A/Users/x/My%20Repo").as_deref(),
-            Some("c:/Users/x/My Repo")
+            file_uri_to_path("file:///c%3A/Users/demo/My%20Repo").as_deref(),
+            Some("c:/Users/demo/My Repo")
         );
     }
 

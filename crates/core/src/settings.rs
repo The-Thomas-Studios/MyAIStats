@@ -41,8 +41,6 @@ pub struct AppSettings {
     /// Percent at which a limit warning fires.
     pub limit_threshold: f64,
     pub notify_budgets: bool,
-    /// Opt-in: download Cursor usage from cursor.com (network, consent required).
-    pub cursor_sync: bool,
     /// Opt-in: ask Anthropic for Claude plan limits (network, consent required).
     pub claude_oauth_limits: bool,
     /// Opt-in: query the local Antigravity language server for quota (localhost only).
@@ -68,7 +66,6 @@ impl Default for AppSettings {
             notify_limits: true,
             limit_threshold: 80.0,
             notify_budgets: true,
-            cursor_sync: false,
             claude_oauth_limits: false,
             antigravity_rpc: false,
             onboarded: false,
@@ -333,7 +330,7 @@ mod tests {
         let db = Db::open_in_memory().unwrap();
         let s = AppSettings::load(&db);
         assert_eq!(s.theme, "dark");
-        assert!(s.price_download && !s.cursor_sync && !s.claude_oauth_limits && !s.antigravity_rpc);
+        assert!(s.price_download && !s.claude_oauth_limits && !s.antigravity_rpc);
         let mut s2 = s.clone();
         s2.language = "ru".into();
         s2.price_download = false;

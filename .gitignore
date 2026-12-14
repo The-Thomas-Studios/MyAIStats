@@ -1,11 +1,53 @@
+# Build output
 /target
+target/
 node_modules/
+dist/
 ui/dist/
 ui/test-results/
 ui/playwright-report/
+coverage/
+*.lcov
 src-tauri/gen/schemas/
 src-tauri/binaries/
+
+# Local data, dumps and exports (screenshots and samples live under docs/ only)
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.db
+*.db-*
+*.dump
+*.sql.gz
+*.bak
+/*.csv
+/*.json.export
+/*.zip
+/*.mp4
+/*.png
+ui/*.png
+exports/
+dumps/
+
+# Logs, notes and secrets
 *.log
+build-log*.md
+.env
+.env.*
+*.pem
+*.key
+
+# Scratch and third-party clones (kept outside the repo)
+scratch/
+scratchpad/
+tmp/
+tokscale/
+ccusage/
+
+# Local, never committed: names for scripts/check-public.sh
+scripts/check-public.local.txt
+
+# Editors and OS
 .DS_Store
 .vscode/*
 !.vscode/extensions.json

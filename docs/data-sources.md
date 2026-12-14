@@ -20,7 +20,7 @@ All token buckets are stored **disjoint**:
 | Codex CLI | stable | `~/.codex/sessions/**/rollout-*.jsonl[.zst]`, `~/.codex/archived_sessions/` | `CODEX_HOME` |
 | Gemini CLI | stable | `~/.gemini/tmp/*/chats/*.json`, `~/.gemini/tmp/**/session-*.json[l]` | `GEMINI_CLI_HOME` |
 | Google Antigravity | **beta** | `~/.gemini/antigravity-cli/conversations/**/*.db`, `~/.gemini/antigravity/conversations/*.db`, `~/.gemini/antigravity-ide/conversations/**/*.db`, Orca agent homes | `GEMINI_CLI_HOME` |
-| Cursor | stable (CSV) / opt-in sync | CSV export from cursor.com → Settings → Usage | — |
+| Cursor | stable (CSV import only) | CSV export from cursor.com → Settings → Usage | — |
 | GitHub Copilot | stable | `~/.copilot/session-store.db`, `~/.copilot/otel/*.jsonl` | `COPILOT_OTEL_FILE_EXPORTER_PATH` |
 | Cline / Roo Code / Kilo Code | stable | VS Code-family `globalStorage/<ext-id>/tasks/*/ui_messages.json` | — |
 | Kilo CLI | stable | `~/.local/share/kilo/kilo.db` | `XDG_DATA_HOME` |
@@ -191,7 +191,11 @@ Cursor keeps no usage ledger on disk (`state.vscdb` only holds the login token).
 * **No project, session or tool-call data** in the export. Cursor is shown as "no project data".
 * **Pricing.** Cursor-only model names (`auto`, Composer, …) use a bundled Cursor price table;
   a numeric `cost_reported` is preferred for Cursor.
-* **Opt-in "Sync Cursor usage"** (off by default, consent dialog). Reads `cursorAuth/accessToken`
+* **No Cursor plan quota.** MyAIStats does not read, fetch or show Cursor plan limits.
+* **Network sync is not shipped in v1.** The code below exists but is compiled only with the
+  `cursor-sync` Cargo feature of `myaistats-core`, which is off by default and has no UI. It is
+  kept for a later decision; release builds never contain it.
+* **Disabled "Sync Cursor usage" (`--features cursor-sync`).** Reads `cursorAuth/accessToken`
   from `ItemTable` in Cursor's `state.vscdb` (read-only), account id = JWT `sub`, and calls
   `POST https://cursor.com/api/dashboard/get-filtered-usage-events` with cookie
   `WorkosCursorSessionToken=<accountId>%3A%3A<jwt>`. Undocumented endpoint (request shape

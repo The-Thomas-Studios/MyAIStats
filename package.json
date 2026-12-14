@@ -7,6 +7,8 @@
     "node": ">=20"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "check-public": "bash scripts/check-public.sh",
     "tauri": "tauri",
     "dev": "pnpm --dir ui dev",
     "build": "pnpm --dir ui build",

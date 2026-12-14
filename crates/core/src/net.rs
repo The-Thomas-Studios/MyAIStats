@@ -14,8 +14,12 @@ use std::time::Duration;
 use serde_json::Value;
 
 use crate::env::{Env, Os};
-use crate::model::{LimitSnapshot, ParseOutput};
-use crate::sources::{claude_code, cursor};
+use crate::model::LimitSnapshot;
+#[cfg(feature = "cursor-sync")]
+use crate::model::ParseOutput;
+use crate::sources::claude_code;
+#[cfg(feature = "cursor-sync")]
+use crate::sources::cursor;
 
 /// Errors the UI turns into a sentence.
 #[derive(Debug, thiserror::Error)]
@@ -65,67 +69,74 @@ fn check(resp: &reqwest::blocking::Response) -> Result<(), NetError> {
 
 // ------------------------------------------------------------------------------------ Cursor
 
-pub const CURSOR_USAGE_URL: &str = "https://cursor.com/api/dashboard/get-filtered-usage-events";
-const CURSOR_PAGE_SIZE: usize = 500;
-const CURSOR_MAX_PAGES: usize = 400;
+#[cfg(feature = "cursor-sync")]
+mod cursor_sync_impl {
+    use super::*;
 
-/// Fetch Cursor usage events between `start_ms` and `end_ms`. Events use the same dedup keys
-/// on every sync, so re-syncing an overlapping range is safe.
-pub fn cursor_sync(env: &Env, start_ms: i64, end_ms: i64) -> Result<ParseOutput, NetError> {
-    let db = cursor::state_vscdb_candidates(env)
-        .into_iter()
-        .find(|p| p.exists())
-        .ok_or_else(|| NetError::NotSignedIn("Cursor's state.vscdb was not found".into()))?;
-    let token = cursor::read_access_token(&db).map_err(|e| {
-        let msg = format!("{e:#}");
-        if msg.contains("encrypted") {
-            NetError::TokenEncrypted
-        } else {
-            NetError::NotSignedIn(msg)
+    pub const CURSOR_USAGE_URL: &str = "https://cursor.com/api/dashboard/get-filtered-usage-events";
+    const CURSOR_PAGE_SIZE: usize = 500;
+    const CURSOR_MAX_PAGES: usize = 400;
+
+    /// Fetch Cursor usage events between `start_ms` and `end_ms`. Events use the same dedup keys
+    /// on every sync, so re-syncing an overlapping range is safe.
+    pub fn cursor_sync(env: &Env, start_ms: i64, end_ms: i64) -> Result<ParseOutput, NetError> {
+        let db = cursor::state_vscdb_candidates(env)
+            .into_iter()
+            .find(|p| p.exists())
+            .ok_or_else(|| NetError::NotSignedIn("Cursor's state.vscdb was not found".into()))?;
+        let token = cursor::read_access_token(&db).map_err(|e| {
+            let msg = format!("{e:#}");
+            if msg.contains("encrypted") {
+                NetError::TokenEncrypted
+            } else {
+                NetError::NotSignedIn(msg)
+            }
+        })?;
+        let cookie =
+            cursor::session_cookie(&token).map_err(|e| NetError::NotSignedIn(format!("{e:#}")))?;
+        drop(token);
+        let http = client()?;
+        let mut out = ParseOutput::default();
+        for page in 1..=CURSOR_MAX_PAGES {
+            let body = cursor::usage_events_request(page, CURSOR_PAGE_SIZE, start_ms, end_ms);
+            let resp = http
+                .post(CURSOR_USAGE_URL)
+                .header("Accept", "*/*")
+                .header("Content-Type", "application/json")
+                .header("Origin", "https://cursor.com")
+                .header("Referer", "https://cursor.com/dashboard")
+                .header("Cookie", format!("WorkosCursorSessionToken={cookie}"))
+                .header(
+                    "User-Agent",
+                    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                )
+                .json(&body)
+                .send()
+                .map_err(|e| NetError::Network(e.without_url().to_string()))?;
+            check(&resp)?;
+            let v: Value = resp
+                .json()
+                .map_err(|e| NetError::BadResponse(e.without_url().to_string()))?;
+            let before = out.events.len();
+            let total = cursor::parse_usage_events(&v, &mut out);
+            let got = out.events.len() - before;
+            let page_rows = v
+                .get("usageEventsDisplay")
+                .and_then(Value::as_array)
+                .map_or(0, Vec::len);
+            let seen = (page * CURSOR_PAGE_SIZE) as u64;
+            if page_rows == 0
+                || total.is_some_and(|t| seen >= t)
+                || (total.is_none() && got < CURSOR_PAGE_SIZE)
+            {
+                break;
+            }
         }
-    })?;
-    let cookie =
-        cursor::session_cookie(&token).map_err(|e| NetError::NotSignedIn(format!("{e:#}")))?;
-    drop(token);
-    let http = client()?;
-    let mut out = ParseOutput::default();
-    for page in 1..=CURSOR_MAX_PAGES {
-        let body = cursor::usage_events_request(page, CURSOR_PAGE_SIZE, start_ms, end_ms);
-        let resp = http
-            .post(CURSOR_USAGE_URL)
-            .header("Accept", "*/*")
-            .header("Content-Type", "application/json")
-            .header("Origin", "https://cursor.com")
-            .header("Referer", "https://cursor.com/dashboard")
-            .header("Cookie", format!("WorkosCursorSessionToken={cookie}"))
-            .header(
-                "User-Agent",
-                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-            )
-            .json(&body)
-            .send()
-            .map_err(|e| NetError::Network(e.without_url().to_string()))?;
-        check(&resp)?;
-        let v: Value = resp
-            .json()
-            .map_err(|e| NetError::BadResponse(e.without_url().to_string()))?;
-        let before = out.events.len();
-        let total = cursor::parse_usage_events(&v, &mut out);
-        let got = out.events.len() - before;
-        let page_rows = v
-            .get("usageEventsDisplay")
-            .and_then(Value::as_array)
-            .map_or(0, Vec::len);
-        let seen = (page * CURSOR_PAGE_SIZE) as u64;
-        if page_rows == 0
-            || total.is_some_and(|t| seen >= t)
-            || (total.is_none() && got < CURSOR_PAGE_SIZE)
-        {
-            break;
-        }
+        Ok(out)
     }
-    Ok(out)
 }
+#[cfg(feature = "cursor-sync")]
+pub use cursor_sync_impl::{cursor_sync, CURSOR_USAGE_URL};
 
 // ------------------------------------------------------------------------------------ Claude
 
@@ -344,6 +355,7 @@ mod tests {
             claude_limits(&env, 0),
             Err(NetError::NotSignedIn(_))
         ));
+        #[cfg(feature = "cursor-sync")]
         assert!(matches!(
             cursor_sync(&env, 0, 1),
             Err(NetError::NotSignedIn(_))

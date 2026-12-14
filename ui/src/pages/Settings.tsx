@@ -1,6 +1,7 @@
 import { Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { LANGUAGES, LANGUAGE_NAMES } from "@/i18n";
 import { PageHeader } from "@/components/layout/AppShell";
 import { Card, CardHeader, Grid } from "@/components/ui/card";
 import { Field, Input, Select, Skeleton, Switch } from "@/components/ui/misc";
@@ -16,7 +17,7 @@ import type { Price } from "@/bindings/Price";
 import type { Resolved } from "@/bindings/Resolved";
 import type { RefreshOutcome } from "@/bindings/RefreshOutcome";
 
-type OptIn = "cursorSync" | "claudeOauthLimits" | "antigravityRpc";
+type OptIn = "claudeOauthLimits" | "antigravityRpc";
 const CURRENCIES = ["USD", "EUR", "GBP", "RUB", "JPY", "CNY", "INR", "BRL", "CAD", "AUD", "CHF", "PLN", "TRY", "KZT", "UAH"];
 
 export default function Settings() {
@@ -46,15 +47,14 @@ export default function Settings() {
       <Grid className="grid-cols-1 xl:grid-cols-2">
         <Section title={t("settings.appearance")}>
           <Field label={t("settings.language")}>
-            <Segmented
-              value={s.language}
-              onChange={(v) => set({ language: v })}
-              options={[
-                { value: "system", label: t("settings.system") },
-                { value: "en", label: "English" },
-                { value: "ru", label: "Русский" },
-              ]}
-            />
+            <Select aria-label={t("settings.language")} value={s.language} onChange={(e) => set({ language: e.target.value })} className="w-44">
+              <option value="system">{t("settings.system")}</option>
+              {LANGUAGES.map((l) => (
+                <option key={l} value={l}>
+                  {LANGUAGE_NAMES[l]}
+                </option>
+              ))}
+            </Select>
           </Field>
           <Field label={t("settings.theme")}>
             <Segmented
@@ -147,7 +147,7 @@ export default function Settings() {
           <Field label={t("settings.priceDownload")} hint={t("settings.priceDownloadHint")}>
             <Switch checked={s.priceDownload} onChange={(v) => set({ priceDownload: v })} label={t("settings.priceDownload")} />
           </Field>
-          {(["cursorSync", "claudeOauthLimits", "antigravityRpc"] as OptIn[]).map((k) => (
+          {(["claudeOauthLimits", "antigravityRpc"] as OptIn[]).map((k) => (
             <Field key={k} label={t(`settings.optin.${k}.label`)} hint={t(`settings.optin.${k}.hint`)}>
               <Switch checked={s[k]} onChange={(v) => (v ? setConsent(k) : set({ [k]: false }))} label={t(`settings.optin.${k}.label`)} />
             </Field>

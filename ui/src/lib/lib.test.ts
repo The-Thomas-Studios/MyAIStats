@@ -32,6 +32,18 @@ describe("format", () => {
     setCurrency("USD", 1);
     expect(fmtDuration(90 * 60_000)).toBe("1 h 30 min");
   });
+  it("uses each language's big-number format", async () => {
+    const { default: i18n } = await import("@/i18n");
+    const nbsp = (s: string) => s.replace(/[\u00a0\u202f]/g, " ");
+    await i18n.changeLanguage("de");
+    expect(nbsp(fmtCompact(1_200_000))).toBe("1,2 Mio.");
+    await i18n.changeLanguage("es");
+    expect(nbsp(fmtCompact(1_200_000))).toBe("1,2 M");
+    await i18n.changeLanguage("ru");
+    expect(nbsp(fmtCompact(1_200_000))).toBe("1,2 млн");
+    await i18n.changeLanguage("en");
+    expect(fmtCompact(1_200_000)).toBe("1.2M");
+  });
   it("shortens model ids", () => {
     expect(shortModel("anthropic/claude-sonnet-4-5-20250929")).toBe("claude-sonnet-4-5");
   });

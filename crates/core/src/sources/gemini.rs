@@ -405,7 +405,7 @@ mod tests {
                 ..Default::default()
             }
         );
-        assert_eq!(a.project_path.as_deref(), Some("/home/dev/gem"));
+        assert_eq!(a.project_path.as_deref(), Some("/home/demo/gem"));
         // Cache-inclusive input (total == input+output+thoughts+tool): cached subtracted.
         let b = &out.events[1];
         assert_eq!(b.tokens.input, 600);

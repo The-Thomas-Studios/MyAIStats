@@ -1,9 +1,9 @@
-{"timestamp":"2025-01-12T09:00:00.000Z","type":"session_meta","payload":{"id":"0194aaaa-0000-7000-8000-000000000003","cwd":"/home/dev/web"}}
-{"timestamp":"2025-01-12T09:00:01.000Z","type":"turn_context","payload":{"cwd":"/home/dev/web","model":"gpt-5"}}
+{"timestamp":"2025-01-12T09:00:00.000Z","type":"session_meta","payload":{"id":"0194aaaa-0000-7000-8000-000000000003","cwd":"/home/demo/web"}}
+{"timestamp":"2025-01-12T09:00:01.000Z","type":"turn_context","payload":{"cwd":"/home/demo/web","model":"gpt-5"}}
 {"timestamp":"2025-01-12T09:00:05.000Z","type":"token_usage_record","payload":{"usage":{"input_tokens":1000,"cached_input_tokens":0,"output_tokens":100,"reasoning_output_tokens":0},"response_id":"resp_a","thread_id":"0194aaaa-0000-7000-8000-000000000003"}}
 {"timestamp":"2025-01-12T09:00:05.100Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":1000,"cached_input_tokens":0,"output_tokens":100,"reasoning_output_tokens":0},"last_token_usage":{"input_tokens":1000,"cached_input_tokens":0,"output_tokens":100,"reasoning_output_tokens":0}}}}
 {"timestamp":"2025-01-12T09:10:00.000Z","type":"token_usage_record","payload":{"usage":{"input_tokens":5000,"cached_input_tokens":4000,"output_tokens":200,"reasoning_output_tokens":0},"response_id":"resp_c"}}
 {"timestamp":"2025-01-12T09:10:01.000Z","type":"compacted","payload":{"message":""}}
 {"timestamp":"2025-01-12T09:10:02.000Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":1000,"cached_input_tokens":0,"output_tokens":100,"reasoning_output_tokens":0},"last_token_usage":{"input_tokens":5000,"cached_input_tokens":4000,"output_tokens":200,"reasoning_output_tokens":0}}}}
-{"timestamp":"2025-01-12T09:11:00.000Z","type":"turn_context","payload":{"cwd":"/home/dev/web","model":"gpt-5"}}
+{"timestamp":"2025-01-12T09:11:00.000Z","type":"turn_context","payload":{"cwd":"/home/demo/web","model":"gpt-5"}}
 {"timestamp":"2025-01-12T09:11:05.000Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":1300,"cached_input_tokens":0,"output_tokens":150,"reasoning_output_tokens":0},"last_token_usage":{"input_tokens":300,"cached_input_tokens":0,"output_tokens":50,"reasoning_output_tokens":0}}}}

@@ -310,7 +310,7 @@ mod tests {
                 model TEXT, copilot_usage_model TEXT, input_tokens INTEGER, output_tokens INTEGER,
                 cache_read_tokens INTEGER, cache_write_tokens INTEGER, reasoning_tokens INTEGER,
                 total_nano_aiu INTEGER, duration_ms INTEGER, created_at TEXT);
-             INSERT INTO sessions VALUES ('cs-1', '/home/dev/cp', '2025-01-10T09:00:00Z');
+             INSERT INTO sessions VALUES ('cs-1', '/home/demo/cp', '2025-01-10T09:00:00Z');
              INSERT INTO assistant_usage_events VALUES (1, 'cs-1', 0, 'claude-sonnet-4.5', '', 5000, 200,
                 4000, 500, 30, 2500000000, 1200, '2025-01-10T09:00:05Z');",
         )
@@ -332,7 +332,7 @@ mod tests {
         );
         assert_eq!(e.model_raw, "claude-sonnet-4.5");
         assert_eq!(e.cost_reported, Some(0.025));
-        assert_eq!(e.project_path.as_deref(), Some("/home/dev/cp"));
+        assert_eq!(e.project_path.as_deref(), Some("/home/demo/cp"));
     }
 
     #[test]

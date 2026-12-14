@@ -1143,7 +1143,7 @@ mod tests {
     #[test]
     fn qwen_buckets() {
         let out = Qwen
-            .parse_file(&fixture("qwen/projects/-home-dev-q/chats/s1.jsonl"), None)
+            .parse_file(&fixture("qwen/projects/-home-demo-q/chats/s1.jsonl"), None)
             .unwrap();
         assert_eq!(out.events.len(), 2, "{:?}", out.events);
         // prompt 1000 incl. 400 cached; thoughts inside candidates (total == prompt+candidates).
@@ -1157,7 +1157,7 @@ mod tests {
                 ..Default::default()
             }
         );
-        assert_eq!(out.events[0].project_path.as_deref(), Some("/home/dev/q"));
+        assert_eq!(out.events[0].project_path.as_deref(), Some("/home/demo/q"));
         // thoughts separate when total includes them.
         assert_eq!(out.events[1].tokens.output, 100);
         assert_eq!(out.events[1].tokens.reasoning, 30);
@@ -1203,7 +1203,7 @@ mod tests {
                 accumulated_total_tokens INTEGER, accumulated_input_tokens INTEGER, accumulated_output_tokens INTEGER);
              CREATE TABLE usage_ledger (id INTEGER PRIMARY KEY, session_id TEXT, created_timestamp INTEGER, model TEXT,
                 input_tokens INTEGER, output_tokens INTEGER, total_tokens INTEGER, cost_source TEXT);
-             INSERT INTO sessions VALUES ('s1', '{\"model_name\":\"gpt-4.1\"}', '2025-01-10 10:00:00', '/home/dev/g',
+             INSERT INTO sessions VALUES ('s1', '{\"model_name\":\"gpt-4.1\"}', '2025-01-10 10:00:00', '/home/demo/g',
                 0, 0, 0, 1700, 1500, 200);
              INSERT INTO usage_ledger VALUES (1, 's1', 1736503300, 'gpt-4.1', 1000, 100, 1100, 'provider');",
         )
@@ -1227,7 +1227,7 @@ mod tests {
             (rest.tokens.input, rest.tokens.output, rest.tokens.reasoning),
             (500, 100, 0)
         );
-        assert_eq!(rest.project_path.as_deref(), Some("/home/dev/g"));
+        assert_eq!(rest.project_path.as_deref(), Some("/home/demo/g"));
         // The database file was not modified.
         assert!(!dir.path().join("sessions.db-journal").exists());
     }
@@ -1260,7 +1260,7 @@ mod tests {
         assert_eq!(code.events[0].model_raw, "kimi-k2.5");
         assert_eq!(
             code.events[0].project_path.as_deref(),
-            Some("/home/dev/kimi")
+            Some("/home/demo/kimi")
         );
     }
 
@@ -1283,7 +1283,7 @@ mod tests {
                 ..Default::default()
             }
         );
-        assert_eq!(a.project_path.as_deref(), Some("/home/dev/grok app"));
+        assert_eq!(a.project_path.as_deref(), Some("/home/demo/grok app"));
         assert_eq!(out.skipped.duplicate, 1);
     }
 
@@ -1304,7 +1304,7 @@ mod tests {
             "request_token_usage":{"a":{"input_tokens":1,"output_tokens":1}}}"#;
         let z = zstd::encode_all(&hosted[..], 3).unwrap();
         c.execute(
-            "INSERT INTO threads VALUES ('t1','x','2025-01-10T10:05:00Z','2025-01-10T10:00:00Z','/home/dev/zed','zstd',?1)",
+            "INSERT INTO threads VALUES ('t1','x','2025-01-10T10:05:00Z','2025-01-10T10:00:00Z','/home/demo/zed','zstd',?1)",
             [z],
         )
         .unwrap();
@@ -1326,7 +1326,7 @@ mod tests {
                 ..Default::default()
             }
         );
-        assert_eq!(e.project_path.as_deref(), Some("/home/dev/zed"));
+        assert_eq!(e.project_path.as_deref(), Some("/home/demo/zed"));
         assert_eq!(e.ts, 1_736_503_200_000);
     }
 

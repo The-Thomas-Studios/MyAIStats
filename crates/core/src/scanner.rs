@@ -591,10 +591,10 @@ mod tests {
         let before = db.event_count().unwrap();
         let f = env
             .home
-            .join(".claude/projects/-home-dev-app/session-b-resumed.jsonl");
+            .join(".claude/projects/-home-demo-app/session-b-resumed.jsonl");
         use std::io::Write;
         let mut h = std::fs::OpenOptions::new().append(true).open(&f).unwrap();
-        writeln!(h, r#"{{"type":"assistant","sessionId":"sess-b","cwd":"/home/dev/app","timestamp":"2025-01-10T12:00:00.000Z","requestId":"req_99","message":{{"id":"msg_99","model":"claude-sonnet-4-5-20250929","usage":{{"input_tokens":5,"output_tokens":7}}}}}}"#).unwrap();
+        writeln!(h, r#"{{"type":"assistant","sessionId":"sess-b","cwd":"/home/demo/app","timestamp":"2025-01-10T12:00:00.000Z","requestId":"req_99","message":{{"id":"msg_99","model":"claude-sonnet-4-5-20250929","usage":{{"input_tokens":5,"output_tokens":7}}}}}}"#).unwrap();
         drop(h);
         let r = scan_paths(
             &mut db,

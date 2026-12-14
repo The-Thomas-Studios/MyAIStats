@@ -29,7 +29,7 @@ fn ev(
 ) -> UsageEvent {
     let mut e = UsageEvent::new(source, key, model, ts);
     e.session_id = Some(session.into());
-    e.project_path = Some("/home/u/proj-a".into());
+    e.project_path = Some("/home/demo/proj-a".into());
     e.tokens = Tokens {
         input,
         output,

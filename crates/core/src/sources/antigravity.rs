@@ -518,7 +518,7 @@ mod tests {
         .unwrap();
         let mut meta = Vec::new();
         let mut folder = Vec::new();
-        lfield(1, b"file:///home/dev/agy%20app", &mut folder);
+        lfield(1, b"file:///home/demo/agy%20app", &mut folder);
         lfield(1, &folder, &mut meta);
         lfield(2, &ts(1_736_400_000), &mut meta);
         c.execute("INSERT INTO trajectory_metadata_blob VALUES(?1)", [&meta])
@@ -597,7 +597,7 @@ mod tests {
             ),
             (1000, 200, 100, 50)
         );
-        assert_eq!(e.project_path.as_deref(), Some("/home/dev/agy app"));
+        assert_eq!(e.project_path.as_deref(), Some("/home/demo/agy app"));
         assert_eq!(e.session_id.as_deref(), Some("0b5c-conv"));
 
         let e = &out.events[1];

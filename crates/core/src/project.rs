@@ -81,13 +81,13 @@ mod tests {
 
     #[test]
     fn names() {
-        assert_eq!(project_name("/home/a/myrepo"), "myrepo");
+        assert_eq!(project_name("/home/demo/myrepo"), "myrepo");
         assert_eq!(project_name("C:\\code\\proj\\"), "proj");
         assert_eq!(
-            project_name("/home/a/myrepo/.claude/worktrees/feature-x"),
+            project_name("/home/demo/myrepo/.claude/worktrees/feature-x"),
             "myrepo"
         );
-        assert_eq!(project_name("/home/a/myrepo/.worktrees/fix"), "myrepo");
+        assert_eq!(project_name("/home/demo/myrepo/.worktrees/fix"), "myrepo");
     }
 
     #[test]

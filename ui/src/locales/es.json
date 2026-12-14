@@ -1,0 +1,553 @@
+{
+  "app": {
+    "tagline": "Tu uso de IA para programar, en local",
+    "demo": "demo"
+  },
+  "nav": {
+    "overview": "Resumen",
+    "tokens": "Tokens y coste",
+    "tools": "Herramientas y modelos",
+    "time": "Tiempo",
+    "projects": "Proyectos",
+    "sessions": "Sesiones",
+    "limits": "Límites y presupuestos",
+    "wrapped": "Resumen del año",
+    "achievements": "Logros",
+    "sources": "Fuentes",
+    "settings": "Ajustes"
+  },
+  "common": {
+    "add": "Añadir",
+    "browse": "Examinar…",
+    "cancel": "Cancelar",
+    "cost": "Coste",
+    "date": "Fecha",
+    "delete": "Eliminar",
+    "done": "Listo",
+    "edit": "Editar",
+    "events": "Solicitudes",
+    "granularity": {
+      "day": "Día",
+      "week": "Semana",
+      "month": "Mes"
+    },
+    "hour": "Hora",
+    "lastUsed": "Último uso",
+    "model": "Modelo",
+    "month": "Mes",
+    "more": "Más",
+    "noData": "Sin uso en este periodo",
+    "other": "Otros",
+    "save": "Guardar",
+    "sessions": "Sesiones",
+    "share": "Compartir",
+    "tokens": "Tokens",
+    "tool": "Herramienta",
+    "total": "Total",
+    "unknown": "Desconocido",
+    "weekday": "Día de la semana"
+  },
+  "units": {
+    "lessThanMinute": "< 1 min",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "hours_one": "{{count}} h",
+    "hours_other": "{{count}} h",
+    "hoursMinutes": "{{h}} h {{m}} min",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días"
+  },
+  "chart": {
+    "csv": "Descargar CSV",
+    "png": "Descargar PNG",
+    "showChart": "Ver gráfico",
+    "showTable": "Ver como tabla"
+  },
+  "scan": {
+    "rescan": "Volver a escanear",
+    "running": "Escaneando…",
+    "progress": "Escaneando {{done}} / {{total}} archivos",
+    "events_one": "{{n}} solicitud",
+    "events_other": "{{n}} solicitudes"
+  },
+  "filters": {
+    "range": "Periodo",
+    "presets": {
+      "today": "Hoy",
+      "7d": "7 d",
+      "30d": "30 d",
+      "90d": "90 d",
+      "month": "Mes",
+      "year": "Año",
+      "all": "Todo"
+    },
+    "custom": "Personalizado",
+    "from": "Desde",
+    "to": "Hasta",
+    "apply": "Aplicar",
+    "tools": "Herramientas",
+    "models": "Modelos",
+    "projects": "Proyectos",
+    "machines": "Equipos",
+    "search": "Buscar…",
+    "nothing": "Sin resultados",
+    "clear": "Quitar selección",
+    "clearAll": "Quitar todo",
+    "thisComputer": "Este equipo"
+  },
+  "welcome": {
+    "title": "Te damos la bienvenida a MyAIStats",
+    "body": "Tu uso de IA para programar, calculado a partir de los registros que tus herramientas ya guardan en este equipo.",
+    "start": "Entendido",
+    "reads": {
+      "title": "Lee registros locales",
+      "body": "Claude Code, Codex, Gemini, Cursor, Copilot y otras se detectan automáticamente. Puedes desactivar cada una en Fuentes."
+    },
+    "local": {
+      "title": "Todo se queda en este equipo",
+      "body": "Los datos se guardan en una base de datos local. Sin cuenta, sin telemetría, sin analíticas."
+    },
+    "network": {
+      "title": "Una sola petición de red",
+      "body": "Por defecto solo se descargan una vez al día los precios públicos de los modelos. Todo lo demás está desactivado hasta que lo actives."
+    },
+    "text": {
+      "title": "Sin prompts ni código",
+      "body": "Solo se leen recuentos de tokens, nombres de modelos, marcas de tiempo y carpetas de proyecto. El texto de prompts y respuestas nunca se guarda."
+    }
+  },
+  "stat": {
+    "new": "nuevo"
+  },
+  "overview": {
+    "title": "Resumen",
+    "since": "desde {{date}}",
+    "cards": {
+      "today": "Hoy",
+      "week": "Esta semana",
+      "month": "Este mes",
+      "all": "Desde siempre"
+    },
+    "vs": {
+      "today": "vs. ayer",
+      "week": "vs. la semana pasada",
+      "month": "vs. el mes pasado"
+    },
+    "sessions_one": "{{n}} sesión",
+    "sessions_other": "{{n}} sesiones",
+    "chart": {
+      "title": "Tokens por herramienta",
+      "subtitle": "Por día, en el periodo elegido"
+    },
+    "highlights": "Lo más destacado",
+    "streak": "Racha actual",
+    "longest": "máxima {{n}}",
+    "activeDays": "Días activos",
+    "busiestDay": "Día más intenso",
+    "priciestSession": "Sesión más cara",
+    "topTools": "Herramientas principales",
+    "topModels": "Modelos principales",
+    "inRange": "En el periodo elegido · haz clic para filtrar",
+    "empty": {
+      "title": "Todavía no hay uso",
+      "body": "MyAIStats busca registros de Claude Code, Codex, Gemini CLI, Cursor y otras herramientas. Si las usas, revisa en Fuentes dónde ha buscado.",
+      "action": "Abrir Fuentes"
+    }
+  },
+  "tokens": {
+    "title": "Tokens y coste",
+    "subtitle": "En qué se van los tokens y cuánto costarían a precios de API",
+    "costMode": "Modo de coste",
+    "modes": {
+      "api": "API",
+      "reported": "Declarado",
+      "best": "Mejor estimación"
+    },
+    "modeHint": {
+      "api": "Equivalente de API: lo que costarían los mismos tokens con pago por uso",
+      "reported": "Solo lo que las herramientas declararon",
+      "best": "Lo declarado cuando existe; si no, el equivalente de API"
+    },
+    "stat": {
+      "tokens": "Tokens",
+      "events": "{{n}} solicitudes",
+      "cost": {
+        "api": "Coste equivalente de API",
+        "reported": "Coste declarado",
+        "best": "Coste estimado"
+      },
+      "cacheHit": "Tasa de acierto de caché",
+      "cacheHitHint": "de los tokens del prompt leídos de la caché",
+      "perEvent": "Tokens por solicitud",
+      "perEventHint": "media, todas las categorías"
+    },
+    "unpricedEvents": "{{n}} sin precio",
+    "buckets": {
+      "input": "Entrada",
+      "output": "Salida",
+      "reasoning": "Razonamiento",
+      "cacheRead": "Lectura de caché",
+      "cacheWrite": "Escritura en caché"
+    },
+    "chart": {
+      "tokens": "Tokens por tipo",
+      "tokensHint": "Categorías separadas que suman el total",
+      "cost": "Coste"
+    },
+    "mix": {
+      "title": "Reparto de tokens",
+      "subtitle": "Peso de cada categoría en el periodo"
+    },
+    "whatIf": {
+      "title": "¿Y si…?",
+      "subtitle": "Recalcula la selección como si todas las solicitudes usaran un solo modelo",
+      "placeholder": "ID del modelo, p. ej. claude-sonnet-4-5",
+      "run": "Comparar",
+      "actual": "Real",
+      "onModel": "Con {{model}}",
+      "difference": "Diferencia",
+      "unknown": "No hay precio para «{{model}}».",
+      "note": "Usa los totales de tokens por modelo, así que no aplica los recargos por contexto largo."
+    },
+    "unpriced": {
+      "title": "Modelos sin precio",
+      "subtitle": "Sus tokens cuentan, pero su coste aparece como cero",
+      "action": "Añadir precio"
+    }
+  },
+  "tools": {
+    "title": "Herramientas y modelos",
+    "subtitle": "Qué herramientas y modelos usas y cómo cambia con el tiempo",
+    "dim": {
+      "source": "Herramientas",
+      "model": "Modelos"
+    },
+    "metric": {
+      "tokens": "Tokens",
+      "cost": "Coste",
+      "events": "Solicitudes"
+    },
+    "chart": {
+      "title": "Mes a mes",
+      "subtitle": "Las siete principales; el resto, en Otros"
+    },
+    "abs": "Total",
+    "share": "Proporción",
+    "insights": {
+      "title": "Observaciones",
+      "subtitle": "Quién iba en cabeza y cuándo cambió",
+      "none": "Aún no hay historial suficiente",
+      "dominant_shift": "{{name}} tomó el relevo de {{prev}} ({{share}} del mes)",
+      "rising": "{{name}} va en aumento: {{share}} del último mes",
+      "steady": "{{name}} lidera de forma estable con {{share}}"
+    },
+    "table": {
+      "source": "Todas las herramientas",
+      "model": "Todos los modelos",
+      "subtitle": "Haz clic en una fila para filtrar"
+    }
+  },
+  "time": {
+    "title": "Tiempo",
+    "subtitle": "Cuándo trabajas con IA",
+    "chronotype": {
+      "title": "Tu ritmo",
+      "night_owl": {
+        "name": "Búho nocturno",
+        "body": "Buena parte de tu trabajo con IA ocurre después de medianoche."
+      },
+      "early_bird": {
+        "name": "Madrugador",
+        "body": "Empiezas antes de las 9 de la mañana."
+      },
+      "nine_to_five": {
+        "name": "Horario de oficina",
+        "body": "La mayor parte de tu uso cae en horario laboral."
+      },
+      "evening": {
+        "name": "De tarde-noche",
+        "body": "Tus sesiones se animan a partir de las 18:00."
+      },
+      "around_the_clock": {
+        "name": "A todas horas",
+        "body": "Tu uso se reparte a lo largo de todo el día."
+      },
+      "none": {
+        "name": "Faltan datos",
+        "body": "Usa tus herramientas unos días para ver tu ritmo."
+      }
+    },
+    "peakHour": "Hora punta: {{hour}}",
+    "streak": {
+      "current": "Racha actual",
+      "longest": "Racha más larga",
+      "active": "{{n}} días activos"
+    },
+    "session": {
+      "avg": "Sesión media",
+      "median": "mediana {{v}}",
+      "longest": "Sesión más larga"
+    },
+    "calendar": {
+      "title": "{{year}} de un vistazo",
+      "subtitle": "Tokens por día"
+    },
+    "heatmap": {
+      "title": "Hora × día de la semana",
+      "subtitle": "Tokens en el periodo elegido, en tu zona horaria"
+    },
+    "hours": "Por hora",
+    "weekdays": "Por día de la semana"
+  },
+  "projects": {
+    "title": "Proyectos",
+    "subtitle": "{{n}} proyectos · los worktrees se agrupan con su repositorio",
+    "search": "Buscar proyectos",
+    "sort": {
+      "tokens": "Tokens",
+      "cost": "Coste",
+      "sessions": "Sesiones",
+      "recent": "Recientes"
+    },
+    "empty": "No hay proyectos en este periodo",
+    "activeToday": "Activo hoy",
+    "lastActive": "Última actividad: {{date}}"
+  },
+  "sessions": {
+    "title": "Sesiones",
+    "subtitle": "{{n}} sesiones en el periodo elegido",
+    "search": "Buscar proyecto, modelo o ID",
+    "empty": "Ninguna sesión coincide",
+    "cols": {
+      "start": "Inicio",
+      "tool": "Herramienta",
+      "project": "Proyecto",
+      "model": "Modelo principal",
+      "duration": "Duración",
+      "events": "Solicitudes",
+      "tokens": "Tokens",
+      "cost": "Coste"
+    },
+    "active": "Tiempo activo",
+    "subagents": "Usa subagentes",
+    "timeline": "Solicitudes en el tiempo",
+    "truncated": "Se muestran las primeras 5000 solicitudes",
+    "models": "Modelos de esta sesión"
+  },
+  "limits": {
+    "title": "Límites y presupuestos",
+    "subtitle": "Ventanas del plan vistas en los registros, tus presupuestos y lo que rinden tus planes",
+    "estimate": "estimación",
+    "resets": "Se reinicia {{when}}",
+    "observed": "Visto {{when}} · {{origin}}",
+    "windows": {
+      "5h": "Ventana de 5 horas",
+      "weekly": "Ventana semanal",
+      "modelWeekly": "Semanal · {{model}}"
+    },
+    "origins": {
+      "codex_log": "Registro de Codex",
+      "claude_transcript": "Transcripción de Claude",
+      "claude_statusline": "Línea de estado de Claude",
+      "claude_oauth": "API de Anthropic",
+      "antigravity_statusline": "Antigravity",
+      "estimate": "estimación"
+    },
+    "empty": {
+      "title": "Aún no hay datos de límites",
+      "body": "Codex guarda las ventanas de su plan en sus registros y aparecen aquí automáticamente. Para los límites de Claude hace falta la línea de estado o la opción de Anthropic en Ajustes."
+    }
+  },
+  "budgets": {
+    "title": "Presupuestos",
+    "subtitle": "Recibe un aviso antes de gastar más de lo previsto",
+    "add": "Añadir presupuesto",
+    "edit": "Editar presupuesto",
+    "empty": "Todavía no hay presupuestos",
+    "period": "Periodo",
+    "periods": {
+      "daily": "Diario",
+      "weekly": "Semanal",
+      "monthly": "Mensual"
+    },
+    "kind": "Límite de",
+    "kinds": {
+      "usd": "Coste (USD)",
+      "tokens": "Tokens"
+    },
+    "amount": "Cantidad",
+    "tool": "Herramienta",
+    "allTools": "Todas las herramientas",
+    "projected": "Al ritmo actual: {{v}}",
+    "usdNote": "Los presupuestos de coste usan el modo de coste de Ajustes y se cuentan en USD."
+  },
+  "subs": {
+    "title": "Suscripciones",
+    "subtitle": "Lo que habrían costado tus planes a precios de API",
+    "add": "Añadir plan",
+    "edit": "Editar plan",
+    "plan": "Plan",
+    "price": "Precio mensual",
+    "currency": "Moneda",
+    "start": "Inicio",
+    "end": "Fin",
+    "perMonth": "/mes",
+    "value": "{{api}} de uso a precio de API por {{paid}} pagados en {{months}} meses",
+    "empty": {
+      "title": "No hay planes",
+      "body": "Añade tu plan de Claude, ChatGPT o Cursor para ver cuánto uso te ha dado."
+    }
+  },
+  "sources": {
+    "title": "Fuentes",
+    "subtitle": "{{active}} de {{total}} fuentes tienen datos",
+    "beta": "beta",
+    "importOnly": "importación",
+    "subscription": "suscripción",
+    "enabled": "Activada",
+    "status": {
+      "active": "Con datos",
+      "found": "Encontrada, sin uso todavía",
+      "missing": "No encontrada",
+      "off": "Desactivada",
+      "error": "Errores"
+    },
+    "files": "Archivos",
+    "lastScan": "Último escaneo",
+    "parsed": "{{n}} leídos / {{seen}} vistos",
+    "paths": "Carpetas",
+    "errors": "No se pudieron leer {{n}} archivos",
+    "sqliteCopy": "La base de datos de la herramienta estaba bloqueada, así que se usó una copia temporal de solo lectura.",
+    "addPath": "Añadir carpeta",
+    "addPathTitle": "Añadir una carpeta para {{name}}",
+    "addPathBody": "Para copias de seguridad, carpetas sincronizadas o registros copiados de otro equipo. La carpeta solo se lee.",
+    "machine": "Nombre del equipo (opcional)",
+    "machinePlaceholder": "p. ej. portatil-trabajo",
+    "forget": "Eliminar sus datos",
+    "forgetConfirm": "¿Eliminar todo el uso importado de {{name}}? Sus registros no se tocan; al volver a escanear se leen de nuevo.",
+    "readOnly": "MyAIStats solo lee estas carpetas. Nunca modifica archivos de otras herramientas y abre las bases de datos SQLite en modo de solo lectura.",
+    "hints": {
+      "copilot": "Copilot no guarda recuentos de tokens en disco por defecto. Activa en VS Code la exportación de OpenTelemetry (github.copilot.chat.otel) a un archivo local y añádelo aquí.",
+      "cursor": "Cursor guarda el uso en sus servidores. Exporta un CSV desde cursor.com/dashboard e impórtalo aquí con «Importar CSV / JSON».",
+      "antigravity": "Beta: el formato de Antigravity no está documentado y puede cambiar entre versiones.",
+      "zed": "Zed solo guarda en local algunos hilos del agente; las cifras pueden estar incompletas."
+    },
+    "import": {
+      "button": "Importar CSV / JSON",
+      "title": "Importar uso desde un archivo",
+      "body": "Para herramientas sin registros locales. Asigna las columnas del archivo a los campos; las filas ya importadas se omiten.",
+      "preview": "Vista previa",
+      "toolName": "Nombre de la herramienta",
+      "includesCache": "La columna de entrada ya incluye los tokens de caché",
+      "run": "Importar",
+      "done": "Importadas {{inserted}} filas nuevas de {{rows}} ({{skipped}} omitidas).",
+      "fields": {
+        "date": "Fecha",
+        "model": "Modelo",
+        "input": "Tokens de entrada",
+        "output": "Tokens de salida",
+        "reasoning": "Tokens de razonamiento",
+        "cache_read": "Lectura de caché",
+        "cache_write": "Escritura en caché",
+        "cost": "Coste (USD)",
+        "session": "Sesión",
+        "project": "Proyecto"
+      }
+    }
+  },
+  "settings": {
+    "title": "Ajustes",
+    "subtitle": "Todo se guarda en este equipo",
+    "appearance": "Apariencia",
+    "language": "Idioma",
+    "system": "Sistema",
+    "theme": "Tema",
+    "themes": {
+      "dark": "Oscuro",
+      "light": "Claro"
+    },
+    "reduceMotion": "Reducir movimiento",
+    "reduceMotionHint": "Desactiva animaciones y transiciones",
+    "timeMoney": "Tiempo y dinero",
+    "timezone": "Zona horaria",
+    "timezoneHint": "Los días y las horas se cuentan en {{tz}}",
+    "weekStart": "La semana empieza el",
+    "monday": "Lunes",
+    "sunday": "Domingo",
+    "currency": "Moneda",
+    "currencyHint": "Los precios están en USD; otras monedas usan tu tipo de cambio",
+    "rate": "{{c}} por 1 USD",
+    "costMode": "Modo de coste",
+    "notifications": "Notificaciones y aplicación",
+    "notifyLimits": "Avisar de los límites del plan",
+    "threshold": "Avisar al",
+    "notifyBudgets": "Avisar de los presupuestos",
+    "launchAtLogin": "Abrir al iniciar sesión",
+    "closeToTray": "Seguir en la bandeja al cerrar",
+    "network": "Red y privacidad",
+    "networkIntro": "MyAIStats funciona sin conexión. Estas son las únicas funciones que usan la red y todas están desactivadas hasta que las actives.",
+    "priceDownload": "Descargar precios de modelos",
+    "priceDownloadHint": "Una vez al día desde la lista pública de precios de LiteLLM en GitHub. Si está desactivado, se usa una copia incluida.",
+    "optin": {
+      "claudeOauthLimits": {
+        "label": "Consultar a Anthropic mis límites de Claude",
+        "hint": "Lee el uso exacto de 5 horas y semanal de tu plan de Claude.",
+        "consent": [
+          "El token de inicio de sesión de Claude Code se lee del llavero del sistema o del archivo de credenciales de Claude en el momento de cada consulta.",
+          "Solo se envía a api.anthropic.com, como mucho una vez por minuto; se guarda solo en memoria y nunca se almacena, renueva ni registra.",
+          "Solo se guardan porcentajes de límite y horas de reinicio."
+        ]
+      },
+      "antigravityRpc": {
+        "label": "Leer la cuota de Antigravity",
+        "hint": "Consulta a la app de Antigravity que se ejecuta en este equipo (solo localhost).",
+        "consent": [
+          "Se conecta al servidor de lenguaje que Antigravity ejecuta en este equipo; nada sale a internet.",
+          "Solo se guardan porcentajes de cuota y horas de reinicio."
+        ]
+      }
+    },
+    "consent": {
+      "intro": "Confirma que quieres activarlo:",
+      "agree": "Activar"
+    },
+    "prices": {
+      "title": "Precios",
+      "status": "{{n}} modelos · actualizados {{when}}",
+      "bundled": "de la lista incluida",
+      "refresh": "Actualizar ahora",
+      "add": "Precio personalizado",
+      "error": "La última descarga falló: {{e}}",
+      "outcome": {
+        "downloaded": "Descargados precios de {{n}} modelos.",
+        "fresh": "Los precios están al día.",
+        "disabled": "La descarga de precios está desactivada.",
+        "failed": "La descarga falló; se mantienen los precios anteriores."
+      },
+      "noOverrides": "No hay precios personalizados. Añade uno para modelos internos o tarifas negociadas.",
+      "input": "Entrada $/M",
+      "output": "Salida $/M",
+      "cacheRead": "Lectura de caché $/M",
+      "cacheWrite": "Escritura en caché $/M",
+      "note": "Los precios personalizados tienen prioridad sobre los descargados y se aplican al uso pasado al instante.",
+      "editTitle": "Precio personalizado",
+      "editBody": "Precios por millón de tokens, en USD.",
+      "current": "Ahora con el precio de {{key}} (coincidencia {{how}})"
+    },
+    "about": "Acerca de",
+    "version": "Versión",
+    "database": "Base de datos",
+    "databaseHint": "Solo cifras derivadas; bórrala para empezar de cero"
+  },
+  "soon": {
+    "badge": "Llegará en una próxima versión",
+    "wrapped": {
+      "title": "Tu año programando con IA",
+      "body": "Un resumen para compartir: herramientas y modelos principales, días más intensos, racha más larga y tu ritmo."
+    },
+    "achievements": {
+      "title": "Logros",
+      "body": "Hitos por rachas, tokens, herramientas probadas y sesiones nocturnas, desbloqueados con tu propio historial."
+    }
+  }
+}

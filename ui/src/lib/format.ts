@@ -1,6 +1,6 @@
 // Number, money and date formatting for the current language and display currency.
 
-import i18n from "@/i18n";
+import i18n, { intlLocale } from "@/i18n";
 import { dayToDate } from "./days";
 
 let currency = "USD";
@@ -11,7 +11,7 @@ export function setCurrency(code: string, perUsd: number) {
   rate = perUsd > 0 ? perUsd : 1;
 }
 
-const locale = () => (i18n.language?.startsWith("ru") ? "ru-RU" : "en-US");
+const locale = () => intlLocale();
 
 export function fmtInt(n: number): string {
   return new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(n);

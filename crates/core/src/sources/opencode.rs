@@ -224,7 +224,7 @@ mod tests {
     fn msg(id: &str, session: &str, input: i64, cost: f64) -> String {
         format!(
             r#"{{"id":"{id}","sessionID":"{session}","role":"assistant","modelID":"claude-sonnet-4-5","providerID":"anthropic",
-               "cost":{cost},"time":{{"created":1736499600000,"completed":1736499605000}},"path":{{"cwd":"/x","root":"/home/dev/oc"}},
+               "cost":{cost},"time":{{"created":1736499600000,"completed":1736499605000}},"path":{{"cwd":"/x","root":"/home/demo/oc"}},
                "tokens":{{"input":{input},"output":20,"reasoning":5,"cache":{{"read":300,"write":40}}}}}}"#
         )
     }
@@ -238,7 +238,7 @@ mod tests {
             "CREATE TABLE session (id TEXT PRIMARY KEY, directory TEXT);
              CREATE TABLE message (id TEXT PRIMARY KEY, session_id TEXT, data TEXT);
              CREATE TABLE session_message (id TEXT PRIMARY KEY, session_id TEXT, type TEXT, data TEXT);
-             INSERT INTO session VALUES ('ses_1', '/home/dev/oc');",
+             INSERT INTO session VALUES ('ses_1', '/home/demo/oc');",
         )
         .unwrap();
         c.execute(
@@ -282,7 +282,7 @@ mod tests {
             }
         );
         assert_eq!(e.cost_reported, Some(0.01));
-        assert_eq!(e.project_path.as_deref(), Some("/home/dev/oc"));
+        assert_eq!(e.project_path.as_deref(), Some("/home/demo/oc"));
         assert_eq!(out.skipped.duplicate, 1);
     }
 

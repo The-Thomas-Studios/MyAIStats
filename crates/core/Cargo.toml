@@ -34,3 +34,8 @@ memchr = "2"
 [dev-dependencies]
 pretty_assertions = "1"
 tiny_http = "0.12"
+
+[features]
+# Network sync of Cursor usage from cursor.com. Off by default and not exposed in the UI:
+# v1 reads Cursor data from the CSV import only. Kept for a later decision.
+cursor-sync = []

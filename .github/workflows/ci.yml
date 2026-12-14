@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "claude/**"]
   pull_request:
   workflow_dispatch:
 
@@ -14,6 +14,18 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  public:
+    name: Public-repo check (secrets, local data, private paths)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: check-public (tracked tree)
+        run: scripts/check-public.sh
+      - name: gitleaks (full history)
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest git /repo --redact -v
+
   rust:
     name: Rust (${{ matrix.os }})
     strategy:
