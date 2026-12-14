@@ -1,0 +1,268 @@
+# Data sources
+
+MyAIStats only **reads** files that AI coding tools already write. It never writes, locks or
+migrates anything inside another tool's folders. Foreign SQLite databases are opened with
+`mode=ro` (with a copy-to-temp fallback when the file is locked or its WAL cannot be read).
+No prompt or response text is ever stored: parsers keep only token counts, model ids,
+timestamps, session ids and project paths.
+
+Formats below were checked against the upstream source of
+[Tokscale](https://github.com/junhoyeo/tokscale) and
+[ccusage](https://github.com/ryoppippi/ccusage) (both MIT) in December 2026. Where upstream
+and the original product brief disagreed, upstream won; those spots are marked **Δ**.
+
+All token buckets are stored **disjoint**:
+`total = input + output + reasoning + cache_read + cache_write_5m + cache_write_1h`.
+
+| Source | Status | Default location(s) | Env overrides |
+|---|---|---|---|
+| Claude Code | stable | `~/.claude/projects/**/*.jsonl`, `~/.config/claude/projects/**/*.jsonl` | `CLAUDE_CONFIG_DIR` (comma list), `XDG_CONFIG_HOME` |
+| Codex CLI | stable | `~/.codex/sessions/**/rollout-*.jsonl[.zst]`, `~/.codex/archived_sessions/` | `CODEX_HOME` |
+| Gemini CLI | stable | `~/.gemini/tmp/*/chats/*.json`, `~/.gemini/tmp/**/session-*.json[l]` | `GEMINI_CLI_HOME` |
+| Google Antigravity | **beta** | `~/.gemini/antigravity-cli/conversations/**/*.db`, `~/.gemini/antigravity/conversations/*.db`, `~/.gemini/antigravity-ide/conversations/**/*.db`, Orca agent homes | `GEMINI_CLI_HOME` |
+| Cursor | stable (CSV) / opt-in sync | CSV export from cursor.com → Settings → Usage | — |
+| GitHub Copilot | stable | `~/.copilot/session-store.db`, `~/.copilot/otel/*.jsonl` | `COPILOT_OTEL_FILE_EXPORTER_PATH` |
+| Cline / Roo Code / Kilo Code | stable | VS Code-family `globalStorage/<ext-id>/tasks/*/ui_messages.json` | — |
+| Cline CLI | stable | `~/.cline/data/sessions/` | `CLINE_SESSION_DATA_DIR`, `CLINE_DATA_DIR`, `CLINE_DIR` |
+| OpenCode | stable | `~/.local/share/opencode/opencode*.db`, `~/.local/share/opencode/storage/message/**/*.json` | `XDG_DATA_HOME` |
+| Zed Agent | stable | `~/.local/share/zed/threads/threads.db` (macOS `~/Library/Application Support/Zed/...`, Windows `%LOCALAPPDATA%\Zed\...`) | `XDG_DATA_HOME` |
+| Qwen CLI | stable | `~/.qwen/projects/*/chats/*.jsonl` | — |
+| Droid (Factory) | stable | `~/.factory/sessions/**/*.settings.json` | — |
+| Goose | stable | `~/.local/share/goose/sessions/sessions.db` (+ macOS / Windows / legacy Block paths) | `GOOSE_PATH_ROOT` |
+| Kimi CLI / Kimi Code | stable | `~/.kimi/sessions/*/*/wire.jsonl`, `~/.kimi-code/sessions/**/wire.jsonl` | `KIMI_CODE_HOME` |
+| Grok Build | beta | `~/.grok/logs/unified.jsonl` | `GROK_HOME` |
+| Amp | beta | `~/.local/share/amp/threads/*.json` (legacy local threads only) | — |
+| Kiro | planned | — | — |
+| Generic CSV / JSON | stable | user import with a column-mapping dialog | — |
+
+Every source reports diagnostics (files found, files parsed, events, skipped rows with reasons,
+last error) on the **Sources** screen. Users can add extra folders per source (for example logs
+copied from another machine) and give them a machine label.
+
+On Windows MyAIStats also looks inside WSL: it lists distros with `wsl.exe -l -q` and scans the
+same Linux paths under `\\wsl.localhost\<distro>\home\<user>\`. A stopped distro is skipped; a
+distro is never started just to be scanned.
+
+---
+
+## 1. Claude Code
+
+* **Roots.** `$CLAUDE_CONFIG_DIR` (comma-separated; an entry that ends in `projects` means its
+  parent) else both `$XDG_CONFIG_HOME/claude` (default `~/.config/claude`) and `~/.claude`.
+  Files: `<root>/projects/**/*.jsonl`, including `subagents/**/agent-*.jsonl`.
+  `subagents/**/journal.jsonl` (workflow journals) is skipped.
+* **Usage lines.** `type: "assistant"` with `message.model`, `message.id`,
+  `message.usage { input_tokens, output_tokens, cache_creation_input_tokens,
+  cache_read_input_tokens, cache_creation { ephemeral_5m_input_tokens,
+  ephemeral_1h_input_tokens }, speed? }` and top-level `requestId`, `sessionId`, `timestamp`,
+  `cwd`, `isSidechain`, `agentId`.
+* **Mapping.** `input_tokens → input`, `output_tokens → output`,
+  `cache_read_input_tokens → cache_read`, `ephemeral_1h → cache_write_1h`,
+  `cache_creation_input_tokens − ephemeral_1h → cache_write_5m`. `speed: "fast"` sets `is_fast`.
+  `<synthetic>` placeholder models (local API-error notices) are skipped.
+* **Dedup.** Key = `message.id + requestId` (`message:<id>` when there is no request id), shared
+  across files because a response is copied into resumed and forked transcripts.
+  **Δ** Tokscale merges duplicate copies with a per-field maximum (streaming copies grow);
+  ccusage prefers the copy with `speed: fast`, then the one with `cache_creation`. MyAIStats does
+  both: a copy with a higher *quality rank* (fast > standard > unspecified, then split cache
+  present) replaces the stored buckets; equal rank merges by per-field maximum. As in Tokscale,
+  `input_tokens` from a copy that reports the cache split wins outright over a copy that does
+  not (the latter may count the whole prompt), and `cache_write_1h` is clamped to the total
+  cache write.
+* **Advisor calls (Δ, not in the brief).** `usage.iterations[]` entries with
+  `type: "advisor_message"` are separate model calls billed on their own model. They become
+  their own events with key `<parent-key>:advisor:<index>`.
+* **Project.** The `cwd` field (more reliable than the slugged folder name); the slug is only a
+  fallback.
+* **Subagents.** Events in `isSidechain` files count toward the parent session (the `sessionId`
+  in the file is the parent's) and are flagged `is_subagent`.
+* **Real limit resets.** An `isApiErrorMessage` line containing
+  `Claude AI usage limit reached|<unix_seconds>` gives the true reset time of the current
+  5-hour window; it is stored as a `limit_snapshot` and used to calibrate the estimate.
+* **Timestamp.** The assistant line's own `timestamp` (as ccusage). **Δ** Tokscale dates a
+  response at the preceding user message; daily totals may differ around midnight.
+
+## 2. Codex CLI
+
+* **Roots.** `$CODEX_HOME` (default `~/.codex`) `/sessions/**/rollout-*.jsonl` and
+  `/archived_sessions/**`, plus zstd-compressed `*.jsonl.zst` copies.
+* **Lines.** `session_meta` (session id, `cwd`, `originator`, `forked_from_id`, `source`),
+  `turn_context` (model), `event_msg` with `payload.type == "token_count"` carrying
+  `payload.info.total_token_usage` (cumulative) and `payload.info.last_token_usage` (per
+  response) with `input_tokens, cached_input_tokens, output_tokens, reasoning_output_tokens,
+  total_tokens`.
+* **Subsets.** `cached_input_tokens ⊂ input_tokens` and `reasoning_output_tokens ⊂
+  output_tokens`. MyAIStats emits `input − cached`, `cached → cache_read`,
+  `output − reasoning`, `reasoning`.
+* **Increment source.** `last_token_usage` is the per-response increment; the cumulative total is
+  only used for monotonicity and dedup (ported from Tokscale `codex.rs`). A snapshot whose total
+  equals the previous one emits nothing. A total that *regresses* by about one recent increment
+  (≥ 98 % of the previous total, or within 2× the last increment) is a stale, out-of-order
+  snapshot and is skipped instead of being treated as a reset.
+* **Dedup (Δ).** The brief suggested dedup by `session_meta` content. Upstream (Tokscale) keys
+  each response by `session id + model + cumulative totals`, which is stable across the
+  `sessions/` and `archived_sessions/` copies *and* across forked child rollouts that replay
+  their parent's history. MyAIStats uses that key.
+* **Forked rollouts (Δ).** A `session_meta` with `forked_from_id` (or
+  `source.subagent.thread_spawn.parent_thread_id`) starts by replaying the parent's history.
+  Those replayed `token_count` rows are skipped (they only set the inherited baseline) until the
+  child's own first `turn_context`.
+* **`token_usage_record` (Δ, not in the brief).** Newer Codex writes one record per response
+  right before its `token_count`. Normally the `token_count` reports the same response, so the
+  record adds nothing. After a context compaction (`compacted` item) the following
+  `token_count` does not advance, and the record is the only trace of the compaction request;
+  MyAIStats then counts the record.
+* **Limits.** The same `token_count` payload carries `payload.rate_limits { primary
+  {used_percent, window_minutes, resets_at}, secondary {...}, plan_type, limit_id, credits }`
+  (`resets_at` in Unix seconds). The latest one is stored as a real `limit_snapshot` (5-hour
+  primary window, weekly secondary window), "as of" the event time.
+
+## 3. Gemini CLI
+
+* **Roots.** `$GEMINI_CLI_HOME` or `~/.gemini` `/tmp/*/chats/*.json` (chat recordings),
+  `/tmp/**/session-*.jsonl` (current recordings and headless stream-json) and legacy
+  `session-*.json`.
+* **Messages.** `type: "gemini"` with `model`, `id`, `timestamp` and
+  `tokens { input, output, cached, thoughts, tool, total }`.
+* **Mapping.** `thoughts` is a separate bucket → `reasoning` (not inside output). `tool`
+  tokens are added to input. **Δ** `input` may already include `cached`: when
+  `total == input + output + thoughts + tool` (cache-inclusive) the cached part is subtracted
+  from input (Tokscale rule).
+* **Dedup.** A message id seen again in the same file replaces the earlier copy (recordings are
+  rewritten as messages stream).
+
+## 4. Google Antigravity (beta)
+
+Google does not document a usage log for the CLI or the IDE. The local conversation databases
+still hold usage, and two independent trackers (Tokscale, CodeBurn) decode them the same way.
+Every field number below is reverse-engineered and can change in any Antigravity update.
+MyAIStats fails soft and shows parse-error counts.
+
+* **Roots.** Under `~/.gemini/` (`%USERPROFILE%\.gemini\` on Windows):
+  `antigravity-cli/conversations/` (+ `implicit/`), `antigravity/conversations/` (app and IDE
+  extension; the standalone app 2.19+ writes `.db` here), `antigravity-ide/conversations/`
+  (+ `implicit/`). `antigravity-backup/` is skipped. Orca agent homes:
+  `~/.config/orca/agy-sessions/*/conversations/*.db`,
+  `~/Library/Application Support/orca/agy-sessions/...`, `%APPDATA%\orca\agy-sessions\...`.
+* **`gen_metadata.data` protobuf** (one row per generation):
+  * `#1` chat model message; `#1.#19` internal model id (may be missing on continuation
+    turns: recovered from other rows of the same file via the `#21` display label, which is only
+    a join key, never a pricing key); `#1.#9.#4` = `{#1 seconds, #2 nanos}` on older builds.
+  * `#1.#4` `ModelUsageStats`: `#1` model enum (`MODEL_PLACEHOLDER_Mnnn`, stored as
+    `1000 + nnn`), `#2` input (non-cached), `#3` total output, `#4` cache write, `#5` cache
+    read, `#9` thinking output, `#10` response output, `#11` response id (dedup key).
+  * Sanity check `#3 == #9 + #10` (when `#3` is present); failing rows are dropped and counted.
+* **Timestamp.** `#1.#9.#4`; else (**Δ**, newer builds drop it) the `steps` table
+  (`step_type = 15`, `metadata.#1` timestamp, joined by `metadata.#9.#11` response id or
+  `metadata.#20.#3` generation index); else the conversation created-at; else file mtime.
+* **`trajectory_metadata_blob`.** `#2` = created-at `{seconds, nanos}`, `#1.#1` = workspace
+  URI (project).
+* **Models.** Placeholder ids and internal ids (`gemini-pro-default`, `gemini-3-flash-agent`,
+  …) are mapped to real models with Tokscale's alias table; unresolved ids are kept and show as
+  "unpriced".
+* **Old `.pb` conversations** cannot be decoded offline. Optional, off by default (Sources →
+  "Read old Antigravity history"): while Antigravity runs, MyAIStats finds the language-server
+  process, reads `--https_server_port` / `--csrf_token` (Windows: also
+  `--extension_server_port` / `--extension_server_csrf_token`) from its command line and calls
+  `GetAllCascadeTrajectories` and `GetCascadeTrajectoryGeneratorMetadata` on
+  `https://127.0.0.1:<port>` (Connect protocol). This is local-only traffic.
+* **Cost.** Paid by a Google AI subscription: only "API equivalent" is shown.
+
+## 5. Cursor
+
+Cursor keeps no usage ledger on disk (`state.vscdb` only holds the login token).
+
+* **Default: CSV import.** Drag the CSV exported from cursor.com → Settings → Usage onto the
+  Sources screen, or enable "watch my Downloads folder for Cursor usage CSVs". Columns are
+  matched by header name. Known layouts:
+  * `Date,Model,Input (w/ Cache Write),Input (w/o Cache Write),Cache Read,Output Tokens,Total Tokens,Cost,Cost to you`
+  * `Date,Kind,Model,Max Mode,Input (w/ Cache Write),…,Cost`
+  * `Date,Cloud Agent ID,Automation ID,Kind,Model,Max Mode,Input (w/ Cache Write),…,Cost`
+* **Mapping.** `Input (w/o Cache Write) → input`, `Input (w/ Cache Write) → cache_write_5m`,
+  `Cache Read → cache_read`, `Output Tokens → output`, `Cost → cost_reported` (a `$` prefix is
+  stripped; text such as `Included` stores null). `Total Tokens` is a checksum
+  (`= w/ + w/o + Cache Read + Output`); a mismatch is logged, the row is kept. Re-imports are
+  deduplicated by row hash.
+* **No project, session or tool-call data** in the export. Cursor is shown as "no project data".
+* **Pricing.** Cursor-only model names (`auto`, Composer, …) use a bundled Cursor price table;
+  a numeric `cost_reported` is preferred for Cursor.
+* **Opt-in "Sync Cursor usage"** (off by default, consent dialog). Reads `cursorAuth/accessToken`
+  from `ItemTable` in Cursor's `state.vscdb` (read-only), account id = JWT `sub`, and calls
+  `POST https://cursor.com/api/dashboard/get-filtered-usage-events` with cookie
+  `WorkosCursorSessionToken=<accountId>%3A%3A<jwt>`. Undocumented endpoint (request shape
+  from Tokscale). The token is never refreshed or stored. 401/403 → "open Cursor and sign in
+  again".
+
+## 6. GitHub Copilot
+
+* **Copilot CLI.** `~/.copilot/session-store.db`, table `assistant_usage_events` (`model,
+  copilot_usage_model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens,
+  reasoning_tokens, created_at, session_id`) joined to `sessions` for `cwd`.
+* **VS Code Copilot Chat.** Only when OpenTelemetry file export is enabled:
+  `~/.copilot/otel/*.jsonl` or `$COPILOT_OTEL_FILE_EXPORTER_PATH`. GenAI spans carry
+  `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`,
+  `gen_ai.usage.cache_read.input_tokens`, `gen_ai.response.model`. The Sources screen shows how
+  to enable it when nothing is found.
+* Copilot bills premium requests, not tokens: costs are labelled "API equivalent".
+
+## 7. Cline / Roo Code / Kilo Code
+
+* **Roots.** VS Code-family `globalStorage` (`Code`, `Code - Insiders`, `VSCodium`, `Cursor`,
+  `Windsurf`, and `~/.vscode-server/data/User/globalStorage`) `/<extension-id>/tasks/<taskId>/
+  ui_messages.json`. Ids: `saoudrizwan.claude-dev` (Cline), `rooveterinaryinc.roo-cline`
+  (Roo), `kilocode.kilo-code` (Kilo).
+* **Rows.** `say: "api_req_started"` with a JSON string in `text`: `tokensIn, tokensOut,
+  cacheReads, cacheWrites, cost, apiProtocol`. Model from `modelInfo` or the sibling
+  `api_conversation_history.json` / `task_metadata.json`.
+* **Cache semantics (Δ, precise rule from Tokscale `roocode.rs`).** Cline keeps `tokensIn`
+  disjoint from the cache buckets. Roo and Kilo store `tokensIn` gross of cache from
+  2025-11-02 (Roo v3.29.5) on; before that only `apiProtocol: openai` rows were gross. Gross
+  rows store `input = tokensIn − cacheReads − cacheWrites`.
+* `cost` → `cost_reported`.
+* **Cline CLI.** First existing of `$CLINE_SESSION_DATA_DIR`, `$CLINE_DATA_DIR/sessions`,
+  `$CLINE_DIR/data/sessions`, `~/.cline/data/sessions/`. Its SDK usage events are gross of
+  cache (subtracted).
+
+## 8. OpenCode
+
+* `~/.local/share/opencode/opencode.db` (1.2+, also `opencode-stable.db` and other channel
+  databases): table `message` (`id, session_id, data` JSON) joined to `session.directory`.
+  Legacy JSON under `~/.local/share/opencode/storage/message/**/*.json`.
+* Assistant messages: `tokens { input, output, reasoning, cache { read, write } }`,
+  `modelID`, `providerID`, `time { created, completed }`, `cost` → `cost_reported`.
+* Dedup by message id (the same message may exist in the DB and in legacy JSON).
+
+## 9. Extra sources
+
+* **Zed Agent.** `threads.db`, table `threads` with zstd-compressed JSON `data`; per-request
+  `request_token_usage` map plus `model`.
+* **Qwen CLI.** `~/.qwen/projects/*/chats/*.jsonl`, assistant lines with Gemini-style
+  `usageMetadata { promptTokenCount, candidatesTokenCount, cachedContentTokenCount,
+  thoughtsTokenCount }` (prompt is cache-inclusive).
+* **Droid.** `~/.factory/sessions/**/*.settings.json` with cumulative `tokenUsage {inputTokens,
+  outputTokens, cacheCreationTokens, cacheReadTokens, thinkingTokens}` and `model`.
+* **Goose.** `sessions.db`, table `sessions` (`accumulated_input_tokens`,
+  `accumulated_output_tokens`, `model_config_json`, `working_dir`).
+* **Kimi.** `wire.jsonl` `StatusUpdate` (`token_usage { input_other, output, input_cache_read,
+  input_cache_creation }`) and Kimi Code `usage.record` lines.
+* **Grok Build.** `~/.grok/logs/unified.jsonl` per-inference token breakdowns. The legacy
+  `updates.jsonl` only has cumulative totals without an input/output split and is not used.
+* **Amp.** Only legacy local thread files. Current Amp keeps usage on its servers (Tokscale syncs
+  it with an account token), which is outside MyAIStats' local-only rules.
+* **Kiro (planned).** Kiro mostly writes context percentages, not token counts; Tokscale
+  reconstructs estimates from four different stores in ~6,600 lines. Not ported in v1.
+
+## 10. Generic CSV / JSON import
+
+A mapping dialog lets the user pick columns (CSV) or keys (JSON array of objects) for date,
+model, input, output, cache read, cache write, cost and tool name. Imported rows are
+deduplicated by row hash and tagged with the chosen tool name.
+
+---
+
+## Pricing notes (summary; see `pricing.md`)
+
+* Fast mode: ccusage multiplies every rate by a per-model fast multiplier (LiteLLM
+  `provider_specific_entry.fast` when present, else a bundled table: Claude Opus 4.6 / 4.7 ×6,
+  Opus 4.8 ×2, GPT-5.x ×2–2.5), and fast requests never pay the above-200k tier. MyAIStats does
+  the same.
