@@ -54,6 +54,10 @@ pub fn merge_tokens(existing: &Tokens, existing_q: i64, cand: &Tokens, cand_q: i
 
 /// Merge `cand` into `existing` (both describe the same dedup key).
 pub fn merge_event(existing: &mut UsageEvent, cand: &UsageEvent) {
+    if cand.replace {
+        *existing = cand.clone();
+        return;
+    }
     existing.tokens = merge_tokens(
         &existing.tokens,
         existing.quality,

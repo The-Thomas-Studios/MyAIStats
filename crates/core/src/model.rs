@@ -85,6 +85,10 @@ pub struct UsageEvent {
     /// Dedup quality rank: when two copies of the same event disagree, the higher rank wins;
     /// equal ranks merge with a per-field maximum.
     pub quality: i64,
+    /// The event is a cumulative snapshot (e.g. a per-session running total): a newer copy
+    /// replaces the stored row instead of being merged with it.
+    #[serde(default)]
+    pub replace: bool,
 }
 
 impl UsageEvent {
@@ -107,6 +111,7 @@ impl UsageEvent {
             is_subagent: false,
             is_fast: false,
             quality: 0,
+            replace: false,
         }
     }
 }

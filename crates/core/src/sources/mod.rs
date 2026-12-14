@@ -10,6 +10,8 @@ use crate::model::{FileCursor, ParseOutput, SourceId};
 
 pub mod claude_code;
 pub mod codex;
+pub mod extras;
+pub mod gemini;
 
 /// A tool whose local logs MyAIStats can read.
 pub trait Source: Send + Sync {
@@ -101,6 +103,66 @@ pub fn list_files(source: &dyn Source, root: &Path) -> Vec<PathBuf> {
         .map(|e| e.into_path())
         .filter(|p| matches(source, &set, root, p))
         .collect()
+}
+
+/// Incrementally parse a JSON-lines file: resume after the last complete line when the
+/// file only grew, carrying a parser state `S` in the cursor.
+///
+/// `on_line(state, line, out)` pushes events/limits into `out`. Events are deduplicated by key
+/// (within this batch; the database merges across batches and files).
+pub fn parse_jsonl<S>(
+    path: &Path,
+    prev: Option<&FileCursor>,
+    mut on_line: impl FnMut(&mut S, &[u8], &mut ParseOutput),
+) -> Result<ParseOutput>
+where
+    S: Default + serde::Serialize + serde::de::DeserializeOwned,
+{
+    let resume = crate::util::resume_offset(path, prev);
+    let mut state: S = match (resume, prev) {
+        (Some(_), Some(p)) => serde_json::from_value(p.state.clone()).unwrap_or_default(),
+        _ => S::default(),
+    };
+    let mut out = ParseOutput {
+        full_reparse: resume.is_none(),
+        ..Default::default()
+    };
+    let consumed = crate::util::read_lines_from(path, resume.unwrap_or(0), |raw| {
+        on_line(&mut state, raw, &mut out)
+    })?;
+    let (events, dups) = crate::merge::dedup_in_place(std::mem::take(&mut out.events));
+    out.skipped.duplicate += dups;
+    out.events = events;
+    out.cursor = crate::util::text_cursor(path, consumed, serde_json::to_value(&state)?);
+    Ok(out)
+}
+
+/// Parse a file that is always re-read whole (JSON documents, SQLite). Unchanged files yield
+/// nothing; `parse` gets the whole file otherwise.
+pub fn parse_whole(
+    path: &Path,
+    prev: Option<&FileCursor>,
+    parse: impl FnOnce(&mut ParseOutput) -> Result<()>,
+) -> Result<ParseOutput> {
+    let mut out = ParseOutput {
+        full_reparse: true,
+        cursor: crate::util::whole_file_cursor(path),
+        ..Default::default()
+    };
+    if crate::util::whole_file_unchanged(path, prev) {
+        out.full_reparse = false;
+        return Ok(out);
+    }
+    parse(&mut out)?;
+    let (events, dups) = crate::merge::dedup_in_place(std::mem::take(&mut out.events));
+    out.skipped.duplicate += dups;
+    out.events = events;
+    Ok(out)
+}
+
+/// Short stable hash for synthetic dedup keys.
+pub fn short_hash(parts: &[&str]) -> String {
+    crate::util::hash_hex(parts.join("\u{0}").as_bytes())
 }
 
 /// Normalise a project path: forward slashes, no trailing slash.

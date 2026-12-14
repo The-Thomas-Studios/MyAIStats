@@ -1,0 +1,5 @@
+{"v":12,"id":"T-abc","created":1736499600000,"messages":[
+ {"role":"user","messageId":0,"content":[{"type":"text","text":"redacted"}]},
+ {"role":"assistant","messageId":1,"content":[],"usage":{"model":"claude-sonnet-4-0","inputTokens":100,"outputTokens":50,"cacheReadInputTokens":2000,"cacheCreationInputTokens":300,"credits":0.75}},
+ {"role":"assistant","messageId":3,"content":[],"usage":{"model":"claude-sonnet-4-0","inputTokens":10,"outputTokens":5,"cacheReadInputTokens":0,"cacheCreationInputTokens":0}}
+],"usageLedger":{"events":[{"model":"claude-sonnet-4-0","credits":0.75,"tokens":{"input":100,"output":50}}]}}

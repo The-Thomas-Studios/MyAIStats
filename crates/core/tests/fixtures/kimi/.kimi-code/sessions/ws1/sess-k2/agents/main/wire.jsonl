@@ -1,0 +1,4 @@
+{"type":"agent.turn.started","time":1736499600000,"agentId":"main"}
+{"type":"llm.request","time":1736499600100,"model":"kimi-code/kimi-k2.5","turnStep":"t1.1","agentId":"main"}
+{"type":"usage.record","time":1736499601000,"model":"__default__","usageScope":"turn","usage":{"inputOther":300,"output":40,"inputCacheRead":2000,"inputCacheCreation":0},"agentId":"main"}
+{"type":"usage.record","time":1736499602000,"usageScope":"session","usage":{"inputOther":300,"output":40,"inputCacheRead":2000,"inputCacheCreation":0},"agentId":"main"}

@@ -1,0 +1,13 @@
+{
+  "sessionId": "gs-1",
+  "projectHash": "abc123",
+  "startTime": "2025-01-10T09:00:00.000Z",
+  "lastUpdated": "2025-01-10T09:05:00.000Z",
+  "messages": [
+    {"id": "m1", "timestamp": "2025-01-10T09:00:00.000Z", "type": "user", "content": "redacted"},
+    {"id": "m2", "timestamp": "2025-01-10T09:01:00.000Z", "type": "gemini", "content": "redacted", "model": "gemini-2.5-pro",
+     "tokens": {"input": 1000, "output": 200, "cached": 300, "thoughts": 50, "tool": 20, "total": 1570}},
+    {"id": "m3", "timestamp": "2025-01-10T09:02:00.000Z", "type": "gemini", "content": "redacted", "model": "gemini-2.5-pro",
+     "tokens": {"input": 1000, "output": 100, "cached": 400, "thoughts": 0, "tool": 0, "total": 1100}}
+  ]
+}

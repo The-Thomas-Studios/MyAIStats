@@ -1,0 +1,1 @@
+{"model":"custom:Claude-Opus-4.5-Thinking-[Anthropic]","providerLock":"anthropic","providerLockTimestamp":"2025-01-10T09:00:00.000Z","tokenUsage":{"inputTokens":1200,"outputTokens":300,"cacheCreationTokens":800,"cacheReadTokens":9000,"thinkingTokens":40}}

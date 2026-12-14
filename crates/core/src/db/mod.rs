@@ -526,6 +526,7 @@ fn load_event(tx: &Transaction, key: &str) -> Result<Option<UsageEvent>> {
                     is_subagent: r.get(14)?,
                     is_fast: r.get(15)?,
                     quality: r.get(16)?,
+                    replace: false,
                 })
             },
         )
