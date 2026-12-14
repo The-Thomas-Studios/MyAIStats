@@ -1,0 +1,46 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    name: Windows installer (.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the status-line helper
+        shell: bash
+        run: node scripts/build-sidecar.mjs
+      - name: Build app and NSIS installer
+        run: pnpm tauri build --bundles nsis
+      - name: Collect files
+        shell: bash
+        run: |
+          mkdir -p dist-windows
+          cp target/release/bundle/nsis/*.exe dist-windows/
+          cp target/release/myaistats.exe dist-windows/MyAIStats-portable.exe
+          ls -la dist-windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyAIStats-windows
+          path: dist-windows/*.exe
+          if-no-files-found: error
+          retention-days: 30
