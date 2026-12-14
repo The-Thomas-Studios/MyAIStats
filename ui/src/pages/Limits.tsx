@@ -9,6 +9,7 @@ import { Badge, Dot, Empty, Input, Meter, Select, Skeleton } from "@/components/
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/overlay";
 import { Sparkline } from "@/components/Sparkline";
+import { paceText, type ForecastData } from "@/components/Insights";
 import { useAction, useAppInfo, useCall, useDash } from "@/hooks/api";
 import { fmtCompact, fmtDay, fmtMoney, fmtPercent, fmtRelative, fmtTokens } from "@/lib/format";
 import { TOOLS, toolColor, toolName } from "@/lib/tools";
@@ -53,10 +54,17 @@ function windowLabel(t: TFunction, w: string) {
 export default function Limits() {
   const { t } = useTranslation();
   const limits = useCall<LimitWindow[]>("limits");
+  const fc = useCall<ForecastData>("forecast");
+  const netError = useCall<string | null>("claude_limits_error");
   const now = useAppInfo().data?.now ?? Date.now();
   return (
     <>
       <PageHeader title={t("limits.title")} subtitle={t("limits.subtitle")} />
+      {netError.data && (
+        <p role="status" className="mb-3 rounded-xl border border-warn/40 bg-warn/10 px-4 py-2 text-xs text-fg-2">
+          {t("limits.netError", { error: netError.data })}
+        </p>
+      )}
       <Grid className="grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
         {!limits.data ? (
           Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-40 rounded-2xl" />)
@@ -67,6 +75,8 @@ export default function Limits() {
         ) : (
           limits.data.map((w) => {
             const used = (w.usedPercent ?? 0) / 100;
+            const f = fc.data?.limits.find((x) => x.tool === w.tool && x.window === w.window);
+            const pace = paceText(t, f);
             return (
               <Card key={`${w.tool}:${w.window}`} className="p-4">
                 <div className="flex items-start gap-4">
@@ -86,6 +96,12 @@ export default function Limits() {
                     </div>
                   </div>
                 </div>
+                {pace && (
+                  <div className={`mt-3 text-xs ${f?.hitsBeforeReset ? "text-serious" : "text-fg-2"}`}>
+                    {pace}
+                    {f?.basis === "usage" && <span className="text-fg-3"> · {t("forecast.basisUsage")}</span>}
+                  </div>
+                )}
                 <div className="mt-3 space-y-1 text-[11px] text-fg-3">
                   {w.resetsAt != null && <div>{t("limits.resets", { when: fmtRelative(w.resetsAt, now) })}</div>}
                   <div>{t("limits.observed", { when: fmtRelative(w.observedAt, now), origin: t(`limits.origins.${w.origin}`, { defaultValue: w.origin }) })}</div>

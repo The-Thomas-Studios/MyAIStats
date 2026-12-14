@@ -274,6 +274,28 @@ pub fn generate(
             flush(db, &mut batch)?;
         }
     }
+    // Today: one long session whose context keeps growing without /compact, so the demo shows
+    // an unusual day (F23) and a bloated-context flag (F10).
+    let spike_start = (now_ms - 3 * 3_600_000).max(bucketer.day_start_ms(today) + 60_000);
+    let steps = ((now_ms - spike_start) / 90_000).clamp(10, 110);
+    for i in 0..steps {
+        let ts = spike_start + i * 90_000;
+        let mut e = UsageEvent::new(
+            "claude_code",
+            format!("demo:spike:{i}"),
+            "claude-opus-4-1-20250805",
+            ts,
+        );
+        e.session_id = Some("demo-spike-session".into());
+        e.project_path = Some(PROJECTS[0].0.to_string());
+        e.provider = crate::sources::infer_provider("claude-opus-4-1");
+        e.tokens = Tokens {
+            input: 18_000 + i * 170_000 / steps,
+            output: rng.range(200, 900),
+            ..Default::default()
+        };
+        batch.push(e);
+    }
     if !batch.is_empty() {
         flush(db, &mut batch)?;
     }

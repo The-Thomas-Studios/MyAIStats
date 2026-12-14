@@ -52,6 +52,9 @@ function useBackendSync() {
         void qc.invalidateQueries();
       }),
       onEvent("data-changed", () => void qc.invalidateQueries()),
+      onEvent("limits-changed", () => {
+        for (const k of ["limits", "forecast", "tray"]) void qc.invalidateQueries({ queryKey: [k] });
+      }),
     ];
     return () => offs.forEach((o) => o());
   }, [qc, setScan]);

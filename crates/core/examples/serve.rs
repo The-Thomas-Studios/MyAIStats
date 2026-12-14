@@ -59,6 +59,39 @@ fn main() -> anyhow::Result<()> {
         eprintln!("demo: {n} synthetic events");
     }
     let core = Arc::new(core);
+    if demo {
+        // Claude ceilings so the estimated Claude windows show up too (the synthetic spend is
+        // far above any real plan, so the demo uses its own numbers).
+        let mut s = core.settings();
+        s.claude_plan = "custom".into();
+        s.claude_ceiling_5h = Some(400.0);
+        s.claude_ceiling_weekly = Some(4000.0);
+        core.call("settings_set", json!({ "settings": s }))?;
+        // The status-line helper from the same build, so its install flow can be tried against
+        // the demo's temporary home folder.
+        let helper = std::env::current_exe()?
+            .parent()
+            .and_then(|d| d.parent())
+            .map(|d| {
+                d.join(format!(
+                    "myaistats-statusline{}",
+                    std::env::consts::EXE_SUFFIX
+                ))
+            });
+        if let Some(h) = helper.filter(|h| h.exists()) {
+            core.set_helper_exe(h);
+        }
+    }
+    // Background tick like the app's (status-line snapshots, estimates, alerts), once a minute.
+    {
+        let core = core.clone();
+        std::thread::spawn(move || loop {
+            if let Err(e) = core.tick() {
+                eprintln!("tick: {e:#}");
+            }
+            std::thread::sleep(std::time::Duration::from_secs(60));
+        });
+    }
     if scan && !demo {
         let r = core.scan(&|_| {})?;
         eprintln!("scan: {} events inserted", r.events_inserted);

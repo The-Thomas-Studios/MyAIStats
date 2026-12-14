@@ -54,7 +54,7 @@ pub enum CostMode {
 }
 
 impl CostMode {
-    fn col(self) -> &'static str {
+    pub(crate) fn col(self) -> &'static str {
         match self {
             CostMode::Api => "cost_api",
             CostMode::Reported => "cost_reported",
@@ -286,7 +286,7 @@ pub fn bucket_start(day: i64, g: Granularity, week_starts_monday: bool) -> i64 {
     }
 }
 
-fn next_bucket(start: i64, g: Granularity) -> i64 {
+pub fn next_bucket(start: i64, g: Granularity) -> i64 {
     match g {
         Granularity::Day => start + 1,
         Granularity::Week => start + 7,

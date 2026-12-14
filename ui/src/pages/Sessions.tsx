@@ -1,6 +1,6 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useInfiniteQuery, keepPreviousData } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, GitBranch, ListTree, Search } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, GitBranch, ListTree, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/layout/AppShell";
@@ -11,7 +11,10 @@ import { RankList } from "@/components/RankList";
 import { EChart } from "@/components/charts/EChart";
 import { chrome, tipHtml, tooltipBase, valueAxis, axisLabel } from "@/components/charts/theme";
 import { call } from "@/lib/api";
-import { useCall, useFilters } from "@/hooks/api";
+import { useCall, useDash, useFilters } from "@/hooks/api";
+import { anomalyText } from "@/components/Insights";
+import { ContextPanel } from "@/components/ContextPanel";
+import type { Anomaly } from "@/bindings/Anomaly";
 import { fmtCompact, fmtDuration, fmtMoney, fmtTs, fmtTokens, shortModel } from "@/lib/format";
 import { seriesColor, cssColor } from "@/lib/colors";
 import { toolColor, toolName } from "@/lib/tools";
@@ -60,6 +63,16 @@ export default function Sessions() {
     },
   });
   const rows = useMemo(() => q.data?.pages.flatMap((p) => p.rows) ?? [], [q.data]);
+  // Sessions named as the cause of an unusual day get a mark.
+  const anomalies = useDash<Anomaly[]>("anomalies", {}, { ignoreDates: true });
+  const causes = useMemo(() => {
+    const m = new Map<string, Anomaly>();
+    for (const a of anomalies.data ?? []) {
+      const sref = a.cause?.session;
+      if (sref) m.set(`${sref.source}:${sref.sessionId}`, a);
+    }
+    return m;
+  }, [anomalies.data]);
   const total = q.data?.pages[0]?.total ?? 0;
 
   const parent = useRef<HTMLDivElement>(null);
@@ -118,6 +131,7 @@ export default function Sessions() {
             <div style={{ height: v.getTotalSize(), position: "relative" }}>
               {items.map((it) => {
                 const r = rows[it.index];
+                const anomaly = causes.get(`${r.source}:${r.sessionId}`);
                 return (
                   <button
                     key={`${r.source}:${r.sessionId}`}
@@ -138,7 +152,14 @@ export default function Sessions() {
                     <div className="w-[90px] text-right text-fg-2">{fmtDuration(r.durationMs)}</div>
                     <div className="w-[70px] text-right text-fg-2">{fmtCompact(r.events)}</div>
                     <div className="w-[90px] text-right">{fmtTokens(r.tokens.total)}</div>
-                    <div className="w-[90px] text-right font-medium">{fmtMoney(r.cost)}</div>
+                    <div className="flex w-[90px] items-center justify-end gap-1 font-medium">
+                      {anomaly && (
+                        <span title={anomalyText(t, anomaly)} className="text-serious">
+                          <AlertTriangle size={11} aria-label={t("anomaly.sessionMark")} />
+                        </span>
+                      )}
+                      {fmtMoney(r.cost)}
+                    </div>
                   </button>
                 );
               })}
@@ -209,6 +230,7 @@ function Detail({ row }: { row: SessionRow }) {
         <Badge className="font-mono">{s.sessionId.length > 24 ? `${s.sessionId.slice(0, 24)}…` : s.sessionId}</Badge>
       </div>
       {s.projectPath && <div className="break-all font-mono text-[11px] text-fg-3">{s.projectPath}</div>}
+      <ContextPanel source={row.source} sessionId={row.sessionId} />
       <Card initial={false} className="p-1">
         <CardHeader title={t("sessions.timeline")} subtitle={det?.truncated ? t("sessions.truncated") : undefined} className="px-3 pt-2" />
         {det ? <EChart option={option} height={200} /> : <Skeleton className="m-3 h-48" />}

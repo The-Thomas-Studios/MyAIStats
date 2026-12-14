@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use ts_rs::TS;
 
+use crate::alerts::{self, Notice, TrayInfo};
 use crate::db::Db;
 use crate::env::Env;
 use crate::import::{self, Mapping};
@@ -21,7 +22,9 @@ use crate::query::{
 };
 use crate::scanner::{self, Progress, ScanCtx, ScanReport};
 use crate::settings::{self, AppSettings};
+use crate::statusline::{self, HelperConfig, HelperTool, InstallPlan};
 use crate::tz::Bucketer;
+use crate::{anomaly, context, estimate, forecast};
 
 /// Arguments of every command; each command reads the fields it needs.
 #[derive(Debug, Default, Deserialize)]
@@ -49,6 +52,21 @@ struct Args {
     force: Option<bool>,
     model: Option<String>,
     price: Option<Price>,
+    day: Option<i64>,
+    tool: Option<String>,
+    plan: Option<InstallPlan>,
+}
+
+/// Result of one background tick.
+#[derive(Debug, Clone, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct TickOutput {
+    /// Notifications to show now (already marked as sent).
+    pub notices: Vec<Notice>,
+    pub tray: TrayInfo,
+    /// New limit snapshots were stored (the UI should refresh limits).
+    pub limits_changed: bool,
 }
 
 #[derive(Debug, Clone, Serialize, TS)]
@@ -82,7 +100,14 @@ pub struct Core {
     pub db_path: PathBuf,
     /// Fixed "now" (demo / screenshots).
     pub now_override: Option<i64>,
+    /// Path of the `myaistats-statusline` sidecar (set by the shell).
+    helper_exe: RwLock<Option<PathBuf>>,
+    /// When estimated limits were last stored.
+    last_estimate: Mutex<i64>,
 }
+
+/// Last error of the Claude limits opt-in (empty when the last request worked).
+pub const CLAUDE_LIMITS_ERROR: &str = "net.claude_limits.error";
 
 fn now_ms() -> i64 {
     chrono::Utc::now().timestamp_millis()
@@ -109,7 +134,183 @@ impl Core {
             env,
             db_path: db_path.to_path_buf(),
             now_override: None,
+            helper_exe: RwLock::new(None),
+            last_estimate: Mutex::new(0),
         })
+    }
+
+    /// Folder of the database: status-line config, snapshots and backups live here too.
+    pub fn data_dir(&self) -> PathBuf {
+        self.db_path
+            .parent()
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| PathBuf::from("."))
+    }
+
+    /// Existing folders the scanner reads, for the file watcher.
+    pub fn watch_roots(&self) -> Vec<PathBuf> {
+        let scan = settings::load_scan_settings(&self.read.lock().unwrap());
+        let mut out: Vec<PathBuf> = scanner::plan_roots(&self.env, &scan)
+            .into_iter()
+            .map(|r| r.path)
+            .filter(|p| p.exists())
+            .collect();
+        out.sort();
+        out.dedup();
+        out
+    }
+
+    /// Store limit observations from outside the scanner (network opt-ins).
+    pub fn store_limits(&self, limits: &[crate::model::LimitSnapshot]) -> Result<()> {
+        let mut db = self.write.lock().unwrap();
+        let tx = db.transaction()?;
+        Db::insert_limits(&tx, limits)?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// One poll of the Claude limits endpoint if the user opted in and the throttle allows.
+    /// Returns whether new snapshots were stored. Errors are remembered for the Limits screen.
+    pub fn poll_claude_limits(&self, throttle: &mut crate::net::Throttle) -> Result<bool> {
+        let now = self.now();
+        if !self.settings().claude_oauth_limits || !throttle.ready(now) {
+            return Ok(false);
+        }
+        match crate::net::claude_limits(&self.env, now) {
+            Ok(snaps) => {
+                throttle.success(now);
+                self.store_limits(&snaps)?;
+                self.write
+                    .lock()
+                    .unwrap()
+                    .set_setting(CLAUDE_LIMITS_ERROR, "")?;
+                Ok(true)
+            }
+            Err(e) => {
+                let retry = match e {
+                    crate::net::NetError::RateLimited(s) => Some(s),
+                    _ => None,
+                };
+                throttle.failure(now, retry);
+                self.write
+                    .lock()
+                    .unwrap()
+                    .set_setting(CLAUDE_LIMITS_ERROR, &e.to_string())?;
+                Ok(false)
+            }
+        }
+    }
+
+    pub fn set_helper_exe(&self, path: PathBuf) {
+        *self.helper_exe.write().unwrap() = Some(path);
+    }
+
+    fn day_fraction(&self) -> f64 {
+        let start = self.bucketer().day_start_ms(self.calendar().today);
+        ((self.now() - start) as f64 / 86_400_000.0).clamp(0.0, 1.0)
+    }
+
+    /// Background work, every few seconds to a minute: read status-line snapshots, store
+    /// estimated Claude limits (at most every 5 minutes), update the context flags the
+    /// status-line helper reads, and work out notifications and tray lines.
+    pub fn tick(&self) -> Result<TickOutput> {
+        let now = self.now();
+        let s = self.settings();
+        let data = self.data_dir();
+        let prices = self.prices();
+        let bucketer = self.bucketer();
+        let mut db = self.write.lock().unwrap();
+        let mut limits_changed = statusline::ingest(&mut db, &data)? > 0;
+        let due = {
+            let mut last = self.last_estimate.lock().unwrap();
+            let due = now - *last >= 5 * 60_000 || limits_changed;
+            if due {
+                *last = now;
+            }
+            due
+        };
+        if due && !self.has_live_claude_limits(&db.conn, now)? {
+            let plan = estimate::PlanSettings {
+                plan: s.claude_plan.clone(),
+                ceiling_5h: s.claude_ceiling_5h,
+                ceiling_weekly: s.claude_ceiling_weekly,
+            };
+            let est = estimate::claude(&db.conn, &plan, now)?;
+            if !est.is_empty() {
+                let tx = db.transaction()?;
+                Db::insert_limits(&tx, &est)?;
+                tx.commit()?;
+                limits_changed = true;
+            }
+        }
+        let c = alerts::Ctx {
+            settings: &s,
+            prices: &prices,
+            bucketer: &bucketer,
+            now,
+        };
+        let flags = alerts::recent_context_flags(&db.conn, &c)?;
+        let flags_path = statusline::flags_path(&data);
+        if flags_path.parent().is_some_and(Path::exists) {
+            let text = serde_json::to_vec(&context::flags_json(&flags))?;
+            if std::fs::read(&flags_path).ok().as_deref() != Some(text.as_slice()) {
+                statusline::write_atomic(&flags_path, &text)?;
+            }
+        }
+        let notices = alerts::evaluate(&db.conn, &c, &flags)?;
+        if !notices.is_empty() {
+            alerts::prune(&db.conn, now)?;
+        }
+        let tray = alerts::tray(&db.conn, &c)?;
+        Ok(TickOutput {
+            notices,
+            tray,
+            limits_changed,
+        })
+    }
+
+    /// A real Claude 5-hour window (status line or API) that has not reset yet.
+    fn has_live_claude_limits(&self, conn: &rusqlite::Connection, now: i64) -> Result<bool> {
+        Ok(conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM limit_snapshot WHERE tool = 'claude_code' AND is_estimate = 0
+               AND window = '5h' AND resets_at > ?1 AND observed_at > ?1 - 5 * 3600000)",
+            [now],
+            |r| r.get(0),
+        )?)
+    }
+
+    /// Settings files the status-line helper may be installed into, checked against `path`.
+    fn helper_target(
+        &self,
+        tool: &Option<String>,
+        path: &Option<String>,
+    ) -> Result<(HelperTool, PathBuf)> {
+        let tool = tool
+            .as_deref()
+            .and_then(HelperTool::parse)
+            .ok_or_else(|| anyhow!("missing or unknown tool"))?;
+        let targets = statusline::targets(&self.env, tool);
+        let path = match path.as_deref().filter(|p| !p.is_empty()) {
+            Some(p) => targets
+                .into_iter()
+                .find(|t| t == Path::new(p))
+                .ok_or_else(|| anyhow!("not a known settings file: {p}"))?,
+            None => targets
+                .into_iter()
+                .next()
+                .ok_or_else(|| anyhow!("no settings file for {}", tool.arg()))?,
+        };
+        Ok((tool, path))
+    }
+
+    fn helper_command(&self, tool: HelperTool) -> Result<String> {
+        let exe = self
+            .helper_exe
+            .read()
+            .unwrap()
+            .clone()
+            .ok_or_else(|| anyhow!("the status-line helper is not available in this build"))?;
+        Ok(statusline::helper_command(&exe, tool, &self.data_dir()))
     }
 
     pub fn now(&self) -> i64 {
@@ -326,6 +527,98 @@ impl Core {
             }
             // ---------------------------------------------------------------- limits & money
             "limits" => self.with_read(|db| to_value(query::limits(&db.conn, self.now())?)),
+            "claude_limits_error" => self.with_read(|db| {
+                to_value(
+                    db.get_setting(CLAUDE_LIMITS_ERROR)?
+                        .filter(|e| !e.is_empty()),
+                )
+            }),
+            "forecast" => {
+                let frac = self.day_fraction();
+                let tool = a.tool.as_deref().filter(|t| !t.is_empty());
+                self.with_read(|db| {
+                    let windows = query::limits(&db.conn, self.now())?;
+                    Ok(json!({
+                        "month": forecast::month_forecast(&db.conn, mode, cal.today, frac, tool)?,
+                        "limits": forecast::limit_forecasts(&db.conn, &windows, self.now())?,
+                    }))
+                })
+            }
+            "anomalies" => {
+                let to = f.to_day.unwrap_or(cal.today).min(cal.today);
+                let from = f.from_day.unwrap_or(to - 90).max(to - 400);
+                self.with_read(|db| {
+                    to_value(anomaly::detect(
+                        &db.conn,
+                        mode,
+                        cal.today,
+                        from,
+                        to,
+                        s.anomaly_min_usd,
+                    )?)
+                })
+            }
+            "anomaly_dismiss" => {
+                let day = a.day.ok_or_else(|| anyhow!("missing day"))?;
+                let tool = a.tool.as_deref().filter(|t| !t.is_empty());
+                anomaly::dismiss(&self.write.lock().unwrap().conn, day, tool, self.now())?;
+                Ok(Value::Null)
+            }
+            "session_context" => {
+                let (src, id) = (need(a.source, "source")?, need(a.session_id, "sessionId")?);
+                let prices = self.prices();
+                self.with_read(|db| {
+                    to_value(context::session_report(
+                        &db.conn,
+                        &prices,
+                        &s.context_overrides,
+                        &src,
+                        &id,
+                        s.context_warn_pct,
+                    )?)
+                })
+            }
+            "tray" => {
+                let (prices, bucketer) = (self.prices(), self.bucketer());
+                let c = alerts::Ctx {
+                    settings: &s,
+                    prices: &prices,
+                    bucketer: &bucketer,
+                    now: self.now(),
+                };
+                self.with_read(|db| to_value(alerts::tray(&db.conn, &c)?))
+            }
+            // ---------------------------------------------------------------- status-line helper
+            "statusline_status" => Ok(json!({
+                "available": self.helper_exe.read().unwrap().is_some(),
+                "helpers": statusline::status(&self.env, &self.data_dir()),
+            })),
+            "statusline_plan" => {
+                let (tool, path) = self.helper_target(&a.tool, &a.path)?;
+                to_value(statusline::plan(&path, tool, &self.helper_command(tool)?)?)
+            }
+            "statusline_install" => {
+                let p = a.plan.ok_or_else(|| anyhow!("missing plan"))?;
+                // Only the files we offer, and only with our own command.
+                let (tool, path) =
+                    self.helper_target(&Some(p.tool.arg().into()), &Some(p.path.clone()))?;
+                let fresh = statusline::plan(&path, tool, &self.helper_command(tool)?)?;
+                if fresh != p {
+                    bail!("the settings file changed; review the change again");
+                }
+                let cfg = HelperConfig {
+                    previous: fresh.previous_command.clone(),
+                    warn_cost_usd: s.statusline_warn_usd,
+                    context_warn_pct: s.context_warn_pct,
+                    warnings: s.statusline_warnings,
+                };
+                statusline::install(&self.data_dir(), &fresh, &cfg)?;
+                Ok(Value::Null)
+            }
+            "statusline_uninstall" => {
+                let (tool, path) = self.helper_target(&a.tool, &a.path)?;
+                to_value(statusline::uninstall(&self.data_dir(), tool, &path)?)
+            }
             "budgets" => self.with_read(|db| {
                 let start = self.bucketer().day_start_ms(cal.today);
                 let frac = (self.now() - start) as f64 / 86_400_000.0;
@@ -380,6 +673,12 @@ impl Core {
                     let mut db = self.write.lock().unwrap();
                     new.save(&db)?;
                     let stored = AppSettings::load(&db);
+                    statusline::update_thresholds(
+                        &self.data_dir(),
+                        stored.statusline_warn_usd,
+                        stored.context_warn_pct,
+                        stored.statusline_warnings,
+                    );
                     *self.settings.write().unwrap() = stored;
                     if tz_changed {
                         db.rebucket_all(&self.bucketer())?;
@@ -534,5 +833,99 @@ mod tests {
         );
         assert!(core.call("nope", Value::Null).is_err());
         assert!(core.call("what_if", json!({})).is_err());
+    }
+
+    fn live_core(dir: &Path, now: i64) -> Core {
+        let env = Env::with_home(dir, crate::env::Os::Linux);
+        let mut core = Core::open(&dir.join("t.db"), env).unwrap();
+        core.now_override = Some(now);
+        let mut st = core.settings();
+        st.language = "en".into();
+        st.timezone = "UTC".into();
+        st.context_overrides.insert("demo-model".into(), 100_000);
+        core.call("settings_set", json!({ "settings": st }))
+            .unwrap();
+        core
+    }
+
+    #[test]
+    fn tray_line_follows_appended_snapshot_lines() {
+        use std::io::Write;
+        let dir = tempfile::tempdir().unwrap();
+        let now = 1_765_000_000_000; // 05:46 UTC
+        let core = live_core(dir.path(), now);
+        let file = statusline::snapshots_path(&core.data_dir(), HelperTool::Claude);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        let line = |ts: i64, pct: f64| {
+            format!(
+                "{{\"ts\":{ts},\"rate_limits\":{{\"five_hour\":{{\"used_percentage\":{pct},\"resets_at\":{}}}}}}}\n",
+                (now + 3 * 3_600_000) / 1000
+            )
+        };
+        std::fs::write(&file, line(now - 30 * 60_000, 40.0)).unwrap();
+        let first = core.tick().unwrap();
+        assert!(first.limits_changed);
+        assert_eq!(first.tray.limits, vec!["Claude 5h: 40% · resets in 3h"]);
+        // The helper appends newer lines: the least-squares pace over the last hour (40, 50, 60%
+        // at -30, -10, 0 min ≈ 38.6%/h) reaches 100% in about 62 minutes.
+        let mut f = std::fs::OpenOptions::new()
+            .append(true)
+            .open(&file)
+            .unwrap();
+        f.write_all(line(now - 10 * 60_000, 50.0).as_bytes())
+            .unwrap();
+        f.write_all(line(now, 60.0).as_bytes()).unwrap();
+        let second = core.tick().unwrap();
+        assert!(second.limits_changed);
+        assert_eq!(
+            second.tray.limits,
+            vec!["Claude 5h: 60% · at this pace 100% at 06:48"]
+        );
+        assert!(!core.tick().unwrap().limits_changed);
+    }
+
+    #[test]
+    fn growing_context_notifies_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let now = 1_765_000_000_000;
+        let core = live_core(dir.path(), now);
+        let event = |n: i64| {
+            let mut e = crate::model::UsageEvent::new(
+                "claude_code",
+                format!("req-{n}"),
+                "demo-model",
+                now - 3_600_000 + n * 60_000,
+            );
+            e.session_id = Some("session-a".into());
+            e.project_path = Some("/home/demo/project-a".into());
+            e.tokens = crate::model::Tokens {
+                input: 2_000,
+                cache_read: 8_000 * n,
+                output: 300,
+                ..Default::default()
+            };
+            e
+        };
+        let events: Vec<_> = (1..=12).map(event).collect();
+        crate::testutil::insert(&mut core.write.lock().unwrap(), &events, "UTC");
+        let n = core.tick().unwrap().notices;
+        let ctx: Vec<_> = n.iter().filter(|n| n.kind == "context").collect();
+        assert_eq!(ctx.len(), 1, "{n:?}");
+        assert_eq!(
+            ctx[0].body,
+            "Claude session in project-a: 98% of the context window. Run /compact."
+        );
+        assert!(core.tick().unwrap().notices.is_empty());
+        // More requests in the same session: still flagged, still no second notice.
+        crate::testutil::insert(&mut core.write.lock().unwrap(), &[event(13)], "UTC");
+        assert!(core.tick().unwrap().notices.is_empty());
+        let report = core
+            .call(
+                "session_context",
+                json!({ "source": "claude_code", "sessionId": "session-a" }),
+            )
+            .unwrap();
+        assert_eq!(report["flagged"], true);
+        assert_eq!(report["advice"], "compact");
     }
 }

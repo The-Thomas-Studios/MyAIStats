@@ -2,10 +2,16 @@
 //!
 //! This crate has no Tauri dependency so it can be unit-tested in isolation.
 
+pub mod alerts;
+pub mod anomaly;
 pub mod api;
+pub mod context;
 pub mod db;
 pub mod demo;
 pub mod env;
+pub mod estimate;
+pub mod forecast;
+pub mod i18n;
 pub mod import;
 pub mod merge;
 pub mod model;
@@ -17,7 +23,11 @@ pub mod scanner;
 pub mod settings;
 pub mod sources;
 pub mod sqlite_ro;
+pub mod statusline;
 pub mod tz;
 pub mod util;
+
+#[cfg(test)]
+mod testutil;
 
 pub const APP_NAME: &str = "MyAIStats";

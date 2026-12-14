@@ -10,8 +10,11 @@ import { StatTile } from "@/components/StatTile";
 import { ChartCard } from "@/components/charts/ChartCard";
 import { heatmap, sequentialRamp, stackedColumns } from "@/components/charts/builders";
 import { chrome, tipHtml, tooltipBase, axisLabel } from "@/components/charts/theme";
-import { useDash, useSettings } from "@/hooks/api";
+import { useCall, useDash, useSettings } from "@/hooks/api";
+import { anomalyText } from "@/components/Insights";
+import type { Anomaly } from "@/bindings/Anomaly";
 import { dayToIso } from "@/lib/days";
+import { cssColor } from "@/lib/colors";
 import { fmtDay, fmtDayLong, fmtDuration, fmtTokens } from "@/lib/format";
 import { toolName } from "@/lib/tools";
 import type { Option } from "@/components/charts/echarts";
@@ -32,6 +35,10 @@ export default function Time() {
   const tp = useDash<TimePatterns>("time_patterns", { year });
   const weekStartsMonday = useSettings().data?.weekStartsMonday ?? true;
   const d = tp.data;
+  const shownYear = d?.year ?? new Date().getFullYear();
+  const anomalies = useCall<Anomaly[]>("anomalies", {
+    filters: { fromDay: Date.UTC(shownYear, 0, 1) / 86_400_000, toDay: Date.UTC(shownYear, 11, 31) / 86_400_000 },
+  });
 
   const weekdays = useMemo(() => {
     const base = new Date(Date.UTC(2024, 0, 1)); // a Monday
@@ -47,10 +54,18 @@ export default function Time() {
     const y = d?.year ?? new Date().getFullYear();
     const data = (d?.calendar ?? []).map((v) => [dayToIso(v.day), v.tokens]);
     const max = Math.max(1, ...(d?.calendar ?? []).map((v) => v.tokens));
+    const marks = (anomalies.data ?? []).filter((a) => a.tool === null);
     return {
       tooltip: {
         ...tooltipBase(),
-        formatter: (p: { value: [string, number] }) => tipHtml(fmtDayLong(Math.floor(Date.parse(p.value[0]) / 86_400_000)), [{ color: ramp[3], label: t("common.tokens"), value: fmtTokens(p.value[1]) }]),
+        formatter: (p: { seriesIndex: number; dataIndex: number; value: [string, number] }) => {
+          if (p.seriesIndex === 1) {
+            const a = marks[p.dataIndex];
+            return tipHtml(fmtDayLong(a.day), [{ color: c.accent, label: t("anomaly.title"), value: `${a.ratio >= 10 ? Math.round(a.ratio) : a.ratio.toFixed(1)}×` }]) +
+              `<div style="max-width:260px;white-space:normal;margin-top:4px;font-size:11px">${escapeHtml(anomalyText(t, a))}</div>`;
+          }
+          return tipHtml(fmtDayLong(Math.floor(Date.parse(p.value[0]) / 86_400_000)), [{ color: ramp[3], label: t("common.tokens"), value: fmtTokens(p.value[1]) }]);
+        },
       },
       visualMap: { show: false, min: 0, max, inRange: { color: ramp.slice(1) } },
       calendar: {
@@ -66,9 +81,20 @@ export default function Time() {
         dayLabel: { ...axisLabel(), firstDay: weekStartsMonday ? 1 : 0, nameMap: [weekdays[6], ...weekdays.slice(0, 6)].map((w) => w.slice(0, 2)) },
         monthLabel: { ...axisLabel(), nameMap: Array.from({ length: 12 }, (_, m) => new Intl.DateTimeFormat(i18n.language, { month: "short" }).format(new Date(2024, m, 1))) },
       },
-      series: [{ type: "heatmap", coordinateSystem: "calendar", data, itemStyle: { borderRadius: 3 } }],
+      series: [
+        { type: "heatmap", coordinateSystem: "calendar", data, itemStyle: { borderRadius: 3 } },
+        {
+          type: "scatter",
+          coordinateSystem: "calendar",
+          symbol: "circle",
+          symbolSize: 13,
+          itemStyle: { color: "transparent", borderColor: cssColor("var(--serious)"), borderWidth: 2 },
+          data: marks.map((a) => [dayToIso(a.day), a.spend]),
+          z: 3,
+        },
+      ],
     };
-  }, [d, t, weekdays, i18n.language, weekStartsMonday]);
+  }, [d, t, weekdays, i18n.language, weekStartsMonday, anomalies.data]);
 
   const hourDowOption = useCallback(() => {
     const data: [number, number, number][] = [];
@@ -170,7 +196,9 @@ export default function Time() {
         <ChartCard
           name={`calendar-${d?.year ?? ""}`}
           title={t("time.calendar.title", { year: d?.year ?? "" })}
-          subtitle={t("time.calendar.subtitle")}
+          subtitle={
+            anomalies.data?.some((a) => a.tool === null) ? `${t("time.calendar.subtitle")} · ${t("time.calendar.anomalyMark")}` : t("time.calendar.subtitle")
+          }
           height={170}
           loading={!d}
           fetching={tp.isFetching}
@@ -197,4 +225,8 @@ export default function Time() {
       </Grid>
     </>
   );
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch] as string);
 }

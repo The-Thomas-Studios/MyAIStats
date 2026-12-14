@@ -4,4 +4,8 @@ import type { Tier } from "./Tier";
 /**
  * Per-token prices in USD.
  */
-export type Price = { provider: string | null, input: number, output: number, cache_read: number | null, cache_write: number | null, cache_write_1h: number | null, tier: Tier | null, };
+export type Price = { provider: string | null, input: number, output: number, cache_read: number | null, cache_write: number | null, cache_write_1h: number | null, tier: Tier | null, 
+/**
+ * Largest prompt the model accepts (LiteLLM `max_input_tokens`), when known.
+ */
+context_window?: number, };

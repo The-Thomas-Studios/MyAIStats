@@ -45,7 +45,8 @@
     "tool": "Tool",
     "total": "Total",
     "unknown": "Unknown",
-    "weekday": "Weekday"
+    "weekday": "Weekday",
+    "close": "Close"
   },
   "units": {
     "lessThanMinute": "< 1 min",
@@ -290,7 +291,8 @@
     },
     "calendar": {
       "title": "{{year}} at a glance",
-      "subtitle": "Tokens per day"
+      "subtitle": "Tokens per day",
+      "anomalyMark": "rings mark unusual days"
     },
     "heatmap": {
       "title": "Hour × weekday",
@@ -356,7 +358,8 @@
     "empty": {
       "title": "No limit data yet",
       "body": "Codex writes its plan windows to its logs, and they show up here automatically. Claude limits need the status line or the Anthropic opt-in in Settings."
-    }
+    },
+    "netError": "Anthropic limits request failed: {{error}}"
   },
   "budgets": {
     "title": "Budgets",
@@ -537,7 +540,33 @@
     "about": "About",
     "version": "Version",
     "database": "Database",
-    "databaseHint": "Derived numbers only; delete it to start over"
+    "databaseHint": "Derived numbers only; delete it to start over",
+    "notifyResets": "When a limit window resets",
+    "notifyAnomalies": "Unusual spend",
+    "notifyAnomaliesHint": "At most once a day per tool.",
+    "anomalyMin": "Ignore days below (USD)",
+    "anomalyMinHint": "Days with less spend are never flagged.",
+    "notifyContext": "Bloated context",
+    "notifyContextHint": "Once per session.",
+    "contextPct": "Context warning at",
+    "quietHours": "Quiet hours",
+    "quietHoursHint": "Notifications wait until the quiet hours are over.",
+    "quietFrom": "From",
+    "quietTo": "To",
+    "statusline": "Status line",
+    "estimate": "Claude limit estimate",
+    "estimateIntro": "Without the status line or the Anthropic opt-in, MyAIStats estimates Claude limits from your usage. Values are API-equivalent USD per window and only a guide.",
+    "claudePlan": "Claude plan",
+    "plans": {
+      "none": "Not set",
+      "pro": "Pro",
+      "max5": "Max 5×",
+      "max20": "Max 20×",
+      "custom": "Custom"
+    },
+    "ceiling5h": "5-hour window holds (USD)",
+    "ceilingWeekly": "Weekly window holds (USD)",
+    "ceilingHint": "Leave at 0 to use the plan default or the calibration from real limit values."
   },
   "soon": {
     "badge": "Coming in a later release",
@@ -549,5 +578,86 @@
       "title": "Achievements",
       "body": "Milestones for streaks, token counts, tools tried and night-time sessions, unlocked from your own history."
     }
+  },
+  "anomaly": {
+    "title": "Unusual spend",
+    "titleTool": "{{tool}}: unusual spend",
+    "today": "today",
+    "todayBody": "Today you spent {{ratio}}× more than usual ({{spend}}, usually {{usual}}).",
+    "dayBody": "On {{date}} you spent {{ratio}}× more than usual ({{spend}}, usually {{usual}}).",
+    "cause": {
+      "session": "{{share}}% of it is one {{tool}} session in {{project}}, {{start}}–{{end}}.",
+      "project": "{{share}}% of it is in {{project}}.",
+      "model": "{{share}}% of it is {{model}}."
+    },
+    "noProject": "no project",
+    "expected": "Expected",
+    "sessionMark": "Caused an unusual day",
+    "more_one": "{{count}} more unusual day this week",
+    "more_other": "{{count}} more unusual days this week",
+    "less": "Show less"
+  },
+  "forecast": {
+    "title": "Month forecast",
+    "subtitle": "{{month}}, at the current pace",
+    "cost": "Cost",
+    "tokens": "Tokens",
+    "noData": "Not enough history for a forecast yet.",
+    "expected": "expected by month end",
+    "range": "likely {{low}} – {{high}}",
+    "spent": "{{v}} so far",
+    "seasonal": "weekday pattern",
+    "flat": "flat average",
+    "history_one": "based on {{count}} day",
+    "history_other": "based on {{count}} days",
+    "budgetExceed": "At this pace you exceed the monthly budget of {{amount}} on {{date}}.",
+    "budgetOver": "The monthly budget of {{amount}} is already used up.",
+    "paceHit": "At this pace 100% at {{time}}",
+    "paceHitEstimate": "At this pace 100% at {{time}} (estimate)",
+    "paceSafe": "Will not hit 100% before the reset",
+    "basisUsage": "from the last hour of usage"
+  },
+  "context": {
+    "title": "Context window",
+    "windowOf": "{{n}} tokens window",
+    "unknownWindow": "Window size unknown for this model",
+    "prompt": "Prompt",
+    "window": "Of window",
+    "peak": "The prompt reached {{pct}} of the context window.",
+    "growth": "Each request now costs {{g}}× more than at the start, while answers stayed short.",
+    "ok": "Peak {{pct}} of the window, nothing to do.",
+    "okNoWindow": "No sign of a bloated context.",
+    "advice": {
+      "compact": "Run /compact.",
+      "new_session": "Start a new session."
+    }
+  },
+  "statusline": {
+    "intro": "A small helper prints limits and cost in the tool's status line and lets MyAIStats read the live limit values. Your previous status line keeps working: it is chained.",
+    "unavailable": "The status-line helper is not part of this build.",
+    "tools": {
+      "claude": "Claude Code",
+      "antigravity": "Antigravity CLI"
+    },
+    "install": "Install",
+    "uninstall": "Uninstall",
+    "installed": "Installed",
+    "chained": "also runs: {{cmd}}",
+    "lastSnapshot": "last update {{when}}",
+    "previewTitle": "Review the change",
+    "previewIntro": "MyAIStats will change {{path}} as shown. A backup is kept and Uninstall restores the file exactly.",
+    "willChain": "Your current status line ({{cmd}}) keeps running after ours.",
+    "backupNote": "Nothing else in the file changes.",
+    "confirm": "Install",
+    "done": "Installed. It shows up the next time the tool refreshes its status line.",
+    "outcome": {
+      "restored": "Restored the original file.",
+      "merged": "The file was edited since; only the status line entry was put back.",
+      "not_installed": "Nothing to undo."
+    },
+    "warnings": "Warnings in the status line",
+    "warningsHint": "A short prefix when the session gets expensive or the context grows too large.",
+    "warnCost": "Session cost warning (USD)",
+    "warnCostHint": "0 turns the cost warning off."
   }
 }

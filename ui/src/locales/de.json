@@ -45,7 +45,8 @@
     "tool": "Tool",
     "total": "Gesamt",
     "unknown": "Unbekannt",
-    "weekday": "Wochentag"
+    "weekday": "Wochentag",
+    "close": "Schließen"
   },
   "units": {
     "lessThanMinute": "< 1 Min.",
@@ -290,7 +291,8 @@
     },
     "calendar": {
       "title": "{{year}} im Überblick",
-      "subtitle": "Tokens pro Tag"
+      "subtitle": "Tokens pro Tag",
+      "anomalyMark": "Ringe markieren ungewöhnliche Tage"
     },
     "heatmap": {
       "title": "Stunde × Wochentag",
@@ -356,7 +358,8 @@
     "empty": {
       "title": "Noch keine Limitdaten",
       "body": "Codex schreibt seine Tarif-Zeitfenster in die Protokolle; sie erscheinen hier automatisch. Für Claude-Limits braucht es die Statuszeile oder die Anthropic-Option in den Einstellungen."
-    }
+    },
+    "netError": "Abfrage der Anthropic-Limits fehlgeschlagen: {{error}}"
   },
   "budgets": {
     "title": "Budgets",
@@ -537,7 +540,33 @@
     "about": "Über",
     "version": "Version",
     "database": "Datenbank",
-    "databaseHint": "Nur abgeleitete Zahlen; löschen Sie sie, um neu zu beginnen"
+    "databaseHint": "Nur abgeleitete Zahlen; löschen Sie sie, um neu zu beginnen",
+    "notifyResets": "Wenn ein Limitfenster zurückgesetzt wird",
+    "notifyAnomalies": "Ungewöhnliche Ausgaben",
+    "notifyAnomaliesHint": "Höchstens einmal täglich pro Tool.",
+    "anomalyMin": "Tage darunter ignorieren (USD)",
+    "anomalyMinHint": "Tage mit geringeren Ausgaben werden nie markiert.",
+    "notifyContext": "Aufgeblähter Kontext",
+    "notifyContextHint": "Einmal pro Sitzung.",
+    "contextPct": "Kontextwarnung ab",
+    "quietHours": "Ruhezeiten",
+    "quietHoursHint": "Benachrichtigungen warten, bis die Ruhezeit vorbei ist.",
+    "quietFrom": "Von",
+    "quietTo": "Bis",
+    "statusline": "Statuszeile",
+    "estimate": "Schätzung der Claude-Limits",
+    "estimateIntro": "Ohne Statuszeile und ohne Anthropic-Abfrage schätzt MyAIStats die Claude-Limits anhand Ihrer Nutzung. Die Werte sind API-Äquivalent in USD pro Fenster und nur ein Richtwert.",
+    "claudePlan": "Claude-Tarif",
+    "plans": {
+      "none": "Nicht festgelegt",
+      "pro": "Pro",
+      "max5": "Max 5×",
+      "max20": "Max 20×",
+      "custom": "Eigener Wert"
+    },
+    "ceiling5h": "Kapazität des 5-Stunden-Fensters (USD)",
+    "ceilingWeekly": "Kapazität des Wochenfensters (USD)",
+    "ceilingHint": "Bei 0 gilt der Tarifstandard oder die Kalibrierung aus echten Limitwerten."
   },
   "soon": {
     "badge": "Kommt in einer späteren Version",
@@ -549,5 +578,86 @@
       "title": "Erfolge",
       "body": "Meilensteine für Serien, Token-Zahlen, ausprobierte Tools und nächtliche Sitzungen, freigeschaltet aus Ihrem eigenen Verlauf."
     }
+  },
+  "anomaly": {
+    "title": "Ungewöhnliche Ausgaben",
+    "titleTool": "{{tool}}: ungewöhnliche Ausgaben",
+    "today": "heute",
+    "todayBody": "Heute haben Sie {{ratio}}-mal so viel ausgegeben wie üblich ({{spend}}, sonst {{usual}}).",
+    "dayBody": "Am {{date}} haben Sie {{ratio}}-mal so viel ausgegeben wie üblich ({{spend}}, sonst {{usual}}).",
+    "cause": {
+      "session": "{{share}} % davon entfallen auf eine {{tool}}-Sitzung in {{project}}, {{start}}–{{end}}.",
+      "project": "{{share}} % davon entfallen auf {{project}}.",
+      "model": "{{share}} % davon entfallen auf {{model}}."
+    },
+    "noProject": "ohne Projekt",
+    "expected": "Erwartet",
+    "sessionMark": "Ursache eines ungewöhnlichen Tages",
+    "more_one": "{{count}} weiterer ungewöhnlicher Tag diese Woche",
+    "more_other": "{{count}} weitere ungewöhnliche Tage diese Woche",
+    "less": "Weniger anzeigen"
+  },
+  "forecast": {
+    "title": "Monatsprognose",
+    "subtitle": "{{month}}, beim aktuellen Tempo",
+    "cost": "Kosten",
+    "tokens": "Tokens",
+    "noData": "Für eine Prognose gibt es noch zu wenig Verlauf.",
+    "expected": "bis Monatsende erwartet",
+    "range": "wahrscheinlich {{low}} – {{high}}",
+    "spent": "bisher {{v}}",
+    "seasonal": "Wochentagsmuster",
+    "flat": "Tagesdurchschnitt",
+    "history_one": "auf Basis von {{count}} Tag",
+    "history_other": "auf Basis von {{count}} Tagen",
+    "budgetExceed": "Bei diesem Tempo überschreiten Sie das Monatsbudget von {{amount}} am {{date}}.",
+    "budgetOver": "Das Monatsbudget von {{amount}} ist bereits aufgebraucht.",
+    "paceHit": "Bei diesem Tempo 100 % um {{time}}",
+    "paceHitEstimate": "Bei diesem Tempo 100 % um {{time}} (Schätzung)",
+    "paceSafe": "Erreicht vor dem Zurücksetzen keine 100 %",
+    "basisUsage": "aus der Nutzung der letzten Stunde"
+  },
+  "context": {
+    "title": "Kontextfenster",
+    "windowOf": "Fenster mit {{n}} Tokens",
+    "unknownWindow": "Fenstergröße für dieses Modell unbekannt",
+    "prompt": "Prompt",
+    "window": "Anteil am Fenster",
+    "peak": "Der Prompt hat {{pct}} des Kontextfensters erreicht.",
+    "growth": "Jede Anfrage kostet inzwischen {{g}}-mal so viel wie am Anfang, obwohl die Antworten kurz blieben.",
+    "ok": "Höchstens {{pct}} des Fensters, alles in Ordnung.",
+    "okNoWindow": "Kein Anzeichen für einen aufgeblähten Kontext.",
+    "advice": {
+      "compact": "Führen Sie /compact aus.",
+      "new_session": "Starten Sie eine neue Sitzung."
+    }
+  },
+  "statusline": {
+    "intro": "Ein kleines Hilfsprogramm zeigt Limits und Kosten in der Statuszeile des Tools an und liefert MyAIStats die aktuellen Limitwerte. Ihre bisherige Statuszeile läuft weiter: Sie wird danach aufgerufen.",
+    "unavailable": "Das Statuszeilen-Hilfsprogramm ist in diesem Build nicht enthalten.",
+    "tools": {
+      "claude": "Claude Code",
+      "antigravity": "Antigravity CLI"
+    },
+    "install": "Installieren",
+    "uninstall": "Entfernen",
+    "installed": "Installiert",
+    "chained": "ruft außerdem auf: {{cmd}}",
+    "lastSnapshot": "zuletzt aktualisiert {{when}}",
+    "previewTitle": "Änderung prüfen",
+    "previewIntro": "MyAIStats ändert {{path}} wie unten gezeigt. Eine Sicherungskopie bleibt erhalten, und „Entfernen“ stellt die Datei exakt wieder her.",
+    "willChain": "Ihre aktuelle Statuszeile ({{cmd}}) läuft nach unserer weiter.",
+    "backupNote": "Sonst ändert sich nichts an der Datei.",
+    "confirm": "Installieren",
+    "done": "Installiert. Die Anzeige erscheint, sobald das Tool seine Statuszeile aktualisiert.",
+    "outcome": {
+      "restored": "Die ursprüngliche Datei wurde wiederhergestellt.",
+      "merged": "Die Datei wurde inzwischen bearbeitet; nur der Statuszeilen-Eintrag wurde zurückgesetzt.",
+      "not_installed": "Es gibt nichts rückgängig zu machen."
+    },
+    "warnings": "Warnungen in der Statuszeile",
+    "warningsHint": "Ein kurzer Hinweis, wenn die Sitzung teuer wird oder der Kontext zu groß wird.",
+    "warnCost": "Kostenwarnung pro Sitzung (USD)",
+    "warnCostHint": "Mit 0 ist die Kostenwarnung aus."
   }
 }

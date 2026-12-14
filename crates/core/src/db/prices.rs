@@ -30,8 +30,8 @@ impl Db {
             let mut ins = tx.prepare(
                 "INSERT OR REPLACE INTO price(model_key, provider, input, output, cache_read, cache_write, cache_write_1h,
                     input_above_200k, output_above_200k, cache_read_above_200k, cache_write_above_200k,
-                    cache_write_1h_above_200k, tier_threshold, fetched_at, origin)
-                 VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)",
+                    cache_write_1h_above_200k, tier_threshold, fetched_at, origin, context_window)
+                 VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16)",
             )?;
             for (k, p) in rows {
                 let t = p.tier.clone().unwrap_or_default();
@@ -50,7 +50,8 @@ impl Db {
                     t.cache_write_1h,
                     p.tier.as_ref().map(|t| t.threshold),
                     fetched_at,
-                    origin
+                    origin,
+                    p.context_window
                 ])?;
             }
         }
@@ -63,7 +64,7 @@ impl Db {
         let mut st = self.conn.prepare(
             "SELECT model_key, provider, input, output, cache_read, cache_write, cache_write_1h,
                 input_above_200k, output_above_200k, cache_read_above_200k, cache_write_above_200k,
-                cache_write_1h_above_200k, tier_threshold, origin FROM price",
+                cache_write_1h_above_200k, tier_threshold, origin, context_window FROM price",
         )?;
         let rows = st.query_map([], |r| {
             let threshold: Option<i64> = r.get(12)?;
@@ -86,6 +87,7 @@ impl Db {
                     cache_write: r.get(5)?,
                     cache_write_1h: r.get(6)?,
                     tier,
+                    context_window: r.get(14)?,
                 },
                 if origin == ORIGIN_LITELLM {
                     ORIGIN_LITELLM
@@ -113,6 +115,7 @@ impl Db {
                     cache_write: r.get(5)?,
                     cache_write_1h: r.get(6)?,
                     tier: None,
+                    context_window: None,
                 },
                 updated_at: r.get(7)?,
             })

@@ -65,3 +65,63 @@ test("network opt-ins ask for consent before turning on", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeVisible();
   expect(calls.filter((c) => c === "settings_set").length).toBe(before);
 });
+
+test("overview shows the unusual-spend banner and the month forecast", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/");
+  await expect(page.getByRole("status").filter({ hasText: "Unusual spend" })).toContainText("one Claude Code session in atlas-api");
+  await expect(page.getByText("Month forecast")).toBeVisible();
+  await page.getByRole("button", { name: "Expected" }).first().click();
+  await expect.poll(() => calls.includes("anomaly_dismiss")).toBe(true);
+});
+
+test("limits show the pace towards 100%", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/#/limits");
+  await expect(page.getByText(/At this pace 100% at|Will not hit 100% before the reset/).first()).toBeVisible();
+});
+
+test("the session drawer flags a bloated context", async ({ page }) => {
+  const report = {
+    source: "claude_code",
+    sessionId: "demo-spike-session",
+    model: "claude-opus-4-1",
+    window: 200000,
+    peakPct: 93,
+    flagged: true,
+    reason: "context",
+    growth: null,
+    advice: "compact",
+    flaggedAt: 1,
+    points: [
+      { ts: 1_765_000_000_000, prompt: 20000, pct: 10, cost: 0.3 },
+      { ts: 1_765_000_600_000, prompt: 186000, pct: 93, cost: 2.8 },
+    ],
+  };
+  await mockApi(page, { session_context: report, session_detail: null });
+  await page.goto("/#/sessions");
+  await page.locator("button", { hasText: "atlas-api" }).first().click();
+  await expect(page.getByText("The prompt reached 93% of the context window. Run /compact.")).toBeVisible();
+});
+
+test("installing the status line shows the diff first", async ({ page }) => {
+  const plan = {
+    tool: "claude",
+    path: "/home/demo/.claude/settings.json",
+    exists: true,
+    before: "{}",
+    after: "{}",
+    diff: ["  {", '+   "statusLine": {', '+     "type": "command"', "+   }", "  }"],
+    previousCommand: "my-old-statusline",
+    alreadyInstalled: false,
+  };
+  const calls = await mockApi(page, { statusline_plan: plan });
+  await page.goto("/#/settings");
+  await page.getByRole("button", { name: "Install" }).first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText('"statusLine": {');
+  await expect(dialog).toContainText("my-old-statusline");
+  expect(calls).not.toContain("statusline_install");
+  await dialog.getByRole("button", { name: "Install" }).click();
+  await expect.poll(() => calls.includes("statusline_install")).toBe(true);
+});

@@ -8,6 +8,7 @@ import { Empty, Skeleton } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
 import { StatTile, Delta } from "@/components/StatTile";
 import { RankList } from "@/components/RankList";
+import { AnomalyBanner, ForecastCard } from "@/components/Insights";
 import { ChartCard, Legend } from "@/components/charts/ChartCard";
 import { stackedColumns } from "@/components/charts/builders";
 import { useAppInfo, useDash } from "@/hooks/api";
@@ -64,6 +65,7 @@ export default function Overview() {
         title={t("overview.title")}
         subtitle={o?.firstDay != null ? t("overview.since", { date: fmtDayLong(o.firstDay) }) : undefined}
       />
+      <AnomalyBanner />
       <Grid className="grid-cols-2 xl:grid-cols-4">
         {(["today", "week", "month"] as const).map((k) => (
           <StatTile
@@ -149,7 +151,8 @@ export default function Overview() {
         </Card>
       </Grid>
 
-      <Grid className="mt-4 grid-cols-1 lg:grid-cols-2">
+      <Grid className="mt-4 grid-cols-1 lg:grid-cols-3">
+        <ForecastCard />
         <Card>
           <CardHeader title={t("overview.topTools")} subtitle={t("overview.inRange")} right={<Button variant="ghost" size="sm" onClick={() => nav("/tools")}>{t("common.more")}</Button>} />
           <div className="p-5 pt-4">

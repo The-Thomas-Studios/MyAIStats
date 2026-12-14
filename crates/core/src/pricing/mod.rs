@@ -38,6 +38,10 @@ pub struct Price {
     pub cache_write: Option<f64>,
     pub cache_write_1h: Option<f64>,
     pub tier: Option<Tier>,
+    /// Largest prompt the model accepts (LiteLLM `max_input_tokens`), when known.
+    #[serde(default)]
+    #[ts(optional)]
+    pub context_window: Option<i64>,
 }
 
 /// Where a resolved price came from (stored in `usage_event.price_source`).
@@ -338,6 +342,18 @@ impl PriceBook {
     }
 
     /// Resolve a raw model id to a catalog key (cached).
+    /// Context window (max prompt tokens) of a model, when the catalog knows it.
+    pub fn context_window(&self, model: &str) -> Option<i64> {
+        let r = self.resolve(model)?;
+        self.price_of(&r)
+            .and_then(|p| p.context_window)
+            .or_else(|| {
+                self.entries
+                    .get(&r.key)
+                    .and_then(|e| e.price.context_window)
+            })
+    }
+
     pub fn resolve(&self, model: &str) -> Option<Resolved> {
         if let Some(hit) = self.cache.read().ok().and_then(|c| c.get(model).cloned()) {
             return hit;

@@ -194,6 +194,18 @@ CREATE TABLE import_log (
 
 CREATE TABLE notification_log (key TEXT PRIMARY KEY, sent_at INTEGER NOT NULL);
 "#,
+    // v2: context windows, anomaly dismissals, incremental snapshot files
+    r#"
+ALTER TABLE price ADD COLUMN context_window INTEGER;
+
+-- An anomaly the user marked as expected; `tool` is '' for the all-tools anomaly.
+CREATE TABLE anomaly_dismissed (
+    day INTEGER NOT NULL,
+    tool TEXT NOT NULL,
+    dismissed_at INTEGER NOT NULL,
+    PRIMARY KEY (day, tool)
+);
+"#,
 ];
 
 pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;

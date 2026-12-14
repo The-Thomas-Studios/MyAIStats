@@ -18,6 +18,7 @@ const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "crates", "core"
 const MODES = new Set(["chat", "responses", "completion"]);
 const FIELDS = [
   "litellm_provider",
+  "max_input_tokens",
   "input_cost_per_token",
   "output_cost_per_token",
   "cache_read_input_token_cost",

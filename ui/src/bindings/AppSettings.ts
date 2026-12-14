@@ -3,7 +3,7 @@ import type { CostMode } from "./CostMode";
 
 export type AppSettings = { 
 /**
- * `system`, `en` or `ru`.
+ * `system`, `ru`, `en`, `de` or `es`.
  */
 language: string, 
 /**
@@ -38,6 +38,50 @@ claudeOauthLimits: boolean,
  * Opt-in: query the local Antigravity language server for quota (localhost only).
  */
 antigravityRpc: boolean, 
+/**
+ * Notify when a limit window resets.
+ */
+notifyResets: boolean, 
+/**
+ * Notify about unusual spend (at most once a day per tool).
+ */
+notifyAnomalies: boolean, 
+/**
+ * Notify when a session's context grows too large (once per session).
+ */
+notifyContext: boolean, 
+/**
+ * No notifications between `quiet_start` and `quiet_end` (local hours, 0–23).
+ */
+quietHours: boolean, quietStart: number, quietEnd: number, 
+/**
+ * Days below this spend (USD) are never flagged as unusual.
+ */
+anomalyMinUsd: number, 
+/**
+ * Share of the context window (percent) that flags a session.
+ */
+contextWarnPct: number, 
+/**
+ * Model id → context window in tokens, overriding the price catalog.
+ */
+contextOverrides: { [key in string]: number }, 
+/**
+ * Status-line helper: warn when the session cost passes this (USD, 0 = never).
+ */
+statuslineWarnUsd: number, 
+/**
+ * Status-line helper: print warnings at all.
+ */
+statuslineWarnings: boolean, 
+/**
+ * Claude plan for estimated limits: `pro`, `max5`, `max20`, `custom` or empty.
+ */
+claudePlan: string, 
+/**
+ * Manual calibration: API-equivalent USD a 5-hour / weekly window holds.
+ */
+claudeCeiling5h: number | null, claudeCeilingWeekly: number | null, 
 /**
  * First-run onboarding finished.
  */

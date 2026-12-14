@@ -20,7 +20,7 @@ pub const SCAN_KEY: &str = "scan.settings";
 #[serde(default, rename_all = "camelCase")]
 #[ts(export)]
 pub struct AppSettings {
-    /// `system`, `en` or `ru`.
+    /// `system`, `ru`, `en`, `de` or `es`.
     pub language: String,
     /// `dark`, `light` or `system`.
     pub theme: String,
@@ -45,6 +45,31 @@ pub struct AppSettings {
     pub claude_oauth_limits: bool,
     /// Opt-in: query the local Antigravity language server for quota (localhost only).
     pub antigravity_rpc: bool,
+    /// Notify when a limit window resets.
+    pub notify_resets: bool,
+    /// Notify about unusual spend (at most once a day per tool).
+    pub notify_anomalies: bool,
+    /// Notify when a session's context grows too large (once per session).
+    pub notify_context: bool,
+    /// No notifications between `quiet_start` and `quiet_end` (local hours, 0–23).
+    pub quiet_hours: bool,
+    pub quiet_start: u8,
+    pub quiet_end: u8,
+    /// Days below this spend (USD) are never flagged as unusual.
+    pub anomaly_min_usd: f64,
+    /// Share of the context window (percent) that flags a session.
+    pub context_warn_pct: f64,
+    /// Model id → context window in tokens, overriding the price catalog.
+    pub context_overrides: HashMap<String, i64>,
+    /// Status-line helper: warn when the session cost passes this (USD, 0 = never).
+    pub statusline_warn_usd: f64,
+    /// Status-line helper: print warnings at all.
+    pub statusline_warnings: bool,
+    /// Claude plan for estimated limits: `pro`, `max5`, `max20`, `custom` or empty.
+    pub claude_plan: String,
+    /// Manual calibration: API-equivalent USD a 5-hour / weekly window holds.
+    pub claude_ceiling_5h: Option<f64>,
+    pub claude_ceiling_weekly: Option<f64>,
     /// First-run onboarding finished.
     pub onboarded: bool,
 }
@@ -68,6 +93,20 @@ impl Default for AppSettings {
             notify_budgets: true,
             claude_oauth_limits: false,
             antigravity_rpc: false,
+            notify_resets: false,
+            notify_anomalies: true,
+            notify_context: true,
+            quiet_hours: false,
+            quiet_start: 22,
+            quiet_end: 8,
+            anomaly_min_usd: 5.0,
+            context_warn_pct: 60.0,
+            context_overrides: HashMap::new(),
+            statusline_warn_usd: 5.0,
+            statusline_warnings: true,
+            claude_plan: String::new(),
+            claude_ceiling_5h: None,
+            claude_ceiling_weekly: None,
             onboarded: false,
         }
     }
@@ -91,12 +130,41 @@ impl AppSettings {
             s.currency_rate = 1.0;
         }
         s.limit_threshold = s.limit_threshold.clamp(1.0, 100.0);
+        s.context_warn_pct = s.context_warn_pct.clamp(10.0, 100.0);
+        s.quiet_start %= 24;
+        s.quiet_end %= 24;
+        if !(s.anomaly_min_usd.is_finite() && s.anomaly_min_usd >= 0.0) {
+            s.anomaly_min_usd = 5.0;
+        }
+        if !(s.statusline_warn_usd.is_finite() && s.statusline_warn_usd >= 0.0) {
+            s.statusline_warn_usd = 5.0;
+        }
         db.set_setting(SETTINGS_KEY, &serde_json::to_string(&s)?)?;
         db.set_setting(
             fetch::SETTING_DOWNLOAD,
             if s.price_download { "true" } else { "false" },
         )?;
         Ok(())
+    }
+
+    /// UI language for texts made outside the UI (tray, notifications, reports).
+    pub fn lang(&self) -> &str {
+        match self.language.as_str() {
+            l @ ("ru" | "en" | "de" | "es") => l,
+            _ => crate::i18n::system_language(),
+        }
+    }
+
+    /// Is `local_hour` inside the quiet hours?
+    pub fn is_quiet(&self, local_hour: u8) -> bool {
+        if !self.quiet_hours || self.quiet_start == self.quiet_end {
+            return false;
+        }
+        if self.quiet_start < self.quiet_end {
+            (self.quiet_start..self.quiet_end).contains(&local_hour)
+        } else {
+            local_hour >= self.quiet_start || local_hour < self.quiet_end
+        }
     }
 
     /// Effective IANA time zone.

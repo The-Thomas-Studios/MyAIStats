@@ -55,6 +55,27 @@ pub fn ensure_seeded(db: &mut Db) -> Result<()> {
     if n == 0 {
         let rows = litellm::parse(litellm::BUNDLED)?;
         db.replace_prices(&rows, ORIGIN_BUNDLED, 0)?;
+        return Ok(());
+    }
+    // Catalogs stored before context windows were kept (schema v2) get them from the bundled
+    // snapshot; the next download replaces them anyway.
+    let with_cw: i64 = db.conn.query_row(
+        "SELECT count(*) FROM price WHERE context_window IS NOT NULL",
+        [],
+        |r| r.get(0),
+    )?;
+    if with_cw == 0 {
+        let rows = litellm::parse(litellm::BUNDLED)?;
+        let tx = db.conn.transaction()?;
+        {
+            let mut up = tx.prepare("UPDATE price SET context_window = ?2 WHERE model_key = ?1")?;
+            for (k, p) in &rows {
+                if let Some(cw) = p.context_window {
+                    up.execute(rusqlite::params![k, cw])?;
+                }
+            }
+        }
+        tx.commit()?;
     }
     Ok(())
 }

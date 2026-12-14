@@ -1,20 +1,24 @@
 //! Tauri shell. All data logic lives in `myaistats-core`; the UI talks to it through the single
 //! `api` command plus a few events.
 
+mod live;
+
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use myaistats_core::api::Core;
 use myaistats_core::env::Env;
 use serde_json::Value;
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
+use tauri_plugin_autostart::ManagerExt;
 
 /// Events sent to the UI.
 const EV_SCAN_PROGRESS: &str = "scan-progress";
 const EV_SCAN_DONE: &str = "scan-done";
-const EV_DATA_CHANGED: &str = "data-changed";
+pub(crate) const EV_DATA_CHANGED: &str = "data-changed";
 
 /// Run a full scan on a worker thread, streaming progress to the UI.
-fn spawn_scan(app: AppHandle, core: Arc<Core>) {
+pub(crate) fn spawn_scan(app: AppHandle, core: Arc<Core>) {
     std::thread::spawn(move || {
         let progress_app = app.clone();
         let progress = move |p: myaistats_core::scanner::Progress| {
@@ -44,6 +48,7 @@ async fn api(
     args: Option<Value>,
 ) -> Result<Value, String> {
     let core = core.inner().clone();
+    let core_for_settings = core.clone();
     if cmd == "scan" {
         if core.is_scanning() {
             return Err("a scan is already running".into());
@@ -51,9 +56,11 @@ async fn api(
         spawn_scan(app, core);
         return Ok(Value::Null);
     }
+    let is_settings = cmd == "settings_set";
     let changes_data = matches!(
         cmd.as_str(),
         "settings_set"
+            | "anomaly_dismiss"
             | "import_file"
             | "price_override_set"
             | "price_override_delete"
@@ -68,7 +75,30 @@ async fn api(
     if changes_data && result.is_ok() {
         let _ = app.emit(EV_DATA_CHANGED, ());
     }
+    if is_settings && result.is_ok() {
+        sync_autostart(&app, &core_for_settings);
+    }
     result
+}
+
+/// Match the OS login item to the "launch at login" setting.
+fn sync_autostart(app: &AppHandle, core: &Core) {
+    let want = core.settings().launch_at_login;
+    let auto = app.autolaunch();
+    if auto.is_enabled().unwrap_or(false) != want {
+        let r = if want { auto.enable() } else { auto.disable() };
+        if let Err(e) = r {
+            tracing::warn!("autostart: {e}");
+        }
+    }
+}
+
+/// The bundled status-line helper (Tauri `externalBin` puts it next to the app binary).
+fn helper_exe() -> Option<PathBuf> {
+    let dir = std::env::current_exe().ok()?.parent()?.to_path_buf();
+    let name = format!("myaistats-statusline{}", std::env::consts::EXE_SUFFIX);
+    let p = dir.join(name);
+    p.exists().then_some(p)
 }
 
 /// Write an export (PNG/CSV) to a path the user picked in the native save dialog.
@@ -114,12 +144,13 @@ pub fn run() {
         .init();
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(w) = app.get_webview_window("main") {
-                let _ = w.unminimize();
-                let _ = w.show();
-                let _ = w.set_focus();
-            }
+            live::show_main(app);
         }))
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            None,
+        ))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_window_state::Builder::default().build())
@@ -127,17 +158,38 @@ pub fn run() {
             let handle = app.handle().clone();
             let core = Arc::new(open_core(&handle)?);
             app.manage(core.clone());
+            if let Some(exe) = helper_exe() {
+                core.set_helper_exe(exe);
+            }
+            live::create_tray(&handle, &core)?;
             let demo = core.now_override.is_some();
-            if !demo {
+            if demo {
+                live::start(handle, core);
+            } else {
+                let live_core = core.clone();
+                let live_handle = handle.clone();
                 // Prices first (the only default network request), then the first scan.
                 std::thread::spawn(move || {
                     if let Err(e) = core.refresh_prices(false) {
                         tracing::warn!("price refresh failed: {e:#}");
                     }
                     spawn_scan(handle, core);
+                    live::start(live_handle, live_core);
                 });
             }
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                let close_to_tray = window
+                    .app_handle()
+                    .try_state::<Arc<Core>>()
+                    .is_some_and(|c| c.settings().close_to_tray);
+                if close_to_tray {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+            }
         })
         .invoke_handler(tauri::generate_handler![api, save_bytes])
         .run(tauri::generate_context!())

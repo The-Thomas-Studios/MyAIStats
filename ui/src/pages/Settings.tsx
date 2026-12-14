@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/overlay";
 import { useAction, useAppInfo, useCall, useSaveSettings, useSettings } from "@/hooks/api";
 import { fmtCompact, fmtRelative } from "@/lib/format";
+import { StatuslineHelpers } from "@/components/StatuslineSettings";
 import type { AppSettings } from "@/bindings/AppSettings";
 import type { CostMode } from "@/bindings/CostMode";
 import type { PriceOverride } from "@/bindings/PriceOverride";
@@ -134,6 +135,45 @@ export default function Settings() {
           <Field label={t("settings.notifyBudgets")}>
             <Switch checked={s.notifyBudgets} onChange={(v) => set({ notifyBudgets: v })} label={t("settings.notifyBudgets")} />
           </Field>
+          <Field label={t("settings.notifyResets")}>
+            <Switch checked={s.notifyResets} onChange={(v) => set({ notifyResets: v })} label={t("settings.notifyResets")} />
+          </Field>
+          <Field label={t("settings.notifyAnomalies")} hint={t("settings.notifyAnomaliesHint")}>
+            <Switch checked={s.notifyAnomalies} onChange={(v) => set({ notifyAnomalies: v })} label={t("settings.notifyAnomalies")} />
+          </Field>
+          <Field label={t("settings.anomalyMin")} hint={t("settings.anomalyMinHint")}>
+            <NumInput value={s.anomalyMinUsd} min={0} onChange={(v) => set({ anomalyMinUsd: v })} label={t("settings.anomalyMin")} />
+          </Field>
+          <Field label={t("settings.notifyContext")} hint={t("settings.notifyContextHint")}>
+            <Switch checked={s.notifyContext} onChange={(v) => set({ notifyContext: v })} label={t("settings.notifyContext")} />
+          </Field>
+          <Field label={t("settings.contextPct")}>
+            <div className="flex items-center gap-2">
+              <input
+                type="range"
+                min={30}
+                max={95}
+                step={5}
+                value={s.contextWarnPct}
+                onChange={(e) => set({ contextWarnPct: Number(e.target.value) })}
+                className="w-32 accent-[var(--accent)]"
+                aria-label={t("settings.contextPct")}
+              />
+              <span className="tabular w-10 text-right text-xs">{s.contextWarnPct}%</span>
+            </div>
+          </Field>
+          <Field label={t("settings.quietHours")} hint={t("settings.quietHoursHint")}>
+            <div className="flex items-center gap-2">
+              {s.quietHours && (
+                <>
+                  <HourSelect value={s.quietStart} onChange={(v) => set({ quietStart: v })} label={t("settings.quietFrom")} />
+                  <span className="text-xs text-fg-3">–</span>
+                  <HourSelect value={s.quietEnd} onChange={(v) => set({ quietEnd: v })} label={t("settings.quietTo")} />
+                </>
+              )}
+              <Switch checked={s.quietHours} onChange={(v) => set({ quietHours: v })} label={t("settings.quietHours")} />
+            </div>
+          </Field>
           <Field label={t("settings.launchAtLogin")}>
             <Switch checked={s.launchAtLogin} onChange={(v) => set({ launchAtLogin: v })} label={t("settings.launchAtLogin")} />
           </Field>
@@ -152,6 +192,47 @@ export default function Settings() {
               <Switch checked={s[k]} onChange={(v) => (v ? setConsent(k) : set({ [k]: false }))} label={t(`settings.optin.${k}.label`)} />
             </Field>
           ))}
+        </Section>
+      </Grid>
+
+      <Grid className="mt-4 grid-cols-1 xl:grid-cols-2">
+        <Section title={t("settings.statusline")}>
+          <p className="pb-2 pt-1 text-xs leading-relaxed text-fg-3">{t("statusline.intro")}</p>
+          <StatuslineHelpers />
+          <Field label={t("statusline.warnings")} hint={t("statusline.warningsHint")}>
+            <Switch checked={s.statuslineWarnings} onChange={(v) => set({ statuslineWarnings: v })} label={t("statusline.warnings")} />
+          </Field>
+          <Field label={t("statusline.warnCost")} hint={t("statusline.warnCostHint")}>
+            <NumInput value={s.statuslineWarnUsd} min={0} onChange={(v) => set({ statuslineWarnUsd: v })} label={t("statusline.warnCost")} />
+          </Field>
+        </Section>
+        <Section title={t("settings.estimate")}>
+          <p className="pb-2 pt-1 text-xs leading-relaxed text-fg-3">{t("settings.estimateIntro")}</p>
+          <Field label={t("settings.claudePlan")}>
+            <Select aria-label={t("settings.claudePlan")} value={s.claudePlan} onChange={(e) => set({ claudePlan: e.target.value })} className="w-44">
+              {["", "pro", "max5", "max20", "custom"].map((p) => (
+                <option key={p} value={p}>
+                  {t(`settings.plans.${p || "none"}`)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={t("settings.ceiling5h")} hint={t("settings.ceilingHint")}>
+            <NumInput
+              value={s.claudeCeiling5h ?? 0}
+              min={0}
+              onChange={(v) => set({ claudeCeiling5h: v > 0 ? v : null })}
+              label={t("settings.ceiling5h")}
+            />
+          </Field>
+          <Field label={t("settings.ceilingWeekly")}>
+            <NumInput
+              value={s.claudeCeilingWeekly ?? 0}
+              min={0}
+              onChange={(v) => set({ claudeCeilingWeekly: v > 0 ? v : null })}
+              label={t("settings.ceilingWeekly")}
+            />
+          </Field>
         </Section>
       </Grid>
 
@@ -218,6 +299,38 @@ function Section({ title, icon, children }: { title: string; icon?: ReactNode; c
       <CardHeader title={<span className="inline-flex items-center gap-1.5">{icon}{title}</span>} />
       <div className="divide-y divide-line px-5 pb-2 pt-1">{children}</div>
     </Card>
+  );
+}
+
+function NumInput({ value, onChange, label, min }: { value: number; onChange: (v: number) => void; label: string; min?: number }) {
+  const [v, setV] = useState(String(value));
+  useEffect(() => setV(String(value)), [value]);
+  return (
+    <Input
+      aria-label={label}
+      className="w-24"
+      type="number"
+      step="any"
+      min={min}
+      value={v}
+      onChange={(e) => setV(e.target.value)}
+      onBlur={() => {
+        const n = Number(v);
+        if (Number.isFinite(n) && (min === undefined || n >= min) && n !== value) onChange(n);
+      }}
+    />
+  );
+}
+
+function HourSelect({ value, onChange, label }: { value: number; onChange: (v: number) => void; label: string }) {
+  return (
+    <Select aria-label={label} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-20">
+      {Array.from({ length: 24 }, (_, h) => (
+        <option key={h} value={h}>
+          {String(h).padStart(2, "0")}:00
+        </option>
+      ))}
+    </Select>
   );
 }
 

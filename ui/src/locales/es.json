@@ -45,7 +45,8 @@
     "tool": "Herramienta",
     "total": "Total",
     "unknown": "Desconocido",
-    "weekday": "Día de la semana"
+    "weekday": "Día de la semana",
+    "close": "Cerrar"
   },
   "units": {
     "lessThanMinute": "< 1 min",
@@ -290,7 +291,8 @@
     },
     "calendar": {
       "title": "{{year}} de un vistazo",
-      "subtitle": "Tokens por día"
+      "subtitle": "Tokens por día",
+      "anomalyMark": "los anillos marcan días inusuales"
     },
     "heatmap": {
       "title": "Hora × día de la semana",
@@ -356,7 +358,8 @@
     "empty": {
       "title": "Aún no hay datos de límites",
       "body": "Codex guarda las ventanas de su plan en sus registros y aparecen aquí automáticamente. Para los límites de Claude hace falta la línea de estado o la opción de Anthropic en Ajustes."
-    }
+    },
+    "netError": "Ha fallado la consulta de límites a Anthropic: {{error}}"
   },
   "budgets": {
     "title": "Presupuestos",
@@ -537,7 +540,33 @@
     "about": "Acerca de",
     "version": "Versión",
     "database": "Base de datos",
-    "databaseHint": "Solo cifras derivadas; bórrala para empezar de cero"
+    "databaseHint": "Solo cifras derivadas; bórrala para empezar de cero",
+    "notifyResets": "Cuando se reinicia una ventana de límite",
+    "notifyAnomalies": "Gasto inusual",
+    "notifyAnomaliesHint": "Como mucho una vez al día por herramienta.",
+    "anomalyMin": "Ignorar días por debajo de (USD)",
+    "anomalyMinHint": "Los días con menos gasto nunca se marcan.",
+    "notifyContext": "Contexto inflado",
+    "notifyContextHint": "Una vez por sesión.",
+    "contextPct": "Aviso de contexto a partir de",
+    "quietHours": "Horas de silencio",
+    "quietHoursHint": "Las notificaciones esperan a que terminen las horas de silencio.",
+    "quietFrom": "Desde",
+    "quietTo": "Hasta",
+    "statusline": "Línea de estado",
+    "estimate": "Estimación de límites de Claude",
+    "estimateIntro": "Sin la línea de estado ni la consulta a Anthropic, MyAIStats estima los límites de Claude a partir de tu uso. Los valores son USD equivalentes de API por ventana y solo orientativos.",
+    "claudePlan": "Plan de Claude",
+    "plans": {
+      "none": "Sin definir",
+      "pro": "Pro",
+      "max5": "Max 5×",
+      "max20": "Max 20×",
+      "custom": "Personalizado"
+    },
+    "ceiling5h": "Capacidad de la ventana de 5 horas (USD)",
+    "ceilingWeekly": "Capacidad de la ventana semanal (USD)",
+    "ceilingHint": "Déjalo en 0 para usar el valor del plan o la calibración con límites reales."
   },
   "soon": {
     "badge": "Llegará en una próxima versión",
@@ -549,5 +578,86 @@
       "title": "Logros",
       "body": "Hitos por rachas, tokens, herramientas probadas y sesiones nocturnas, desbloqueados con tu propio historial."
     }
+  },
+  "anomaly": {
+    "title": "Gasto inusual",
+    "titleTool": "{{tool}}: gasto inusual",
+    "today": "hoy",
+    "todayBody": "Hoy has gastado {{ratio}} veces más de lo habitual ({{spend}}, normalmente {{usual}}).",
+    "dayBody": "El {{date}} gastaste {{ratio}} veces más de lo habitual ({{spend}}, normalmente {{usual}}).",
+    "cause": {
+      "session": "El {{share}} % es una sola sesión de {{tool}} en {{project}}, {{start}}–{{end}}.",
+      "project": "El {{share}} % corresponde a {{project}}.",
+      "model": "El {{share}} % corresponde a {{model}}."
+    },
+    "noProject": "sin proyecto",
+    "expected": "Era lo previsto",
+    "sessionMark": "Causó un día inusual",
+    "more_one": "{{count}} día inusual más esta semana",
+    "more_other": "{{count}} días inusuales más esta semana",
+    "less": "Mostrar menos"
+  },
+  "forecast": {
+    "title": "Previsión del mes",
+    "subtitle": "{{month}}, al ritmo actual",
+    "cost": "Coste",
+    "tokens": "Tokens",
+    "noData": "Todavía no hay historial suficiente para una previsión.",
+    "expected": "previsto a fin de mes",
+    "range": "probablemente {{low}} – {{high}}",
+    "spent": "{{v}} hasta ahora",
+    "seasonal": "patrón semanal",
+    "flat": "media diaria",
+    "history_one": "con {{count}} día de datos",
+    "history_other": "con {{count}} días de datos",
+    "budgetExceed": "A este ritmo superarás el presupuesto mensual de {{amount}} el {{date}}.",
+    "budgetOver": "Ya has agotado el presupuesto mensual de {{amount}}.",
+    "paceHit": "A este ritmo, 100 % a las {{time}}",
+    "paceHitEstimate": "A este ritmo, 100 % a las {{time}} (estimación)",
+    "paceSafe": "No llegará al 100 % antes del reinicio",
+    "basisUsage": "según el uso de la última hora"
+  },
+  "context": {
+    "title": "Ventana de contexto",
+    "windowOf": "ventana de {{n}} tokens",
+    "unknownWindow": "Se desconoce el tamaño de ventana de este modelo",
+    "prompt": "Prompt",
+    "window": "De la ventana",
+    "peak": "El prompt llegó al {{pct}} de la ventana de contexto.",
+    "growth": "Cada solicitud cuesta ya {{g}} veces más que al principio, aunque las respuestas siguen siendo cortas.",
+    "ok": "Máximo del {{pct}} de la ventana, todo bien.",
+    "okNoWindow": "No hay señales de un contexto inflado.",
+    "advice": {
+      "compact": "Ejecuta /compact.",
+      "new_session": "Empieza una sesión nueva."
+    }
+  },
+  "statusline": {
+    "intro": "Un pequeño asistente muestra los límites y el coste en la línea de estado de la herramienta y le pasa a MyAIStats los valores de límite en vivo. Tu línea de estado anterior sigue funcionando: se ejecuta a continuación.",
+    "unavailable": "Esta compilación no incluye el asistente de la línea de estado.",
+    "tools": {
+      "claude": "Claude Code",
+      "antigravity": "Antigravity CLI"
+    },
+    "install": "Instalar",
+    "uninstall": "Desinstalar",
+    "installed": "Instalado",
+    "chained": "también ejecuta: {{cmd}}",
+    "lastSnapshot": "última actualización {{when}}",
+    "previewTitle": "Revisa el cambio",
+    "previewIntro": "MyAIStats cambiará {{path}} como se muestra. Se guarda una copia de seguridad y al desinstalar el archivo queda exactamente como estaba.",
+    "willChain": "Tu línea de estado actual ({{cmd}}) seguirá ejecutándose después de la nuestra.",
+    "backupNote": "No cambia nada más del archivo.",
+    "confirm": "Instalar",
+    "done": "Instalado. Aparecerá cuando la herramienta actualice su línea de estado.",
+    "outcome": {
+      "restored": "Se ha restaurado el archivo original.",
+      "merged": "El archivo se editó después; solo se ha restaurado la entrada de la línea de estado.",
+      "not_installed": "No hay nada que deshacer."
+    },
+    "warnings": "Avisos en la línea de estado",
+    "warningsHint": "Un breve aviso cuando la sesión sale cara o el contexto crece demasiado.",
+    "warnCost": "Aviso de coste por sesión (USD)",
+    "warnCostHint": "Con 0 se desactiva el aviso de coste."
   }
 }

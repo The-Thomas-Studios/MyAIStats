@@ -71,6 +71,10 @@ pub fn parse(text: &str) -> Result<Vec<(String, Price)>> {
             cache_write_1h: rate(v, "cache_creation_input_token_cost_above_1hr"),
             // The lower threshold wins when a model lists both.
             tier: tier(v, "200k", 200_000).or_else(|| tier(v, "272k", 272_000)),
+            context_window: v
+                .get("max_input_tokens")
+                .and_then(Value::as_i64)
+                .filter(|n| *n > 0),
         };
         out.push((key.to_ascii_lowercase(), price));
     }
