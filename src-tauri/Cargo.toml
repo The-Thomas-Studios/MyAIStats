@@ -1,0 +1,35 @@
+[package]
+name = "myaistats"
+description = "MyAIStats — a local desktop dashboard for AI coding usage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "myaistats_app"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+myaistats-core = { path = "../crates/core" }
+tauri = { version = "2.13", features = ["tray-icon", "image-png"] }
+tauri-plugin-notification = "2.8"
+tauri-plugin-autostart = "2.7"
+tauri-plugin-dialog = "2.9"
+tauri-plugin-fs = "2.8"
+tauri-plugin-single-instance = "2.5"
+tauri-plugin-window-state = "2.5"
+tauri-plugin-opener = "2.7"
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+chrono.workspace = true
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

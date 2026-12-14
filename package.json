@@ -1,0 +1,21 @@
+{
+  "name": "myaistats-workspace",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "pnpm --dir ui dev",
+    "build": "pnpm --dir ui build",
+    "lint": "pnpm --dir ui lint",
+    "typecheck": "pnpm --dir ui typecheck",
+    "test": "pnpm --dir ui test",
+    "e2e": "pnpm --dir ui e2e"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}

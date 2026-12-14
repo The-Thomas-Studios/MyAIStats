@@ -1,0 +1,16 @@
+[package]
+name = "myaistats-statusline"
+description = "Tiny status-line helper that records Claude Code / Antigravity CLI rate-limit snapshots for MyAIStats"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "myaistats-statusline"
+path = "src/main.rs"
+
+[dependencies]
+serde_json.workspace = true
+dirs.workspace = true

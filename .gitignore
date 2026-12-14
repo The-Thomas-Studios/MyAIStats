@@ -1,0 +1,13 @@
+/target
+node_modules/
+ui/dist/
+ui/test-results/
+ui/playwright-report/
+src-tauri/gen/schemas/
+src-tauri/binaries/
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.local
