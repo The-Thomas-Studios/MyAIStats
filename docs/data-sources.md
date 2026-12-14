@@ -287,9 +287,6 @@ is recorded in `import_log`.
 
 ---
 
-## Pricing notes (summary; see `pricing.md`)
+## Pricing notes
 
-* Fast mode: ccusage multiplies every rate by a per-model fast multiplier (LiteLLM
-  `provider_specific_entry.fast` when present, else a bundled table: Claude Opus 4.6 / 4.7 ×6,
-  Opus 4.8 ×2, GPT-5.x ×2–2.5), and fast requests never pay the above-200k tier. MyAIStats does
-  the same.
+See [`pricing.md`](pricing.md) for the price list, model matching, tiers and fast mode.

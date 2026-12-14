@@ -11,7 +11,9 @@ use crate::model::{FileCursor, LimitSnapshot, Tokens, UsageEvent};
 use crate::pricing::{normalize_model, PriceBook};
 use crate::tz::Bucketer;
 
+mod prices;
 mod schema;
+pub use prices::PriceOverride;
 pub use schema::SCHEMA_VERSION;
 
 pub struct Db {

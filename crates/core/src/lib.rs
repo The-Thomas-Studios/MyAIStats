@@ -7,6 +7,7 @@ pub mod env;
 pub mod import;
 pub mod merge;
 pub mod model;
+pub mod net;
 pub mod pricing;
 pub mod project;
 pub mod scanner;

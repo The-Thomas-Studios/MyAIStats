@@ -125,6 +125,7 @@ CREATE TABLE price (
     cache_read_above_200k REAL,
     cache_write_above_200k REAL,
     cache_write_1h_above_200k REAL,
+    tier_threshold INTEGER,
     fast_multiplier REAL,
     fetched_at INTEGER,
     origin TEXT NOT NULL
@@ -132,6 +133,7 @@ CREATE TABLE price (
 
 CREATE TABLE price_override (
     model_key TEXT PRIMARY KEY,
+    provider TEXT,
     input REAL NOT NULL,
     output REAL NOT NULL,
     cache_read REAL,

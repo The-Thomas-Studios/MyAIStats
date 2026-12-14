@@ -15,7 +15,7 @@ use std::sync::atomic::AtomicBool;
 use anyhow::{Context, Result};
 use myaistats_core::db::Db;
 use myaistats_core::env::{Env, Os};
-use myaistats_core::pricing::PriceBook;
+use myaistats_core::pricing::fetch;
 use myaistats_core::scanner::{plan_roots, scan, ScanCtx, ScanSettings};
 use myaistats_core::tz::{date_from_day, Bucketer};
 
@@ -26,6 +26,7 @@ fn main() -> Result<()> {
     let mut tz = Bucketer::system_tz_name();
     let mut days = 14i64;
     let mut compare: Option<PathBuf> = None;
+    let mut refresh_prices = false;
     while let Some(a) = args.next() {
         match a.as_str() {
             "--home" => home = args.next().map(PathBuf::from),
@@ -33,6 +34,7 @@ fn main() -> Result<()> {
             "--tz" => tz = args.next().context("--tz needs a value")?,
             "--days" => days = args.next().context("--days needs a value")?.parse()?,
             "--compare-ccusage" => compare = args.next().map(PathBuf::from),
+            "--refresh-prices" => refresh_prices = true,
             other => anyhow::bail!("unknown argument {other}"),
         }
     }
@@ -45,7 +47,12 @@ fn main() -> Result<()> {
     let db_path = db_path.unwrap_or_else(|| tmp.path().join("scan.db"));
     let mut db = Db::open(&db_path)?;
     let bucketer = Bucketer::from_name(&tz);
-    let prices = PriceBook::load_default();
+    if refresh_prices {
+        let now = chrono::Utc::now().timestamp_millis();
+        let out = fetch::refresh_if_stale(&mut db, now, true, fetch::download)?;
+        println!("prices: {:?}, {} models", out.status, out.models);
+    }
+    let prices = fetch::load_book(&mut db)?;
     let cancel = AtomicBool::new(false);
     let roots = plan_roots(&env, &ScanSettings::default());
     let progress = |p: myaistats_core::scanner::Progress| {
@@ -136,6 +143,18 @@ fn main() -> Result<()> {
         println!("  {}  {s:<14} {t:>14}  ${c:.2}", date_from_day(day));
     }
 
+    let mut stmt = db.conn.prepare(
+        "SELECT source, model_raw, count(*), SUM(input+output+reasoning+cache_read+cache_write_5m+cache_write_1h)
+         FROM usage_event WHERE price_source='unknown' GROUP BY source, model_raw ORDER BY 4 DESC",
+    )?;
+    let unpriced: Vec<(String, String, i64, i64)> = stmt
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    println!("\nModels without price: {}", unpriced.len());
+    for (s, m, n, t) in unpriced {
+        println!("  {s:<14} {m:<40} {n:>8} events {t:>14} tokens");
+    }
+
     if let Some(path) = compare {
         compare_ccusage(&db, &path)?;
     }
@@ -146,6 +165,7 @@ fn main() -> Result<()> {
 fn compare_ccusage(db: &Db, path: &PathBuf) -> Result<()> {
     let v: serde_json::Value = serde_json::from_slice(&std::fs::read(path)?)?;
     let mut theirs: BTreeMap<String, i64> = BTreeMap::new();
+    let mut theirs_cost: BTreeMap<String, f64> = BTreeMap::new();
     for d in v["daily"].as_array().into_iter().flatten() {
         let date = d["date"]
             .as_str()
@@ -163,7 +183,8 @@ fn compare_ccusage(db: &Db, path: &PathBuf) -> Result<()> {
             .map(|k| d[*k].as_i64().unwrap_or(0))
             .sum()
         });
-        theirs.insert(date, t);
+        theirs.insert(date.clone(), t);
+        theirs_cost.insert(date, d["totalCost"].as_f64().unwrap_or(0.0));
     }
     let mut stmt = db.conn.prepare(
         "SELECT day, SUM(input+output+reasoning+cache_read+cache_write_5m+cache_write_1h)
@@ -199,5 +220,20 @@ fn compare_ccusage(db: &Db, path: &PathBuf) -> Result<()> {
         0.0
     };
     println!("  total       ours {a:>14}  ccusage {b:>14}  {pct:+6.2}%");
+
+    let mut stmt = db.conn.prepare(
+        "SELECT day, SUM(cost_api) FROM daily_rollup WHERE source='claude_code' GROUP BY day",
+    )?;
+    let ours_cost: BTreeMap<String, f64> = stmt
+        .query_map([], |r| {
+            Ok((date_from_day(r.get(0)?).to_string(), r.get(1)?))
+        })?
+        .collect::<rusqlite::Result<_>>()?;
+    println!("\nClaude Code vs ccusage (API cost, USD):");
+    for (date, t) in &theirs_cost {
+        let o = ours_cost.get(date).copied().unwrap_or(0.0);
+        let pct = if *t > 0.0 { (o - t) * 100.0 / t } else { 0.0 };
+        println!("  {date}  ours {o:>10.4}  ccusage {t:>10.4}  {pct:+6.2}%");
+    }
     Ok(())
 }
