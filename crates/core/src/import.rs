@@ -6,6 +6,7 @@
 //! same file twice changes nothing.
 
 use std::path::Path;
+use ts_rs::TS;
 
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -15,14 +16,16 @@ use crate::model::{ParseOutput, Tokens, UsageEvent};
 use crate::sources::{infer_provider, short_hash};
 use crate::util::{epoch_to_ms, parse_ts};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "lowercase")]
+#[ts(export)]
 pub enum FileKind {
     Csv,
     Json,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
+#[ts(export)]
 pub struct Preview {
     pub kind: FileKind,
     pub columns: Vec<String>,
@@ -32,8 +35,9 @@ pub struct Preview {
 }
 
 /// Which column feeds which field. `None` = not present.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[serde(default)]
+#[ts(export)]
 pub struct Mapping {
     pub date: Option<String>,
     pub model: Option<String>,
@@ -363,7 +367,8 @@ pub fn import_file(path: &Path, mapping: &Mapping) -> Result<ParseOutput> {
 }
 
 /// Summary of one import, also written to `import_log`.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
+#[ts(export)]
 pub struct ImportReport {
     pub source: String,
     pub rows: u64,

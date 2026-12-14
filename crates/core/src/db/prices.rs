@@ -2,12 +2,14 @@
 
 use anyhow::Result;
 use rusqlite::params;
+use ts_rs::TS;
 
 use super::Db;
 use crate::pricing::{Price, PriceOrigin, Tier, ORIGIN_BUNDLED, ORIGIN_LITELLM};
 
 /// A user-defined price, per token.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, TS)]
+#[ts(export)]
 pub struct PriceOverride {
     pub model_key: String,
     pub price: Price,

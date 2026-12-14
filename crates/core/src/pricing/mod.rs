@@ -5,6 +5,7 @@
 
 use std::collections::HashMap;
 use std::sync::RwLock;
+use ts_rs::TS;
 
 use serde::{Deserialize, Serialize};
 
@@ -15,7 +16,8 @@ pub mod litellm;
 pub mod matching;
 
 /// Long-context tier: rates that apply once a request's prompt exceeds `threshold` tokens.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct Tier {
     pub threshold: i64,
     pub input: Option<f64>,
@@ -26,7 +28,8 @@ pub struct Tier {
 }
 
 /// Per-token prices in USD.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct Price {
     pub provider: Option<String>,
     pub input: f64,
@@ -44,12 +47,15 @@ pub const ORIGIN_LITELLM: PriceOrigin = "litellm";
 pub const ORIGIN_BUNDLED: PriceOrigin = "bundled";
 pub const ORIGIN_UNKNOWN: PriceOrigin = "unknown";
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
 pub struct Resolved {
     /// Catalog key that matched.
     pub key: String,
+    #[ts(type = "string")]
     pub origin: PriceOrigin,
     /// How it matched: `override`, `exact`, `prefix`, `version`, `suffix`, `alias`, `fuzzy`.
+    #[ts(type = "string")]
     pub how: &'static str,
 }
 

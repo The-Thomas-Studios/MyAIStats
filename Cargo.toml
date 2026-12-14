@@ -25,6 +25,7 @@ sha2 = "0.10"
 dirs = "6"
 csv = "1"
 tempfile = "3"
+ts-rs = { version = "12", features = ["serde-json-impl", "no-serde-warnings"] }
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "blocking", "json", "system-proxy"] }
 
 [profile.release]

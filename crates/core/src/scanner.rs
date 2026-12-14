@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Instant;
+use ts_rs::TS;
 
 use anyhow::Result;
 use rayon::prelude::*;
@@ -107,15 +108,18 @@ pub fn plan_roots(env: &Env, settings: &ScanSettings) -> Vec<ScanRoot> {
     roots
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
+#[ts(export)]
 pub struct Progress {
+    #[ts(type = "string")]
     pub phase: &'static str,
     pub files_done: u64,
     pub files_total: u64,
     pub events: u64,
 }
 
-#[derive(Debug, Clone, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize, TS)]
+#[ts(export)]
 pub struct RootDiag {
     pub path: String,
     pub machine: String,
@@ -124,7 +128,8 @@ pub struct RootDiag {
     pub user_added: bool,
 }
 
-#[derive(Debug, Clone, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize, TS)]
+#[ts(export)]
 pub struct SourceDiag {
     pub source: String,
     pub roots: Vec<RootDiag>,
@@ -138,7 +143,8 @@ pub struct SourceDiag {
     pub used_sqlite_copy: bool,
 }
 
-#[derive(Debug, Clone, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize, TS)]
+#[ts(export)]
 pub struct ScanReport {
     pub sources: Vec<SourceDiag>,
     pub files_seen: u64,

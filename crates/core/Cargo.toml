@@ -27,8 +27,10 @@ dirs.workspace = true
 csv.workspace = true
 tempfile.workspace = true
 reqwest.workspace = true
+ts-rs.workspace = true
 globset = "0.4"
 memchr = "2"
 
 [dev-dependencies]
 pretty_assertions = "1"
+tiny_http = "0.12"

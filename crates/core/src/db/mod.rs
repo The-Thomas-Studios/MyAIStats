@@ -429,6 +429,7 @@ impl Db {
             }
         }
         Self::rebuild_all_rollups(&tx)?;
+        Self::rebuild_all_sessions(&tx)?;
         tx.commit()?;
         Ok(())
     }

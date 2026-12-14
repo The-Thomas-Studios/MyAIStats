@@ -6,6 +6,7 @@
 //!   previous catalog.
 
 use std::time::Duration;
+use ts_rs::TS;
 
 use anyhow::{bail, Context, Result};
 use serde::Serialize;
@@ -20,8 +21,9 @@ pub const MAX_AGE_MS: i64 = 24 * 3600 * 1000;
 /// A download with fewer chat models than this is treated as broken.
 const MIN_MODELS: usize = 500;
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export)]
 pub enum RefreshStatus {
     /// Download turned off in Settings.
     Disabled,
@@ -32,7 +34,8 @@ pub enum RefreshStatus {
     Failed,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
+#[ts(export)]
 pub struct RefreshOutcome {
     pub status: RefreshStatus,
     pub models: usize,

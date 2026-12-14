@@ -1,6 +1,7 @@
 //! Core data types shared by every source parser and the storage layer.
 
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 /// Stable identifier of a data source, e.g. `"claude_code"`.
 pub type SourceId = &'static str;
@@ -137,7 +138,8 @@ pub struct LimitSnapshot {
 }
 
 /// Why a row or line was skipped.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct SkipStats {
     pub malformed: u64,
     pub no_usage: u64,
