@@ -5,12 +5,14 @@
 pub mod alerts;
 pub mod anomaly;
 pub mod api;
+pub mod compare;
 pub mod context;
 pub mod db;
 pub mod demo;
 pub mod env;
 pub mod estimate;
 pub mod forecast;
+pub mod git;
 pub mod i18n;
 pub mod import;
 pub mod merge;
@@ -19,11 +21,13 @@ pub mod net;
 pub mod pricing;
 pub mod project;
 pub mod query;
+pub mod savings;
 pub mod scanner;
 pub mod settings;
 pub mod sources;
 pub mod sqlite_ro;
 pub mod statusline;
+pub mod tags;
 pub mod tz;
 pub mod util;
 

@@ -3,6 +3,15 @@ import type { SessionSort } from "./SessionSort";
 
 export type SessionQuery = { sort: SessionSort, ascending: boolean, offset: number, limit: number, 
 /**
- * Matches project, model or session id.
+ * Full-text search over tool, project, path, model, machine, tags, note, commit subjects
+ * and session id (word prefixes, all words must match).
  */
-search?: string, };
+search?: string, 
+/**
+ * Cost range in USD (in the current cost mode).
+ */
+minCost?: number, maxCost?: number, 
+/**
+ * Active-time range in milliseconds.
+ */
+minDurationMs?: number, maxDurationMs?: number, };

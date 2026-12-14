@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { CalendarRange, Check, ChevronDown, Search, X } from "lucide-react";
+import { CalendarRange, Check, ChevronDown, GitCompareArrows, Search, Tag as TagIcon, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Popover } from "@/components/ui/overlay";
@@ -14,6 +14,8 @@ import { seriesColor } from "@/lib/colors";
 import { toolName } from "@/lib/tools";
 import { cn } from "@/lib/cn";
 import type { FacetItem } from "@/bindings/FacetItem";
+import type { CompareMode } from "@/bindings/CompareMode";
+import { TagMenu, tagLabel, useTagMap } from "@/components/Tags";
 
 type Key = "sources" | "models" | "projects" | "machines";
 
@@ -133,6 +135,104 @@ function CustomRange() {
   );
 }
 
+function TagFilter() {
+  const { t } = useTranslation();
+  const selected = useFilterStore((s) => s.tags ?? []);
+  const toggleTag = useFilterStore((s) => s.toggleTag);
+  return (
+    <TagMenu
+      allowCreate={false}
+      selected={selected}
+      onToggle={(id) => toggleTag(id)}
+      trigger={
+        <button
+          className={cn(
+            "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs transition-colors",
+            selected.length ? "border-accent/40 bg-accent/10 text-fg" : "border-line bg-bg-elev text-fg-2 hover:text-fg",
+          )}
+        >
+          <TagIcon size={12} />
+          {t("tags.filter")}
+          {selected.length > 0 && (
+            <motion.span initial={{ scale: 0.5 }} animate={{ scale: 1 }} className="rounded-full bg-accent px-1.5 text-[10px] font-semibold text-accent-ink">
+              {selected.length}
+            </motion.span>
+          )}
+          <ChevronDown size={13} className="text-fg-3" />
+        </button>
+      }
+    />
+  );
+}
+
+/** Compare the selected range with another one (F16). */
+function CompareControl() {
+  const { t } = useTranslation();
+  const s = useFilterStore();
+  const today = useAppInfo().data?.today ?? 0;
+  const [from, setFrom] = useState(dayToIso(s.compareFrom ?? today - 59));
+  const [to, setTo] = useState(dayToIso(s.compareTo ?? today - 30));
+  const modes: (CompareMode | "off")[] = ["off", "previous", "year", "custom"];
+  const on = s.compare !== "off";
+  return (
+    <Popover
+      align="end"
+      className="w-64 p-2"
+      trigger={
+        <button
+          className={cn(
+            "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs transition-colors",
+            on ? "border-accent/40 bg-accent/10 text-fg" : "border-line bg-bg-elev text-fg-2 hover:text-fg",
+          )}
+        >
+          <GitCompareArrows size={13} />
+          {on ? t(`compare.${s.compare}`) : t("compare.label")}
+        </button>
+      }
+    >
+      <div className="space-y-0.5">
+        {modes.map((m) => (
+          <button
+            key={m}
+            onClick={() => {
+              if (m === "custom") {
+                const a = isoToDay(from);
+                const b = isoToDay(to);
+                if (a !== null && b !== null) s.setCompare(m, Math.min(a, b), Math.max(a, b));
+              } else s.setCompare(m);
+            }}
+            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-surface-3"
+          >
+            <span className={cn("grid h-4 w-4 place-items-center rounded-full border", s.compare === m ? "border-accent bg-accent text-accent-ink" : "border-line-strong")}>
+              {s.compare === m && <Check size={10} strokeWidth={3} />}
+            </span>
+            {t(`compare.${m}`)}
+          </button>
+        ))}
+      </div>
+      <div className="mt-1 space-y-1.5 border-t border-line p-1.5 pt-2">
+        <div className="text-[11px] text-fg-3">{t("compare.customRange")}</div>
+        <div className="flex gap-1.5">
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label={t("filters.from")} className="text-[11px]" />
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label={t("filters.to")} className="text-[11px]" />
+        </div>
+        <Button
+          size="sm"
+          variant="primary"
+          className="w-full"
+          onClick={() => {
+            const a = isoToDay(from);
+            const b = isoToDay(to);
+            if (a !== null && b !== null) s.setCompare("custom", Math.min(a, b), Math.max(a, b));
+          }}
+        >
+          {t("filters.apply")}
+        </Button>
+      </div>
+    </Popover>
+  );
+}
+
 export function FilterBar() {
   const { t } = useTranslation();
   const s = useFilterStore();
@@ -140,11 +240,16 @@ export function FilterBar() {
   const today = useAppInfo().data?.today;
   const presetOptions = PRESETS.map((p) => ({ value: p, label: t(`filters.presets.${p}`) }));
   const range = today !== undefined && s.preset !== "custom" && s.preset !== "all" ? presetRange(s.preset, today) : null;
-  const chips: { k: Key; id: string; label: string }[] = [
+  const tagMap = useTagMap();
+  const chips: { k: Key | "tags"; id: string; label: string }[] = [
     ...s.sources.map((id) => ({ k: "sources" as Key, id, label: toolName(id) })),
     ...s.models.map((id) => ({ k: "models" as Key, id, label: shortModel(id) })),
     ...s.projects.map((id) => ({ k: "projects" as Key, id, label: id || t("common.unknown") })),
     ...s.machines.map((id) => ({ k: "machines" as Key, id, label: id || t("filters.thisComputer") })),
+    ...(s.tags ?? []).map((id) => {
+      const tag = tagMap.get(id);
+      return { k: "tags" as const, id: String(id), label: `# ${tag ? tagLabel(t, tag) : id}` };
+    }),
   ];
   return (
     <div className="space-y-2">
@@ -163,11 +268,15 @@ export function FilterBar() {
         {(facets?.machines.length ?? 0) > 1 && (
           <MultiSelect k="machines" label={t("filters.machines")} items={facets?.machines ?? []} name={(x) => x || t("filters.thisComputer")} />
         )}
-        {range?.from !== undefined && (
-          <span className="ml-auto hidden text-[11px] text-fg-3 lg:inline">
-            {range.from === range.to ? fmtDay(range.from) : `${fmtDay(range.from)} – ${fmtDay(range.to!)}`}
-          </span>
-        )}
+        <TagFilter />
+        <div className="ml-auto flex items-center gap-2">
+          {range?.from !== undefined && (
+            <span className="hidden text-[11px] text-fg-3 lg:inline">
+              {range.from === range.to ? fmtDay(range.from) : `${fmtDay(range.from)} – ${fmtDay(range.to!)}`}
+            </span>
+          )}
+          <CompareControl />
+        </div>
       </div>
       <AnimatePresence initial={false}>
         {chips.length > 0 && (
@@ -185,7 +294,7 @@ export function FilterBar() {
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
-                  onClick={() => s.toggle(c.k, c.id)}
+                  onClick={() => (c.k === "tags" ? s.toggleTag(Number(c.id)) : s.toggle(c.k, c.id))}
                   className="inline-flex h-6 items-center gap-1 rounded-full border border-line-strong bg-surface px-2 text-[11px] text-fg-2 hover:text-fg"
                 >
                   {c.label}

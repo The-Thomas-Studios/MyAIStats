@@ -11,6 +11,9 @@ use myaistats_core::demo;
 use myaistats_core::env::Env;
 use serde_json::{json, Value};
 
+/// Commands whose result is cached; their cold time is reported and not held to 200 ms.
+const CACHED: [&str; 1] = ["savings"];
+
 fn main() -> anyhow::Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let events: u64 = args
@@ -62,6 +65,15 @@ fn main() -> anyhow::Result<()> {
         ("projects", json!({})),
         ("sessions", json!({ "query": { "sort": "cost" } })),
         ("sessions search", json!({ "query": { "search": "atlas" } })),
+        (
+            "sessions search+cost",
+            json!({ "query": { "search": "opus", "minCost": 1.0 } }),
+        ),
+        ("savings", json!({})),
+        ("compare", json!({ "compareMode": "year" })),
+        ("code_stats", json!({})),
+        ("work_types", json!({ "granularity": "week" })),
+        ("overview tag", json!({ "filters": { "tags": [1, 2] } })),
         ("limits", Value::Null),
         ("budgets", Value::Null),
         ("subscriptions", json!({})),
@@ -74,6 +86,14 @@ fn main() -> anyhow::Result<()> {
     let mut worst = 0.0f64;
     for (name, args) in cases {
         let cmd = name.split(' ').next().unwrap();
+        if CACHED.contains(&cmd) {
+            // Cached until the data changes: report the cold call.
+            let t = Instant::now();
+            core.call(cmd, args.clone())?;
+            let ms = t.elapsed().as_secs_f64() * 1000.0;
+            println!("{name:<24} {ms:>8.1} ms  (cold; cached until the data changes)");
+            continue;
+        }
         core.call(cmd, args.clone())?; // warm-up
         let t = Instant::now();
         let runs = 3;

@@ -7,6 +7,7 @@ import { Sidebar } from "./Sidebar";
 import { FilterBar } from "./FilterBar";
 import { ALL_NAV } from "./nav";
 import { Welcome } from "./Welcome";
+import { CompareStrip } from "@/components/Compare";
 import { onEvent } from "@/lib/api";
 import { useUiStore } from "@/store/ui";
 import { useFacets, useSettings } from "@/hooks/api";
@@ -101,6 +102,7 @@ export function AppShell() {
                   <FilterBar />
                 </div>
               )}
+              {item?.filters && <CompareStrip />}
               <AnimatePresence mode="wait">
                 <motion.div
                   key={loc.pathname}

@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, HashMap};
 use anyhow::Result;
 use chrono::Datelike;
 use rusqlite::types::Value as SqlValue;
-use rusqlite::{params_from_iter, Connection};
+use rusqlite::{params_from_iter, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -37,6 +37,13 @@ pub struct Filters {
     pub models: Vec<String>,
     pub projects: Vec<String>,
     pub machines: Vec<String>,
+    /// Tag ids: only sessions with any of these tags.
+    pub tags: Vec<i64>,
+    /// A prepared rollup of the tagged sessions ([`prepare_tag_rollup`]); without it a tag
+    /// filter reads the events directly.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub tag_table: Option<String>,
 }
 
 /// Which cost totals use.
@@ -204,13 +211,97 @@ pub struct Facets {
 
 /// WHERE clause and parameters for the rollup table (or the session table with
 /// `for_sessions`).
-pub(crate) struct Where {
+#[derive(Debug, Clone)]
+pub struct Where {
+    /// The table to read: `daily_rollup`, or a rollup-shaped subquery over the events of tagged
+    /// sessions when a tag filter is set.
+    pub from: String,
     pub sql: String,
     pub params: Vec<SqlValue>,
 }
 
+/// Rollup-shaped rows over the events of sessions carrying any of `tags` (an inlined id list).
+fn tag_rollup_sql(tags: &str) -> String {
+    format!(
+        "SELECT day, hour, dow, source, model, COALESCE(project_name, '') AS project_name, machine,
+            count(*) AS events, count(DISTINCT session_id) AS sessions,
+            sum(input) AS input, sum(output) AS output, sum(reasoning) AS reasoning,
+            sum(cache_read) AS cache_read, sum(cache_write_5m) AS cache_write_5m,
+            sum(cache_write_1h) AS cache_write_1h, sum(COALESCE(cost_api, 0)) AS cost_api,
+            sum(COALESCE(cost_reported, 0)) AS cost_reported,
+            sum(COALESCE(cost_reported, cost_api, 0)) AS cost_best,
+            sum(CASE WHEN cost_api IS NULL THEN 1 ELSE 0 END) AS unpriced_events
+         FROM usage_event e
+         WHERE EXISTS (SELECT 1 FROM session_tag st WHERE st.source = e.source
+             AND st.session_id = e.session_id AND st.tag_id IN ({tags}))
+         GROUP BY day, hour, dow, source, model, COALESCE(project_name, ''), machine"
+    )
+}
+
+/// Build (or reuse) a temporary rollup of the sessions tagged with any of `tags`, so every
+/// query of a dashboard doesn't re-aggregate the events. Each tag set has its own table, rebuilt
+/// when another connection committed (`PRAGMA data_version`). Returns the table name.
+pub fn prepare_tag_rollup(conn: &Connection, tags: &[i64]) -> Result<String> {
+    let mut ids = tags.to_vec();
+    ids.sort_unstable();
+    ids.dedup();
+    let list = tag_list(&ids);
+    let name = format!(
+        "tag_rollup_{}",
+        ids.iter()
+            .map(|i| i.to_string().replace('-', "m"))
+            .collect::<Vec<_>>()
+            .join("_")
+    );
+    let version: i64 = conn.query_row("PRAGMA data_version", [], |r| r.get(0))?;
+    conn.execute_batch(
+        "CREATE TEMP TABLE IF NOT EXISTS tag_rollup_key(name TEXT PRIMARY KEY, version INTEGER)",
+    )?;
+    let current: Option<i64> = conn
+        .query_row(
+            "SELECT version FROM temp.tag_rollup_key WHERE name = ?1",
+            [&name],
+            |r| r.get(0),
+        )
+        .optional()?;
+    if current != Some(version) {
+        let n: i64 =
+            conn.query_row("SELECT count(*) FROM temp.tag_rollup_key", [], |r| r.get(0))?;
+        if n >= 16 {
+            // Too many tag sets: start over.
+            let mut st = conn.prepare("SELECT name FROM temp.tag_rollup_key")?;
+            let names: Vec<String> = st
+                .query_map([], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?;
+            for old in names {
+                conn.execute_batch(&format!("DROP TABLE IF EXISTS temp.{old}"))?;
+            }
+            conn.execute("DELETE FROM temp.tag_rollup_key", [])?;
+        }
+        conn.execute_batch(&format!(
+            "DROP TABLE IF EXISTS temp.{name};
+             CREATE TEMP TABLE {name} AS {};
+             CREATE INDEX temp.ix_{name} ON {name}(day);",
+            tag_rollup_sql(&list)
+        ))?;
+        conn.execute(
+            "INSERT OR REPLACE INTO temp.tag_rollup_key VALUES(?1, ?2)",
+            rusqlite::params![name, version],
+        )?;
+    }
+    Ok(format!("temp.{name}"))
+}
+
+/// Tag ids as a SQL list (integers only, so they can be inlined).
+pub(crate) fn tag_list(tags: &[i64]) -> String {
+    tags.iter()
+        .map(i64::to_string)
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
 impl Where {
-    pub(crate) fn new(f: &Filters, for_sessions: bool, with_dates: bool) -> Self {
+    pub fn new(f: &Filters, for_sessions: bool, with_dates: bool) -> Self {
         let mut parts: Vec<String> = Vec::new();
         let mut params: Vec<SqlValue> = Vec::new();
         let day = if for_sessions { "start_day" } else { "day" };
@@ -241,16 +332,36 @@ impl Where {
             &f.projects,
         );
         list("machine", &f.machines);
+        let mut from = "daily_rollup".to_string();
+        if !f.tags.is_empty() {
+            let tags = tag_list(&f.tags);
+            if for_sessions {
+                parts.push(format!(
+                    "EXISTS (SELECT 1 FROM session_tag st WHERE st.source = session.source \
+                     AND st.session_id = session.session_id AND st.tag_id IN ({tags}))"
+                ));
+            } else {
+                from = f
+                    .tag_table
+                    .clone()
+                    .unwrap_or_else(|| format!("({})", tag_rollup_sql(&tags)));
+            }
+        }
         let sql = if parts.is_empty() {
             String::new()
         } else {
             format!("WHERE {}", parts.join(" AND "))
         };
-        Self { sql, params }
+        Self { from, sql, params }
+    }
+
+    /// A copy with one more condition.
+    pub fn clone_with(&self, cond: &str, p: impl IntoIterator<Item = SqlValue>) -> Self {
+        self.clone().and(cond, p)
     }
 
     /// Append one more condition.
-    pub(crate) fn and(mut self, cond: &str, p: impl IntoIterator<Item = SqlValue>) -> Self {
+    pub fn and(mut self, cond: &str, p: impl IntoIterator<Item = SqlValue>) -> Self {
         if self.sql.is_empty() {
             self.sql = format!("WHERE {cond}");
         } else {
@@ -318,8 +429,9 @@ pub fn bucket_range(from: i64, to: i64, g: Granularity, monday: bool) -> Vec<i64
 pub fn totals(conn: &Connection, f: &Filters, mode: CostMode) -> Result<Totals> {
     let w = Where::new(f, false, true);
     let sql = format!(
-        "SELECT {TOKEN_SUMS}, sum({}), sum(events), sum(unpriced_events) FROM daily_rollup {}",
+        "SELECT {TOKEN_SUMS}, sum({}), sum(events), sum(unpriced_events) FROM {} {}",
         mode.col(),
+        w.from,
         w.sql
     );
     Ok(conn.query_row(&sql, params_from_iter(w.params), |r| {
@@ -381,8 +493,9 @@ pub(crate) fn daily(
 ) -> Result<BTreeMap<i64, (TokenSums, f64)>> {
     let w = Where::new(f, false, true);
     let sql = format!(
-        "SELECT day, {TOKEN_SUMS}, sum({}) FROM daily_rollup {} GROUP BY day",
+        "SELECT day, {TOKEN_SUMS}, sum({}) FROM {} {} GROUP BY day",
         mode.col(),
+        w.from,
         w.sql
     );
     let mut st = conn.prepare(&sql)?;
@@ -482,8 +595,9 @@ pub fn split_series(
     let w = Where::new(f, false, true);
     let col = dim.rollup_col();
     let sql = format!(
-        "SELECT day, {col}, {} FROM daily_rollup {} GROUP BY day, {col}",
+        "SELECT day, {col}, {} FROM {} {} GROUP BY day, {col}",
         metric_expr(metric, mode),
+        w.from,
         w.sql
     );
     let mut st = conn.prepare(&sql)?;
@@ -562,9 +676,9 @@ pub fn breakdown(
     let w = Where::new(f, false, true);
     let col = dim.rollup_col();
     let sql = format!(
-        "SELECT {col}, {TOKEN_SUMS}, sum({}), sum(events), min(day), max(day) FROM daily_rollup {} GROUP BY {col}",
+        "SELECT {col}, {TOKEN_SUMS}, sum({}), sum(events), min(day), max(day) FROM {} {} GROUP BY {col}",
         mode.col(),
-        w.sql
+        w.from, w.sql
     );
     let mut st = conn.prepare(&sql)?;
     let mut rows: Vec<BreakdownRow> = st
@@ -769,8 +883,8 @@ pub fn what_if(
     let w = Where::new(f, false, true);
     let sql = format!(
         "SELECT model, sum(input), sum(output), sum(reasoning), sum(cache_read), sum(cache_write_5m), sum(cache_write_1h), sum(cost_api)
-         FROM daily_rollup {} GROUP BY model ORDER BY sum{TOTAL_EXPR} DESC",
-        w.sql
+         FROM {} {} GROUP BY model ORDER BY sum{TOTAL_EXPR} DESC",
+        w.from, w.sql
     );
     let resolved = prices.resolve(target);
     let price = resolved.as_ref().and_then(|r| prices.price_of(r)).cloned();

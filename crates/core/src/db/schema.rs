@@ -206,6 +206,94 @@ CREATE TABLE anomaly_dismissed (
     PRIMARY KEY (day, tool)
 );
 "#,
+    // v3: tags, notes, auto-tag rules, git attribution, session search
+    r#"
+-- Built-in tags have a fixed `name` (translated in the UI) and no colour of their own.
+CREATE TABLE tag (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    color TEXT,
+    builtin INTEGER NOT NULL DEFAULT 0
+);
+INSERT INTO tag(name, builtin) VALUES ('bug', 1), ('feature', 1), ('refactor', 1), ('experiment', 1),
+    ('learning', 1), ('docs', 1);
+
+-- `rule_id` is set for tags added by an auto-tag rule (removed with the rule).
+CREATE TABLE session_tag (
+    source TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    tag_id INTEGER NOT NULL REFERENCES tag(id) ON DELETE CASCADE,
+    rule_id INTEGER,
+    PRIMARY KEY (source, session_id, tag_id)
+);
+CREATE INDEX ix_session_tag_tag ON session_tag(tag_id);
+
+-- The user's own note on a session (never text read from a tool).
+CREATE TABLE session_note (
+    source TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    note TEXT NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (source, session_id)
+);
+
+CREATE TABLE tag_rule (
+    id INTEGER PRIMARY KEY,
+    tag_id INTEGER NOT NULL REFERENCES tag(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('project', 'branch_prefix', 'tool')),
+    pattern TEXT NOT NULL
+);
+
+CREATE TABLE git_repo (
+    id INTEGER PRIMARY KEY,
+    root TEXT NOT NULL UNIQUE,
+    user_email TEXT,
+    scanned_at INTEGER NOT NULL DEFAULT 0,
+    head TEXT
+);
+
+-- Only the user's own commits; only hash, time, first subject line (NULL when commit messages
+-- are hidden) and line counts without lockfiles and generated files are stored.
+CREATE TABLE git_commit (
+    repo_id INTEGER NOT NULL REFERENCES git_repo(id) ON DELETE CASCADE,
+    hash TEXT NOT NULL,
+    ts INTEGER NOT NULL,
+    subject TEXT,
+    added INTEGER NOT NULL,
+    deleted INTEGER NOT NULL,
+    pr INTEGER,
+    branch TEXT,
+    ai_trailer INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (repo_id, hash)
+);
+CREATE INDEX ix_git_commit_ts ON git_commit(repo_id, ts);
+
+-- Session -> commit attribution. `weight` is the share of the session's cost given to the
+-- commit (by changed lines); `share` is the session's share of the commit (by active time).
+CREATE TABLE session_commit (
+    source TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    repo_id INTEGER NOT NULL,
+    hash TEXT NOT NULL,
+    confidence TEXT NOT NULL CHECK (confidence IN ('high', 'medium')),
+    weight REAL NOT NULL,
+    share REAL NOT NULL,
+    PRIMARY KEY (source, session_id, repo_id, hash)
+);
+CREATE INDEX ix_session_commit_commit ON session_commit(repo_id, hash);
+
+-- Full-text search over our own session metadata. `session_key.rowid` is the FTS rowid.
+CREATE TABLE session_key (
+    id INTEGER PRIMARY KEY,
+    source TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    UNIQUE (source, session_id)
+);
+-- Fast-mode requests are rare; the savings analysis reads them through this index.
+CREATE INDEX ix_event_fast ON usage_event(day) WHERE is_fast = 1;
+
+CREATE VIRTUAL TABLE session_fts USING fts5(text, tokenize = 'unicode61 remove_diacritics 2');
+"#,
 ];
 
 pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;
@@ -216,6 +304,15 @@ pub fn migrate(conn: &Connection) -> Result<()> {
         let tx = conn.unchecked_transaction()?;
         tx.execute_batch(sql)?;
         tx.execute_batch(&format!("PRAGMA user_version = {}", i + 1))?;
+        if i + 1 == 3 {
+            // Index the sessions that existed before search was added.
+            tx.execute_batch(
+                "CREATE TEMP TABLE IF NOT EXISTS dirty_session(source TEXT, session_id TEXT, PRIMARY KEY(source, session_id));
+                 DELETE FROM dirty_session;
+                 INSERT INTO dirty_session SELECT source, session_id FROM session;",
+            )?;
+            tx.execute_batch(super::SEARCH_REFRESH_SQL)?;
+        }
         tx.commit()?;
     }
     Ok(())

@@ -70,6 +70,14 @@ pub struct AppSettings {
     /// Manual calibration: API-equivalent USD a 5-hour / weekly window holds.
     pub claude_ceiling_5h: Option<f64>,
     pub claude_ceiling_weekly: Option<f64>,
+    /// Savings: a request is "simple" up to this many output tokens…
+    pub savings_simple_output: i64,
+    /// …and this many prompt tokens.
+    pub savings_simple_prompt: i64,
+    /// Link sessions to git commits in their project folders (read-only, local).
+    pub git_link: bool,
+    /// Do not store commit subjects (only hash, time and line counts).
+    pub git_hide_subjects: bool,
     /// First-run onboarding finished.
     pub onboarded: bool,
 }
@@ -107,6 +115,10 @@ impl Default for AppSettings {
             claude_plan: String::new(),
             claude_ceiling_5h: None,
             claude_ceiling_weekly: None,
+            savings_simple_output: 600,
+            savings_simple_prompt: 30_000,
+            git_link: true,
+            git_hide_subjects: false,
             onboarded: false,
         }
     }
@@ -131,6 +143,8 @@ impl AppSettings {
         }
         s.limit_threshold = s.limit_threshold.clamp(1.0, 100.0);
         s.context_warn_pct = s.context_warn_pct.clamp(10.0, 100.0);
+        s.savings_simple_output = s.savings_simple_output.clamp(1, 100_000);
+        s.savings_simple_prompt = s.savings_simple_prompt.clamp(1, 2_000_000);
         s.quiet_start %= 24;
         s.quiet_end %= 24;
         if !(s.anomaly_min_usd.is_finite() && s.anomaly_min_usd >= 0.0) {

@@ -1,4 +1,4 @@
-import { Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
+import { GitCommitHorizontal, Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, LANGUAGE_NAMES } from "@/i18n";
@@ -8,6 +8,8 @@ import { Field, Input, Select, Skeleton, Switch } from "@/components/ui/misc";
 import { Segmented } from "@/components/ui/segmented";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/overlay";
+import { TagManager } from "@/components/Tags";
+import type { SyncReport } from "@/bindings/SyncReport";
 import { useAction, useAppInfo, useCall, useSaveSettings, useSettings } from "@/hooks/api";
 import { fmtCompact, fmtRelative } from "@/lib/format";
 import { StatuslineHelpers } from "@/components/StatuslineSettings";
@@ -27,6 +29,7 @@ export default function Settings() {
   const save = useSaveSettings();
   const info = useAppInfo().data;
   const [consent, setConsent] = useState<OptIn | null>(null);
+  const sync = useAction<Record<string, never>, SyncReport>("git_sync");
   const set = (patch: Partial<AppSettings>) => s && save.mutate({ ...s, ...patch });
   const zones = useMemo(() => {
     try {
@@ -234,6 +237,42 @@ export default function Settings() {
             />
           </Field>
         </Section>
+      </Grid>
+
+      <Grid className="mt-4 grid-cols-1 xl:grid-cols-2">
+        <Section title={t("settings.git.title")} icon={<GitCommitHorizontal size={14} className="text-fg-3" />}>
+          <p className="pb-2 pt-1 text-xs leading-relaxed text-fg-3">{t("settings.git.intro")}</p>
+          <Field label={t("settings.git.link")} hint={t("settings.git.linkHint")}>
+            <Switch checked={s.gitLink} onChange={(v) => set({ gitLink: v })} label={t("settings.git.link")} />
+          </Field>
+          <Field label={t("settings.git.hide")} hint={t("settings.git.hideHint")}>
+            <Switch checked={s.gitHideSubjects} disabled={!s.gitLink} onChange={(v) => set({ gitHideSubjects: v })} label={t("settings.git.hide")} />
+          </Field>
+          <Field label={t("settings.git.sync")} hint={sync.data ? t("settings.git.synced", { repos: sync.data.repos, commits: sync.data.commits, links: sync.data.links }) : t("settings.git.syncHint")}>
+            <Button size="sm" disabled={!s.gitLink || sync.isPending} onClick={() => sync.mutate({})}>
+              <RefreshCw size={13} className={sync.isPending ? "animate-spin" : undefined} />
+              {t("settings.git.syncNow")}
+            </Button>
+          </Field>
+        </Section>
+        <Section title={t("settings.savings.title")}>
+          <p className="pb-2 pt-1 text-xs leading-relaxed text-fg-3">{t("settings.savings.intro")}</p>
+          <Field label={t("settings.savings.output")} hint={t("settings.savings.outputHint")}>
+            <NumInput value={s.savingsSimpleOutput} min={1} onChange={(v) => set({ savingsSimpleOutput: Math.round(v) })} label={t("settings.savings.output")} />
+          </Field>
+          <Field label={t("settings.savings.prompt")} hint={t("settings.savings.promptHint")}>
+            <NumInput value={s.savingsSimplePrompt} min={1} onChange={(v) => set({ savingsSimplePrompt: Math.round(v) })} label={t("settings.savings.prompt")} />
+          </Field>
+        </Section>
+      </Grid>
+
+      <Grid className="mt-4">
+        <Card id="tags">
+          <CardHeader title={t("tags.title")} subtitle={t("tags.subtitle")} />
+          <div className="px-5 pb-5 pt-2">
+            <TagManager />
+          </div>
+        </Card>
       </Grid>
 
       <Grid className="mt-4">

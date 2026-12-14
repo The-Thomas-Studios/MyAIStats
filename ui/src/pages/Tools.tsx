@@ -13,11 +13,15 @@ import { fmtCompact, fmtDay, fmtMoney, fmtMonth, fmtPercent, fmtTokens } from "@
 import { bucketLabel, dimLabel, toSeries } from "@/lib/series";
 import { seriesColor } from "@/lib/colors";
 import { motion } from "motion/react";
+import { cn } from "@/lib/cn";
 import type { Dimension } from "@/bindings/Dimension";
 import type { Metric } from "@/bindings/Metric";
 import type { Preferences } from "@/bindings/Preferences";
 import type { BreakdownRow } from "@/bindings/BreakdownRow";
 import type { Insight } from "@/bindings/Insight";
+import type { WorkTypes } from "@/bindings/WorkTypes";
+import { tagColor, tagLabel, useTagMap } from "@/components/Tags";
+import { cssColor } from "@/lib/colors";
 
 export default function Tools() {
   const { t } = useTranslation();
@@ -160,7 +164,98 @@ export default function Tools() {
           </div>
         </Card>
       </Grid>
+      <WorkTypesCard />
     </>
+  );
+}
+
+/** Cost by work type (session tags); untagged sessions form their own row. */
+function WorkTypesCard() {
+  const { t } = useTranslation();
+  const q = useDash<WorkTypes>("work_types", { granularity: "month" });
+  const map = useTagMap();
+  const toggleTag = useFilterStore((s) => s.toggleTag);
+  const rows = useMemo(
+    () =>
+      (q.data?.rows ?? []).map((r) => {
+        const tag = r.tagId == null ? undefined : map.get(r.tagId);
+        return {
+          ...r,
+          key: r.tagId == null ? "none" : String(r.tagId),
+          label: tag ? tagLabel(t, tag) : t("tags.workTypes.untagged"),
+          color: tag ? cssColor(tagColor(tag)) : cssColor("var(--s-other)"),
+        };
+      }),
+    [q.data, map, t],
+  );
+  const labels = useMemo(() => q.data?.buckets.map((b) => bucketLabel(b, "month")) ?? [], [q.data]);
+  const option = useCallback(
+    () => stackedColumns(labels, rows.map((r) => ({ key: r.key, label: r.label, color: r.color, values: r.series })), (n) => fmtMoney(n), { total: t("common.total") }),
+    [labels, rows, t],
+  );
+  const tagged = rows.filter((r) => r.tagId != null);
+  return (
+    <Grid className="mt-4 grid-cols-1 xl:grid-cols-3">
+      <ChartCard
+        className="xl:col-span-2"
+        name="work-types"
+        title={t("tags.workTypes.title")}
+        subtitle={t("tags.workTypes.subtitle")}
+        height={280}
+        loading={!q.data}
+        fetching={q.isFetching}
+        option={option}
+        legend={<Legend items={rows.map((r) => ({ key: r.key, label: r.label, color: r.color, values: r.series }))} />}
+        table={
+          q.data
+            ? {
+                columns: [t("common.month"), ...rows.map((r) => r.label)],
+                rows: q.data.buckets.map((b, i) => [fmtMonth(b), ...rows.map((r) => r.series[i].toFixed(2))]),
+              }
+            : null
+        }
+      />
+      <Card data-testid="work-types">
+        <CardHeader title={t("tags.workTypes.table")} subtitle={t("tags.workTypes.multi")} />
+        <div className="p-2 pt-3">
+          {!q.data ? (
+            <Skeleton className="m-3 h-40" />
+          ) : tagged.length === 0 ? (
+            <p className="px-3 py-8 text-center text-xs leading-relaxed text-fg-3">{t("tags.workTypes.empty")}</p>
+          ) : (
+            <table className="tabular w-full text-xs">
+              <thead>
+                <tr className="text-fg-3">
+                  <th className="px-3 py-2 text-left font-medium">{t("tags.workTypes.type")}</th>
+                  <th className="px-3 py-2 text-right font-medium">{t("common.sessions")}</th>
+                  <th className="px-3 py-2 text-right font-medium">{t("common.cost")}</th>
+                  <th className="px-3 py-2 text-right font-medium">{t("tags.workTypes.avg")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr
+                    key={r.key}
+                    onClick={() => r.tagId != null && toggleTag(r.tagId)}
+                    className={cn("border-t border-line transition-colors", r.tagId != null && "cursor-pointer hover:bg-surface-2")}
+                  >
+                    <td className="px-3 py-2.5">
+                      <span className="flex items-center gap-2">
+                        <Dot color={r.color} />
+                        <span className={cn("font-medium", r.tagId == null ? "text-fg-3" : "text-fg")}>{r.label}</span>
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5 text-right text-fg-2">{fmtCompact(r.sessions)}</td>
+                    <td className="px-3 py-2.5 text-right">{fmtMoney(r.cost)}</td>
+                    <td className="px-3 py-2.5 text-right text-fg-2">{fmtMoney(r.avgCost)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </Card>
+    </Grid>
   );
 }
 

@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { StatTile, Delta } from "@/components/StatTile";
 import { RankList } from "@/components/RankList";
 import { AnomalyBanner, ForecastCard } from "@/components/Insights";
+import { YearOverYearCard } from "@/components/Compare";
+import { SavingsCard } from "@/pages/Savings";
 import { ChartCard, Legend } from "@/components/charts/ChartCard";
 import { stackedColumns } from "@/components/charts/builders";
 import { useAppInfo, useDash } from "@/hooks/api";
@@ -197,6 +199,11 @@ export default function Overview() {
             )}
           </div>
         </Card>
+      </Grid>
+
+      <Grid className="mt-4 grid-cols-1 lg:grid-cols-2">
+        <SavingsCard />
+        <YearOverYearCard />
       </Grid>
     </>
   );

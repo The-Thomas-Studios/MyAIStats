@@ -1,0 +1,121 @@
+import { expect, test } from "@playwright/test";
+import fixtures from "./fixtures/api.json" with { type: "json" };
+import { bodiesOf, mockApi } from "./mock";
+
+test("bulk tagging sends the selected sessions", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/sessions");
+  const rows = page.getByTestId("session-row");
+  await rows.nth(0).getByRole("checkbox").click();
+  await rows.nth(2).getByRole("checkbox").click();
+  const bar = page.getByTestId("bulk-bar");
+  await expect(bar).toContainText("2 sessions selected");
+  await bar.getByRole("button", { name: "Tag" }).click();
+  await page.getByRole("button", { name: /^Bug/ }).click();
+  await expect.poll(() => bodiesOf(calls, "tag_sessions").length).toBe(1);
+  const body = bodiesOf(calls, "tag_sessions")[0] as { keys: { sessionId: string }[]; add: number[] };
+  const ids = fixtures.sessions.rows.map((r) => r.sessionId);
+  expect(body.keys.map((k) => k.sessionId)).toEqual([ids[0], ids[2]]);
+  expect(body.add).toEqual([1]);
+});
+
+test("search filters pass cost and active-time ranges", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/sessions");
+  await page.getByRole("button", { name: "Search filters" }).click();
+  await page.getByRole("textbox", { name: "Minimum cost" }).fill("1.5");
+  await page.getByRole("textbox", { name: "Maximum active time" }).fill("90");
+  await expect
+    .poll(() => bodiesOf(calls, "sessions").some((b) => {
+      const q = b.query as { minCost?: number; maxDurationMs?: number };
+      return q.minCost === 1.5 && q.maxDurationMs === 90 * 60_000;
+    }))
+    .toBe(true);
+});
+
+test("the session drawer has requests, per-minute spend and commits", async ({ page }) => {
+  const commits = fixtures.code_stats.recent.slice(0, 2);
+  await mockApi(page, { session_commits: commits });
+  await page.goto("/#/sessions");
+  await page.getByTestId("session-row").first().click();
+  await expect(page.getByTestId("minute-chart")).toBeVisible();
+  await page.getByRole("radio", { name: "Requests" }).click();
+  await expect(page.getByTestId("request-row").first()).toBeVisible();
+  await page.getByRole("radio", { name: "Code" }).click();
+  await expect(page.getByTestId("commit-row")).toHaveCount(2);
+  await expect(page.getByTestId("commit-row").first()).toContainText(commits[0].hash.slice(0, 8));
+});
+
+test("a session note is saved", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/sessions");
+  await page.getByTestId("session-row").first().click();
+  await page.getByRole("textbox", { name: "Note" }).fill("try the new parser");
+  await expect.poll(() => bodiesOf(calls, "note_set").at(-1)?.note).toBe("try the new parser");
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+});
+
+test("projects show the code view", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/#/projects");
+  await page.getByRole("radio", { name: "Code" }).click();
+  await expect(page.getByText("Cost per commit")).toBeVisible();
+  await expect(page.getByTestId("feature-row").first()).toBeVisible();
+  await expect(page.getByTestId("commit-row").first()).toBeVisible();
+});
+
+test("savings page lists recommendations with an estimate label", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/#/savings");
+  await expect(page.getByTestId("recommendation").first()).toBeVisible();
+  await expect(page.getByText("Estimate, quality not taken into account").first()).toBeVisible();
+});
+
+test("overview shows the savings and year-over-year cards", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/#/");
+  await expect(page.getByTestId("savings-card")).toBeVisible();
+  await expect(page.getByTestId("yoy-card")).toBeVisible();
+});
+
+test("the year-over-year card says when last year has no data", async ({ page }) => {
+  await mockApi(page, { compare: { ...fixtures.compare, previousEmpty: true } });
+  await page.goto("/#/");
+  await expect(page.getByTestId("yoy-card")).toContainText("No usage recorded in");
+});
+
+test("compare mode shows both periods side by side", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/");
+  await page.getByRole("button", { name: "Compare" }).click();
+  await page.getByRole("button", { name: "Previous period" }).click();
+  await expect(page.getByTestId("compare-strip")).toBeVisible();
+  await expect(page.getByTestId("compare-strip")).toContainText("Cost per active day");
+  expect(bodiesOf(calls, "compare").some((b) => b.compareMode === "previous")).toBe(true);
+});
+
+test("a tag filter reaches every dashboard query", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/");
+  await page.getByRole("button", { name: "Tags", exact: true }).click();
+  await page.getByRole("button", { name: /^Feature/ }).click();
+  await expect
+    .poll(() => bodiesOf(calls, "overview").some((b) => JSON.stringify((b.filters as { tags?: number[] })?.tags) === "[2]"))
+    .toBe(true);
+});
+
+test("tools show work types by tag", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/#/tools");
+  await expect(page.getByTestId("work-types")).toContainText("Untagged");
+});
+
+test("settings manage tags, git link and savings thresholds", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/settings");
+  await expect(page.locator("#tags")).toContainText("Auto-tag rules");
+  await page.getByRole("switch", { name: "Hide commit messages" }).click();
+  await expect.poll(() => bodiesOf(calls, "settings_set").some((b) => (b.settings as { gitHideSubjects?: boolean }).gitHideSubjects === true)).toBe(true);
+  await page.getByRole("button", { name: "Sync now" }).click();
+  await expect.poll(() => calls.includes("git_sync")).toBe(true);
+});

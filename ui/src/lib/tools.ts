@@ -47,3 +47,4 @@ export function toolMeta(id: string): ToolMeta {
 
 export const toolName = (id: string) => toolMeta(id).name;
 export const toolColor = (id: string) => toolMeta(id).color;
+export const TOOL_IDS = Object.keys(TOOLS);

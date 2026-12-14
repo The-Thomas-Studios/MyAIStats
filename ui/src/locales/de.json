@@ -14,7 +14,8 @@
     "wrapped": "Jahresrückblick",
     "achievements": "Erfolge",
     "sources": "Datenquellen",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "savings": "Einsparungen"
   },
   "common": {
     "add": "Hinzufügen",
@@ -313,12 +314,17 @@
     },
     "empty": "Keine Projekte in diesem Zeitraum",
     "activeToday": "Heute aktiv",
-    "lastActive": "Zuletzt aktiv {{date}}"
+    "lastActive": "Zuletzt aktiv {{date}}",
+    "tabs": {
+      "label": "Ansicht",
+      "projects": "Projekte",
+      "code": "Code"
+    }
   },
   "sessions": {
     "title": "Sitzungen",
     "subtitle": "{{n}} Sitzungen im gewählten Zeitraum",
-    "search": "Projekt, Modell oder ID suchen",
+    "search": "Projekt, Modell, Tag, Notiz, Commit oder ID suchen",
     "empty": "Keine passenden Sitzungen",
     "cols": {
       "start": "Beginn",
@@ -334,7 +340,46 @@
     "subagents": "Nutzt Subagenten",
     "timeline": "Anfragen im Zeitverlauf",
     "truncated": "Es werden die ersten 5.000 Anfragen angezeigt",
-    "models": "Modelle in dieser Sitzung"
+    "models": "Modelle in dieser Sitzung",
+    "filters": {
+      "title": "Suchfilter",
+      "cost": "Kosten",
+      "duration": "Aktive Zeit",
+      "durationHint": "In Minuten",
+      "min": "Min.",
+      "max": "Max.",
+      "minCost": "Mindestkosten",
+      "maxCost": "Höchstkosten",
+      "minDuration": "Minimale aktive Zeit",
+      "maxDuration": "Maximale aktive Zeit",
+      "clear": "Filter zurücksetzen"
+    },
+    "selection": {
+      "all": "Alle geladenen Sitzungen auswählen",
+      "one": "Sitzung auswählen",
+      "count_one": "{{count}} Sitzung ausgewählt",
+      "count_other": "{{count}} Sitzungen ausgewählt",
+      "tag": "Taggen",
+      "clear": "Auswahl aufheben"
+    },
+    "tabs": {
+      "label": "Sitzungsdetails",
+      "overview": "Übersicht",
+      "requests": "Anfragen",
+      "code": "Code"
+    },
+    "perMinute": "Ausgaben pro Minute",
+    "perMinuteSub": "Pausen über 5 Minuten werden zusammengefasst",
+    "gapBefore": "Pause davor",
+    "noRequests": "Keine Anfragen in dieser Sitzung",
+    "req": {
+      "time": "Zeit",
+      "model": "Modell",
+      "tokens": "Tokens",
+      "cost": "Kosten",
+      "subagent": "Subagent-Anfrage",
+      "fast": "Schnellmodus"
+    }
   },
   "limits": {
     "title": "Limits & Budgets",
@@ -566,7 +611,27 @@
     },
     "ceiling5h": "Kapazität des 5-Stunden-Fensters (USD)",
     "ceilingWeekly": "Kapazität des Wochenfensters (USD)",
-    "ceilingHint": "Bei 0 gilt der Tarifstandard oder die Kalibrierung aus echten Limitwerten."
+    "ceilingHint": "Bei 0 gilt der Tarifstandard oder die Kalibrierung aus echten Limitwerten.",
+    "git": {
+      "title": "Git-Verknüpfung",
+      "intro": "Verknüpft Sitzungen mit Ihren Commits im selben Projektordner. Git wird nur gelesen (keine Sperren, keine Schreibzugriffe). Gespeichert werden nur Hash, Zeit, erste Zeile der Nachricht und Zeilenzahlen.",
+      "link": "Sitzungen mit Commits verknüpfen",
+      "linkHint": "Beim Ausschalten werden alle gespeicherten Commit-Daten entfernt",
+      "hide": "Commit-Nachrichten ausblenden",
+      "hideHint": "Nur Hashes und Zeilenzahlen speichern",
+      "sync": "Repositories neu einlesen",
+      "syncHint": "Läuft nach jedem Scan automatisch, höchstens alle 10 Minuten",
+      "syncNow": "Jetzt synchronisieren",
+      "synced": "{{repos}} Repositories, {{commits}} Commits, {{links}} Verknüpfungen"
+    },
+    "savings": {
+      "title": "Einsparungsschätzung",
+      "intro": "Eine Anfrage gilt als einfach, wenn sie unter beiden Grenzen liegt. Einfache Anfragen werden zur Schätzung mit einem kleineren Modell derselben Familie berechnet.",
+      "output": "Max. Ausgabe-Tokens",
+      "outputHint": "Standard 600",
+      "prompt": "Max. Prompt-Tokens",
+      "promptHint": "Standard 30.000, inklusive Cache-Lesezugriffe"
+    }
   },
   "soon": {
     "badge": "Kommt in einer späteren Version",
@@ -659,5 +724,178 @@
     "warningsHint": "Ein kurzer Hinweis, wenn die Sitzung teuer wird oder der Kontext zu groß wird.",
     "warnCost": "Kostenwarnung pro Sitzung (USD)",
     "warnCostHint": "Mit 0 ist die Kostenwarnung aus."
+  },
+  "code": {
+    "linked": "Mit Commits verknüpfte Ausgaben",
+    "linkedSub": "{{pct}} der Ausgaben · {{n}} Sitzungen",
+    "costPerCommit": "Kosten pro Commit",
+    "costPerPr": "Kosten pro PR",
+    "costPerLine": "Kosten pro geänderter Zeile",
+    "commits_one": "{{count}} Commit",
+    "commits_other": "{{count}} Commits",
+    "prs_one": "{{count}} Pull Request",
+    "prs_other": "{{count}} Pull Requests",
+    "sessions_one": "{{count}} Sitzung",
+    "sessions_other": "{{count}} Sitzungen",
+    "linesChanged": "{{n}} Zeilen geändert",
+    "linesUnit": "Zeilen",
+    "perLine": "{{v}} pro Zeile",
+    "features": "Teuerste Features",
+    "featuresSub": "Pull Requests oder Branches ohne PR",
+    "recent": "Verknüpfte Commits",
+    "excluded": "Lockfiles und generierte Dateien zählen nicht als geänderte Zeilen",
+    "none": "Keine verknüpften Commits in diesem Zeitraum",
+    "hidden": "Commit-Nachricht ausgeblendet",
+    "pr": "PR #{{n}}",
+    "share": "{{pct}} der aktiven Zeit",
+    "confidence": {
+      "high": "Hoch",
+      "medium": "Mittel"
+    },
+    "noEmail": "Für {{names}} ist keine git user.email gesetzt, daher können die Commits nicht zugeordnet werden.",
+    "noRepos": "Keine Git-Repositories gefunden",
+    "noReposBody": "Sitzungen werden mit Ihren eigenen Commits in den Projektordnern verknüpft. Git wird nur gelesen, nie beschrieben. Sie können dies in den Einstellungen abschalten.",
+    "sessionNone": "Keine Commits mit dieser Sitzung verknüpft",
+    "sessionNoneBody": "Hier erscheinen Commits Ihres Git-Benutzers zwischen Sitzungsbeginn und 30 Minuten nach Sitzungsende."
+  },
+  "tags": {
+    "title": "Tags",
+    "subtitle": "Kennzeichnen Sie Sitzungen nach Art der Arbeit. Tags dienen als Filter und erscheinen in Exporten und im Wochenbericht.",
+    "builtin": {
+      "bug": "Bug",
+      "feature": "Feature",
+      "refactor": "Refactoring",
+      "experiment": "Experiment",
+      "learning": "Lernen",
+      "docs": "Doku"
+    },
+    "builtinHint": "Eingebaute Tags können umgefärbt, aber nicht gelöscht werden.",
+    "add": "Tag hinzufügen",
+    "remove": "Tag entfernen",
+    "newPlaceholder": "Neuer Tag",
+    "create": "Tag erstellen",
+    "createError": "Der Tag konnte nicht erstellt werden. Der Name existiert möglicherweise bereits.",
+    "filter": "Tags",
+    "note": "Notiz",
+    "notePlaceholder": "Notiz zu dieser Sitzung hinzufügen…",
+    "noteSaved": "Gespeichert",
+    "delete": "Tag löschen",
+    "deleteConfirm_one": "Den Tag „{{name}}“ löschen? Er wird von {{count}} Sitzung entfernt.",
+    "deleteConfirm_other": "Den Tag „{{name}}“ löschen? Er wird von {{count}} Sitzungen entfernt.",
+    "sessions_one": "{{count}} Sitzung",
+    "sessions_other": "{{count}} Sitzungen",
+    "color": "Farbe",
+    "rules": {
+      "title": "Regeln für automatische Tags",
+      "subtitle": "Neue und bestehende Sitzungen, auf die eine Regel passt, erhalten den Tag automatisch.",
+      "kind": {
+        "project": "Projekt ist",
+        "branch_prefix": "Branch beginnt mit",
+        "tool": "Werkzeug ist"
+      },
+      "kindLabel": "Bedingung",
+      "pattern": "Wert",
+      "add": "Regel hinzufügen",
+      "delete": "Regel löschen",
+      "empty": "Noch keine Regeln",
+      "then": "taggen als"
+    },
+    "workTypes": {
+      "title": "Arbeitsarten",
+      "subtitle": "Kosten pro Monat nach Sitzungs-Tag",
+      "table": "Nach Tag",
+      "multi": "Eine Sitzung mit mehreren Tags zählt unter jedem davon",
+      "type": "Tag",
+      "avg": "Ø pro Sitzung",
+      "untagged": "Ohne Tag",
+      "empty": "Keine getaggten Sitzungen in diesem Zeitraum. Taggen Sie Sitzungen auf der Seite „Sitzungen“ oder legen Sie in den Einstellungen Regeln an."
+    }
+  },
+  "compare": {
+    "label": "Vergleichen",
+    "off": "Aus",
+    "previous": "Vorheriger Zeitraum",
+    "year": "Gleicher Zeitraum im Vorjahr",
+    "custom": "Eigener Zeitraum",
+    "customRange": "Vergleichen mit",
+    "vs": "vs. {{range}}",
+    "noData": "Keine Nutzung in {{range}} zum Vergleichen.",
+    "now": "Jetzt",
+    "before": "Vorher",
+    "new": "neu",
+    "close": "Vergleich ausschalten",
+    "metrics": {
+      "cost": "Kosten",
+      "tokens": "Tokens",
+      "events": "Anfragen",
+      "sessions": "Sitzungen",
+      "activeDays": "Aktive Tage",
+      "costPerDay": "Kosten pro aktivem Tag"
+    },
+    "yoy": {
+      "title": "{{now}} vs. {{then}}",
+      "sub_one": "Erster {{d}} Tag des Monats vs. derselbe Tag im Vorjahr",
+      "sub_other": "Erste {{d}} Tage des Monats vs. dieselben Tage im Vorjahr",
+      "noData": "Für {{then}} ist keine Nutzung erfasst, daher gibt es noch nichts zu vergleichen."
+    }
+  },
+  "savings": {
+    "title": "Einsparungen",
+    "subtitle": "Was der Cache Ihnen gespart hat und wo Sie weniger ausgeben könnten",
+    "cacheSaved": "Durch Caching gespart",
+    "cacheSavedSub": "Cache-Lesezugriffe zum Preis normaler Eingabe, abzüglich ihrer Kosten",
+    "hitRate": "Cache-Trefferquote",
+    "hitRateSub": "Anteil der Prompt-Tokens aus dem Cache",
+    "cheaper": "Günstigeres Modell für einfache Anfragen",
+    "cheaperSub": "{{n}} einfache Anfragen",
+    "topIdea": "Beste Idee",
+    "perMonth": "{{v}} / Monat",
+    "month": "Monat",
+    "recs": "Empfehlungen",
+    "recsSub": "Die fünf mit der höchsten geschätzten Monatsersparnis",
+    "noRecs": "Für diesen Zeitraum gibt es nichts vorzuschlagen. Ihre Nutzung wirkt bereits effizient.",
+    "estimate": "Schätzung, Qualität nicht berücksichtigt",
+    "byModel": "Cache nach Modell",
+    "byModelSub": "Ersparnis und Trefferquote je Modell",
+    "unpriced": "Kein Preis",
+    "simple": "Einfache Anfragen auf einem kleineren Modell",
+    "simpleSub": "Anfragen mit höchstens {{out}} Ausgabe- und {{prompt}} Prompt-Tokens. Die Schwellen finden Sie in den Einstellungen.",
+    "noCheaper": "Keine einfachen Anfragen, die ein kleineres Modell derselben Familie mit bekanntem Preis übernehmen könnte",
+    "tokensCached": "{{n}} Tokens aus dem Cache gelesen",
+    "cols": {
+      "model": "Modell",
+      "target": "Alternative",
+      "requests": "Anfragen",
+      "actual": "Tatsächlich",
+      "estimate": "Geschätzt",
+      "saved": "Differenz"
+    },
+    "card": {
+      "title": "Einsparungen",
+      "sub": "Cache-Ersparnis und die beste Idee im gewählten Zeitraum"
+    },
+    "rec": {
+      "low_cache_hit": {
+        "title": "Niedrige Cache-Trefferquote bei {{model}}",
+        "body": "Nur {{pct}} der Prompt-Tokens in {{tool}} kommen aus dem Cache. Ein stabiler Prompt-Anfang und kürzere Sitzungen erhöhen die Trefferquote."
+      },
+      "rare1h_cache": {
+        "title": "1-Stunden-Cache bei {{model}} wird selten gelesen",
+        "body": "Jeder 1-Stunden-Cache-Eintrag in {{tool}} wird etwa {{n}}-mal gelesen. 5-Minuten-Einträge sind günstiger, wenn der Cache später nicht wiederverwendet wird."
+      },
+      "fast_mode": {
+        "title": "Schnellmodus in {{tool}}",
+        "body": "{{pct}} der Ausgaben in {{tool}} entfielen auf den teureren Schnellmodus. Nutzen Sie ihn für Arbeit, bei der Tempo zählt."
+      },
+      "compact": {
+        "title_one": "{{count}} Sitzung mit sehr langem Kontext",
+        "title_other": "{{count}} Sitzungen mit sehr langem Kontext",
+        "body": "Diese {{tool}}-Sitzungen hielten über viele Anfragen einen großen Kontext. Früheres Komprimieren oder eine neue Sitzung verringert die Eingabe, die mit jeder Anfrage erneut gesendet wird."
+      },
+      "cheaper_model": {
+        "title": "{{target}} ist günstiger als {{model}}",
+        "body": "Dieselbe Nutzung in {{tool}} würde auf dem neueren {{target}} zu aktuellen Preisen etwa {{pct}} kosten. Dies ist eine Schätzung; die Qualität ist nicht berücksichtigt."
+      }
+    }
   }
 }

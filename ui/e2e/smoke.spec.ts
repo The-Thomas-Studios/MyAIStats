@@ -6,6 +6,7 @@ const routes = [
   { path: "", title: "Overview" },
   { path: "tokens", title: "Tokens & cost" },
   { path: "tools", title: "Tools & models" },
+  { path: "savings", title: "Savings" },
   { path: "time", title: "Time" },
   { path: "projects", title: "Projects" },
   { path: "sessions", title: "Sessions" },
@@ -100,7 +101,7 @@ test("the session drawer flags a bloated context", async ({ page }) => {
   };
   await mockApi(page, { session_context: report, session_detail: null });
   await page.goto("/#/sessions");
-  await page.locator("button", { hasText: "atlas-api" }).first().click();
+  await page.getByTestId("session-row").filter({ hasText: "atlas-api" }).first().click();
   await expect(page.getByText("The prompt reached 93% of the context window. Run /compact.")).toBeVisible();
 });
 

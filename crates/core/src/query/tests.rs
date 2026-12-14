@@ -211,6 +211,29 @@ fn session_lengths_and_detail() {
         .unwrap();
     assert_eq!(d.events.len(), 4);
     assert_eq!(d.models.len(), 2);
+    // Minutes 0 and 5 (4 zero minutes between), then a 39-minute gap collapsed, then 45 and 50.
+    let m: Vec<(i64, i64)> = d
+        .minutes
+        .iter()
+        .map(|m| ((m.ts - t0) / min, m.gap_before))
+        .collect();
+    assert_eq!(
+        m,
+        vec![
+            (0, 0),
+            (1, 0),
+            (2, 0),
+            (3, 0),
+            (4, 0),
+            (5, 0),
+            (45, 39),
+            (46, 0),
+            (47, 0),
+            (48, 0),
+            (49, 0),
+            (50, 0)
+        ]
+    );
     // Search by project name.
     let q = SessionQuery {
         search: Some("proj-a".into()),
@@ -232,6 +255,45 @@ fn session_lengths_and_detail() {
             .total,
         0
     );
+}
+
+#[test]
+fn per_minute_spend_sums_to_session_total() {
+    let t0 = ms(2026, 3, 2, 10, 0);
+    let mut e = Vec::new();
+    // 40 requests, several per minute, with one long idle stretch.
+    for i in 0..40i64 {
+        let off = if i < 20 {
+            i * 25_000
+        } else {
+            3_600_000 + i * 7_000
+        };
+        let mut x = ev(
+            "claude_code",
+            "s1",
+            &format!("k{i}"),
+            "claude-sonnet-4-5",
+            t0 + off,
+            100 + i,
+            10,
+        );
+        x.cost_reported = Some(0.0125 * (i + 1) as f64);
+        e.push(x);
+    }
+    let db = db_with(&e, "UTC");
+    let d = session_detail(&db.conn, "claude_code", "s1", CostMode::Reported)
+        .unwrap()
+        .unwrap();
+    let sum: f64 = d.minutes.iter().map(|m| m.cost).sum();
+    let tokens: i64 = d.minutes.iter().map(|m| m.tokens).sum();
+    assert!(
+        (sum - d.session.cost).abs() < 1e-9,
+        "{sum} vs {}",
+        d.session.cost
+    );
+    assert!((sum - 0.0125 * 820.0).abs() < 1e-9);
+    assert_eq!(tokens, d.session.tokens.total);
+    assert_eq!(d.minutes.iter().filter(|m| m.gap_before > 0).count(), 1);
 }
 
 #[test]
@@ -322,4 +384,54 @@ fn chronotypes() {
     }
     assert_eq!(chronotype(&h), "nine_to_five");
     assert_eq!(chronotype(&[0.0; 24]), "none");
+}
+
+#[test]
+fn search_over_100k_sessions_is_fast() {
+    let mut db = Db::open_in_memory().unwrap();
+    let tx = db.transaction().unwrap();
+    tx.execute_batch(
+        "WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < 99999)
+         INSERT INTO session(source, session_id, machine, start_ts, end_ts, duration_ms, active_ms,
+            events, input, output, reasoning, cache_read, cache_write_5m, cache_write_1h,
+            total_tokens, cost_api, cost_reported, cost_best, main_model, project_path,
+            project_name, start_day)
+         SELECT CASE i % 3 WHEN 0 THEN 'claude_code' WHEN 1 THEN 'codex' ELSE 'gemini_cli' END,
+            printf('s-%06d', i), '', 1700000000000 + i * 60000, 1700000000000 + i * 60000 + 600000,
+            600000, 300000, 10, 1000, 100, 0, 0, 0, 0, 1100, i % 50 * 0.1, 0, i % 50 * 0.1,
+            CASE i % 4 WHEN 0 THEN 'claude-sonnet-4-5' WHEN 1 THEN 'gpt-5' WHEN 2 THEN 'gemini-2.5-pro' ELSE 'claude-opus-4-1' END,
+            '/home/demo/work/project-' || (i % 200), 'project-' || (i % 200), 19675 + i / 500
+         FROM n;",
+    )
+    .unwrap();
+    Db::refresh_all_search(&tx).unwrap();
+    tx.commit().unwrap();
+    let cases = [
+        ("project-17", 5_500), // prefix: 17 and 170–179
+        ("opus", 25_000),
+        ("codex sonnet", 8_333),
+        ("s-004217", 1),
+    ];
+    for (text, expect) in cases {
+        let q = SessionQuery {
+            search: Some(text.into()),
+            min_cost: Some(0.5),
+            ..Default::default()
+        };
+        // Warm-up, then time the real query.
+        sessions(&db.conn, &Filters::default(), CostMode::Api, &q).unwrap();
+        let t = std::time::Instant::now();
+        let page = sessions(&db.conn, &Filters::default(), CostMode::Api, &q).unwrap();
+        let ms = t.elapsed().as_secs_f64() * 1000.0;
+        let all = SessionQuery {
+            search: Some(text.into()),
+            ..Default::default()
+        };
+        let total = sessions(&db.conn, &Filters::default(), CostMode::Api, &all)
+            .unwrap()
+            .total;
+        assert_eq!(total, expect, "{text}");
+        assert!(page.total <= total);
+        assert!(ms < 100.0, "search {text:?} took {ms:.1} ms");
+    }
 }

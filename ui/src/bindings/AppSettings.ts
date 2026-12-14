@@ -83,6 +83,22 @@ claudePlan: string,
  */
 claudeCeiling5h: number | null, claudeCeilingWeekly: number | null, 
 /**
+ * Savings: a request is "simple" up to this many output tokens…
+ */
+savingsSimpleOutput: number, 
+/**
+ * …and this many prompt tokens.
+ */
+savingsSimplePrompt: number, 
+/**
+ * Link sessions to git commits in their project folders (read-only, local).
+ */
+gitLink: boolean, 
+/**
+ * Do not store commit subjects (only hash, time and line counts).
+ */
+gitHideSubjects: boolean, 
+/**
  * First-run onboarding finished.
  */
 onboarded: boolean, };

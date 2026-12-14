@@ -14,7 +14,8 @@
     "wrapped": "Wrapped",
     "achievements": "Achievements",
     "sources": "Sources",
-    "settings": "Settings"
+    "settings": "Settings",
+    "savings": "Savings"
   },
   "common": {
     "add": "Add",
@@ -313,12 +314,17 @@
     },
     "empty": "No projects in this range",
     "activeToday": "Active today",
-    "lastActive": "Last active {{date}}"
+    "lastActive": "Last active {{date}}",
+    "tabs": {
+      "label": "View",
+      "projects": "Projects",
+      "code": "Code"
+    }
   },
   "sessions": {
     "title": "Sessions",
     "subtitle": "{{n}} sessions in the selected range",
-    "search": "Search project, model or id",
+    "search": "Search project, model, tag, note, commit or id",
     "empty": "No sessions match",
     "cols": {
       "start": "Started",
@@ -334,7 +340,46 @@
     "subagents": "Uses subagents",
     "timeline": "Requests over time",
     "truncated": "Showing the first 5,000 requests",
-    "models": "Models in this session"
+    "models": "Models in this session",
+    "filters": {
+      "title": "Search filters",
+      "cost": "Cost",
+      "duration": "Active time",
+      "durationHint": "In minutes",
+      "min": "Min",
+      "max": "Max",
+      "minCost": "Minimum cost",
+      "maxCost": "Maximum cost",
+      "minDuration": "Minimum active time",
+      "maxDuration": "Maximum active time",
+      "clear": "Clear filters"
+    },
+    "selection": {
+      "all": "Select all loaded sessions",
+      "one": "Select session",
+      "count_one": "{{count}} session selected",
+      "count_other": "{{count}} sessions selected",
+      "tag": "Tag",
+      "clear": "Clear selection"
+    },
+    "tabs": {
+      "label": "Session details",
+      "overview": "Overview",
+      "requests": "Requests",
+      "code": "Code"
+    },
+    "perMinute": "Spend per minute",
+    "perMinuteSub": "Idle stretches longer than 5 minutes are collapsed",
+    "gapBefore": "Idle before",
+    "noRequests": "No requests in this session",
+    "req": {
+      "time": "Time",
+      "model": "Model",
+      "tokens": "Tokens",
+      "cost": "Cost",
+      "subagent": "Subagent request",
+      "fast": "Fast mode"
+    }
   },
   "limits": {
     "title": "Limits & budgets",
@@ -566,7 +611,27 @@
     },
     "ceiling5h": "5-hour window holds (USD)",
     "ceilingWeekly": "Weekly window holds (USD)",
-    "ceilingHint": "Leave at 0 to use the plan default or the calibration from real limit values."
+    "ceilingHint": "Leave at 0 to use the plan default or the calibration from real limit values.",
+    "git": {
+      "title": "Git link",
+      "intro": "Links sessions to the commits you made in the same project folder. Git is only read (no locks, no writes). Only the commit hash, time, first line of the message and line counts are stored.",
+      "link": "Link sessions to commits",
+      "linkHint": "Turning this off removes all stored commit data",
+      "hide": "Hide commit messages",
+      "hideHint": "Store only hashes and line counts",
+      "sync": "Rescan repositories",
+      "syncHint": "Runs automatically after each scan, at most every 10 minutes",
+      "syncNow": "Sync now",
+      "synced": "{{repos}} repositories, {{commits}} commits, {{links}} links"
+    },
+    "savings": {
+      "title": "Savings estimates",
+      "intro": "A request counts as simple when it is below both limits. Simple requests are priced on a smaller model of the same family as an estimate.",
+      "output": "Max output tokens",
+      "outputHint": "Default 600",
+      "prompt": "Max prompt tokens",
+      "promptHint": "Default 30,000, cache reads included"
+    }
   },
   "soon": {
     "badge": "Coming in a later release",
@@ -659,5 +724,178 @@
     "warningsHint": "A short prefix when the session gets expensive or the context grows too large.",
     "warnCost": "Session cost warning (USD)",
     "warnCostHint": "0 turns the cost warning off."
+  },
+  "code": {
+    "linked": "Spend linked to commits",
+    "linkedSub": "{{pct}} of spend · {{n}} sessions",
+    "costPerCommit": "Cost per commit",
+    "costPerPr": "Cost per PR",
+    "costPerLine": "Cost per changed line",
+    "commits_one": "{{count}} commit",
+    "commits_other": "{{count}} commits",
+    "prs_one": "{{count}} pull request",
+    "prs_other": "{{count}} pull requests",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions",
+    "linesChanged": "{{n}} lines changed",
+    "linesUnit": "lines",
+    "perLine": "{{v}} per line",
+    "features": "Most expensive features",
+    "featuresSub": "Pull requests, or branches without one",
+    "recent": "Linked commits",
+    "excluded": "Lockfiles and generated files are not counted as changed lines",
+    "none": "No commits linked in this range",
+    "hidden": "Commit message hidden",
+    "pr": "PR #{{n}}",
+    "share": "{{pct}} of the active time",
+    "confidence": {
+      "high": "High",
+      "medium": "Medium"
+    },
+    "noEmail": "No git user.email is set for {{names}}, so their commits cannot be matched.",
+    "noRepos": "No git repositories found",
+    "noReposBody": "Sessions are linked to your own commits in their project folders. Git is only read, never written. You can turn this off in Settings.",
+    "sessionNone": "No commits linked to this session",
+    "sessionNoneBody": "Commits by your git user made between the session start and 30 minutes after its end appear here."
+  },
+  "tags": {
+    "title": "Tags",
+    "subtitle": "Label sessions by kind of work. Tags show up as filters, in exports and in the weekly report.",
+    "builtin": {
+      "bug": "Bug",
+      "feature": "Feature",
+      "refactor": "Refactor",
+      "experiment": "Experiment",
+      "learning": "Learning",
+      "docs": "Docs"
+    },
+    "builtinHint": "Built-in tags can be recoloured but not deleted.",
+    "add": "Add tag",
+    "remove": "Remove tag",
+    "newPlaceholder": "New tag",
+    "create": "Create tag",
+    "createError": "Could not create the tag. The name may already exist.",
+    "filter": "Tags",
+    "note": "Note",
+    "notePlaceholder": "Add a note to this session…",
+    "noteSaved": "Saved",
+    "delete": "Delete tag",
+    "deleteConfirm_one": "Delete the tag “{{name}}”? It is removed from {{count}} session.",
+    "deleteConfirm_other": "Delete the tag “{{name}}”? It is removed from {{count}} sessions.",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions",
+    "color": "Colour",
+    "rules": {
+      "title": "Auto-tag rules",
+      "subtitle": "New and existing sessions that match get the tag automatically.",
+      "kind": {
+        "project": "Project is",
+        "branch_prefix": "Branch starts with",
+        "tool": "Tool is"
+      },
+      "kindLabel": "Condition",
+      "pattern": "Value",
+      "add": "Add rule",
+      "delete": "Delete rule",
+      "empty": "No rules yet",
+      "then": "tag as"
+    },
+    "workTypes": {
+      "title": "Work types",
+      "subtitle": "Cost per month by session tag",
+      "table": "By tag",
+      "multi": "A session with several tags counts under each of them",
+      "type": "Tag",
+      "avg": "Avg per session",
+      "untagged": "Untagged",
+      "empty": "No tagged sessions in this range. Tag sessions on the Sessions screen or add auto-tag rules in Settings."
+    }
+  },
+  "compare": {
+    "label": "Compare",
+    "off": "Off",
+    "previous": "Previous period",
+    "year": "Same period last year",
+    "custom": "Custom range",
+    "customRange": "Compare with",
+    "vs": "vs {{range}}",
+    "noData": "No usage in {{range}} to compare with.",
+    "now": "Now",
+    "before": "Before",
+    "new": "new",
+    "close": "Turn comparison off",
+    "metrics": {
+      "cost": "Cost",
+      "tokens": "Tokens",
+      "events": "Requests",
+      "sessions": "Sessions",
+      "activeDays": "Active days",
+      "costPerDay": "Cost per active day"
+    },
+    "yoy": {
+      "title": "{{now}} vs {{then}}",
+      "sub_one": "First {{d}} day of the month vs the same day a year earlier",
+      "sub_other": "First {{d}} days of the month vs the same days a year earlier",
+      "noData": "No usage recorded in {{then}}, so there is nothing to compare with yet."
+    }
+  },
+  "savings": {
+    "title": "Savings",
+    "subtitle": "What caching saved you and where you could spend less",
+    "cacheSaved": "Saved by caching",
+    "cacheSavedSub": "Cache reads priced as fresh input, minus what they cost",
+    "hitRate": "Cache hit rate",
+    "hitRateSub": "Share of prompt tokens read from cache",
+    "cheaper": "Cheaper model on simple requests",
+    "cheaperSub": "{{n}} simple requests",
+    "topIdea": "Top idea",
+    "perMonth": "{{v}} / month",
+    "month": "Month",
+    "recs": "Recommendations",
+    "recsSub": "Top five by estimated monthly saving",
+    "noRecs": "Nothing to suggest for this range. Your usage already looks efficient.",
+    "estimate": "Estimate, quality not taken into account",
+    "byModel": "Cache by model",
+    "byModelSub": "Savings and hit rate for each model",
+    "unpriced": "No price",
+    "simple": "Simple requests on a smaller model",
+    "simpleSub": "Requests with at most {{out}} output tokens and {{prompt}} prompt tokens. Thresholds are in Settings.",
+    "noCheaper": "No simple requests that a priced, smaller model of the same family could take",
+    "tokensCached": "{{n}} tokens read from cache",
+    "cols": {
+      "model": "Model",
+      "target": "Could use",
+      "requests": "Requests",
+      "actual": "Actual cost",
+      "estimate": "Estimated cost",
+      "saved": "Difference"
+    },
+    "card": {
+      "title": "Savings",
+      "sub": "Cache savings and the best idea in the selected range"
+    },
+    "rec": {
+      "low_cache_hit": {
+        "title": "Low cache hit rate on {{model}}",
+        "body": "Only {{pct}} of prompt tokens in {{tool}} come from the cache. Keeping the start of prompts stable and sessions shorter lets more of them hit the cache."
+      },
+      "rare1h_cache": {
+        "title": "1-hour cache writes on {{model}} are rarely read",
+        "body": "Each 1-hour cache write in {{tool}} is read about {{n}} times. 5-minute writes cost less when the cache is not reused later."
+      },
+      "fast_mode": {
+        "title": "Fast mode in {{tool}}",
+        "body": "{{pct}} of the spend in {{tool}} went to fast mode, which is priced higher. Keep it for work where speed matters."
+      },
+      "compact": {
+        "title_one": "{{count}} session with a very long context",
+        "title_other": "{{count}} sessions with a very long context",
+        "body": "These {{tool}} sessions kept a large context for many requests. Compacting or starting a new session earlier cuts the input re-sent with each request."
+      },
+      "cheaper_model": {
+        "title": "{{target}} costs less than {{model}}",
+        "body": "The same {{tool}} usage on the newer {{target}} would cost about {{pct}} as much at current prices. This is an estimate; quality is not taken into account."
+      }
+    }
   }
 }

@@ -11,9 +11,11 @@ import { useAppInfo, useDash } from "@/hooks/api";
 import { useFilterStore } from "@/store/filters";
 import { fmtCompact, fmtDay, fmtMoney, fmtTokens } from "@/lib/format";
 import { toolColor, toolName } from "@/lib/tools";
+import { CodeView } from "@/components/Code";
 import type { ProjectRow } from "@/bindings/ProjectRow";
 
 type Sort = "tokens" | "cost" | "sessions" | "recent";
+type View = "projects" | "code";
 
 export default function Projects() {
   const { t } = useTranslation();
@@ -22,6 +24,7 @@ export default function Projects() {
   const toggle = useFilterStore((s) => s.toggle);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("tokens");
+  const [view, setView] = useState<View>("projects");
   const rows = useMemo(() => {
     const n = q.trim().toLowerCase();
     const list = (p.data ?? []).filter((r) => !n || r.name.toLowerCase().includes(n) || r.paths.some((x) => x.toLowerCase().includes(n)));
@@ -42,15 +45,30 @@ export default function Projects() {
         subtitle={t("projects.subtitle", { n: p.data?.length ?? 0 })}
         right={
           <>
+            <Segmented<View>
+              value={view}
+              onChange={setView}
+              ariaLabel={t("projects.tabs.label")}
+              options={[
+                { value: "projects", label: t("projects.tabs.projects") },
+                { value: "code", label: t("projects.tabs.code") },
+              ]}
+            />
+            {view === "projects" && (
+              <>
             <div className="relative w-56">
               <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-3" />
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("projects.search")} className="pl-8" />
             </div>
             <Segmented<Sort> value={sort} onChange={setSort} options={(["tokens", "cost", "sessions", "recent"] as Sort[]).map((s) => ({ value: s, label: t(`projects.sort.${s}`) }))} />
+              </>
+            )}
           </>
         }
       />
-      {!p.data ? (
+      {view === "code" ? (
+        <CodeView />
+      ) : !p.data ? (
         <Grid className="grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="h-40 rounded-2xl" />

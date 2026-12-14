@@ -283,8 +283,8 @@ pub fn time_patterns(
     let w = Where::new(f, false, true);
     let mut st = conn.prepare(&format!(
         "SELECT dow, hour, sum(input + output + reasoning + cache_read + cache_write_5m + cache_write_1h)
-         FROM daily_rollup {} GROUP BY dow, hour",
-        w.sql
+         FROM {} {} GROUP BY dow, hour",
+        w.from, w.sql
     ))?;
     let mut hour_dow = vec![vec![0.0; 24]; 7];
     for r in st.query_map(params_from_iter(w.params), |r| {
@@ -374,9 +374,9 @@ pub fn projects(
 ) -> Result<Vec<ProjectRow>> {
     let w = Where::new(f, false, true).and("project_name <> ''", []);
     let mut st = conn.prepare(&format!(
-        "SELECT project_name, {TOKEN_SUMS}, sum({}), max(day) FROM daily_rollup {} GROUP BY project_name ORDER BY sum(input + output + reasoning + cache_read + cache_write_5m + cache_write_1h) DESC",
+        "SELECT project_name, {TOKEN_SUMS}, sum({}), max(day) FROM {} {} GROUP BY project_name ORDER BY sum(input + output + reasoning + cache_read + cache_write_5m + cache_write_1h) DESC",
         mode.col(),
-        w.sql
+        w.from, w.sql
     ))?;
     let mut rows: Vec<ProjectRow> = st
         .query_map(params_from_iter(w.params.clone()), |r| {
@@ -395,8 +395,8 @@ pub fn projects(
     let end = f.to_day.unwrap_or(cal.today);
     let start = bucket_start(end, Granularity::Week, cal.week_starts_monday) - 77;
     let mut st = conn.prepare(&format!(
-        "SELECT project_name, day, sum(input + output + reasoning + cache_read + cache_write_5m + cache_write_1h) FROM daily_rollup {} GROUP BY project_name, day",
-        w.sql.clone() + " AND day >= ?"
+        "SELECT project_name, day, sum(input + output + reasoning + cache_read + cache_write_5m + cache_write_1h) FROM {} {} GROUP BY project_name, day",
+        w.from, w.sql.clone() + " AND day >= ?"
     ))?;
     let mut p = w.params.clone();
     p.push(int(start));
@@ -415,8 +415,8 @@ pub fn projects(
         }
     }
     let mut st = conn.prepare(&format!(
-        "SELECT project_name, source, sum(input + output + reasoning + cache_read + cache_write_5m + cache_write_1h) AS t FROM daily_rollup {} GROUP BY project_name, source ORDER BY t DESC",
-        w.sql
+        "SELECT project_name, source, sum(input + output + reasoning + cache_read + cache_write_5m + cache_write_1h) AS t FROM {} {} GROUP BY project_name, source ORDER BY t DESC",
+        w.from, w.sql
     ))?;
     let mut top: std::collections::HashMap<String, String> = std::collections::HashMap::new();
     for r in st.query_map(params_from_iter(w.params.clone()), |r| {

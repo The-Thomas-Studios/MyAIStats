@@ -302,6 +302,7 @@ pub fn generate(
     let tx = db.transaction()?;
     Db::rebuild_all_sessions(&tx)?;
     Db::rebuild_all_rollups(&tx)?;
+    demo_code_and_tags(&tx, &mut rng)?;
     tx.commit()?;
     // A few limit snapshots so the Limits screen has something to show.
     let tx = db.transaction()?;
@@ -334,4 +335,163 @@ pub fn generate(
     Db::insert_limits(&tx, &snaps)?;
     tx.commit()?;
     Ok(made)
+}
+
+const DEMO_REPOS: [&str; 4] = [
+    "/home/demo/work/atlas-api",
+    "/home/demo/work/atlas-web",
+    "/home/demo/oss/tinyparse",
+    "/home/demo/work/billing-service",
+];
+
+const DEMO_FEATURES: [(&str, &str); 16] = [
+    ("feature/rate-limits", "Add rate limiting to the public API"),
+    ("fix/pagination", "Fix pagination off-by-one"),
+    ("refactor/auth", "Refactor auth middleware"),
+    ("feature/csv-export", "Add CSV export"),
+    ("perf/search-index", "Speed up the search index"),
+    ("fix/flaky-retry", "Fix flaky retry test"),
+    ("feature/dark-mode", "Add dark mode toggle"),
+    ("chore/settings-v2", "Migrate settings to the v2 schema"),
+    ("fix/error-messages", "Improve error messages"),
+    ("feature/webhook-signing", "Add webhook signatures"),
+    ("perf/price-cache", "Cache price lookups"),
+    ("refactor/billing-worker", "Split the billing worker"),
+    ("docs/openapi", "Add OpenAPI docs"),
+    ("fix/timezones", "Fix time-zone bucketing"),
+    ("chore/flags", "Remove dead feature flags"),
+    ("perf/tokenizer-bench", "Add tokenizer benchmarks"),
+];
+
+/// Synthetic commits for a few demo projects, tags on most sessions, one auto-tag rule and a
+/// note, so the Code tab, the tag filter and Work types have something to show.
+fn demo_code_and_tags(tx: &rusqlite::Transaction, rng: &mut Rng) -> Result<()> {
+    let mut feature = 0usize;
+    let mut pr = 101i64;
+    let mut left = 0i64;
+    for root in DEMO_REPOS {
+        tx.execute(
+            "INSERT INTO git_repo(root, user_email, scanned_at, head) VALUES(?1, 'demo@example.com', 0, 'demo')",
+            [root],
+        )?;
+        let repo = tx.last_insert_rowid();
+        let sessions: Vec<(i64, i64)> = {
+            let mut st = tx.prepare(
+                "SELECT start_ts, end_ts FROM session WHERE project_path = ?1 ORDER BY start_ts",
+            )?;
+            let rows = st
+                .query_map([root], |r| Ok((r.get(0)?, r.get(1)?)))?
+                .collect::<rusqlite::Result<_>>()?;
+            rows
+        };
+        let mut ins = tx.prepare(
+            "INSERT OR IGNORE INTO git_commit(repo_id, hash, ts, subject, added, deleted, pr, branch, ai_trailer)
+             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+        )?;
+        for (start, end) in sessions {
+            if rng.f() < 0.35 {
+                continue;
+            }
+            let n = rng.range(1, 3);
+            for k in 0..n {
+                if left <= 0 {
+                    feature = (feature + 1 + rng.range(0, 3) as usize) % DEMO_FEATURES.len();
+                    pr += 1;
+                    left = rng.range(2, 9);
+                }
+                left -= 1;
+                let (branch, title) = DEMO_FEATURES[feature];
+                let direct = rng.f() < 0.15;
+                let ts = start + (end - start) * (k + 1) / (n + 1) + rng.range(0, 15) * 60_000;
+                let hash = format!(
+                    "{:016x}{:016x}{:08x}",
+                    rng.next(),
+                    rng.next(),
+                    rng.next() as u32
+                );
+                let added = rng.range(4, 420);
+                let deleted = rng.range(0, added / 2);
+                let subject = if direct {
+                    "Update changelog".to_string()
+                } else if k == n - 1 && left == 0 {
+                    format!("{title} (#{pr})")
+                } else {
+                    title.to_string()
+                };
+                ins.execute(rusqlite::params![
+                    repo,
+                    hash,
+                    ts,
+                    subject,
+                    added,
+                    deleted,
+                    (!direct).then_some(pr),
+                    if direct { "main" } else { branch },
+                    rng.f() < 0.6
+                ])?;
+            }
+        }
+    }
+    crate::git::attribute(tx)?;
+
+    let ids: Vec<(String, i64)> = {
+        let mut st = tx.prepare("SELECT name, id FROM tag WHERE builtin = 1")?;
+        let rows = st
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?;
+        rows
+    };
+    let id = |name: &str| ids.iter().find(|(n, _)| n == name).map(|(_, i)| *i);
+    tx.execute(
+        "INSERT INTO tag(name, color, builtin) VALUES('perf', '#22c55e', 0)",
+        [],
+    )?;
+    let perf = tx.last_insert_rowid();
+    let weights: [(Option<i64>, f64); 8] = [
+        (id("bug"), 24.0),
+        (id("feature"), 30.0),
+        (id("refactor"), 12.0),
+        (id("experiment"), 7.0),
+        (id("learning"), 5.0),
+        (id("docs"), 4.0),
+        (Some(perf), 4.0),
+        (None, 14.0),
+    ];
+    let keys: Vec<(String, String)> = {
+        let mut st = tx.prepare("SELECT source, session_id FROM session ORDER BY start_ts")?;
+        let rows = st
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?;
+        rows
+    };
+    {
+        let mut ins = tx.prepare(
+            "INSERT OR IGNORE INTO session_tag(source, session_id, tag_id) VALUES(?1, ?2, ?3)",
+        )?;
+        for (src, sid) in &keys {
+            if let Some(t) = rng.pick(&weights) {
+                ins.execute(rusqlite::params![src, sid, t])?;
+            }
+            // A few sessions carry two tags.
+            if rng.f() < 0.06 {
+                if let Some(t) = id("refactor") {
+                    ins.execute(rusqlite::params![src, sid, t])?;
+                }
+            }
+        }
+    }
+    if let Some(docs) = id("docs") {
+        tx.execute(
+            "INSERT INTO tag_rule(tag_id, kind, pattern) VALUES(?1, 'project', 'notes')",
+            [docs],
+        )?;
+    }
+    tx.execute(
+        "INSERT INTO session_note(source, session_id, note, updated_at)
+         VALUES('claude_code', 'demo-spike-session', 'Big refactor of the request router; context kept growing.', 0)",
+        [],
+    )?;
+    crate::tags::apply_rules(tx)?;
+    Db::refresh_all_search(tx)?;
+    Ok(())
 }

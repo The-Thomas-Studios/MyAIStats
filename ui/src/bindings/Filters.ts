@@ -3,4 +3,8 @@
 /**
  * Filters shared by every screen. Empty lists mean "all".
  */
-export type Filters = { fromDay?: number, toDay?: number, sources: Array<string>, models: Array<string>, projects: Array<string>, machines: Array<string>, };
+export type Filters = { fromDay?: number, toDay?: number, sources: Array<string>, models: Array<string>, projects: Array<string>, machines: Array<string>, 
+/**
+ * Tag ids: only sessions with any of these tags.
+ */
+tags: Array<number>, };

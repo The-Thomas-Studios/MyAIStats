@@ -24,7 +24,7 @@ use crate::scanner::{self, Progress, ScanCtx, ScanReport};
 use crate::settings::{self, AppSettings};
 use crate::statusline::{self, HelperConfig, HelperTool, InstallPlan};
 use crate::tz::Bucketer;
-use crate::{anomaly, context, estimate, forecast};
+use crate::{anomaly, compare, context, estimate, forecast, git, savings, tags};
 
 /// Arguments of every command; each command reads the fields it needs.
 #[derive(Debug, Default, Deserialize)]
@@ -55,6 +55,14 @@ struct Args {
     day: Option<i64>,
     tool: Option<String>,
     plan: Option<InstallPlan>,
+    tag: Option<tags::Tag>,
+    rule: Option<tags::TagRule>,
+    keys: Option<Vec<tags::SessionKey>>,
+    add: Option<Vec<i64>>,
+    remove: Option<Vec<i64>>,
+    note: Option<String>,
+    compare_mode: Option<compare::CompareMode>,
+    compare_range: Option<compare::DayRange>,
 }
 
 /// Result of one background tick.
@@ -104,6 +112,10 @@ pub struct Core {
     helper_exe: RwLock<Option<PathBuf>>,
     /// When estimated limits were last stored.
     last_estimate: Mutex<i64>,
+    /// Last savings result: (filters JSON, database version) → result.
+    savings_cache: Mutex<Option<(String, i64, Value)>>,
+    /// Last git sync (UTC ms).
+    git_synced_at: Mutex<i64>,
 }
 
 /// Last error of the Claude limits opt-in (empty when the last request worked).
@@ -136,6 +148,8 @@ impl Core {
             now_override: None,
             helper_exe: RwLock::new(None),
             last_estimate: Mutex::new(0),
+            git_synced_at: Mutex::new(0),
+            savings_cache: Mutex::new(None),
         })
     }
 
@@ -358,7 +372,30 @@ impl Core {
         self.scanning.store(false, Ordering::SeqCst);
         let report = result?;
         *self.report.lock().unwrap() = Some(report.clone());
+        // Commits are linked at most every 10 minutes; a failure never fails the scan.
+        let _ = self.git_sync(false);
         Ok(report)
+    }
+
+    /// Link sessions to git commits (F1). Runs git outside the database lock. Without `force`
+    /// it is skipped when the last sync was less than 10 minutes ago.
+    pub fn git_sync(&self, force: bool) -> Result<git::SyncReport> {
+        let s = self.settings();
+        // Demo and benchmark databases hold synthetic commits for folders that don't exist.
+        if !s.git_link || self.now_override.is_some() {
+            return Ok(git::SyncReport::default());
+        }
+        let now = self.now();
+        {
+            let mut last = self.git_synced_at.lock().unwrap();
+            if !force && now - *last < 10 * 60_000 && now >= *last {
+                return Ok(git::SyncReport::default());
+            }
+            *last = now;
+        }
+        let plan = self.with_read(|db| git::plan(&db.conn))?;
+        let scans = git::collect(&plan, s.git_hide_subjects, force);
+        self.with_tx(|tx| git::store(tx, &scans, now))
     }
 
     /// Re-scan specific files (file watcher). Returns `None` while a full scan runs.
@@ -421,6 +458,15 @@ impl Core {
         f(&db)
     }
 
+    /// Run `f` in one write transaction.
+    fn with_tx<T>(&self, f: impl FnOnce(&rusqlite::Transaction) -> Result<T>) -> Result<T> {
+        let mut db = self.write.lock().unwrap();
+        let tx = db.transaction()?;
+        let out = f(&tx)?;
+        tx.commit()?;
+        Ok(out)
+    }
+
     pub fn app_info(&self, demo: bool) -> Result<AppInfo> {
         let s = self.settings();
         let (events, fetched_at, err) = self.with_read(|db| {
@@ -450,11 +496,16 @@ impl Core {
     /// Run one UI command. Long-running ones (`scan`) block; the Tauri shell runs them on a
     /// worker thread and reports progress through events.
     pub fn call(&self, cmd: &str, args: Value) -> Result<Value> {
-        let a: Args = if args.is_null() {
+        let mut a: Args = if args.is_null() {
             Args::default()
         } else {
             serde_json::from_value(args).context("bad arguments")?
         };
+        if !a.filters.tags.is_empty() {
+            let tags = a.filters.tags.clone();
+            a.filters.tag_table =
+                Some(self.with_read(|db| query::prepare_tag_rollup(&db.conn, &tags))?);
+        }
         let s = self.settings();
         let mode = a.mode.unwrap_or(s.cost_mode);
         let cal = self.calendar();
@@ -525,6 +576,96 @@ impl Core {
                 let (src, id) = (need(a.source, "source")?, need(a.session_id, "sessionId")?);
                 self.with_read(|db| to_value(query::session_detail(&db.conn, &src, &id, mode)?))
             }
+            // A full pass over the requests; cached until the database changes (settings and
+            // price overrides live in the database too).
+            "savings" => self.with_read(|db| {
+                let key = format!("{}|{}", serde_json::to_string(f)?, cal.today);
+                let version: i64 = db.conn.query_row("PRAGMA data_version", [], |r| r.get(0))?;
+                let mut cache = self.savings_cache.lock().unwrap();
+                if let Some((k, v, out)) = cache.as_ref() {
+                    if *k == key && *v == version {
+                        return Ok(out.clone());
+                    }
+                }
+                let out = to_value(savings::savings(
+                    &db.conn,
+                    f,
+                    &self.prices(),
+                    &s,
+                    cal.today,
+                )?)?;
+                *cache = Some((key, version, out.clone()));
+                Ok(out)
+            }),
+            "compare" => self.with_read(|db| {
+                to_value(compare::compare(
+                    &db.conn,
+                    f,
+                    mode,
+                    a.compare_mode.unwrap_or(compare::CompareMode::Previous),
+                    a.compare_range,
+                    cal,
+                )?)
+            }),
+            // ---------------------------------------------------------------- code (git)
+            "code_stats" => self.with_read(|db| to_value(git::code_stats(&db.conn, f, mode)?)),
+            "session_commits" => {
+                let (src, id) = (need(a.source, "source")?, need(a.session_id, "sessionId")?);
+                self.with_read(|db| to_value(git::session_commits(&db.conn, &src, &id, mode)?))
+            }
+            "git_sync" => to_value(self.git_sync(true)?),
+            // ---------------------------------------------------------------- tags & notes
+            "tags" => self.with_read(|db| to_value(tags::tags(&db.conn)?)),
+            "tag_save" => {
+                let t = a.tag.ok_or_else(|| anyhow!("missing tag"))?;
+                to_value(tags::save_tag(&self.write.lock().unwrap().conn, &t)?)
+            }
+            "tag_delete" => {
+                let id = a.id.ok_or_else(|| anyhow!("missing id"))?;
+                self.with_tx(|tx| tags::delete_tag(tx, id).map(|_| ()))?;
+                Ok(Value::Null)
+            }
+            "tag_sessions" => {
+                let keys = a.keys.unwrap_or_default();
+                let (add, remove) = (a.add.unwrap_or_default(), a.remove.unwrap_or_default());
+                self.with_tx(|tx| tags::tag_sessions(tx, &keys, &add, &remove))?;
+                Ok(Value::Null)
+            }
+            "session_tags" => {
+                let (src, id) = (need(a.source, "source")?, need(a.session_id, "sessionId")?);
+                self.with_read(|db| {
+                    Ok(json!({
+                        "tags": tags::session_tags(&db.conn, &src, &id)?,
+                        "note": tags::note(&db.conn, &src, &id)?,
+                    }))
+                })
+            }
+            "note_set" => {
+                let (src, id) = (need(a.source, "source")?, need(a.session_id, "sessionId")?);
+                let text = a.note.unwrap_or_default();
+                let now = self.now();
+                self.with_tx(|tx| tags::set_note(tx, &src, &id, &text, now))?;
+                Ok(Value::Null)
+            }
+            "tag_rules" => self.with_read(|db| to_value(tags::rules(&db.conn)?)),
+            "tag_rule_save" => {
+                let r = a.rule.ok_or_else(|| anyhow!("missing rule"))?;
+                to_value(self.with_tx(|tx| tags::save_rule(tx, &r))?)
+            }
+            "tag_rule_delete" => {
+                let id = a.id.ok_or_else(|| anyhow!("missing id"))?;
+                self.with_tx(|tx| tags::delete_rule(tx, id))?;
+                Ok(Value::Null)
+            }
+            "work_types" => self.with_read(|db| {
+                to_value(tags::work_types(
+                    &db.conn,
+                    f,
+                    mode,
+                    a.granularity.unwrap_or(Granularity::Day),
+                    cal,
+                )?)
+            }),
             // ---------------------------------------------------------------- limits & money
             "limits" => self.with_read(|db| to_value(query::limits(&db.conn, self.now())?)),
             "claude_limits_error" => self.with_read(|db| {
@@ -669,6 +810,9 @@ impl Core {
                 let new = a.settings.ok_or_else(|| anyhow!("missing settings"))?;
                 let tz_changed = new.tz_name() != s.tz_name();
                 let download_turned_on = new.price_download && !s.price_download;
+                let git_off = s.git_link && !new.git_link;
+                let git_on = !s.git_link && new.git_link;
+                let hide_changed = s.git_hide_subjects != new.git_hide_subjects;
                 {
                     let mut db = self.write.lock().unwrap();
                     new.save(&db)?;
@@ -686,6 +830,15 @@ impl Core {
                 }
                 if download_turned_on {
                     let _ = self.refresh_prices(false);
+                }
+                if git_off {
+                    self.with_tx(git::clear)?;
+                } else if hide_changed {
+                    let hide = new.git_hide_subjects;
+                    self.with_tx(|tx| git::set_hide_subjects(tx, hide))?;
+                }
+                if (git_on || (hide_changed && !new.git_hide_subjects)) && new.git_link {
+                    let _ = self.git_sync(true);
                 }
                 to_value(self.settings())
             }

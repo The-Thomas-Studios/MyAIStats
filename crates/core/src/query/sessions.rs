@@ -26,9 +26,12 @@ pub struct SessionRow {
     pub tokens: TokenSums,
     pub cost: f64,
     pub has_subagents: bool,
+    /// Tag ids on the session.
+    pub tags: Vec<i64>,
 }
 
-pub(crate) const SESSION_COLS: &str = "source, session_id, machine, project_name, project_path, main_model, start_ts, end_ts, duration_ms, active_ms, events, input, output, reasoning, cache_read, cache_write_5m + cache_write_1h, cost_api, cost_reported, cost_best, has_subagents";
+pub(crate) const SESSION_COLS: &str = "source, session_id, machine, project_name, project_path, main_model, start_ts, end_ts, duration_ms, active_ms, events, input, output, reasoning, cache_read, cache_write_5m + cache_write_1h, cost_api, cost_reported, cost_best, has_subagents,
+    (SELECT group_concat(st.tag_id) FROM session_tag st WHERE st.source = session.source AND st.session_id = session.session_id)";
 
 pub(crate) fn session_row(r: &rusqlite::Row, mode: CostMode) -> rusqlite::Result<SessionRow> {
     let tokens = TokenSums::from_row(r, 11)?;
@@ -52,6 +55,10 @@ pub(crate) fn session_row(r: &rusqlite::Row, mode: CostMode) -> rusqlite::Result
         tokens,
         cost,
         has_subagents: r.get(19)?,
+        tags: r
+            .get::<_, Option<String>>(20)?
+            .map(|s| s.split(',').filter_map(|x| x.parse().ok()).collect())
+            .unwrap_or_default(),
     })
 }
 
@@ -75,8 +82,25 @@ pub struct SessionQuery {
     pub ascending: bool,
     pub offset: i64,
     pub limit: i64,
-    /// Matches project, model or session id.
+    /// Full-text search over tool, project, path, model, machine, tags, note, commit subjects
+    /// and session id (word prefixes, all words must match).
     pub search: Option<String>,
+    /// Cost range in USD (in the current cost mode).
+    pub min_cost: Option<f64>,
+    pub max_cost: Option<f64>,
+    /// Active-time range in milliseconds.
+    pub min_duration_ms: Option<i64>,
+    pub max_duration_ms: Option<i64>,
+}
+
+/// FTS5 query from free text: every word becomes a quoted prefix term; `None` without words.
+pub fn fts_query(text: &str) -> Option<String> {
+    let words: Vec<String> = text
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(|w| format!("\"{}\"*", w.to_lowercase()))
+        .collect();
+    (!words.is_empty()).then(|| words.join(" "))
 }
 
 #[derive(Debug, Clone, Serialize, TS)]
@@ -94,12 +118,25 @@ pub fn sessions(
     q: &SessionQuery,
 ) -> Result<SessionPage> {
     let mut w = Where::new(f, true, true);
-    if let Some(s) = q.search.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
-        let like = format!("%{}%", s.replace('%', "\\%").replace('_', "\\_"));
+    if let Some(m) = q.search.as_deref().and_then(fts_query) {
         w = w.and(
-            "(project_name LIKE ? ESCAPE '\\' OR main_model LIKE ? ESCAPE '\\' OR session_id LIKE ? ESCAPE '\\' OR project_path LIKE ? ESCAPE '\\')",
-            std::iter::repeat_n(SqlValue::Text(like), 4),
+            "(source, session_id) IN (SELECT k.source, k.session_id FROM session_fts
+                JOIN session_key k ON k.id = session_fts.rowid WHERE session_fts MATCH ?)",
+            [SqlValue::Text(m)],
         );
+    }
+    let col = mode.col();
+    if let Some(v) = q.min_cost.filter(|v| v.is_finite()) {
+        w = w.and(&format!("{col} >= ?"), [SqlValue::Real(v)]);
+    }
+    if let Some(v) = q.max_cost.filter(|v| v.is_finite()) {
+        w = w.and(&format!("{col} <= ?"), [SqlValue::Real(v)]);
+    }
+    if let Some(v) = q.min_duration_ms {
+        w = w.and("active_ms >= ?", [SqlValue::Integer(v)]);
+    }
+    if let Some(v) = q.max_duration_ms {
+        w = w.and("active_ms <= ?", [SqlValue::Integer(v)]);
     }
     let total: i64 = conn.query_row(
         &format!("SELECT count(*) FROM session {}", w.sql),
@@ -159,6 +196,57 @@ pub struct SessionDetail {
     pub events: Vec<EventPoint>,
     pub truncated: bool,
     pub models: Vec<ModelShare>,
+    /// Spend per minute over all requests. Idle stretches up to `MINUTE_GAP` minutes are filled
+    /// with zero minutes; longer ones are collapsed and reported in `gap_before`.
+    pub minutes: Vec<MinuteSpend>,
+}
+
+/// Idle minutes kept on the per-minute chart before a gap is collapsed.
+pub const MINUTE_GAP: i64 = 5;
+
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct MinuteSpend {
+    /// Start of the minute, UTC ms.
+    pub ts: i64,
+    pub tokens: i64,
+    pub cost: f64,
+    /// Idle minutes collapsed right before this one (0 = contiguous).
+    pub gap_before: i64,
+}
+
+/// Group (minute, tokens, cost) rows into the chart series: short idle runs become zero
+/// minutes, long ones are collapsed.
+pub fn collapse_minutes(rows: &[(i64, i64, f64)]) -> Vec<MinuteSpend> {
+    let mut out: Vec<MinuteSpend> = Vec::with_capacity(rows.len());
+    let mut prev: Option<i64> = None;
+    for &(m, tokens, cost) in rows {
+        let mut gap_before = 0;
+        if let Some(p) = prev {
+            let idle = m - p - 1;
+            if idle > MINUTE_GAP {
+                gap_before = idle;
+            } else {
+                for z in p + 1..m {
+                    out.push(MinuteSpend {
+                        ts: z * 60_000,
+                        tokens: 0,
+                        cost: 0.0,
+                        gap_before: 0,
+                    });
+                }
+            }
+        }
+        out.push(MinuteSpend {
+            ts: m * 60_000,
+            tokens,
+            cost,
+            gap_before,
+        });
+        prev = Some(m);
+    }
+    out
 }
 
 pub fn session_detail(
@@ -211,10 +299,20 @@ pub fn session_detail(
             })
         })?
         .collect::<rusqlite::Result<_>>()?;
+    let mut st = conn.prepare(&format!(
+        "SELECT ts / 60000, sum(input + output + reasoning + cache_read + cache_write_5m + cache_write_1h), sum({cost})
+         FROM usage_event WHERE source = ?1 AND session_id = ?2 GROUP BY 1 ORDER BY 1"
+    ))?;
+    let rows: Vec<(i64, i64, f64)> = st
+        .query_map(params![source, session_id], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+        })?
+        .collect::<rusqlite::Result<_>>()?;
     Ok(Some(SessionDetail {
         session,
         events,
         truncated,
         models,
+        minutes: collapse_minutes(&rows),
     }))
 }

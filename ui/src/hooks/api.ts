@@ -40,7 +40,7 @@ export function useFilters(): Filters | null {
   return useMemo(
     () => (today === undefined ? null : toFilters(s, today)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [today, s.preset, s.from, s.to, s.sources, s.models, s.projects, s.machines],
+    [today, s.preset, s.from, s.to, s.sources, s.models, s.projects, s.machines, s.tags],
   );
 }
 

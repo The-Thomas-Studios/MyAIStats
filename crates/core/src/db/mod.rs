@@ -367,6 +367,32 @@ impl Db {
             }
         }
         tx.execute_batch(SESSION_REBUILD_SQL)?;
+        tx.execute_batch(SEARCH_REFRESH_SQL)?;
+        crate::tags::apply_rules_if_any(tx)?;
+        Ok(())
+    }
+
+    /// Re-index the search text of some sessions (tags, notes or commits changed).
+    pub fn refresh_search(tx: &Transaction, keys: &[(String, String)]) -> Result<()> {
+        tx.execute_batch("CREATE TEMP TABLE IF NOT EXISTS dirty_session(source TEXT, session_id TEXT, PRIMARY KEY(source, session_id)); DELETE FROM dirty_session;")?;
+        {
+            let mut ins = tx.prepare_cached("INSERT OR IGNORE INTO dirty_session VALUES(?1,?2)")?;
+            for (s, id) in keys {
+                ins.execute(params![s, id])?;
+            }
+        }
+        tx.execute_batch(SEARCH_REFRESH_SQL)?;
+        Ok(())
+    }
+
+    /// Re-index every session.
+    pub fn refresh_all_search(tx: &Transaction) -> Result<()> {
+        tx.execute_batch(
+            "CREATE TEMP TABLE IF NOT EXISTS dirty_session(source TEXT, session_id TEXT, PRIMARY KEY(source, session_id));
+             DELETE FROM dirty_session;
+             INSERT INTO dirty_session SELECT source, session_id FROM session;",
+        )?;
+        tx.execute_batch(SEARCH_REFRESH_SQL)?;
         Ok(())
     }
 
@@ -378,6 +404,8 @@ impl Db {
              INSERT INTO dirty_session SELECT DISTINCT source, session_id FROM usage_event WHERE session_id IS NOT NULL;",
         )?;
         tx.execute_batch(SESSION_REBUILD_SQL)?;
+        tx.execute_batch(SEARCH_REFRESH_SQL)?;
+        crate::tags::apply_rules_if_any(tx)?;
         Ok(())
     }
 
@@ -545,6 +573,27 @@ const ROLLUP_INSERT_SQL: &str = "INSERT INTO daily_rollup(day, hour, dow, source
     FROM usage_event";
 const ROLLUP_GROUP_SQL: &str =
     "GROUP BY day, hour, dow, source, model, COALESCE(project_name, ''), machine";
+
+/// Search text of every session in `dirty_session`: tool, project, path, model, tags, note and
+/// commit subjects. Only our own metadata; nothing a tool wrote as conversation text.
+pub(crate) const SEARCH_REFRESH_SQL: &str = "
+INSERT OR IGNORE INTO session_key(source, session_id) SELECT source, session_id FROM dirty_session;
+DELETE FROM session_fts WHERE rowid IN
+    (SELECT k.id FROM session_key k JOIN dirty_session d ON d.source = k.source AND d.session_id = k.session_id);
+INSERT INTO session_fts(rowid, text)
+SELECT k.id,
+    replace(s.source, '_', ' ') || ' ' || s.session_id || ' ' || COALESCE(s.project_name, '') || ' ' || COALESCE(s.project_path, '') || ' '
+    || COALESCE(s.main_model, '') || ' ' || s.machine || ' '
+    || COALESCE((SELECT group_concat(t.name, ' ') FROM session_tag st JOIN tag t ON t.id = st.tag_id
+                 WHERE st.source = s.source AND st.session_id = s.session_id), '') || ' '
+    || COALESCE((SELECT note FROM session_note n WHERE n.source = s.source AND n.session_id = s.session_id), '') || ' '
+    || COALESCE((SELECT group_concat(c.subject, ' ') FROM session_commit sc
+                 JOIN git_commit c ON c.repo_id = sc.repo_id AND c.hash = sc.hash
+                 WHERE sc.source = s.source AND sc.session_id = s.session_id), '')
+FROM session s
+JOIN dirty_session d ON d.source = s.source AND d.session_id = s.session_id
+JOIN session_key k ON k.source = s.source AND k.session_id = s.session_id;
+";
 
 const SESSION_REBUILD_SQL: &str = "
 DELETE FROM session WHERE (source, session_id) IN (SELECT source, session_id FROM dirty_session);
