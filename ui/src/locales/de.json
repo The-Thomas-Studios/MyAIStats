@@ -514,7 +514,10 @@
     "theme": "Design",
     "themes": {
       "dark": "Dunkel",
-      "light": "Hell"
+      "light": "Hell",
+      "neon": "Neon",
+      "terminal": "Retro-Terminal",
+      "pastel": "Pastell"
     },
     "reduceMotion": "Bewegung reduzieren",
     "reduceMotionHint": "Animationen und Übergänge abschalten",
@@ -656,7 +659,11 @@
       "lengthHint": "Entlang der 53 Wochen. Tiefe und Höhe skalieren mit.",
       "yearText": "Erhabene Jahreszahl vorn auf der Platte"
     },
-    "mcp": "Zu Claude Code hinzufügen (MCP)"
+    "mcp": "Zu Claude Code hinzufügen (MCP)",
+    "accent": "Akzentfarbe",
+    "accentHint": "Wird bei Bedarf automatisch angepasst, damit Text darin lesbar bleibt.",
+    "accentDefault": "Wie im Design",
+    "accentReset": "Zurücksetzen"
   },
   "soon": {
     "badge": "Kommt in einer späteren Version"
@@ -1350,5 +1357,37 @@
     "confirmIntro": "Dieses Plugin stammt nicht von MyAIStats.",
     "warning": "Es ist Code von Dritten. Es läuft in einer Sandbox und sieht nur die freigegebenen Dateien, aber seine Zahlen sind nur so gut wie sein Autor. Schalten Sie es nur ein, wenn Sie der Herkunft vertrauen.",
     "reads": "Liest {{globs}}"
+  },
+  "incognito": {
+    "label": "Inkognito",
+    "hint": "Blendet Projektnamen und -pfade, Commit-Betreffs, Notizen, Rechnernamen und vollständige Sitzungs-IDs auf dem Bildschirm, in Exporten, der Stadt, Wrapped und der README-Karte aus. Gespeicherte Daten bleiben unverändert. Strg+Umschalt+H.",
+    "badge": "Inkognito",
+    "turnOn": "Inkognito einschalten",
+    "turnOff": "Inkognito ausschalten",
+    "noteHidden": "Notizen sind ausgeblendet, solange Inkognito aktiv ist.",
+    "editBlocked": "Schalten Sie Inkognito aus, um Regeln zu bearbeiten."
+  },
+  "palette": {
+    "title": "Befehlspalette",
+    "placeholder": "Zu Ansicht, Sitzung, Projekt, Modell, Einstellung… oder Aktion ausführen",
+    "search": "Suchen…",
+    "empty": "Nichts gefunden.",
+    "searching": "Sitzungen werden gesucht…",
+    "recent": "Zuletzt",
+    "navigate": "wählen",
+    "open": "öffnen",
+    "current": "aktuell",
+    "export": "Sitzungen exportieren (CSV)",
+    "compareYear": "Mit dem Vorjahr vergleichen",
+    "kinds": {
+      "screen": "Ansicht",
+      "session": "Sitzung",
+      "project": "Projekt",
+      "model": "Modell",
+      "tool": "Tool",
+      "tag": "Tag",
+      "setting": "Einstellung",
+      "action": "Aktion"
+    }
   }
 }

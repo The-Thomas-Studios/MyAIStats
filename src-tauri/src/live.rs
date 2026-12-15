@@ -12,7 +12,7 @@ use myaistats_core::api::Core;
 use myaistats_core::i18n::t;
 use myaistats_core::net::Throttle;
 use notify::{EventKind, RecursiveMode, Watcher};
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_notification::NotificationExt;
@@ -41,7 +41,12 @@ pub fn show_main(app: &AppHandle) {
     }
 }
 
-fn menu(app: &AppHandle, lang: &str, info: &TrayInfo) -> tauri::Result<Menu<tauri::Wry>> {
+fn menu(
+    app: &AppHandle,
+    lang: &str,
+    info: &TrayInfo,
+    incognito: bool,
+) -> tauri::Result<Menu<tauri::Wry>> {
     let m = Menu::new(app)?;
     m.append(&MenuItem::with_id(
         app,
@@ -74,6 +79,14 @@ fn menu(app: &AppHandle, lang: &str, info: &TrayInfo) -> tauri::Result<Menu<taur
         true,
         None::<&str>,
     )?)?;
+    m.append(&CheckMenuItem::with_id(
+        app,
+        "incognito",
+        t(lang, "incognito", &[]),
+        true,
+        incognito,
+        None::<&str>,
+    )?)?;
     m.append(&MenuItem::with_id(
         app,
         "quit",
@@ -86,6 +99,7 @@ fn menu(app: &AppHandle, lang: &str, info: &TrayInfo) -> tauri::Result<Menu<taur
 
 pub fn create_tray(app: &AppHandle, core: &Arc<Core>) -> tauri::Result<()> {
     let lang = core.settings().lang().to_string();
+    let incognito = core.settings().incognito;
     let info = TrayInfo {
         today: "MyAIStats".into(),
         limits: Vec::new(),
@@ -93,13 +107,23 @@ pub fn create_tray(app: &AppHandle, core: &Arc<Core>) -> tauri::Result<()> {
     let scan_core = core.clone();
     let mut b = TrayIconBuilder::with_id(TRAY_ID)
         .tooltip("MyAIStats")
-        .menu(&menu(app, &lang, &info)?)
+        .menu(&menu(app, &lang, &info, incognito)?)
         .show_menu_on_left_click(false)
         .on_menu_event(move |app, ev| match ev.id().as_ref() {
             "open" => show_main(app),
             "rescan" => {
                 if !scan_core.is_scanning() {
                     spawn_scan(app.clone(), scan_core.clone());
+                }
+            }
+            "incognito" => {
+                let mut s = scan_core.settings();
+                s.incognito = !s.incognito;
+                match scan_core.call("settings_set", serde_json::json!({ "settings": s })) {
+                    Ok(_) => {
+                        let _ = app.emit(EV_DATA_CHANGED, ());
+                    }
+                    Err(e) => tracing::warn!("incognito: {e:#}"),
                 }
             }
             "quit" => app.exit(0),
@@ -123,15 +147,15 @@ pub fn create_tray(app: &AppHandle, core: &Arc<Core>) -> tauri::Result<()> {
 }
 
 struct TrayState {
-    last: Option<(String, TrayInfo)>,
+    last: Option<(String, bool, TrayInfo)>,
 }
 
 impl TrayState {
-    fn update(&mut self, app: &AppHandle, lang: &str, info: TrayInfo) {
+    fn update(&mut self, app: &AppHandle, lang: &str, incognito: bool, info: TrayInfo) {
         if self
             .last
             .as_ref()
-            .is_some_and(|(l, i)| l == lang && *i == info)
+            .is_some_and(|(l, g, i)| l == lang && *g == incognito && *i == info)
         {
             return;
         }
@@ -141,11 +165,11 @@ impl TrayState {
                 .collect::<Vec<_>>()
                 .join("\n");
             let _ = tray.set_tooltip(Some(tooltip));
-            if let Ok(m) = menu(app, lang, &info) {
+            if let Ok(m) = menu(app, lang, &info, incognito) {
                 let _ = tray.set_menu(Some(m));
             }
         }
-        self.last = Some((lang.to_string(), info));
+        self.last = Some((lang.to_string(), incognito, info));
     }
 }
 
@@ -167,7 +191,8 @@ fn tick(app: &AppHandle, core: &Core, tray: &mut TrayState, throttle: &mut Throt
                     .body(&n.body)
                     .show();
             }
-            tray.update(app, core.settings().lang(), out.tray);
+            let s = core.settings();
+            tray.update(app, s.lang(), s.incognito, out.tray);
         }
         Err(e) => tracing::warn!("tick failed: {e:#}"),
     }

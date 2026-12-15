@@ -9,6 +9,8 @@ import { ALL_NAV } from "./nav";
 import { Welcome } from "./Welcome";
 import { AchievementToasts } from "@/components/Achievements";
 import { CompareStrip } from "@/components/Compare";
+import { CommandPalette } from "@/components/CommandPalette";
+import { useIncognito } from "@/hooks/incognito";
 import { onEvent } from "@/lib/api";
 import { useUiStore } from "@/store/ui";
 import { useFacets, useSettings } from "@/hooks/api";
@@ -27,13 +29,13 @@ function useBackendSync() {
 
   useEffect(() => {
     if (!settings) return;
-    applyTheme(settings.theme);
+    applyTheme(settings.theme, settings.accent);
     applyLanguage(settings.language);
     setCurrency(settings.currency, settings.currencyRate);
     document.documentElement.dataset.reduceMotion = String(settings.reduceMotion);
     if (settings.theme === "system") {
       const mq = window.matchMedia("(prefers-color-scheme: light)");
-      const f = () => applyTheme("system");
+      const f = () => applyTheme("system", settings.accent);
       mq.addEventListener("change", f);
       return () => mq.removeEventListener("change", f);
     }
@@ -83,8 +85,30 @@ export function PageHeader({ title, subtitle, right }: { title: string; subtitle
   );
 }
 
+/** Ctrl/Cmd+K opens the command palette; Ctrl+Shift+H toggles incognito. */
+function useHotkeys() {
+  const setPalette = useUiStore((s) => s.setPalette);
+  const palette = useUiStore((s) => s.palette);
+  const [, toggleIncognito] = useIncognito();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPalette(!palette);
+      } else if (e.ctrlKey && e.shiftKey && !e.altKey && e.key.toLowerCase() === "h") {
+        e.preventDefault();
+        toggleIncognito();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [palette, setPalette, toggleIncognito]);
+}
+
 export function AppShell() {
   const settings = useBackendSync();
+  useHotkeys();
   const loc = useLocation();
   const { t } = useTranslation();
   const item = ALL_NAV.find((n) => (n.path === "/" ? loc.pathname === "/" : loc.pathname.startsWith(n.path)));
@@ -120,6 +144,7 @@ export function AppShell() {
         </main>
       </div>
       <AchievementToasts />
+      <CommandPalette />
       {settings && !settings.onboarded && <Welcome settings={settings} />}
     </MotionConfig>
   );

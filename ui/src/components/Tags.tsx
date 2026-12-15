@@ -8,6 +8,7 @@ import { Popover, Dialog } from "@/components/ui/overlay";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/misc";
 import { call } from "@/lib/api";
+import { useSettings } from "@/hooks/api";
 import { cn } from "@/lib/cn";
 import { toolName, TOOL_IDS } from "@/lib/tools";
 import type { Tag } from "@/bindings/Tag";
@@ -199,6 +200,7 @@ export function SessionTagsEditor({ source, sessionId }: { source: string; sessi
     timer.current = setTimeout(() => saveNote.mutate(text), 700);
   };
   const ids = st.data?.tags ?? [];
+  const incognito = !!useSettings().data?.incognito;
   return (
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center gap-1.5">
@@ -217,6 +219,11 @@ export function SessionTagsEditor({ source, sessionId }: { source: string; sessi
           }
         />
       </div>
+      {incognito ? (
+        <p className="rounded-lg border border-dashed border-line-strong px-2.5 py-2 text-[12px] text-fg-3" data-testid="note-hidden">
+          {t("incognito.noteHidden")}
+        </p>
+      ) : (
       <div className="relative">
         <textarea
           value={value}
@@ -229,6 +236,7 @@ export function SessionTagsEditor({ source, sessionId }: { source: string; sessi
         />
         {saved && <span className="absolute bottom-2 right-2.5 text-[10px] text-fg-3">{t("tags.noteSaved")}</span>}
       </div>
+      )}
     </div>
   );
 }
@@ -252,6 +260,7 @@ export function TagManager() {
   const [ruleTag, setRuleTag] = useState<number | null>(null);
   const byId = new Map(tags.map((i) => [i.tag.id!, i.tag]));
   const firstTag = tags[0]?.tag.id ?? null;
+  const incognito = !!useSettings().data?.incognito;
   return (
     <div className="space-y-5">
       <div className="space-y-1">
@@ -349,7 +358,7 @@ export function TagManager() {
               </option>
             ))}
           </Select>
-          <Button type="submit" size="sm" disabled={!pattern.trim()}>
+          <Button type="submit" size="sm" disabled={!pattern.trim() || incognito} title={incognito ? t("incognito.editBlocked") : undefined}>
             <Plus size={13} />
             {t("tags.rules.add")}
           </Button>

@@ -61,32 +61,15 @@ struct Spec {
     order: &'static str,
 }
 
-/// Mask for the n-th project: "Project A" … "Project Z", "Project AA"…
-pub fn project_letter(mut n: usize) -> String {
-    let mut s = String::new();
-    loop {
-        s.insert(0, (b'A' + (n % 26) as u8) as char);
-        if n < 26 {
-            break;
-        }
-        n = n / 26 - 1;
-    }
-    format!("Project {s}")
-}
+pub use crate::incognito::project_letter;
 
-/// Project name → mask, ranked by all-time tokens so masks are stable across exports.
+/// Project name → mask, in the same stable order as incognito mode (first use, then name).
 pub fn project_masks(conn: &Connection) -> Result<HashMap<String, String>> {
-    let mut st = conn.prepare(
-        "SELECT project_name FROM daily_rollup WHERE project_name <> ''
-         GROUP BY project_name
-         ORDER BY sum(input + output + reasoning + cache_read + cache_write_5m + cache_write_1h) DESC, project_name",
-    )?;
-    let names = st.query_map([], |r| r.get::<_, String>(0))?;
-    let mut out = HashMap::new();
-    for (i, n) in names.enumerate() {
-        out.insert(n?, project_letter(i));
-    }
-    Ok(out)
+    Ok(crate::incognito::ranked_projects(conn)?
+        .into_iter()
+        .enumerate()
+        .map(|(i, n)| (n, project_letter(i)))
+        .collect())
 }
 
 fn event_where(f: &Filters) -> Where {

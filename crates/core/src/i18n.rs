@@ -55,6 +55,7 @@ fn table(key: &str) -> Option<[&'static str; 4]> {
         "open" => ["Открыть MyAIStats", "Open MyAIStats", "MyAIStats öffnen", "Abrir MyAIStats"],
         "rescan" => ["Пересканировать", "Rescan", "Neu einlesen", "Volver a escanear"],
         "quit" => ["Выйти", "Quit", "Beenden", "Salir"],
+        "incognito" => ["Инкогнито", "Incognito", "Inkognito", "Incógnito"],
         "no_usage" => [
             "Сегодня ИИ-инструменты не использовались",
             "No AI usage today",
@@ -525,6 +526,7 @@ mod tests {
             "open",
             "rescan",
             "quit",
+            "incognito",
             "no_usage",
             "limit_title",
             "limit_body",

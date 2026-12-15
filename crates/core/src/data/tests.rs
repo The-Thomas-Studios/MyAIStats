@@ -120,10 +120,10 @@ fn json_is_an_array_with_numbers_and_masked_projects() {
     assert_eq!(rows[0]["source"], "claude_code");
     assert_eq!(rows[0]["total"], 320);
     assert_eq!(rows[0]["start"], "2025-03-01T09:00:00.000Z");
-    // project-b has the most tokens, so it is "Project A".
-    assert_eq!(rows[1]["project"], "Project A");
-    assert_eq!(rows[1]["project_path"], "Project A");
-    assert_eq!(rows[0]["project"], "Project B");
+    // Masks follow first use: project-a was used first, so it is "Project A".
+    assert_eq!(rows[0]["project"], "Project A");
+    assert_eq!(rows[1]["project"], "Project B");
+    assert_eq!(rows[1]["project_path"], "Project B");
     assert!(!text.contains("/home/demo"));
     let none = Filters {
         sources: vec!["none".into()],

@@ -1,6 +1,7 @@
 import { Building2, FileText, GitCommitHorizontal, Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 import { LANGUAGES, LANGUAGE_NAMES } from "@/i18n";
 import { PageHeader } from "@/components/layout/AppShell";
 import { Card, CardHeader, Grid } from "@/components/ui/card";
@@ -17,6 +18,7 @@ import { StatuslineHelpers } from "@/components/StatuslineSettings";
 import { McpSettings } from "@/components/McpSettings";
 import { DataSettings } from "@/components/DataSettings";
 import { CardSettings } from "@/components/CardSettings";
+import { AccentPicker, ThemePicker } from "@/components/ThemePicker";
 import type { AppSettings } from "@/bindings/AppSettings";
 import type { CostMode } from "@/bindings/CostMode";
 import type { PriceOverride } from "@/bindings/PriceOverride";
@@ -44,10 +46,11 @@ export default function Settings() {
   }, []);
 
   const ready = s != null;
+  const { hash } = useLocation();
   useEffect(() => {
-    const anchor = /#(prices|reports|card|city|data)$/.exec(location.hash)?.[1];
-    if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth" }), 50);
-  }, [ready]);
+    const anchor = /^#([a-z]+)$/.exec(hash)?.[1];
+    if (ready && anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  }, [ready, hash]);
 
   if (!s) return <Skeleton className="h-96 rounded-2xl" />;
 
@@ -55,7 +58,7 @@ export default function Settings() {
     <>
       <PageHeader title={t("settings.title")} subtitle={t("settings.subtitle")} />
       <Grid className="grid-cols-1 xl:grid-cols-2">
-        <Section title={t("settings.appearance")}>
+        <Section id="appearance" title={t("settings.appearance")}>
           <Field label={t("settings.language")}>
             <Select aria-label={t("settings.language")} value={s.language} onChange={(e) => set({ language: e.target.value })} className="w-44">
               <option value="system">{t("settings.system")}</option>
@@ -67,22 +70,20 @@ export default function Settings() {
             </Select>
           </Field>
           <Field label={t("settings.theme")}>
-            <Segmented
-              value={s.theme}
-              onChange={(v) => set({ theme: v })}
-              options={[
-                { value: "dark", label: t("settings.themes.dark") },
-                { value: "light", label: t("settings.themes.light") },
-                { value: "system", label: t("settings.system") },
-              ]}
-            />
+            <ThemePicker value={s.theme} onChange={(v) => set({ theme: v })} />
+          </Field>
+          <Field label={t("settings.accent")} hint={t("settings.accentHint")}>
+            <AccentPicker value={s.accent} onChange={(v) => set({ accent: v })} />
+          </Field>
+          <Field label={t("incognito.label")} hint={t("incognito.hint")}>
+            <Switch checked={s.incognito} onChange={(v) => set({ incognito: v })} label={t("incognito.label")} />
           </Field>
           <Field label={t("settings.reduceMotion")} hint={t("settings.reduceMotionHint")}>
             <Switch checked={s.reduceMotion} onChange={(v) => set({ reduceMotion: v })} label={t("settings.reduceMotion")} />
           </Field>
         </Section>
 
-        <Section title={t("settings.timeMoney")}>
+        <Section id="time" title={t("settings.timeMoney")}>
           <Field label={t("settings.timezone")} hint={t("settings.timezoneHint", { tz: info?.timezone ?? "" })}>
             <Select value={s.timezone} onChange={(e) => set({ timezone: e.target.value })} className="w-52">
               <option value="">{t("settings.system")}</option>
@@ -122,7 +123,7 @@ export default function Settings() {
           </Field>
         </Section>
 
-        <Section title={t("settings.notifications")}>
+        <Section id="notifications" title={t("settings.notifications")}>
           <Field label={t("settings.notifyLimits")}>
             <Switch checked={s.notifyLimits} onChange={(v) => set({ notifyLimits: v })} label={t("settings.notifyLimits")} />
           </Field>
@@ -194,7 +195,7 @@ export default function Settings() {
           </Field>
         </Section>
 
-        <Section title={t("settings.network")} icon={<ShieldCheck size={14} className="text-good" />}>
+        <Section id="network" title={t("settings.network")} icon={<ShieldCheck size={14} className="text-good" />}>
           <p className="pb-2 pt-1 text-xs leading-relaxed text-fg-3">{t("settings.networkIntro")}</p>
           <Field label={t("settings.priceDownload")} hint={t("settings.priceDownloadHint")}>
             <Switch checked={s.priceDownload} onChange={(v) => set({ priceDownload: v })} label={t("settings.priceDownload")} />
@@ -208,7 +209,7 @@ export default function Settings() {
       </Grid>
 
       <Grid className="mt-4 grid-cols-1 xl:grid-cols-2">
-        <Section title={t("settings.statusline")}>
+        <Section id="statusline" title={t("settings.statusline")}>
           <p className="pb-2 pt-1 text-xs leading-relaxed text-fg-3">{t("statusline.intro")}</p>
           <StatuslineHelpers />
           <Field label={t("statusline.warnings")} hint={t("statusline.warningsHint")}>
@@ -218,14 +219,14 @@ export default function Settings() {
             <NumInput value={s.statuslineWarnUsd} min={0} onChange={(v) => set({ statuslineWarnUsd: v })} label={t("statusline.warnCost")} />
           </Field>
         </Section>
-        <Section title={t("settings.mcp")}>
+        <Section id="mcp" title={t("settings.mcp")}>
           <p className="pb-2 pt-1 text-xs leading-relaxed text-fg-3">{t("mcp.intro")}</p>
           <McpSettings />
           <Field label={t("mcp.dayWarn")} hint={t("mcp.dayWarnHint")}>
             <NumInput value={s.dayWarnUsd} min={0} onChange={(v) => set({ dayWarnUsd: v })} label={t("mcp.dayWarn")} />
           </Field>
         </Section>
-        <Section title={t("settings.estimate")}>
+        <Section id="estimate" title={t("settings.estimate")}>
           <p className="pb-2 pt-1 text-xs leading-relaxed text-fg-3">{t("settings.estimateIntro")}</p>
           <Field label={t("settings.claudePlan")}>
             <Select aria-label={t("settings.claudePlan")} value={s.claudePlan} onChange={(e) => set({ claudePlan: e.target.value })} className="w-44">
@@ -256,7 +257,7 @@ export default function Settings() {
       </Grid>
 
       <Grid className="mt-4 grid-cols-1 xl:grid-cols-2">
-        <Section title={t("settings.git.title")} icon={<GitCommitHorizontal size={14} className="text-fg-3" />}>
+        <Section id="git" title={t("settings.git.title")} icon={<GitCommitHorizontal size={14} className="text-fg-3" />}>
           <p className="pb-2 pt-1 text-xs leading-relaxed text-fg-3">{t("settings.git.intro")}</p>
           <Field label={t("settings.git.link")} hint={t("settings.git.linkHint")}>
             <Switch checked={s.gitLink} onChange={(v) => set({ gitLink: v })} label={t("settings.git.link")} />
@@ -271,7 +272,7 @@ export default function Settings() {
             </Button>
           </Field>
         </Section>
-        <Section title={t("settings.savings.title")}>
+        <Section id="savings" title={t("settings.savings.title")}>
           <p className="pb-2 pt-1 text-xs leading-relaxed text-fg-3">{t("settings.savings.intro")}</p>
           <Field label={t("settings.savings.output")} hint={t("settings.savings.outputHint")}>
             <NumInput value={s.savingsSimpleOutput} min={1} onChange={(v) => set({ savingsSimpleOutput: Math.round(v) })} label={t("settings.savings.output")} />
@@ -340,7 +341,7 @@ export default function Settings() {
       </Grid>
 
       <Grid className="mt-4">
-        <Section title={t("settings.about")}>
+        <Section id="about" title={t("settings.about")}>
           <Field label={t("settings.version")}>
             <span className="text-xs text-fg-2">{info?.version}</span>
           </Field>

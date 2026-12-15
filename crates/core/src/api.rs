@@ -2,6 +2,7 @@
 //! command, and the dev bridge example serves it over localhost HTTP so the UI can run in a
 //! plain browser against real or demo data.
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
@@ -20,6 +21,7 @@ use crate::db::Db;
 use crate::env::Env;
 use crate::gifenc;
 use crate::import::{self, Mapping};
+use crate::incognito::Mask;
 use crate::interop;
 use crate::pricing::{fetch, Price, PriceBook};
 use crate::query::{
@@ -41,6 +43,40 @@ fn pick_lang<'a>(lang: Option<&'a str>, s: &'a AppSettings) -> &'a str {
         _ => s.lang(),
     }
 }
+
+/// Commands whose answers are configuration that the UI sends back as it is (paths, settings):
+/// incognito leaves them alone.
+const UNMASKED: &[&str] = &[
+    "settings_get",
+    "settings_set",
+    "sources",
+    "source_set_enabled",
+    "source_add_path",
+    "source_remove_path",
+    "source_forget",
+    "plugins",
+    "plugin_add",
+    "plugin_set_enabled",
+    "plugin_add_folder",
+    "plugin_remove_folder",
+    "plugin_remove",
+    "statusline_status",
+    "statusline_plan",
+    "statusline_install",
+    "statusline_uninstall",
+    "mcp_status",
+    "mcp_plan",
+    "mcp_install",
+    "mcp_uninstall",
+    "backup_list",
+    "backup_create",
+    "backup_restore",
+    "price_overrides",
+    "price_lookup",
+    "price_override_set",
+    "price_override_delete",
+    "gif_encode",
+];
 
 /// Arguments of every command; each command reads the fields it needs.
 #[derive(Debug, Default, Deserialize)]
@@ -164,6 +200,10 @@ pub struct Core {
     savings_cache: Mutex<Option<(String, i64, Value)>>,
     /// Last git sync (UTC ms).
     git_synced_at: Mutex<i64>,
+    /// Incognito alias tables, rebuilt when the sessions change: (version key, mask).
+    mask_cache: Mutex<Option<(String, Arc<Mask>)>>,
+    /// Incognito: shortened session id → full id, so ids shown can be sent back.
+    short_sessions: Mutex<HashMap<String, String>>,
     /// Opened with [`Core::open_read_only`]: every write fails, `tick` does nothing.
     read_only: bool,
     /// Private copy of the database when it could only be read that way.
@@ -207,6 +247,8 @@ impl Core {
             last_card: Mutex::new(i64::MIN),
             git_synced_at: Mutex::new(0),
             savings_cache: Mutex::new(None),
+            mask_cache: Mutex::new(None),
+            short_sessions: Mutex::new(HashMap::new()),
             read_only: false,
             _ro_copy: None,
         })
@@ -244,6 +286,8 @@ impl Core {
             last_card: Mutex::new(i64::MIN),
             git_synced_at: Mutex::new(0),
             savings_cache: Mutex::new(None),
+            mask_cache: Mutex::new(None),
+            short_sessions: Mutex::new(HashMap::new()),
             read_only: true,
             _ro_copy: copy,
         })
@@ -440,11 +484,23 @@ impl Core {
                 statusline::write_atomic(&flags_path, &text)?;
             }
         }
-        let notices = alerts::evaluate(&db.conn, &c, &flags)?;
+        let mut notices = alerts::evaluate(&db.conn, &c, &flags)?;
         if !notices.is_empty() {
             alerts::prune(&db.conn, now)?;
         }
-        let tray = alerts::tray(&db.conn, &c)?;
+        let mut tray = alerts::tray(&db.conn, &c)?;
+        drop(db);
+        if s.incognito {
+            let m = self.mask()?;
+            for n in notices.iter_mut() {
+                n.title = m.text(&n.title);
+                n.body = m.text(&n.body);
+            }
+            tray.today = m.text(&tray.today);
+            for l in tray.limits.iter_mut() {
+                *l = m.text(l);
+            }
+        }
         Ok(TickOutput {
             notices,
             tray,
@@ -785,11 +841,58 @@ impl Core {
     /// Run one UI command. Long-running ones (`scan`) block; the Tauri shell runs them on a
     /// worker thread and reports progress through events.
     pub fn call(&self, cmd: &str, args: Value) -> Result<Value> {
+        if !self.settings().incognito || UNMASKED.contains(&cmd) {
+            return self.call_inner(cmd, args, None);
+        }
+        let mask = self.mask()?;
+        let mut out = self.call_inner(cmd, args, Some(&mask))?;
+        mask.apply(&mut out, &mut self.short_sessions.lock().unwrap());
+        Ok(out)
+    }
+
+    /// Incognito alias tables for the current data.
+    pub fn mask(&self) -> Result<Arc<Mask>> {
+        self.with_read(|db| {
+            let key: String = db.conn.query_row(
+                "SELECT (SELECT count(*) || ':' || coalesce(max(end_ts), 0) FROM session) || ':' ||
+                        (SELECT count(*) FROM git_repo)",
+                [],
+                |r| r.get(0),
+            )?;
+            let mut cache = self.mask_cache.lock().unwrap();
+            if let Some((k, m)) = cache.as_ref() {
+                if *k == key {
+                    return Ok(m.clone());
+                }
+            }
+            let home = self.env.home.to_string_lossy().into_owned();
+            let m = Arc::new(Mask::build(&db.conn, Some(&home))?);
+            *cache = Some((key, m.clone()));
+            Ok(m)
+        })
+    }
+
+    fn call_inner(&self, cmd: &str, args: Value, mask: Option<&Mask>) -> Result<Value> {
         let mut a: Args = if args.is_null() {
             Args::default()
         } else {
             serde_json::from_value(args).context("bad arguments")?
         };
+        if let Some(m) = mask {
+            m.unmask_filters(&mut a.filters);
+            let short = self.short_sessions.lock().unwrap();
+            let full = |id: &mut String| {
+                if let Some(f) = short.get(id.as_str()) {
+                    *id = f.clone();
+                }
+            };
+            if let Some(id) = a.session_id.as_mut() {
+                full(id);
+            }
+            for k in a.keys.iter_mut().flatten() {
+                full(&mut k.session_id);
+            }
+        }
         if !a.filters.tags.is_empty() {
             let tags = a.filters.tags.clone();
             a.filters.tag_table =
@@ -930,6 +1033,9 @@ impl Core {
                 })
             }
             "note_set" => {
+                if mask.is_some() {
+                    bail!("turn off incognito to edit notes");
+                }
                 let (src, id) = (need(a.source, "source")?, need(a.session_id, "sessionId")?);
                 let text = a.note.unwrap_or_default();
                 let now = self.now();
@@ -938,6 +1044,9 @@ impl Core {
             }
             "tag_rules" => self.with_read(|db| to_value(tags::rules(&db.conn)?)),
             "tag_rule_save" => {
+                if mask.is_some() {
+                    bail!("turn off incognito to edit rules");
+                }
                 let r = a.rule.ok_or_else(|| anyhow!("missing rule"))?;
                 to_value(self.with_tx(|tx| tags::save_rule(tx, &r))?)
             }
@@ -1008,7 +1117,7 @@ impl Core {
                         d,
                         fmt,
                         ff,
-                        s.export_hide_projects,
+                        s.export_hide_projects || mask.is_some(),
                         path.as_deref(),
                     )?)
                 })
@@ -1043,6 +1152,10 @@ impl Core {
                 let r = self
                     .with_read(|db| report::get(&db.conn, &week))?
                     .ok_or_else(|| anyhow!("no report for {week}"))?;
+                let r = match mask {
+                    Some(m) => m.typed(&r)?,
+                    None => r,
+                };
                 let lang = pick_lang(a.lang.as_deref(), &s);
                 let (md, html) = report::file_names(&week);
                 Ok(json!({
@@ -1065,6 +1178,10 @@ impl Core {
                 let r = self
                     .with_read(|db| report::get(&db.conn, &week))?
                     .ok_or_else(|| anyhow!("no report for {week}"))?;
+                let r = match mask {
+                    Some(m) => m.typed(&r)?,
+                    None => r,
+                };
                 let (md, html) = report::write_files(
                     &r,
                     &s,
@@ -1575,6 +1692,152 @@ impl Core {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn incognito_masks_every_data_command() {
+        let dir = tempfile::tempdir().unwrap();
+        let env = Env::with_home(dir.path(), crate::env::Os::Linux);
+        let mut core = Core::open(&dir.path().join("t.db"), env).unwrap();
+        core.now_override = Some(1_765_000_000_000);
+        {
+            let mut db = core.write.lock().unwrap();
+            let b = core.bucketer();
+            crate::demo::generate(&mut db, 3_000, 60, core.now(), 7, &b, &core.prices()).unwrap();
+        }
+        let facets = core.call("facets", Value::Null).unwrap();
+        let names: Vec<String> = facets["projects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| p["id"].as_str().unwrap().to_string())
+            .collect();
+        assert!(names.len() >= 5);
+        let year = chrono::Datelike::year(&crate::tz::date_from_day(core.calendar().today));
+        let session = core
+            .call(
+                "sessions",
+                json!({ "query": { "sort": "cost", "ascending": false, "offset": 0, "limit": 5 } }),
+            )
+            .unwrap()["rows"][0]
+            .clone();
+        let plain_totals = core
+            .call("totals", json!({ "filters": { "projects": [names[0]] } }))
+            .unwrap();
+
+        let mut st = core.settings();
+        st.incognito = true;
+        core.call("settings_set", json!({ "settings": st }))
+            .unwrap();
+        let week = core.call("report_build", json!({})).unwrap();
+        let week = week["week"].as_str().map(str::to_string);
+        assert!(week.is_some());
+
+        let mut commands: Vec<(&str, Value)> = vec![
+            ("facets", Value::Null),
+            ("overview", json!({})),
+            ("breakdown", json!({ "dimension": "project" })),
+            ("breakdown", json!({ "dimension": "machine" })),
+            ("split_series", json!({ "dimension": "project" })),
+            ("projects", json!({})),
+            (
+                "sessions",
+                json!({ "query": { "sort": "cost", "ascending": false, "offset": 0, "limit": 500 } }),
+            ),
+            ("code_stats", json!({})),
+            ("wrapped", json!({ "year": year })),
+            ("city", json!({ "year": year })),
+            ("anomalies", json!({})),
+            ("tag_rules", Value::Null),
+            ("reports", Value::Null),
+            ("app_info", Value::Null),
+            (
+                "data_export",
+                json!({ "dataset": "sessions", "format": "json" }),
+            ),
+            (
+                "session_tags",
+                json!({ "source": "claude_code", "sessionId": "demo-spike-session" }),
+            ),
+        ];
+        if let Some(w) = &week {
+            commands.push(("report", json!({ "week": w })));
+            commands.push(("report_render", json!({ "week": w })));
+        }
+        let mut strings = Vec::new();
+        fn collect(v: &Value, out: &mut Vec<String>) {
+            match v {
+                Value::String(s) => out.push(s.clone()),
+                Value::Array(a) => a.iter().for_each(|x| collect(x, out)),
+                Value::Object(o) => o.values().for_each(|x| collect(x, out)),
+                _ => {}
+            }
+        }
+        for (cmd, args) in &commands {
+            let v = core
+                .call(cmd, args.clone())
+                .unwrap_or_else(|e| panic!("{cmd}: {e}"));
+            let text = v.to_string();
+            assert!(!text.contains("/home/demo"), "{cmd} leaks a path");
+            assert!(!text.contains("request router"), "{cmd} leaks a note");
+            assert!(
+                !text.contains(dir.path().to_str().unwrap()),
+                "{cmd} leaks the home folder"
+            );
+            collect(&v, &mut strings);
+        }
+        for s in &strings {
+            assert!(!names.contains(s), "a project name is shown: {s}");
+        }
+        assert!(strings.iter().any(|s| s == "Project A"));
+        // Rendered report text uses aliases too.
+        if week.is_some() {
+            let r = core.call("report_render", json!({ "week": week })).unwrap();
+            let html = r["html"].as_str().unwrap();
+            assert!(!names
+                .iter()
+                .any(|n| n.contains('-') && html.contains(n.as_str())));
+        }
+
+        // Aliases sent back by the UI select the real data.
+        let alias = core.mask().unwrap().project(&names[0]).unwrap().to_string();
+        let masked_totals = core
+            .call("totals", json!({ "filters": { "projects": [alias] } }))
+            .unwrap();
+        assert_eq!(masked_totals, plain_totals);
+        // A shortened session id opens the session.
+        let rows = core
+            .call(
+                "sessions",
+                json!({ "query": { "sort": "cost", "ascending": false, "offset": 0, "limit": 5 } }),
+            )
+            .unwrap();
+        let short = rows["rows"][0]["sessionId"].as_str().unwrap().to_string();
+        assert!(short.ends_with('…'));
+        let detail = core
+            .call(
+                "session_detail",
+                json!({ "source": session["source"], "sessionId": short }),
+            )
+            .unwrap();
+        assert_eq!(detail["session"]["cost"], session["cost"]);
+        // Notes cannot be edited while incognito is on; nothing stored changed.
+        assert!(core
+            .call(
+                "note_set",
+                json!({ "source": "claude_code", "sessionId": "demo-spike-session", "note": "x" })
+            )
+            .is_err());
+        st.incognito = false;
+        core.call("settings_set", json!({ "settings": st }))
+            .unwrap();
+        let tags = core
+            .call(
+                "session_tags",
+                json!({ "source": "claude_code", "sessionId": "demo-spike-session" }),
+            )
+            .unwrap();
+        assert!(tags["note"].as_str().unwrap().contains("request router"));
+    }
 
     #[test]
     fn dispatch_roundtrip() {

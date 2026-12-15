@@ -258,6 +258,8 @@
  "settings_get": {
   "language": "system",
   "theme": "dark",
+  "accent": "",
+  "incognito": false,
   "timezone": "",
   "weekStartsMonday": true,
   "currency": "USD",

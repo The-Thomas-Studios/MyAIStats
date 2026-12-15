@@ -92,7 +92,7 @@ export function lines(labels: string[], series: Series[], fmt: (n: number) => st
 
 /** Sequential single-hue ramp (blue), light→dark on light surfaces, dark→bright on dark. */
 export function sequentialRamp(): string[] {
-  const dark = document.documentElement.dataset.theme !== "light";
+  const dark = document.documentElement.dataset.mode !== "light";
   return dark
     ? ["#16263d", "#1b4a85", "#2370cd", "#519ced", "#9dc8f7"]
     : ["#e3eefc", "#b6d5f8", "#6aabf1", "#2370cd", "#0f4a96"];

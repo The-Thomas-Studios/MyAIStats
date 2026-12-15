@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { NavLink, useLocation } from "react-router-dom";
-import { RefreshCw } from "lucide-react";
+import { EyeOff, RefreshCw, Search } from "lucide-react";
+import { useIncognito } from "@/hooks/incognito";
 import { useTranslation } from "react-i18next";
 import { NAV } from "./nav";
 import { cn } from "@/lib/cn";
@@ -10,7 +11,7 @@ import { fmtCompact } from "@/lib/format";
 
 export function Logo() {
   return (
-    <div className="relative grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-[#b9a8ff] via-[#7f6bff] to-[#338ced] shadow-[0_0_24px_-4px_rgba(143,123,255,0.7)]">
+    <div className="relative grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-accent via-accent-strong to-[var(--s1)] shadow-[0_0_24px_-4px_var(--accent-strong)]">
       <svg viewBox="0 0 24 24" className="h-4 w-4 text-white" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
         <path d="M5 17V11M10 17V7M15 17v-4M20 17V9" />
       </svg>
@@ -25,6 +26,8 @@ export function Sidebar() {
   const info = useAppInfo();
   const rescan = useAction("scan", []);
   const busy = scanning || info.data?.scanning;
+  const [incognito, toggleIncognito] = useIncognito();
+  const setPalette = useUiStore((s) => s.setPalette);
   return (
     <aside className="relative z-10 flex h-full w-[216px] shrink-0 flex-col border-r border-line bg-bg-elev/60 backdrop-blur-xl">
       <div className="flex items-center gap-2.5 px-4 pb-4 pt-5" data-tauri-drag-region>
@@ -33,6 +36,31 @@ export function Sidebar() {
           <div className="text-[13px] font-semibold tracking-tight">MyAIStats</div>
           <div className="text-[10.5px] text-fg-3">{t("app.tagline")}</div>
         </div>
+      </div>
+      <div className="space-y-1.5 px-2.5 pb-3">
+        <button
+          onClick={() => setPalette(true)}
+          data-testid="palette-open"
+          className="flex h-8 w-full items-center gap-2 rounded-lg border border-line bg-surface/60 px-2.5 text-[12px] text-fg-3 transition-colors hover:border-line-strong hover:text-fg-2"
+        >
+          <Search size={13} />
+          <span className="flex-1 text-left">{t("palette.search")}</span>
+          <kbd className="font-mono text-[10px]">Ctrl K</kbd>
+        </button>
+        {incognito && (
+          <motion.button
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            onClick={toggleIncognito}
+            title={t("incognito.turnOff")}
+            data-testid="incognito-badge"
+            className="flex h-8 w-full items-center gap-2 rounded-lg border border-accent/40 bg-accent/10 px-2.5 text-[12px] font-medium text-accent"
+          >
+            <EyeOff size={13} />
+            <span className="flex-1 text-left">{t("incognito.badge")}</span>
+            <kbd className="font-mono text-[10px] opacity-70">Ctrl⇧H</kbd>
+          </motion.button>
+        )}
       </div>
       <nav className="flex-1 space-y-4 overflow-y-auto px-2.5">
         {NAV.map((group, gi) => (

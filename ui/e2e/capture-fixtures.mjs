@@ -1,10 +1,22 @@
 // Records one response per API command from the demo bridge into e2e/fixtures/api.json.
 // Usage: cargo run -p myaistats-core --example serve -- --demo, `pnpm dev`, then
 // `node e2e/capture-fixtures.mjs`. The data is synthetic (demo generator), never real usage.
+// With INCOGNITO=1 the backend's incognito mode is turned on for the capture (and off again
+// afterwards) and the answers go to e2e/fixtures/api-incognito.json.
 import { chromium } from "@playwright/test";
 import { writeFileSync } from "node:fs";
 
 const base = process.env.BASE || "http://localhost:1420";
+const incognito = process.env.INCOGNITO === "1";
+const api = async (cmd, body = {}) => {
+  const r = await fetch(`${base}/api/${cmd}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  return (await r.json()).data;
+};
+const setIncognito = async (on) => {
+  const s = await api("settings_get");
+  await api("settings_set", { settings: { ...s, incognito: on } });
+};
+if (incognito) await setIncognito(true);
 const routes = ["", "tokens", "tools", "savings", "time", "projects", "sessions", "limits", "wrapped", "city", "reports", "achievements", "sources", "settings"];
 const out = {};
 const browser = await chromium.launch();
@@ -42,9 +54,10 @@ await settle();
 await page.getByRole("radio", { name: "Code" }).click();
 await settle();
 await browser.close();
+if (incognito) await setIncognito(false);
 // Keep the fixture small: a page of sessions is enough for the table.
 if (out.sessions?.rows) out.sessions.rows = out.sessions.rows.slice(0, 40);
 if (out.settings_get) out.settings_get.onboarded = true;
 if (out.code_stats?.recent) out.code_stats.recent = out.code_stats.recent.slice(0, 30);
-writeFileSync(new URL("./fixtures/api.json", import.meta.url), JSON.stringify(out, null, 1) + "\n");
+writeFileSync(new URL(incognito ? "./fixtures/api-incognito.json" : "./fixtures/api.json", import.meta.url), JSON.stringify(out, null, 1) + "\n");
 console.log(Object.keys(out).sort().join(" "));

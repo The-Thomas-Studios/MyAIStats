@@ -514,7 +514,10 @@
     "theme": "Theme",
     "themes": {
       "dark": "Dark",
-      "light": "Light"
+      "light": "Light",
+      "neon": "Neon",
+      "terminal": "Retro terminal",
+      "pastel": "Pastel"
     },
     "reduceMotion": "Reduce motion",
     "reduceMotionHint": "Turn off animations and transitions",
@@ -656,7 +659,11 @@
       "lengthHint": "Along the 53 weeks. Depth and height scale with it.",
       "yearText": "Raised year on the plate's front"
     },
-    "mcp": "Add to Claude Code (MCP)"
+    "mcp": "Add to Claude Code (MCP)",
+    "accent": "Accent colour",
+    "accentHint": "Adjusted automatically if needed so text in it stays readable.",
+    "accentDefault": "Theme default",
+    "accentReset": "Reset"
   },
   "soon": {
     "badge": "Coming in a later release"
@@ -1350,5 +1357,37 @@
     "confirmIntro": "This plugin was not written by MyAIStats.",
     "warning": "It is third-party code. It runs sandboxed and only sees the files you approve, but its numbers are only as good as its author. Turn it on only if you trust where it came from.",
     "reads": "Reads {{globs}}"
+  },
+  "incognito": {
+    "label": "Incognito",
+    "hint": "Hides project names and paths, commit subjects, notes, machine names and full session ids on screen, in exports, the city, Wrapped and the README card. Stored data is not changed. Ctrl+Shift+H.",
+    "badge": "Incognito",
+    "turnOn": "Turn on incognito",
+    "turnOff": "Turn off incognito",
+    "noteHidden": "Notes are hidden while incognito is on.",
+    "editBlocked": "Turn off incognito to edit rules."
+  },
+  "palette": {
+    "title": "Command palette",
+    "placeholder": "Go to a screen, session, project, model, setting… or run an action",
+    "search": "Search…",
+    "empty": "Nothing found.",
+    "searching": "Searching sessions…",
+    "recent": "Recent",
+    "navigate": "move",
+    "open": "open",
+    "current": "current",
+    "export": "Export sessions (CSV)",
+    "compareYear": "Compare with last year",
+    "kinds": {
+      "screen": "Screen",
+      "session": "Session",
+      "project": "Project",
+      "model": "Model",
+      "tool": "Tool",
+      "tag": "Tag",
+      "setting": "Setting",
+      "action": "Action"
+    }
   }
 }

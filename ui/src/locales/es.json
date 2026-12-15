@@ -514,7 +514,10 @@
     "theme": "Tema",
     "themes": {
       "dark": "Oscuro",
-      "light": "Claro"
+      "light": "Claro",
+      "neon": "Neón",
+      "terminal": "Terminal retro",
+      "pastel": "Pastel"
     },
     "reduceMotion": "Reducir movimiento",
     "reduceMotionHint": "Desactiva animaciones y transiciones",
@@ -656,7 +659,11 @@
       "lengthHint": "A lo largo de las 53 semanas. El fondo y la altura se ajustan en proporción.",
       "yearText": "Año en relieve en el frente de la base"
     },
-    "mcp": "Añadir a Claude Code (MCP)"
+    "mcp": "Añadir a Claude Code (MCP)",
+    "accent": "Color de acento",
+    "accentHint": "Se ajusta automáticamente si hace falta para que el texto siga siendo legible.",
+    "accentDefault": "El del tema",
+    "accentReset": "Restablecer"
   },
   "soon": {
     "badge": "Llegará en una próxima versión"
@@ -1350,5 +1357,37 @@
     "confirmIntro": "Este plugin no lo ha escrito MyAIStats.",
     "warning": "Es código de terceros. Se ejecuta aislado y solo ve los archivos que apruebas, pero sus cifras son tan fiables como su autor. Actívalo solo si confías en su origen.",
     "reads": "Lee {{globs}}"
+  },
+  "incognito": {
+    "label": "Incógnito",
+    "hint": "Oculta nombres y rutas de proyectos, asuntos de commits, notas, nombres de equipos e ids completos de sesión en pantalla, en exportaciones, la ciudad, Wrapped y la tarjeta README. Los datos guardados no cambian. Ctrl+Mayús+H.",
+    "badge": "Incógnito",
+    "turnOn": "Activar incógnito",
+    "turnOff": "Desactivar incógnito",
+    "noteHidden": "Las notas están ocultas mientras el modo incógnito está activo.",
+    "editBlocked": "Desactiva incógnito para editar reglas."
+  },
+  "palette": {
+    "title": "Paleta de comandos",
+    "placeholder": "Ir a una pantalla, sesión, proyecto, modelo, ajuste… o ejecutar una acción",
+    "search": "Buscar…",
+    "empty": "No se encontró nada.",
+    "searching": "Buscando sesiones…",
+    "recent": "Recientes",
+    "navigate": "moverte",
+    "open": "abrir",
+    "current": "actual",
+    "export": "Exportar sesiones (CSV)",
+    "compareYear": "Comparar con el año pasado",
+    "kinds": {
+      "screen": "Pantalla",
+      "session": "Sesión",
+      "project": "Proyecto",
+      "model": "Modelo",
+      "tool": "Herramienta",
+      "tag": "Etiqueta",
+      "setting": "Ajuste",
+      "action": "Acción"
+    }
   }
 }

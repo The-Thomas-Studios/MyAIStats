@@ -22,8 +22,13 @@ pub const SCAN_KEY: &str = "scan.settings";
 pub struct AppSettings {
     /// `system`, `ru`, `en`, `de` or `es`.
     pub language: String,
-    /// `dark`, `light` or `system`.
+    /// `system`, `dark`, `light`, `neon`, `terminal` or `pastel`.
     pub theme: String,
+    /// Custom accent colour (`#rrggbb`); empty = the theme's own accent.
+    pub accent: String,
+    /// Incognito (F18): mask project names, paths, machine names, session ids, commit subjects
+    /// and notes in everything the app shows. Display only; stored data is never changed.
+    pub incognito: bool,
     /// IANA name; empty = system time zone.
     pub timezone: String,
     pub week_starts_monday: bool,
@@ -114,6 +119,8 @@ impl Default for AppSettings {
         Self {
             language: "system".into(),
             theme: "dark".into(),
+            accent: String::new(),
+            incognito: false,
             timezone: String::new(),
             week_starts_monday: true,
             currency: "USD".into(),

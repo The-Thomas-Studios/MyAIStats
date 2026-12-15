@@ -2,9 +2,11 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
 
-/* Design tokens. Dark is the default; light is opt-in from Settings. */
+/* Design tokens. Dark is the default; the other themes are picked in Settings. Every theme is a
+   full set: surfaces, text, accent, status and the eight chart series (checked by
+   src/lib/themes.test.ts for AA contrast and colour-blind separation). */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
@@ -17,7 +19,7 @@
   --line-strong: rgba(255, 255, 255, 0.12);
   --text: #ededf0;
   --text-2: #a0a0aa;
-  --text-3: #6c6c76;
+  --text-3: #82828c;
   --accent: #b9a8ff;
   --accent-strong: #8f7bff;
   --accent-ink: #0b0b10;
@@ -54,29 +56,139 @@
   --line-strong: rgba(10, 10, 20, 0.14);
   --text: #18181b;
   --text-2: #5d5d66;
-  --text-3: #8b8b94;
-  --accent: #6d56f5;
+  --text-3: #6f6f78;
+  --accent: #6c54f3;
   --accent-strong: #5a43e8;
   --accent-ink: #ffffff;
   --glow-1: rgba(109, 86, 245, 0.1);
   --glow-2: rgba(37, 125, 224, 0.07);
   --good: #006c10;
-  --warn: #b97a00;
-  --serious: #c9541c;
-  --bad: #dc3c3d;
+  --warn: #9f6200;
+  --serious: #bf4a0c;
+  --bad: #d13034;
   --grid: #ececef;
   --axis: #c2c2c8;
   --shadow: 0 1px 2px rgba(10, 10, 20, 0.05), 0 8px 24px -12px rgba(10, 10, 20, 0.12);
 
   --s1: #257de0;
-  --s2: #f47230;
-  --s3: #00b894;
-  --s4: #f2a600;
-  --s5: #ee7fac;
+  --s2: #ef6d2a;
+  --s3: #00a885;
+  --s4: #cd8300;
+  --s5: #c95fbf;
   --s6: #008a17;
   --s7: #6a4ce2;
   --s8: #ec4647;
   --s-other: #a3a3ad;
+}
+
+[data-theme="neon"] {
+  color-scheme: dark;
+  --bg: #07060f;
+  --bg-elev: #0b0a17;
+  --surface: #120f22;
+  --surface-2: #18142d;
+  --surface-3: #211c3b;
+  --line: rgba(190, 160, 255, 0.1);
+  --line-strong: rgba(190, 160, 255, 0.2);
+  --text: #f3f0ff;
+  --text-2: #bdb4e4;
+  --text-3: #9a90c8;
+  --accent: #ff6ad0;
+  --accent-strong: #ff3dbb;
+  --accent-ink: #16041b;
+  --glow-1: rgba(255, 61, 187, 0.24);
+  --glow-2: rgba(16, 144, 255, 0.2);
+  --good: #3ddc6a;
+  --warn: #ffc233;
+  --serious: #ff8a4c;
+  --bad: #ff6b78;
+  --grid: #221d3a;
+  --axis: #3d3561;
+  --shadow: 0 1px 0 rgba(255, 106, 208, 0.08) inset, 0 12px 36px -12px rgba(255, 61, 187, 0.25);
+
+  --s1: #1090ff;
+  --s2: #fd5e00;
+  --s3: #00b38c;
+  --s4: #d68700;
+  --s5: #f73c91;
+  --s6: #00b700;
+  --s7: #9f88ff;
+  --s8: #ff585e;
+  --s-other: #615a80;
+}
+
+/* Retro terminal: green phosphor on black, monospace everywhere, scanlines (static when motion
+   is reduced). */
+[data-theme="terminal"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-elev: #030803;
+  --surface: #0a120b;
+  --surface-2: #0e1a10;
+  --surface-3: #142617;
+  --line: rgba(77, 255, 136, 0.13);
+  --line-strong: rgba(77, 255, 136, 0.24);
+  --text: #5dff95;
+  --text-2: #45d877;
+  --text-3: #35b562;
+  --accent: #5dff95;
+  --accent-strong: #2ee874;
+  --accent-ink: #001a08;
+  --glow-1: rgba(77, 255, 136, 0.1);
+  --glow-2: rgba(77, 255, 136, 0.05);
+  --good: #5dff95;
+  --warn: #ffd23f;
+  --serious: #ff9a3c;
+  --bad: #ff6a61;
+  --grid: #12301a;
+  --axis: #1f5a30;
+  --shadow: 0 0 0 1px rgba(77, 255, 136, 0.06) inset, 0 0 24px -8px rgba(77, 255, 136, 0.25);
+
+  --s1: #3d8cf5;
+  --s2: #f06a1c;
+  --s3: #00ad8c;
+  --s4: #cc8c00;
+  --s5: #e8488e;
+  --s6: #20b030;
+  --s7: #a088f5;
+  --s8: #f0625f;
+  --s-other: #3f6a4a;
+}
+
+[data-theme="pastel"] {
+  color-scheme: light;
+  --bg: #f8f4f1;
+  --bg-elev: #fcfaf8;
+  --surface: #ffffff;
+  --surface-2: #f8f2f0;
+  --surface-3: #efe6e3;
+  --line: rgba(70, 30, 60, 0.08);
+  --line-strong: rgba(70, 30, 60, 0.15);
+  --text: #2b2430;
+  --text-2: #5a5061;
+  --text-3: #6a5f72;
+  --accent: #7650d4;
+  --accent-strong: #6640c6;
+  --accent-ink: #ffffff;
+  --glow-1: rgba(255, 168, 204, 0.4);
+  --glow-2: rgba(150, 196, 255, 0.35);
+  --good: #2d7a38;
+  --warn: #8a5d00;
+  --serious: #a8481a;
+  --bad: #bf3546;
+  --grid: #f1e9e6;
+  --axis: #d5c9c5;
+  --shadow: 0 1px 2px rgba(70, 30, 60, 0.05), 0 10px 28px -14px rgba(120, 60, 110, 0.18);
+
+  --s1: #2f6fc4;
+  --s2: #d2662f;
+  --s3: #16917a;
+  --s4: #b8801f;
+  --s5: #c95f8b;
+  --s6: #2a7d2e;
+  --s7: #6a52c9;
+  --s8: #cc4848;
+  --s-other: #a99ea6;
 }
 
 @theme inline {
@@ -200,6 +312,46 @@ body {
   .shimmer {
     animation: none;
   }
+}
+
+/* Retro terminal: monospace everywhere, scanlines over the window and a slow sweep. */
+[data-theme="terminal"] body {
+  font-family: var(--font-mono);
+  text-shadow: 0 0 6px rgba(77, 255, 136, 0.25);
+}
+[data-theme="terminal"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
+}
+[data-theme="terminal"] body::before {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 120px;
+  top: -120px;
+  pointer-events: none;
+  z-index: 9998;
+  background: linear-gradient(to bottom, transparent, rgba(77, 255, 136, 0.05), transparent);
+  animation: sweep 7s linear infinite;
+}
+@keyframes sweep {
+  to {
+    transform: translateY(calc(100vh + 120px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="terminal"] body::before {
+    animation: none;
+    display: none;
+  }
+}
+[data-reduce-motion="true"][data-theme="terminal"] body::before {
+  display: none;
 }
 
 @keyframes pop {

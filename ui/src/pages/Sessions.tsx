@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowDown, ArrowUp, Check, GitBranch, ListTree, Minus, S
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useUiStore } from "@/store/ui";
 import { PageHeader } from "@/components/layout/AppShell";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Badge, Dot, Empty, Input, Skeleton } from "@/components/ui/misc";
@@ -176,6 +177,14 @@ export default function Sessions() {
   const [ranges, setRanges] = useState<Ranges>(NO_RANGES);
   const [debounced, setDebounced] = useState({ search: "", ranges: NO_RANGES });
   const [open, setOpen] = useState<SessionRow | null>(null);
+  const pending = useUiStore((u) => u.openSession);
+  const setPending = useUiStore((u) => u.setOpenSession);
+  useEffect(() => {
+    if (pending) {
+      setOpen(pending);
+      setPending(null);
+    }
+  }, [pending, setPending]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   useEffect(() => {
     const h = setTimeout(() => setDebounced({ search, ranges }), 250);

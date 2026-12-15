@@ -10,9 +10,18 @@ export type AppSettings = {
  */
 language: string, 
 /**
- * `dark`, `light` or `system`.
+ * `system`, `dark`, `light`, `neon`, `terminal` or `pastel`.
  */
 theme: string, 
+/**
+ * Custom accent colour (`#rrggbb`); empty = the theme's own accent.
+ */
+accent: string, 
+/**
+ * Incognito (F18): mask project names, paths, machine names, session ids, commit subjects
+ * and notes in everything the app shows. Display only; stored data is never changed.
+ */
+incognito: boolean, 
 /**
  * IANA name; empty = system time zone.
  */

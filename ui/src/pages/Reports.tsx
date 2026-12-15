@@ -161,7 +161,7 @@ export default function Reports() {
             {rendered.data ? (
               <iframe
                 title={current ?? ""}
-                srcDoc={rendered.data.html.replace("<html ", `<html class="${document.documentElement.dataset.theme ?? "dark"}" `)}
+                srcDoc={rendered.data.html.replace("<html ", `<html class="${document.documentElement.dataset.mode ?? "dark"}" `)}
                 sandbox=""
                 className="h-[calc(100vh-220px)] min-h-[520px] w-full bg-bg"
                 data-testid="report-frame"
