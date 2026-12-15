@@ -2,11 +2,19 @@ name: Release
 
 # Builds every platform from a version tag (v1.2.3) and attaches the files to a DRAFT GitHub
 # release. A maintainer reviews the draft and publishes it by hand. Uses only GITHUB_TOKEN.
+# If the release for the tag already exists (made by hand on github.com), the files are uploaded
+# to it instead. Run it by hand with `tag` to (re)build an existing tag and attach the files.
+# Release notes come from docs/releases/<tag>.md when that file exists.
 
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and attach to its release (empty: test build only)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -36,6 +44,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - name: Install Linux system dependencies
         if: runner.os == 'Linux'
         run: |
@@ -62,23 +72,37 @@ jobs:
           if-no-files-found: error
 
   draft:
-    name: Draft release
+    name: Release files
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
     runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          path: src
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
       - name: Checksums
         run: cd dist && sha256sum * > SHA256SUMS.txt
-      - name: Create the draft release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Create the draft release or update the existing one
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* \
-            --repo "$GITHUB_REPOSITORY" \
-            --draft \
-            --title "MyAIStats ${GITHUB_REF_NAME#v}" \
-            --generate-notes
+          notes="src/docs/releases/$TAG.md"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+            body=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
+            if [ -z "$body" ] && [ -f "$notes" ]; then
+              gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$notes"
+            fi
+          elif [ -f "$notes" ]; then
+            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --draft \
+              --title "MyAIStats ${TAG#v}" --notes-file "$notes"
+          else
+            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --draft \
+              --title "MyAIStats ${TAG#v}" --generate-notes
+          fi
