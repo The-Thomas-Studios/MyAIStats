@@ -1,5 +1,6 @@
 import {
   Activity,
+  Building2,
   FileText,
   CalendarClock,
   Coins,
@@ -36,6 +37,7 @@ export const NAV: NavItem[][] = [
   [
     { path: "/limits", key: "limits", icon: Gauge, filters: false },
     { path: "/wrapped", key: "wrapped", icon: Gift, filters: false },
+    { path: "/city", key: "city", icon: Building2, filters: false },
     { path: "/reports", key: "reports", icon: FileText, filters: false },
     { path: "/achievements", key: "achievements", icon: Trophy, filters: false },
   ],

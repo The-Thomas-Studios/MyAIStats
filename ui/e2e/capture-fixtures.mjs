@@ -5,7 +5,7 @@ import { chromium } from "@playwright/test";
 import { writeFileSync } from "node:fs";
 
 const base = process.env.BASE || "http://localhost:1420";
-const routes = ["", "tokens", "tools", "savings", "time", "projects", "sessions", "limits", "wrapped", "reports", "achievements", "sources", "settings"];
+const routes = ["", "tokens", "tools", "savings", "time", "projects", "sessions", "limits", "wrapped", "city", "reports", "achievements", "sources", "settings"];
 const out = {};
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });

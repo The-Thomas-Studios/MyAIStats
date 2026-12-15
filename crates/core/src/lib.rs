@@ -7,6 +7,7 @@ pub mod alerts;
 pub mod anomaly;
 pub mod api;
 pub mod card;
+pub mod city;
 pub mod compare;
 pub mod context;
 pub mod data;

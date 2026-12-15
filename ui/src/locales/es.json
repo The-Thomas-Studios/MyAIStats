@@ -16,7 +16,8 @@
     "sources": "Fuentes",
     "settings": "Ajustes",
     "savings": "Ahorro",
-    "reports": "Informes"
+    "reports": "Informes",
+    "city": "Ciudad"
   },
   "common": {
     "add": "Añadir",
@@ -647,6 +648,13 @@
       "folder": "Guardar también archivos en",
       "folderHint": "Escribe MyAIStats-week-YYYY-Www.md y .html en el idioma de la app. Déjalo vacío para tener los informes solo en la app.",
       "folderNone": "Sin carpeta"
+    },
+    "city": {
+      "title": "Ciudad e impresión 3D",
+      "intro": "La exportación STL de la pantalla Ciudad: una malla cerrada con base, lista para el laminador. El color lo pone tu filamento, no las herramientas.",
+      "length": "Largo de la base (mm)",
+      "lengthHint": "A lo largo de las 53 semanas. El fondo y la altura se ajustan en proporción.",
+      "yearText": "Año en relieve en el frente de la base"
     }
   },
   "soon": {
@@ -1230,5 +1238,22 @@
     "copy": "Copiar",
     "saved": "Guardado en {{path}} ({{size}} KB)",
     "downloaded": "Descargado {{name}}"
+  },
+  "city": {
+    "title": "Ciudad",
+    "subtitle": "Tu año como un horizonte: un edificio por día",
+    "year": "Año",
+    "metric": "Altura de los edificios",
+    "tokens": "Tokens",
+    "cost": "Coste",
+    "scale": "Escala",
+    "linear": "Lineal",
+    "log": "Log",
+    "empty": "Sin uso en este año",
+    "hint": "Arrastra para girar, rueda para hacer zoom, pasa sobre un edificio para ver su día",
+    "stlHint": "STL para impresión 3D: {{mm}} mm de largo, con base.",
+    "stlSettings": "Cambiar",
+    "stlSaved": "Guardado {{name}} ({{size}} mm)",
+    "pngSaved": "PNG guardado"
   }
 }

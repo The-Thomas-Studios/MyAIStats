@@ -14,6 +14,7 @@ use ts_rs::TS;
 use crate::achievements;
 use crate::alerts::{self, Notice, TrayInfo};
 use crate::card;
+use crate::city;
 use crate::data::{self, DataFormat, Dataset};
 use crate::db::Db;
 use crate::env::Env;
@@ -62,6 +63,9 @@ struct Args {
     lang: Option<String>,
     theme: Option<card::CardTheme>,
     show_cost: Option<bool>,
+    #[serde(rename = "cityMetric")]
+    metric_city: Option<city::CityMetric>,
+    scale: Option<city::CityScale>,
     target: Option<String>,
     query: Option<SessionQuery>,
     source: Option<String>,
@@ -933,6 +937,34 @@ impl Core {
                 let r = report::build(&db.conn, &s, &prices, &b, from, now)?;
                 report::store(&db.conn, &r)?;
                 to_value(r)
+            }
+            "city" => {
+                let year = a.year.unwrap_or_else(|| {
+                    chrono::Datelike::year(&crate::tz::date_from_day(cal.today))
+                });
+                self.with_read(|db| to_value(city::data(&db.conn, &s, year)?))
+            }
+            "city_stl" => {
+                let year = a.year.unwrap_or_else(|| {
+                    chrono::Datelike::year(&crate::tz::date_from_day(cal.today))
+                });
+                let d = self.with_read(|db| city::data(&db.conn, &s, year))?;
+                let o = city::StlOptions {
+                    metric: a.metric_city.unwrap_or(s.city_metric),
+                    scale: a.scale.unwrap_or(s.city_scale),
+                    length_mm: s.city_length_mm,
+                    year_text: s.city_year_text,
+                };
+                let m = city::mesh(&d, &o);
+                let bytes = city::stl(&m, &format!("city {year}"));
+                let (lo, hi) = m.bounds();
+                use base64::Engine as _;
+                Ok(json!({
+                    "name": format!("myaistats-city-{year}.stl"),
+                    "triangles": m.tris.len(),
+                    "size": [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]],
+                    "base64": base64::engine::general_purpose::STANDARD.encode(bytes),
+                }))
             }
             "card_svg" => {
                 // Preview: options from the request override the saved ones.

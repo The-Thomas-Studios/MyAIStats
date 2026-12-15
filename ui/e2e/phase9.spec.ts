@@ -136,3 +136,35 @@ test("README card settings preview the card and download it in the browser", asy
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("card-save").click()]);
   expect(download.suggestedFilename()).toBe("myaistats.svg");
 });
+
+test("city shows the year in 3D with a tooltip and exports STL and PNG", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const stl = { name: "myaistats-city-2026.stl", triangles: 12, size: [180, 22, 45], base64: btoa("MyAIStats city 2026") };
+  const calls = await mockApi(page, { city_stl: stl });
+  await page.goto("/#/city");
+  const area = page.getByTestId("city-canvas");
+  await expect(area.locator("canvas")).toBeVisible({ timeout: 15_000 });
+  expect(Number(await area.getAttribute("data-days"))).toBeGreaterThan(100);
+  // Frames are being drawn.
+  await expect.poll(async () => Number(await page.getByTestId("city-fps").getAttribute("data-fps")), { timeout: 10_000 }).toBeGreaterThan(0);
+  // Hover a building once the intro animation has finished.
+  await page.waitForTimeout(2500);
+  const box = (await area.boundingBox())!;
+  let shown = false;
+  for (let x = 0.3; x <= 0.75 && !shown; x += 0.05)
+    for (let y = 0.4; y <= 0.7 && !shown; y += 0.05) {
+      await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+      shown = await page.getByTestId("city-tooltip").isVisible();
+    }
+  expect(shown).toBe(true);
+  await expect(page.getByTestId("city-tooltip")).toContainText("Tokens");
+  await page.getByRole("radio", { name: "Log" }).click();
+  await expect.poll(() => (bodiesOf(calls, "settings_set").at(-1)?.settings as Record<string, unknown> | undefined)?.cityScale).toBe("log");
+  const [stlFile] = await Promise.all([page.waitForEvent("download"), page.getByTestId("city-stl").click()]);
+  expect(stlFile.suggestedFilename()).toBe("myaistats-city-2026.stl");
+  expect(bodiesOf(calls, "city_stl").at(-1)).toMatchObject({ year: 2026, cityMetric: "tokens", scale: "log" });
+  const [pngFile] = await Promise.all([page.waitForEvent("download"), page.getByTestId("city-png").click()]);
+  expect(pngFile.suggestedFilename()).toBe("myaistats-city-2026.png");
+  expect(errors).toEqual([]);
+});

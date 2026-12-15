@@ -11,6 +11,8 @@ export default defineConfig({
     baseURL: "http://localhost:4173",
     viewport: { width: 1440, height: 900 },
     trace: "off",
+    // Software WebGL for the City screen on machines and CI runners without a GPU.
+    launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] },
   },
   webServer: {
     command: "pnpm build && pnpm preview",

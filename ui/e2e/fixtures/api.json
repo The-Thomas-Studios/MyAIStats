@@ -1,11 +1,11 @@
 {
  "app_info": {
   "version": "0.1.0",
-  "dbPath": "/tmp/.tmpBEpt5c/demo.db",
+  "dbPath": "/tmp/.tmpcs2a8p/demo.db",
   "events": 250110,
   "timezone": "Etc/UTC",
   "today": 20802,
-  "now": 1797311476434,
+  "now": 1797311966297,
   "scanning": false,
   "demo": true,
   "priceModels": 4729,
@@ -300,6 +300,10 @@
   "cardShowCost": true,
   "cardPath": "",
   "cardAuto": false,
+  "cityMetric": "tokens",
+  "cityScale": "linear",
+  "cityLengthMm": 180,
+  "cityYearText": true,
   "onboarded": true
  },
  "achievements": [
@@ -388,7 +392,7 @@
    "group": "spend",
    "unlockedAt": 1790208000000,
    "progress": 1,
-   "value": 178.32609792500003,
+   "value": 178.32609792499997,
    "target": 100
   },
   {
@@ -512,8 +516,8 @@
      "source": "claude_code",
      "sessionId": "demo-spike-session",
      "project": "atlas-api",
-     "startTs": 1797300676434,
-     "endTs": 1797310486434
+     "startTs": 1797301166297,
+     "endTs": 1797310976297
     }
    }
   },
@@ -1643,15 +1647,15 @@
    "seasonal": true,
    "cost": {
     "spent": 988.1966053460001,
-    "expected": 2041.3948073356676,
-    "low": 1969.4711320530064,
-    "high": 2106.5292986554696
+    "expected": 2041.024782463208,
+    "low": 1969.1512628438318,
+    "high": 2106.1412832082697
    },
    "tokens": {
     "spent": 1118502807,
-    "expected": 2538788729.798252,
-    "low": 2429555265.843952,
-    "high": 2656801301.843952
+    "expected": 2538292922.9684334,
+    "low": 2429105117.279029,
+    "high": 2656351153.279029
    },
    "budgets": []
   },
@@ -1661,7 +1665,7 @@
     "window": "5h",
     "usedPercent": 43.3722708,
     "ratePerHour": 18.74068125,
-    "hitsAt": 1797322354364,
+    "hitsAt": 1797322844227,
     "resetsAt": 1797318000000,
     "hitsBeforeReset": false,
     "isEstimate": true,
@@ -1672,7 +1676,7 @@
     "window": "weekly",
     "usedPercent": 8.487727503750001,
     "ratePerHour": 1.8740681250000004,
-    "hitsAt": 1797487267365,
+    "hitsAt": 1797487757228,
     "resetsAt": null,
     "hitsBeforeReset": true,
     "isEstimate": true,
@@ -1683,8 +1687,8 @@
     "window": "5h",
     "usedPercent": 45,
     "ratePerHour": 19,
-    "hitsAt": 1797321897486,
-    "resetsAt": 1797322276434,
+    "hitsAt": 1797322387349,
+    "resetsAt": 1797322766297,
     "hitsBeforeReset": true,
     "isEstimate": false,
     "basis": "snapshots"
@@ -1694,135 +1698,13 @@
     "window": "weekly",
     "usedPercent": 48.2,
     "ratePerHour": 0.6000000000000085,
-    "hitsAt": 1797622276433,
-    "resetsAt": 1797570676434,
+    "hitsAt": 1797622766296,
+    "resetsAt": 1797571166297,
     "hitsBeforeReset": false,
     "isEstimate": false,
     "basis": "snapshots"
    }
   ]
- },
- "compare": {
-  "mode": "year",
-  "current": {
-   "range": {
-    "from": 20788,
-    "to": 20802
-   },
-   "totals": {
-    "tokens": {
-     "input": 90607992,
-     "output": 25300538,
-     "reasoning": 5496607,
-     "cacheRead": 977392185,
-     "cacheWrite": 19705485,
-     "total": 1118502807
-    },
-    "cost": 988.1966053460001,
-    "events": 14316,
-    "unpricedEvents": 0
-   },
-   "sessions": 317,
-   "activeDays": 15,
-   "dailyCost": [
-    78.715738132,
-    102.0671380175,
-    74.00182997,
-    64.9963521375,
-    3.45086165,
-    10.84226455,
-    63.3462618725,
-    56.4172016925,
-    59.733640598,
-    63.802493105,
-    78.8687809075,
-    35.42163925,
-    23.23975795,
-    94.9665475885,
-    178.326097925
-   ],
-   "dailyTokens": [
-    98851849,
-    150727918,
-    103372310,
-    80708621,
-    8851623,
-    11634593,
-    89854856,
-    79395333,
-    61365493,
-    97406644,
-    105798875,
-    45142171,
-    37210857,
-    127898141,
-    20283523
-   ]
-  },
-  "previous": {
-   "range": {
-    "from": 20423,
-    "to": 20437
-   },
-   "totals": {
-    "tokens": {
-     "input": 20956667,
-     "output": 5358229,
-     "reasoning": 834669,
-     "cacheRead": 200899335,
-     "cacheWrite": 4206171,
-     "total": 232255071
-    },
-    "cost": 172.1885097825,
-    "events": 3013,
-    "unpricedEvents": 0
-   },
-   "sessions": 64,
-   "activeDays": 14,
-   "dailyCost": [
-    15.576540271499999,
-    0,
-    6.397625075,
-    18.2489143,
-    20.7156855,
-    1.9190081,
-    10.623023250000001,
-    0.5647799,
-    9.483247015,
-    15.077544598500001,
-    22.8321374,
-    12.597769962500001,
-    6.3222093600000004,
-    16.81353965,
-    15.0164854
-   ],
-   "dailyTokens": [
-    20410125,
-    0,
-    9115582,
-    24485750,
-    31074735,
-    6650237,
-    10834690,
-    324439,
-    9039471,
-    29744011,
-    33924528,
-    19878646,
-    9311061,
-    11712837,
-    15748959
-   ]
-  },
-  "changes": {
-   "cost": 473.903918788914,
-   "tokens": 381.5838044715932,
-   "events": 375.1410554264852,
-   "sessions": 395.3125,
-   "activeDays": 7.142857142857142,
-   "costPerActiveDay": 435.6436575363198
-  },
-  "previousEmpty": false
  },
  "savings": {
   "days": 30,
@@ -2163,6 +2045,128 @@
   "simpleMaxOutput": 600,
   "simpleMaxPrompt": 30000
  },
+ "compare": {
+  "mode": "year",
+  "current": {
+   "range": {
+    "from": 20788,
+    "to": 20802
+   },
+   "totals": {
+    "tokens": {
+     "input": 90607992,
+     "output": 25300538,
+     "reasoning": 5496607,
+     "cacheRead": 977392185,
+     "cacheWrite": 19705485,
+     "total": 1118502807
+    },
+    "cost": 988.1966053460001,
+    "events": 14316,
+    "unpricedEvents": 0
+   },
+   "sessions": 317,
+   "activeDays": 15,
+   "dailyCost": [
+    78.715738132,
+    102.0671380175,
+    74.00182997,
+    64.9963521375,
+    3.45086165,
+    10.84226455,
+    63.3462618725,
+    56.4172016925,
+    59.733640598,
+    63.802493105,
+    78.8687809075,
+    35.42163925,
+    23.23975795,
+    94.9665475885,
+    178.326097925
+   ],
+   "dailyTokens": [
+    98851849,
+    150727918,
+    103372310,
+    80708621,
+    8851623,
+    11634593,
+    89854856,
+    79395333,
+    61365493,
+    97406644,
+    105798875,
+    45142171,
+    37210857,
+    127898141,
+    20283523
+   ]
+  },
+  "previous": {
+   "range": {
+    "from": 20423,
+    "to": 20437
+   },
+   "totals": {
+    "tokens": {
+     "input": 20956667,
+     "output": 5358229,
+     "reasoning": 834669,
+     "cacheRead": 200899335,
+     "cacheWrite": 4206171,
+     "total": 232255071
+    },
+    "cost": 172.1885097825,
+    "events": 3013,
+    "unpricedEvents": 0
+   },
+   "sessions": 64,
+   "activeDays": 14,
+   "dailyCost": [
+    15.576540271499999,
+    0,
+    6.397625075,
+    18.2489143,
+    20.7156855,
+    1.9190081,
+    10.623023250000001,
+    0.5647799,
+    9.483247015,
+    15.077544598500001,
+    22.8321374,
+    12.597769962500001,
+    6.3222093600000004,
+    16.81353965,
+    15.0164854
+   ],
+   "dailyTokens": [
+    20410125,
+    0,
+    9115582,
+    24485750,
+    31074735,
+    6650237,
+    10834690,
+    324439,
+    9039471,
+    29744011,
+    33924528,
+    19878646,
+    9311061,
+    11712837,
+    15748959
+   ]
+  },
+  "changes": {
+   "cost": 473.903918788914,
+   "tokens": 381.5838044715932,
+   "events": 375.1410554264852,
+   "sessions": 395.3125,
+   "activeDays": 7.142857142857142,
+   "costPerActiveDay": 435.6436575363198
+  },
+  "previousEmpty": false
+ },
  "overview": {
   "today": {
    "fromDay": 20802,
@@ -2233,8 +2237,8 @@
    "project": "atlas-api",
    "projectPath": "/home/demo/work/atlas-api",
    "model": "claude-opus-4-1",
-   "startTs": 1797300676434,
-   "endTs": 1797310486434,
+   "startTs": 1797301166297,
+   "endTs": 1797310976297,
    "durationMs": 9810000,
    "activeMs": 9810000,
    "events": 110,
@@ -3175,19 +3179,7 @@
    }
   ]
  },
- "totals": {
-  "tokens": {
-   "input": 181647622,
-   "output": 54815579,
-   "reasoning": 11247943,
-   "cacheRead": 2108593715,
-   "cacheWrite": 42797019,
-   "total": 2399101878
-  },
-  "cost": 1938.2890644595,
-  "events": 30703,
-  "unpricedEvents": 0
- },
+ "unpriced": [],
  "token_series": {
   "granularity": "day",
   "buckets": [
@@ -3497,7 +3489,19 @@
    178.326097925
   ]
  },
- "unpriced": [],
+ "totals": {
+  "tokens": {
+   "input": 181647622,
+   "output": 54815579,
+   "reasoning": 11247943,
+   "cacheRead": 2108593715,
+   "cacheWrite": 42797019,
+   "total": 2399101878
+  },
+  "cost": 1938.2890644595,
+  "events": 30703,
+  "unpricedEvents": 0
+ },
  "work_types": {
   "buckets": [
    20758,
@@ -5439,10 +5443,10 @@
    [
     24904265,
     18514346,
-    9481009,
-    6129716,
-    8161764,
-    69247,
+    9155842,
+    5821163,
+    8423009,
+    441722,
     1066249,
     558061,
     6709949,
@@ -5605,10 +5609,10 @@
   "hours": [
    94281421,
    73779542,
-   29414478,
-   18708768,
-   20834437,
-   9071623,
+   29089311,
+   18400215,
+   21095682,
+   9444098,
    5206725,
    8129517,
    34131713,
@@ -6024,8 +6028,8 @@
     "project": "atlas-api",
     "projectPath": "/home/demo/work/atlas-api",
     "model": "claude-opus-4-1",
-    "startTs": 1797300676434,
-    "endTs": 1797310486434,
+    "startTs": 1797301166297,
+    "endTs": 1797310976297,
     "durationMs": 9810000,
     "activeMs": 9810000,
     "events": 110,
@@ -7068,13 +7072,13 @@
    "usedPercent": 43.3722708,
    "windowMinutes": 300,
    "resetsAt": 1797318000000,
-   "observedAt": 1797311476434,
+   "observedAt": 1797311966297,
    "isEstimate": true,
    "origin": "estimate",
    "plan": "custom",
    "history": [
     {
-     "at": 1797311476434,
+     "at": 1797311966297,
      "usedPercent": 43.3722708
     }
    ]
@@ -7085,13 +7089,13 @@
    "usedPercent": 8.487727503750001,
    "windowMinutes": 10080,
    "resetsAt": null,
-   "observedAt": 1797311476434,
+   "observedAt": 1797311966297,
    "isEstimate": true,
    "origin": "estimate",
    "plan": "custom",
    "history": [
     {
-     "at": 1797311476434,
+     "at": 1797311966297,
      "usedPercent": 8.487727503750001
     }
    ]
@@ -7101,202 +7105,202 @@
    "window": "5h",
    "usedPercent": 45,
    "windowMinutes": 300,
-   "resetsAt": 1797322276434,
-   "observedAt": 1797311476434,
+   "resetsAt": 1797322766297,
+   "observedAt": 1797311966297,
    "isEstimate": false,
    "origin": "codex_log",
    "plan": "plus",
    "history": [
     {
-     "at": 1797142276434,
+     "at": 1797142766297,
      "usedPercent": 7
     },
     {
-     "at": 1797145876434,
+     "at": 1797146366297,
      "usedPercent": 26
     },
     {
-     "at": 1797149476434,
+     "at": 1797149966297,
      "usedPercent": 45
     },
     {
-     "at": 1797153076434,
+     "at": 1797153566297,
      "usedPercent": 64
     },
     {
-     "at": 1797156676434,
+     "at": 1797157166297,
      "usedPercent": 83
     },
     {
-     "at": 1797160276434,
+     "at": 1797160766297,
      "usedPercent": 7
     },
     {
-     "at": 1797163876434,
+     "at": 1797164366297,
      "usedPercent": 26
     },
     {
-     "at": 1797167476434,
+     "at": 1797167966297,
      "usedPercent": 45
     },
     {
-     "at": 1797171076434,
+     "at": 1797171566297,
      "usedPercent": 64
     },
     {
-     "at": 1797174676434,
+     "at": 1797175166297,
      "usedPercent": 83
     },
     {
-     "at": 1797178276434,
+     "at": 1797178766297,
      "usedPercent": 7
     },
     {
-     "at": 1797181876434,
+     "at": 1797182366297,
      "usedPercent": 26
     },
     {
-     "at": 1797185476434,
+     "at": 1797185966297,
      "usedPercent": 45
     },
     {
-     "at": 1797189076434,
+     "at": 1797189566297,
      "usedPercent": 64
     },
     {
-     "at": 1797192676434,
+     "at": 1797193166297,
      "usedPercent": 83
     },
     {
-     "at": 1797196276434,
+     "at": 1797196766297,
      "usedPercent": 7
     },
     {
-     "at": 1797199876434,
+     "at": 1797200366297,
      "usedPercent": 26
     },
     {
-     "at": 1797203476434,
+     "at": 1797203966297,
      "usedPercent": 45
     },
     {
-     "at": 1797207076434,
+     "at": 1797207566297,
      "usedPercent": 64
     },
     {
-     "at": 1797210676434,
+     "at": 1797211166297,
      "usedPercent": 83
     },
     {
-     "at": 1797214276434,
+     "at": 1797214766297,
      "usedPercent": 7
     },
     {
-     "at": 1797217876434,
+     "at": 1797218366297,
      "usedPercent": 26
     },
     {
-     "at": 1797221476434,
+     "at": 1797221966297,
      "usedPercent": 45
     },
     {
-     "at": 1797225076434,
+     "at": 1797225566297,
      "usedPercent": 64
     },
     {
-     "at": 1797228676434,
+     "at": 1797229166297,
      "usedPercent": 83
     },
     {
-     "at": 1797232276434,
+     "at": 1797232766297,
      "usedPercent": 7
     },
     {
-     "at": 1797235876434,
+     "at": 1797236366297,
      "usedPercent": 26
     },
     {
-     "at": 1797239476434,
+     "at": 1797239966297,
      "usedPercent": 45
     },
     {
-     "at": 1797243076434,
+     "at": 1797243566297,
      "usedPercent": 64
     },
     {
-     "at": 1797246676434,
+     "at": 1797247166297,
      "usedPercent": 83
     },
     {
-     "at": 1797250276434,
+     "at": 1797250766297,
      "usedPercent": 7
     },
     {
-     "at": 1797253876434,
+     "at": 1797254366297,
      "usedPercent": 26
     },
     {
-     "at": 1797257476434,
+     "at": 1797257966297,
      "usedPercent": 45
     },
     {
-     "at": 1797261076434,
+     "at": 1797261566297,
      "usedPercent": 64
     },
     {
-     "at": 1797264676434,
+     "at": 1797265166297,
      "usedPercent": 83
     },
     {
-     "at": 1797268276434,
+     "at": 1797268766297,
      "usedPercent": 7
     },
     {
-     "at": 1797271876434,
+     "at": 1797272366297,
      "usedPercent": 26
     },
     {
-     "at": 1797275476434,
+     "at": 1797275966297,
      "usedPercent": 45
     },
     {
-     "at": 1797279076434,
+     "at": 1797279566297,
      "usedPercent": 64
     },
     {
-     "at": 1797282676434,
+     "at": 1797283166297,
      "usedPercent": 83
     },
     {
-     "at": 1797286276434,
+     "at": 1797286766297,
      "usedPercent": 7
     },
     {
-     "at": 1797289876434,
+     "at": 1797290366297,
      "usedPercent": 26
     },
     {
-     "at": 1797293476434,
+     "at": 1797293966297,
      "usedPercent": 45
     },
     {
-     "at": 1797297076434,
+     "at": 1797297566297,
      "usedPercent": 64
     },
     {
-     "at": 1797300676434,
+     "at": 1797301166297,
      "usedPercent": 83
     },
     {
-     "at": 1797304276434,
+     "at": 1797304766297,
      "usedPercent": 7
     },
     {
-     "at": 1797307876434,
+     "at": 1797308366297,
      "usedPercent": 26
     },
     {
-     "at": 1797311476434,
+     "at": 1797311966297,
      "usedPercent": 45
     }
    ]
@@ -7306,202 +7310,202 @@
    "window": "weekly",
    "usedPercent": 48.2,
    "windowMinutes": 10080,
-   "resetsAt": 1797570676434,
-   "observedAt": 1797311476434,
+   "resetsAt": 1797571166297,
+   "observedAt": 1797311966297,
    "isEstimate": false,
    "origin": "codex_log",
    "plan": "plus",
    "history": [
     {
-     "at": 1797142276434,
+     "at": 1797142766297,
      "usedPercent": 20
     },
     {
-     "at": 1797145876434,
+     "at": 1797146366297,
      "usedPercent": 20.6
     },
     {
-     "at": 1797149476434,
+     "at": 1797149966297,
      "usedPercent": 21.2
     },
     {
-     "at": 1797153076434,
+     "at": 1797153566297,
      "usedPercent": 21.8
     },
     {
-     "at": 1797156676434,
+     "at": 1797157166297,
      "usedPercent": 22.4
     },
     {
-     "at": 1797160276434,
+     "at": 1797160766297,
      "usedPercent": 23
     },
     {
-     "at": 1797163876434,
+     "at": 1797164366297,
      "usedPercent": 23.6
     },
     {
-     "at": 1797167476434,
+     "at": 1797167966297,
      "usedPercent": 24.2
     },
     {
-     "at": 1797171076434,
+     "at": 1797171566297,
      "usedPercent": 24.8
     },
     {
-     "at": 1797174676434,
+     "at": 1797175166297,
      "usedPercent": 25.4
     },
     {
-     "at": 1797178276434,
+     "at": 1797178766297,
      "usedPercent": 26
     },
     {
-     "at": 1797181876434,
+     "at": 1797182366297,
      "usedPercent": 26.6
     },
     {
-     "at": 1797185476434,
+     "at": 1797185966297,
      "usedPercent": 27.2
     },
     {
-     "at": 1797189076434,
+     "at": 1797189566297,
      "usedPercent": 27.8
     },
     {
-     "at": 1797192676434,
+     "at": 1797193166297,
      "usedPercent": 28.4
     },
     {
-     "at": 1797196276434,
+     "at": 1797196766297,
      "usedPercent": 29
     },
     {
-     "at": 1797199876434,
+     "at": 1797200366297,
      "usedPercent": 29.6
     },
     {
-     "at": 1797203476434,
+     "at": 1797203966297,
      "usedPercent": 30.2
     },
     {
-     "at": 1797207076434,
+     "at": 1797207566297,
      "usedPercent": 30.799999999999997
     },
     {
-     "at": 1797210676434,
+     "at": 1797211166297,
      "usedPercent": 31.4
     },
     {
-     "at": 1797214276434,
+     "at": 1797214766297,
      "usedPercent": 32
     },
     {
-     "at": 1797217876434,
+     "at": 1797218366297,
      "usedPercent": 32.6
     },
     {
-     "at": 1797221476434,
+     "at": 1797221966297,
      "usedPercent": 33.2
     },
     {
-     "at": 1797225076434,
+     "at": 1797225566297,
      "usedPercent": 33.8
     },
     {
-     "at": 1797228676434,
+     "at": 1797229166297,
      "usedPercent": 34.4
     },
     {
-     "at": 1797232276434,
+     "at": 1797232766297,
      "usedPercent": 35
     },
     {
-     "at": 1797235876434,
+     "at": 1797236366297,
      "usedPercent": 35.6
     },
     {
-     "at": 1797239476434,
+     "at": 1797239966297,
      "usedPercent": 36.2
     },
     {
-     "at": 1797243076434,
+     "at": 1797243566297,
      "usedPercent": 36.8
     },
     {
-     "at": 1797246676434,
+     "at": 1797247166297,
      "usedPercent": 37.4
     },
     {
-     "at": 1797250276434,
+     "at": 1797250766297,
      "usedPercent": 38
     },
     {
-     "at": 1797253876434,
+     "at": 1797254366297,
      "usedPercent": 38.599999999999994
     },
     {
-     "at": 1797257476434,
+     "at": 1797257966297,
      "usedPercent": 39.2
     },
     {
-     "at": 1797261076434,
+     "at": 1797261566297,
      "usedPercent": 39.8
     },
     {
-     "at": 1797264676434,
+     "at": 1797265166297,
      "usedPercent": 40.4
     },
     {
-     "at": 1797268276434,
+     "at": 1797268766297,
      "usedPercent": 41
     },
     {
-     "at": 1797271876434,
+     "at": 1797272366297,
      "usedPercent": 41.599999999999994
     },
     {
-     "at": 1797275476434,
+     "at": 1797275966297,
      "usedPercent": 42.2
     },
     {
-     "at": 1797279076434,
+     "at": 1797279566297,
      "usedPercent": 42.8
     },
     {
-     "at": 1797282676434,
+     "at": 1797283166297,
      "usedPercent": 43.4
     },
     {
-     "at": 1797286276434,
+     "at": 1797286766297,
      "usedPercent": 44
     },
     {
-     "at": 1797289876434,
+     "at": 1797290366297,
      "usedPercent": 44.599999999999994
     },
     {
-     "at": 1797293476434,
+     "at": 1797293966297,
      "usedPercent": 45.2
     },
     {
-     "at": 1797297076434,
+     "at": 1797297566297,
      "usedPercent": 45.8
     },
     {
-     "at": 1797300676434,
+     "at": 1797301166297,
      "usedPercent": 46.4
     },
     {
-     "at": 1797304276434,
+     "at": 1797304766297,
      "usedPercent": 47
     },
     {
-     "at": 1797307876434,
+     "at": 1797308366297,
      "usedPercent": 47.599999999999994
     },
     {
-     "at": 1797311476434,
+     "at": 1797311966297,
      "usedPercent": 48.2
     }
    ]
@@ -7549,7 +7553,7 @@
    {
     "id": "claude_code",
     "tokens": 8936735866,
-    "cost": 7501.699432000001,
+    "cost": 7501.699432,
     "share": 0.4671736355764893
    },
    {
@@ -7649,10 +7653,10 @@
   "hours": [
    665826362,
    466334160,
-   274632238,
-   180967794,
-   90472362,
-   46458801,
+   274307071,
+   180659241,
+   90733607,
+   46831276,
    42738450,
    100554522,
    235134998,
@@ -7686,7 +7690,7 @@
   "streakTo": 20802,
   "biggestSession": {
    "source": "claude_code",
-   "startTs": 1797300676434,
+   "startTs": 1797301166297,
    "durationMs": 9810000,
    "tokens": 11303537,
    "cost": 173.068275,
@@ -7752,12 +7756,2816 @@
   ],
   "prevTokens": 824338171
  },
+ "city": {
+  "year": 2026,
+  "firstDay": 20454,
+  "lastDay": 20818,
+  "gridStart": 20451,
+  "weeks": 53,
+  "weekStartsMonday": true,
+  "days": [
+   {
+    "day": 20454,
+    "week": 0,
+    "dow": 3,
+    "tokens": 30470997,
+    "cost": 23.865188215,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20455,
+    "week": 0,
+    "dow": 4,
+    "tokens": 39784285,
+    "cost": 21.9649931,
+    "tool": "codex"
+   },
+   {
+    "day": 20456,
+    "week": 0,
+    "dow": 5,
+    "tokens": 7744364,
+    "cost": 5.8841202,
+    "tool": "opencode"
+   },
+   {
+    "day": 20457,
+    "week": 0,
+    "dow": 6,
+    "tokens": 15488424,
+    "cost": 15.111302105999998,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20458,
+    "week": 1,
+    "dow": 0,
+    "tokens": 21899649,
+    "cost": 16.87504055,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20459,
+    "week": 1,
+    "dow": 1,
+    "tokens": 49756746,
+    "cost": 41.4961531625,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20460,
+    "week": 1,
+    "dow": 2,
+    "tokens": 11772280,
+    "cost": 9.389738275,
+    "tool": "codex"
+   },
+   {
+    "day": 20461,
+    "week": 1,
+    "dow": 3,
+    "tokens": 42321479,
+    "cost": 30.013611020000003,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20462,
+    "week": 1,
+    "dow": 4,
+    "tokens": 15994018,
+    "cost": 13.943991195,
+    "tool": "antigravity"
+   },
+   {
+    "day": 20464,
+    "week": 1,
+    "dow": 6,
+    "tokens": 672650,
+    "cost": 0.44443175,
+    "tool": "codex"
+   },
+   {
+    "day": 20465,
+    "week": 2,
+    "dow": 0,
+    "tokens": 36228922,
+    "cost": 34.695321175000004,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20466,
+    "week": 2,
+    "dow": 1,
+    "tokens": 23588789,
+    "cost": 18.2901533265,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20467,
+    "week": 2,
+    "dow": 2,
+    "tokens": 12994278,
+    "cost": 7.82406173,
+    "tool": "codex"
+   },
+   {
+    "day": 20468,
+    "week": 2,
+    "dow": 3,
+    "tokens": 30045071,
+    "cost": 15.31329393,
+    "tool": "codex"
+   },
+   {
+    "day": 20469,
+    "week": 2,
+    "dow": 4,
+    "tokens": 36627868,
+    "cost": 23.794603647,
+    "tool": "codex"
+   },
+   {
+    "day": 20471,
+    "week": 2,
+    "dow": 6,
+    "tokens": 14021630,
+    "cost": 13.224103249999999,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20472,
+    "week": 3,
+    "dow": 0,
+    "tokens": 43010093,
+    "cost": 37.91498277749999,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20473,
+    "week": 3,
+    "dow": 1,
+    "tokens": 40185445,
+    "cost": 28.221971937499998,
+    "tool": "codex"
+   },
+   {
+    "day": 20474,
+    "week": 3,
+    "dow": 2,
+    "tokens": 31983491,
+    "cost": 26.235292625,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20475,
+    "week": 3,
+    "dow": 3,
+    "tokens": 23951445,
+    "cost": 28.67114738,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20476,
+    "week": 3,
+    "dow": 4,
+    "tokens": 51659651,
+    "cost": 40.482240759999996,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20477,
+    "week": 3,
+    "dow": 5,
+    "tokens": 16071607,
+    "cost": 9.339117375,
+    "tool": "codex"
+   },
+   {
+    "day": 20478,
+    "week": 3,
+    "dow": 6,
+    "tokens": 3474135,
+    "cost": 1.483994875,
+    "tool": "codex"
+   },
+   {
+    "day": 20479,
+    "week": 4,
+    "dow": 0,
+    "tokens": 30959625,
+    "cost": 24.815254324999998,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20480,
+    "week": 4,
+    "dow": 1,
+    "tokens": 30341701,
+    "cost": 16.722700675000002,
+    "tool": "cursor"
+   },
+   {
+    "day": 20481,
+    "week": 4,
+    "dow": 2,
+    "tokens": 29521040,
+    "cost": 24.927544419999997,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20482,
+    "week": 4,
+    "dow": 3,
+    "tokens": 43889217,
+    "cost": 37.141234889,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20483,
+    "week": 4,
+    "dow": 4,
+    "tokens": 36431463,
+    "cost": 26.53608507,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20484,
+    "week": 4,
+    "dow": 5,
+    "tokens": 11538157,
+    "cost": 7.964529349999999,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20485,
+    "week": 4,
+    "dow": 6,
+    "tokens": 10361394,
+    "cost": 8.037376925,
+    "tool": "codex"
+   },
+   {
+    "day": 20486,
+    "week": 5,
+    "dow": 0,
+    "tokens": 26669146,
+    "cost": 14.209731399999999,
+    "tool": "codex"
+   },
+   {
+    "day": 20487,
+    "week": 5,
+    "dow": 1,
+    "tokens": 58035187,
+    "cost": 39.962834967499994,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20488,
+    "week": 5,
+    "dow": 2,
+    "tokens": 41360773,
+    "cost": 32.0504818025,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20489,
+    "week": 5,
+    "dow": 3,
+    "tokens": 39699236,
+    "cost": 20.049290462499997,
+    "tool": "cursor"
+   },
+   {
+    "day": 20490,
+    "week": 5,
+    "dow": 4,
+    "tokens": 36098055,
+    "cost": 31.843231787500002,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20491,
+    "week": 5,
+    "dow": 5,
+    "tokens": 3840044,
+    "cost": 5.191881195000001,
+    "tool": "gemini"
+   },
+   {
+    "day": 20492,
+    "week": 5,
+    "dow": 6,
+    "tokens": 1379857,
+    "cost": 1.4251251,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20494,
+    "week": 6,
+    "dow": 1,
+    "tokens": 22404017,
+    "cost": 17.732723275,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20495,
+    "week": 6,
+    "dow": 2,
+    "tokens": 33595879,
+    "cost": 20.178746617999998,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20496,
+    "week": 6,
+    "dow": 3,
+    "tokens": 67117804,
+    "cost": 50.730193444499996,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20497,
+    "week": 6,
+    "dow": 4,
+    "tokens": 34909263,
+    "cost": 27.14138875,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20498,
+    "week": 6,
+    "dow": 5,
+    "tokens": 26995354,
+    "cost": 22.056841254,
+    "tool": "codex"
+   },
+   {
+    "day": 20499,
+    "week": 6,
+    "dow": 6,
+    "tokens": 9033549,
+    "cost": 7.88821658,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20500,
+    "week": 7,
+    "dow": 0,
+    "tokens": 24278607,
+    "cost": 17.652492325,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20501,
+    "week": 7,
+    "dow": 1,
+    "tokens": 36497187,
+    "cost": 31.778192767500002,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20502,
+    "week": 7,
+    "dow": 2,
+    "tokens": 38611177,
+    "cost": 24.8075281975,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20503,
+    "week": 7,
+    "dow": 3,
+    "tokens": 30254450,
+    "cost": 25.958523597499997,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20504,
+    "week": 7,
+    "dow": 4,
+    "tokens": 20097446,
+    "cost": 10.313496825000001,
+    "tool": "codex"
+   },
+   {
+    "day": 20505,
+    "week": 7,
+    "dow": 5,
+    "tokens": 9584612,
+    "cost": 6.86241094,
+    "tool": "codex"
+   },
+   {
+    "day": 20506,
+    "week": 7,
+    "dow": 6,
+    "tokens": 2507180,
+    "cost": 2.22327365,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20507,
+    "week": 8,
+    "dow": 0,
+    "tokens": 48319007,
+    "cost": 37.20074189,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20508,
+    "week": 8,
+    "dow": 1,
+    "tokens": 44009055,
+    "cost": 43.77585268,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20509,
+    "week": 8,
+    "dow": 2,
+    "tokens": 73916464,
+    "cost": 52.61697381500001,
+    "tool": "codex"
+   },
+   {
+    "day": 20510,
+    "week": 8,
+    "dow": 3,
+    "tokens": 50454569,
+    "cost": 30.777421052500003,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20511,
+    "week": 8,
+    "dow": 4,
+    "tokens": 30574621,
+    "cost": 28.799812025,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20512,
+    "week": 8,
+    "dow": 5,
+    "tokens": 26517642,
+    "cost": 17.9704699625,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20513,
+    "week": 8,
+    "dow": 6,
+    "tokens": 32156694,
+    "cost": 22.320259575,
+    "tool": "codex"
+   },
+   {
+    "day": 20514,
+    "week": 9,
+    "dow": 0,
+    "tokens": 65440882,
+    "cost": 55.766187005000006,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20515,
+    "week": 9,
+    "dow": 1,
+    "tokens": 58111697,
+    "cost": 38.2686603425,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20516,
+    "week": 9,
+    "dow": 2,
+    "tokens": 1829868,
+    "cost": 1.52650795,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20517,
+    "week": 9,
+    "dow": 3,
+    "tokens": 36308982,
+    "cost": 24.968011325,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20518,
+    "week": 9,
+    "dow": 4,
+    "tokens": 26198241,
+    "cost": 16.579511735,
+    "tool": "codex"
+   },
+   {
+    "day": 20519,
+    "week": 9,
+    "dow": 5,
+    "tokens": 13248612,
+    "cost": 10.042876775,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20520,
+    "week": 9,
+    "dow": 6,
+    "tokens": 9989853,
+    "cost": 4.78133675,
+    "tool": "codex"
+   },
+   {
+    "day": 20521,
+    "week": 10,
+    "dow": 0,
+    "tokens": 43618508,
+    "cost": 31.130899975000002,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20522,
+    "week": 10,
+    "dow": 1,
+    "tokens": 53670549,
+    "cost": 41.41578171250001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20523,
+    "week": 10,
+    "dow": 2,
+    "tokens": 66033732,
+    "cost": 40.2110101875,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20524,
+    "week": 10,
+    "dow": 3,
+    "tokens": 58139170,
+    "cost": 46.48555986999999,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20525,
+    "week": 10,
+    "dow": 4,
+    "tokens": 24156767,
+    "cost": 16.728384910000003,
+    "tool": "codex"
+   },
+   {
+    "day": 20526,
+    "week": 10,
+    "dow": 5,
+    "tokens": 26491575,
+    "cost": 28.204949287500003,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20528,
+    "week": 11,
+    "dow": 0,
+    "tokens": 25846663,
+    "cost": 19.501200495000003,
+    "tool": "codex"
+   },
+   {
+    "day": 20529,
+    "week": 11,
+    "dow": 1,
+    "tokens": 27178563,
+    "cost": 26.205217225000005,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20530,
+    "week": 11,
+    "dow": 2,
+    "tokens": 51861012,
+    "cost": 38.531179615,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20531,
+    "week": 11,
+    "dow": 3,
+    "tokens": 55198489,
+    "cost": 52.6422590425,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20532,
+    "week": 11,
+    "dow": 4,
+    "tokens": 53610877,
+    "cost": 38.048584912,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20533,
+    "week": 11,
+    "dow": 5,
+    "tokens": 18308605,
+    "cost": 12.444074822,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20534,
+    "week": 11,
+    "dow": 6,
+    "tokens": 14620242,
+    "cost": 8.41849465,
+    "tool": "cursor"
+   },
+   {
+    "day": 20535,
+    "week": 12,
+    "dow": 0,
+    "tokens": 76694304,
+    "cost": 53.65830635,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20536,
+    "week": 12,
+    "dow": 1,
+    "tokens": 31313752,
+    "cost": 20.6302128675,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20537,
+    "week": 12,
+    "dow": 2,
+    "tokens": 41748253,
+    "cost": 29.116555425,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20538,
+    "week": 12,
+    "dow": 3,
+    "tokens": 39753555,
+    "cost": 24.822221487500002,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20540,
+    "week": 12,
+    "dow": 5,
+    "tokens": 37079364,
+    "cost": 29.21724763,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20541,
+    "week": 12,
+    "dow": 6,
+    "tokens": 28770922,
+    "cost": 24.2968727625,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20542,
+    "week": 13,
+    "dow": 0,
+    "tokens": 69546223,
+    "cost": 40.523501925000005,
+    "tool": "cursor"
+   },
+   {
+    "day": 20543,
+    "week": 13,
+    "dow": 1,
+    "tokens": 56198138,
+    "cost": 51.7672763875,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20544,
+    "week": 13,
+    "dow": 2,
+    "tokens": 100898102,
+    "cost": 62.71242887,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20545,
+    "week": 13,
+    "dow": 3,
+    "tokens": 34529089,
+    "cost": 24.474433442000002,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20546,
+    "week": 13,
+    "dow": 4,
+    "tokens": 43898762,
+    "cost": 40.1308021025,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20547,
+    "week": 13,
+    "dow": 5,
+    "tokens": 36811757,
+    "cost": 22.768736375,
+    "tool": "codex"
+   },
+   {
+    "day": 20548,
+    "week": 13,
+    "dow": 6,
+    "tokens": 2217223,
+    "cost": 3.1293042500000006,
+    "tool": "gemini"
+   },
+   {
+    "day": 20549,
+    "week": 14,
+    "dow": 0,
+    "tokens": 32478192,
+    "cost": 22.487926237499998,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20550,
+    "week": 14,
+    "dow": 1,
+    "tokens": 38768714,
+    "cost": 29.632352216999998,
+    "tool": "codex"
+   },
+   {
+    "day": 20551,
+    "week": 14,
+    "dow": 2,
+    "tokens": 60243482,
+    "cost": 44.393556489,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20552,
+    "week": 14,
+    "dow": 3,
+    "tokens": 74801726,
+    "cost": 63.175013225,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20553,
+    "week": 14,
+    "dow": 4,
+    "tokens": 66863490,
+    "cost": 47.5068702375,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20554,
+    "week": 14,
+    "dow": 5,
+    "tokens": 28349995,
+    "cost": 21.00845889,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20555,
+    "week": 14,
+    "dow": 6,
+    "tokens": 11512389,
+    "cost": 8.324429325,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20556,
+    "week": 15,
+    "dow": 0,
+    "tokens": 58217230,
+    "cost": 39.272609227,
+    "tool": "opencode"
+   },
+   {
+    "day": 20557,
+    "week": 15,
+    "dow": 1,
+    "tokens": 33112888,
+    "cost": 26.3645477775,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20558,
+    "week": 15,
+    "dow": 2,
+    "tokens": 51159794,
+    "cost": 45.0742073625,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20559,
+    "week": 15,
+    "dow": 3,
+    "tokens": 58783680,
+    "cost": 34.093489890499995,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20560,
+    "week": 15,
+    "dow": 4,
+    "tokens": 56669589,
+    "cost": 40.71520893500001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20561,
+    "week": 15,
+    "dow": 5,
+    "tokens": 19359560,
+    "cost": 11.254728625000002,
+    "tool": "codex"
+   },
+   {
+    "day": 20562,
+    "week": 15,
+    "dow": 6,
+    "tokens": 2852318,
+    "cost": 1.8993507,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20563,
+    "week": 16,
+    "dow": 0,
+    "tokens": 78141645,
+    "cost": 54.719788447000006,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20564,
+    "week": 16,
+    "dow": 1,
+    "tokens": 72459162,
+    "cost": 43.881161205,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20565,
+    "week": 16,
+    "dow": 2,
+    "tokens": 37763730,
+    "cost": 43.02684469500001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20566,
+    "week": 16,
+    "dow": 3,
+    "tokens": 66398584,
+    "cost": 38.3477398515,
+    "tool": "codex"
+   },
+   {
+    "day": 20567,
+    "week": 16,
+    "dow": 4,
+    "tokens": 20616701,
+    "cost": 18.210143411500002,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20568,
+    "week": 16,
+    "dow": 5,
+    "tokens": 26109008,
+    "cost": 14.283848925000001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20569,
+    "week": 16,
+    "dow": 6,
+    "tokens": 19163712,
+    "cost": 12.24480905,
+    "tool": "antigravity"
+   },
+   {
+    "day": 20570,
+    "week": 17,
+    "dow": 0,
+    "tokens": 76821985,
+    "cost": 65.05220983500001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20571,
+    "week": 17,
+    "dow": 1,
+    "tokens": 37342473,
+    "cost": 37.14084389399999,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20572,
+    "week": 17,
+    "dow": 2,
+    "tokens": 45506278,
+    "cost": 33.40269233,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20573,
+    "week": 17,
+    "dow": 3,
+    "tokens": 57900981,
+    "cost": 36.64621065,
+    "tool": "codex"
+   },
+   {
+    "day": 20574,
+    "week": 17,
+    "dow": 4,
+    "tokens": 43563888,
+    "cost": 32.113315001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20575,
+    "week": 17,
+    "dow": 5,
+    "tokens": 8443999,
+    "cost": 9.917711952000001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20576,
+    "week": 17,
+    "dow": 6,
+    "tokens": 22923681,
+    "cost": 20.508062127,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20577,
+    "week": 18,
+    "dow": 0,
+    "tokens": 42817891,
+    "cost": 26.856868252499996,
+    "tool": "codex"
+   },
+   {
+    "day": 20578,
+    "week": 18,
+    "dow": 1,
+    "tokens": 98113463,
+    "cost": 74.89082327450001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20579,
+    "week": 18,
+    "dow": 2,
+    "tokens": 38262776,
+    "cost": 27.576940107499997,
+    "tool": "antigravity"
+   },
+   {
+    "day": 20580,
+    "week": 18,
+    "dow": 3,
+    "tokens": 32796667,
+    "cost": 25.529952779000002,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20581,
+    "week": 18,
+    "dow": 4,
+    "tokens": 61501055,
+    "cost": 49.678434816000006,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20582,
+    "week": 18,
+    "dow": 5,
+    "tokens": 2974805,
+    "cost": 3.8465666,
+    "tool": "gemini"
+   },
+   {
+    "day": 20583,
+    "week": 18,
+    "dow": 6,
+    "tokens": 11406486,
+    "cost": 12.3184671675,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20584,
+    "week": 19,
+    "dow": 0,
+    "tokens": 52523315,
+    "cost": 45.929251132500006,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20585,
+    "week": 19,
+    "dow": 1,
+    "tokens": 4500253,
+    "cost": 3.154624,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20586,
+    "week": 19,
+    "dow": 2,
+    "tokens": 65947600,
+    "cost": 54.21537956000001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20587,
+    "week": 19,
+    "dow": 3,
+    "tokens": 68984724,
+    "cost": 50.135344737500006,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20588,
+    "week": 19,
+    "dow": 4,
+    "tokens": 69473566,
+    "cost": 44.61396972399999,
+    "tool": "codex"
+   },
+   {
+    "day": 20589,
+    "week": 19,
+    "dow": 5,
+    "tokens": 28435666,
+    "cost": 10.922103074999999,
+    "tool": "codex"
+   },
+   {
+    "day": 20590,
+    "week": 19,
+    "dow": 6,
+    "tokens": 40376514,
+    "cost": 27.114682425,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20591,
+    "week": 20,
+    "dow": 0,
+    "tokens": 48334547,
+    "cost": 37.6718186,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20592,
+    "week": 20,
+    "dow": 1,
+    "tokens": 60084787,
+    "cost": 35.3355799085,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20593,
+    "week": 20,
+    "dow": 2,
+    "tokens": 69348725,
+    "cost": 52.96735775,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20594,
+    "week": 20,
+    "dow": 3,
+    "tokens": 34136442,
+    "cost": 20.918039028000003,
+    "tool": "codex"
+   },
+   {
+    "day": 20595,
+    "week": 20,
+    "dow": 4,
+    "tokens": 66986298,
+    "cost": 49.1255039225,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20596,
+    "week": 20,
+    "dow": 5,
+    "tokens": 9249466,
+    "cost": 4.4434039599999995,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20597,
+    "week": 20,
+    "dow": 6,
+    "tokens": 21528664,
+    "cost": 12.0249342875,
+    "tool": "codex"
+   },
+   {
+    "day": 20598,
+    "week": 21,
+    "dow": 0,
+    "tokens": 43369455,
+    "cost": 28.1960487925,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20599,
+    "week": 21,
+    "dow": 1,
+    "tokens": 64850456,
+    "cost": 42.5782469525,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20600,
+    "week": 21,
+    "dow": 2,
+    "tokens": 60740638,
+    "cost": 42.994171574999996,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20601,
+    "week": 21,
+    "dow": 3,
+    "tokens": 83542491,
+    "cost": 49.169375725,
+    "tool": "codex"
+   },
+   {
+    "day": 20602,
+    "week": 21,
+    "dow": 4,
+    "tokens": 72392441,
+    "cost": 60.0079913,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20603,
+    "week": 21,
+    "dow": 5,
+    "tokens": 22933724,
+    "cost": 18.12284365,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20604,
+    "week": 21,
+    "dow": 6,
+    "tokens": 21665598,
+    "cost": 14.443961325,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20605,
+    "week": 22,
+    "dow": 0,
+    "tokens": 67576011,
+    "cost": 44.502924225,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20606,
+    "week": 22,
+    "dow": 1,
+    "tokens": 58794099,
+    "cost": 43.2808619,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20607,
+    "week": 22,
+    "dow": 2,
+    "tokens": 84150559,
+    "cost": 63.06893396,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20608,
+    "week": 22,
+    "dow": 3,
+    "tokens": 2521761,
+    "cost": 1.5152644375,
+    "tool": "cursor"
+   },
+   {
+    "day": 20609,
+    "week": 22,
+    "dow": 4,
+    "tokens": 53727586,
+    "cost": 34.918256393,
+    "tool": "codex"
+   },
+   {
+    "day": 20610,
+    "week": 22,
+    "dow": 5,
+    "tokens": 28285551,
+    "cost": 22.064686025,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20611,
+    "week": 22,
+    "dow": 6,
+    "tokens": 32845984,
+    "cost": 22.509132675,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20612,
+    "week": 23,
+    "dow": 0,
+    "tokens": 57173375,
+    "cost": 47.5242461125,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20613,
+    "week": 23,
+    "dow": 1,
+    "tokens": 74296809,
+    "cost": 58.281353887499996,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20614,
+    "week": 23,
+    "dow": 2,
+    "tokens": 91965715,
+    "cost": 72.80488521000001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20615,
+    "week": 23,
+    "dow": 3,
+    "tokens": 43729030,
+    "cost": 29.383610095000005,
+    "tool": "codex"
+   },
+   {
+    "day": 20616,
+    "week": 23,
+    "dow": 4,
+    "tokens": 50943454,
+    "cost": 33.7288460625,
+    "tool": "cursor"
+   },
+   {
+    "day": 20617,
+    "week": 23,
+    "dow": 5,
+    "tokens": 9828397,
+    "cost": 6.4597634,
+    "tool": "codex"
+   },
+   {
+    "day": 20618,
+    "week": 23,
+    "dow": 6,
+    "tokens": 48376410,
+    "cost": 32.955410150000006,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20619,
+    "week": 24,
+    "dow": 0,
+    "tokens": 74732213,
+    "cost": 55.344082809499994,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20620,
+    "week": 24,
+    "dow": 1,
+    "tokens": 74969370,
+    "cost": 60.355537787500005,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20621,
+    "week": 24,
+    "dow": 2,
+    "tokens": 55530546,
+    "cost": 32.5513906375,
+    "tool": "codex"
+   },
+   {
+    "day": 20622,
+    "week": 24,
+    "dow": 3,
+    "tokens": 39604498,
+    "cost": 27.4803462425,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20623,
+    "week": 24,
+    "dow": 4,
+    "tokens": 130671707,
+    "cost": 92.4103517125,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20624,
+    "week": 24,
+    "dow": 5,
+    "tokens": 16635585,
+    "cost": 12.791611977,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20625,
+    "week": 24,
+    "dow": 6,
+    "tokens": 2142719,
+    "cost": 3.364235024,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20626,
+    "week": 25,
+    "dow": 0,
+    "tokens": 91619291,
+    "cost": 54.94529489,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20627,
+    "week": 25,
+    "dow": 1,
+    "tokens": 66486536,
+    "cost": 64.790294509,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20628,
+    "week": 25,
+    "dow": 2,
+    "tokens": 63820777,
+    "cost": 50.288203844,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20629,
+    "week": 25,
+    "dow": 3,
+    "tokens": 55760598,
+    "cost": 48.7791045275,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20630,
+    "week": 25,
+    "dow": 4,
+    "tokens": 74806010,
+    "cost": 58.448073862,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20631,
+    "week": 25,
+    "dow": 5,
+    "tokens": 7166270,
+    "cost": 2.9526513875,
+    "tool": "cursor"
+   },
+   {
+    "day": 20632,
+    "week": 25,
+    "dow": 6,
+    "tokens": 26547645,
+    "cost": 15.8391627,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20633,
+    "week": 26,
+    "dow": 0,
+    "tokens": 62510571,
+    "cost": 41.28351408,
+    "tool": "codex"
+   },
+   {
+    "day": 20634,
+    "week": 26,
+    "dow": 1,
+    "tokens": 58544523,
+    "cost": 31.831403500500002,
+    "tool": "codex"
+   },
+   {
+    "day": 20635,
+    "week": 26,
+    "dow": 2,
+    "tokens": 82026731,
+    "cost": 60.87762874,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20636,
+    "week": 26,
+    "dow": 3,
+    "tokens": 70320826,
+    "cost": 60.437619132,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20637,
+    "week": 26,
+    "dow": 4,
+    "tokens": 33750757,
+    "cost": 27.9430094525,
+    "tool": "opencode"
+   },
+   {
+    "day": 20638,
+    "week": 26,
+    "dow": 5,
+    "tokens": 29497654,
+    "cost": 13.684537425,
+    "tool": "codex"
+   },
+   {
+    "day": 20639,
+    "week": 26,
+    "dow": 6,
+    "tokens": 24146695,
+    "cost": 18.3002383615,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20640,
+    "week": 27,
+    "dow": 0,
+    "tokens": 81027500,
+    "cost": 68.961116598,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20641,
+    "week": 27,
+    "dow": 1,
+    "tokens": 53230837,
+    "cost": 36.76319839,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20642,
+    "week": 27,
+    "dow": 2,
+    "tokens": 66048551,
+    "cost": 44.4605656625,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20643,
+    "week": 27,
+    "dow": 3,
+    "tokens": 98996702,
+    "cost": 63.020826415,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20644,
+    "week": 27,
+    "dow": 4,
+    "tokens": 87206504,
+    "cost": 63.94866242249999,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20645,
+    "week": 27,
+    "dow": 5,
+    "tokens": 32113635,
+    "cost": 25.8834501815,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20646,
+    "week": 27,
+    "dow": 6,
+    "tokens": 14542700,
+    "cost": 14.10264305,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20647,
+    "week": 28,
+    "dow": 0,
+    "tokens": 51112246,
+    "cost": 28.494726205000003,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20648,
+    "week": 28,
+    "dow": 1,
+    "tokens": 82278959,
+    "cost": 67.81313219600001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20649,
+    "week": 28,
+    "dow": 2,
+    "tokens": 93969202,
+    "cost": 56.243808474,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20650,
+    "week": 28,
+    "dow": 3,
+    "tokens": 66223269,
+    "cost": 43.8122793625,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20651,
+    "week": 28,
+    "dow": 4,
+    "tokens": 77357335,
+    "cost": 52.75563343750001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20652,
+    "week": 28,
+    "dow": 5,
+    "tokens": 54839752,
+    "cost": 38.109354485000004,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20653,
+    "week": 28,
+    "dow": 6,
+    "tokens": 38640957,
+    "cost": 25.880369845,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20654,
+    "week": 29,
+    "dow": 0,
+    "tokens": 278255,
+    "cost": 0.1161195,
+    "tool": "codex"
+   },
+   {
+    "day": 20655,
+    "week": 29,
+    "dow": 1,
+    "tokens": 88152345,
+    "cost": 58.558334732,
+    "tool": "cursor"
+   },
+   {
+    "day": 20656,
+    "week": 29,
+    "dow": 2,
+    "tokens": 101484632,
+    "cost": 64.134311249,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20657,
+    "week": 29,
+    "dow": 3,
+    "tokens": 52828441,
+    "cost": 40.599062605,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20658,
+    "week": 29,
+    "dow": 4,
+    "tokens": 87433420,
+    "cost": 59.356702796499995,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20659,
+    "week": 29,
+    "dow": 5,
+    "tokens": 33108909,
+    "cost": 16.165893710000002,
+    "tool": "codex"
+   },
+   {
+    "day": 20660,
+    "week": 29,
+    "dow": 6,
+    "tokens": 8601676,
+    "cost": 12.601519699999999,
+    "tool": "copilot"
+   },
+   {
+    "day": 20661,
+    "week": 30,
+    "dow": 0,
+    "tokens": 94751748,
+    "cost": 66.864015982,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20662,
+    "week": 30,
+    "dow": 1,
+    "tokens": 102137032,
+    "cost": 60.0406089435,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20663,
+    "week": 30,
+    "dow": 2,
+    "tokens": 57378465,
+    "cost": 45.892410808499996,
+    "tool": "cursor"
+   },
+   {
+    "day": 20664,
+    "week": 30,
+    "dow": 3,
+    "tokens": 91638245,
+    "cost": 77.2200696855,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20665,
+    "week": 30,
+    "dow": 4,
+    "tokens": 57002276,
+    "cost": 40.126929675,
+    "tool": "codex"
+   },
+   {
+    "day": 20666,
+    "week": 30,
+    "dow": 5,
+    "tokens": 25094877,
+    "cost": 20.5822495325,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20667,
+    "week": 30,
+    "dow": 6,
+    "tokens": 47342771,
+    "cost": 41.625521160000005,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20668,
+    "week": 31,
+    "dow": 0,
+    "tokens": 68688523,
+    "cost": 49.561863129,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20669,
+    "week": 31,
+    "dow": 1,
+    "tokens": 80905994,
+    "cost": 52.479835821,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20670,
+    "week": 31,
+    "dow": 2,
+    "tokens": 87514368,
+    "cost": 59.886829424999995,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20671,
+    "week": 31,
+    "dow": 3,
+    "tokens": 94827297,
+    "cost": 66.4425155525,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20672,
+    "week": 31,
+    "dow": 4,
+    "tokens": 101732706,
+    "cost": 65.404365198,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20673,
+    "week": 31,
+    "dow": 5,
+    "tokens": 24683223,
+    "cost": 16.94219493,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20674,
+    "week": 31,
+    "dow": 6,
+    "tokens": 34932128,
+    "cost": 27.345299490000002,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20675,
+    "week": 32,
+    "dow": 0,
+    "tokens": 62131095,
+    "cost": 50.546348144999996,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20676,
+    "week": 32,
+    "dow": 1,
+    "tokens": 109188468,
+    "cost": 77.87162635600001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20677,
+    "week": 32,
+    "dow": 2,
+    "tokens": 474238,
+    "cost": 0.60317275,
+    "tool": "gemini"
+   },
+   {
+    "day": 20678,
+    "week": 32,
+    "dow": 3,
+    "tokens": 88650909,
+    "cost": 69.17152517550001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20679,
+    "week": 32,
+    "dow": 4,
+    "tokens": 104118219,
+    "cost": 70.751249552,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20680,
+    "week": 32,
+    "dow": 5,
+    "tokens": 25599427,
+    "cost": 27.4270305425,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20681,
+    "week": 32,
+    "dow": 6,
+    "tokens": 31354829,
+    "cost": 16.457148715000002,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20682,
+    "week": 33,
+    "dow": 0,
+    "tokens": 59134127,
+    "cost": 45.95256962,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20683,
+    "week": 33,
+    "dow": 1,
+    "tokens": 116585536,
+    "cost": 75.9422648075,
+    "tool": "codex"
+   },
+   {
+    "day": 20684,
+    "week": 33,
+    "dow": 2,
+    "tokens": 43216449,
+    "cost": 34.6463167925,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20685,
+    "week": 33,
+    "dow": 3,
+    "tokens": 70872083,
+    "cost": 53.4324647185,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20686,
+    "week": 33,
+    "dow": 4,
+    "tokens": 48806734,
+    "cost": 36.424760175,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20687,
+    "week": 33,
+    "dow": 5,
+    "tokens": 28915350,
+    "cost": 20.3398421625,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20688,
+    "week": 33,
+    "dow": 6,
+    "tokens": 47069608,
+    "cost": 32.3602498375,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20689,
+    "week": 34,
+    "dow": 0,
+    "tokens": 70013771,
+    "cost": 49.319976604,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20690,
+    "week": 34,
+    "dow": 1,
+    "tokens": 58997635,
+    "cost": 36.9832034275,
+    "tool": "codex"
+   },
+   {
+    "day": 20691,
+    "week": 34,
+    "dow": 2,
+    "tokens": 67113928,
+    "cost": 45.2448656185,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20692,
+    "week": 34,
+    "dow": 3,
+    "tokens": 91009028,
+    "cost": 62.394941812,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20693,
+    "week": 34,
+    "dow": 4,
+    "tokens": 77769768,
+    "cost": 53.02419952,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20694,
+    "week": 34,
+    "dow": 5,
+    "tokens": 45005866,
+    "cost": 24.30217228,
+    "tool": "cursor"
+   },
+   {
+    "day": 20695,
+    "week": 34,
+    "dow": 6,
+    "tokens": 22574748,
+    "cost": 12.336761573000002,
+    "tool": "codex"
+   },
+   {
+    "day": 20696,
+    "week": 35,
+    "dow": 0,
+    "tokens": 61767345,
+    "cost": 49.905828940999996,
+    "tool": "codex"
+   },
+   {
+    "day": 20697,
+    "week": 35,
+    "dow": 1,
+    "tokens": 69405473,
+    "cost": 48.663020926,
+    "tool": "codex"
+   },
+   {
+    "day": 20698,
+    "week": 35,
+    "dow": 2,
+    "tokens": 81093261,
+    "cost": 49.53332524500001,
+    "tool": "cursor"
+   },
+   {
+    "day": 20699,
+    "week": 35,
+    "dow": 3,
+    "tokens": 63707194,
+    "cost": 56.96445923850001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20700,
+    "week": 35,
+    "dow": 4,
+    "tokens": 2650419,
+    "cost": 3.4375213200000005,
+    "tool": "gemini"
+   },
+   {
+    "day": 20701,
+    "week": 35,
+    "dow": 5,
+    "tokens": 32610405,
+    "cost": 21.878468327,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20702,
+    "week": 35,
+    "dow": 6,
+    "tokens": 19668920,
+    "cost": 13.072606075,
+    "tool": "cursor"
+   },
+   {
+    "day": 20703,
+    "week": 36,
+    "dow": 0,
+    "tokens": 54330254,
+    "cost": 36.849644749999996,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20704,
+    "week": 36,
+    "dow": 1,
+    "tokens": 92515912,
+    "cost": 63.075296612500004,
+    "tool": "codex"
+   },
+   {
+    "day": 20705,
+    "week": 36,
+    "dow": 2,
+    "tokens": 36456801,
+    "cost": 18.977053977,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20706,
+    "week": 36,
+    "dow": 3,
+    "tokens": 120303102,
+    "cost": 79.57206907999999,
+    "tool": "codex"
+   },
+   {
+    "day": 20707,
+    "week": 36,
+    "dow": 4,
+    "tokens": 44111038,
+    "cost": 35.16056400050001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20708,
+    "week": 36,
+    "dow": 5,
+    "tokens": 33132582,
+    "cost": 30.478261367499996,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20709,
+    "week": 36,
+    "dow": 6,
+    "tokens": 35645982,
+    "cost": 23.410053307500004,
+    "tool": "codex"
+   },
+   {
+    "day": 20710,
+    "week": 37,
+    "dow": 0,
+    "tokens": 90658612,
+    "cost": 63.6922863115,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20711,
+    "week": 37,
+    "dow": 1,
+    "tokens": 90944764,
+    "cost": 55.55566081250001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20712,
+    "week": 37,
+    "dow": 2,
+    "tokens": 69742452,
+    "cost": 45.414411895499995,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20713,
+    "week": 37,
+    "dow": 3,
+    "tokens": 50285589,
+    "cost": 42.36029593,
+    "tool": "cursor"
+   },
+   {
+    "day": 20714,
+    "week": 37,
+    "dow": 4,
+    "tokens": 80859727,
+    "cost": 69.904766825,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20715,
+    "week": 37,
+    "dow": 5,
+    "tokens": 50813633,
+    "cost": 40.724285654,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20716,
+    "week": 37,
+    "dow": 6,
+    "tokens": 32799480,
+    "cost": 20.409208665,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20717,
+    "week": 38,
+    "dow": 0,
+    "tokens": 90644550,
+    "cost": 70.61784868250001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20718,
+    "week": 38,
+    "dow": 1,
+    "tokens": 131382359,
+    "cost": 98.63843126500001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20719,
+    "week": 38,
+    "dow": 2,
+    "tokens": 126404673,
+    "cost": 88.21329613500001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20720,
+    "week": 38,
+    "dow": 3,
+    "tokens": 138162198,
+    "cost": 100.76991073250001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20721,
+    "week": 38,
+    "dow": 4,
+    "tokens": 88034435,
+    "cost": 65.06534872249999,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20722,
+    "week": 38,
+    "dow": 5,
+    "tokens": 43780774,
+    "cost": 31.390599935,
+    "tool": "cursor"
+   },
+   {
+    "day": 20723,
+    "week": 38,
+    "dow": 6,
+    "tokens": 7197929,
+    "cost": 5.59493055,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20724,
+    "week": 39,
+    "dow": 0,
+    "tokens": 96037165,
+    "cost": 61.0068067995,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20725,
+    "week": 39,
+    "dow": 1,
+    "tokens": 66673367,
+    "cost": 58.079390045,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20726,
+    "week": 39,
+    "dow": 2,
+    "tokens": 86097775,
+    "cost": 63.88436251600001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20727,
+    "week": 39,
+    "dow": 3,
+    "tokens": 128304197,
+    "cost": 92.7909187245,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20728,
+    "week": 39,
+    "dow": 4,
+    "tokens": 123269874,
+    "cost": 81.68751878,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20729,
+    "week": 39,
+    "dow": 5,
+    "tokens": 43501674,
+    "cost": 24.789978285,
+    "tool": "codex"
+   },
+   {
+    "day": 20730,
+    "week": 39,
+    "dow": 6,
+    "tokens": 28000302,
+    "cost": 19.1838881,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20731,
+    "week": 40,
+    "dow": 0,
+    "tokens": 76384852,
+    "cost": 51.0303337225,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20732,
+    "week": 40,
+    "dow": 1,
+    "tokens": 120936910,
+    "cost": 93.60192513300001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20733,
+    "week": 40,
+    "dow": 2,
+    "tokens": 124018898,
+    "cost": 93.13395194750001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20734,
+    "week": 40,
+    "dow": 3,
+    "tokens": 128384384,
+    "cost": 82.4142677795,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20735,
+    "week": 40,
+    "dow": 4,
+    "tokens": 126849926,
+    "cost": 88.524235637,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20736,
+    "week": 40,
+    "dow": 5,
+    "tokens": 38620562,
+    "cost": 28.909043605000004,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20737,
+    "week": 40,
+    "dow": 6,
+    "tokens": 43236131,
+    "cost": 29.737274261000003,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20738,
+    "week": 41,
+    "dow": 0,
+    "tokens": 125830329,
+    "cost": 92.29494331100003,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20739,
+    "week": 41,
+    "dow": 1,
+    "tokens": 105764075,
+    "cost": 73.6131765375,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20740,
+    "week": 41,
+    "dow": 2,
+    "tokens": 124039991,
+    "cost": 91.2368758205,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20741,
+    "week": 41,
+    "dow": 3,
+    "tokens": 77929300,
+    "cost": 51.439992851499994,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20742,
+    "week": 41,
+    "dow": 4,
+    "tokens": 78792581,
+    "cost": 53.8065251375,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20743,
+    "week": 41,
+    "dow": 5,
+    "tokens": 50298498,
+    "cost": 30.665080613,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20744,
+    "week": 41,
+    "dow": 6,
+    "tokens": 48266266,
+    "cost": 33.085532229,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20745,
+    "week": 42,
+    "dow": 0,
+    "tokens": 90157563,
+    "cost": 61.192222657500004,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20746,
+    "week": 42,
+    "dow": 1,
+    "tokens": 1290315,
+    "cost": 0.5672735,
+    "tool": "codex"
+   },
+   {
+    "day": 20747,
+    "week": 42,
+    "dow": 2,
+    "tokens": 88531181,
+    "cost": 73.084540145,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20748,
+    "week": 42,
+    "dow": 3,
+    "tokens": 89582462,
+    "cost": 67.8806042865,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20749,
+    "week": 42,
+    "dow": 4,
+    "tokens": 126107828,
+    "cost": 93.235501835,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20750,
+    "week": 42,
+    "dow": 5,
+    "tokens": 40106682,
+    "cost": 28.780020605,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20751,
+    "week": 42,
+    "dow": 6,
+    "tokens": 34436504,
+    "cost": 18.778981635,
+    "tool": "antigravity"
+   },
+   {
+    "day": 20752,
+    "week": 43,
+    "dow": 0,
+    "tokens": 105199717,
+    "cost": 70.8109403005,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20753,
+    "week": 43,
+    "dow": 1,
+    "tokens": 104884031,
+    "cost": 72.18896584400001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20754,
+    "week": 43,
+    "dow": 2,
+    "tokens": 85318682,
+    "cost": 62.201817580000004,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20755,
+    "week": 43,
+    "dow": 3,
+    "tokens": 130641594,
+    "cost": 91.61021045,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20756,
+    "week": 43,
+    "dow": 4,
+    "tokens": 101713443,
+    "cost": 63.864535772500005,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20757,
+    "week": 43,
+    "dow": 5,
+    "tokens": 37810638,
+    "cost": 25.915235527500002,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20758,
+    "week": 43,
+    "dow": 6,
+    "tokens": 38841243,
+    "cost": 24.3488559125,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20759,
+    "week": 44,
+    "dow": 0,
+    "tokens": 114166396,
+    "cost": 77.163870684,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20760,
+    "week": 44,
+    "dow": 1,
+    "tokens": 72494530,
+    "cost": 53.19831885149999,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20761,
+    "week": 44,
+    "dow": 2,
+    "tokens": 87394909,
+    "cost": 57.609082163,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20762,
+    "week": 44,
+    "dow": 3,
+    "tokens": 126696633,
+    "cost": 86.319501801,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20763,
+    "week": 44,
+    "dow": 4,
+    "tokens": 77427576,
+    "cost": 52.633988875,
+    "tool": "codex"
+   },
+   {
+    "day": 20764,
+    "week": 44,
+    "dow": 5,
+    "tokens": 82860940,
+    "cost": 58.5208425515,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20765,
+    "week": 44,
+    "dow": 6,
+    "tokens": 40775727,
+    "cost": 28.42433605,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20766,
+    "week": 45,
+    "dow": 0,
+    "tokens": 137495813,
+    "cost": 104.2752722525,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20767,
+    "week": 45,
+    "dow": 1,
+    "tokens": 89350958,
+    "cost": 66.66513455449999,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20768,
+    "week": 45,
+    "dow": 2,
+    "tokens": 124665192,
+    "cost": 86.6026071845,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20769,
+    "week": 45,
+    "dow": 3,
+    "tokens": 4968519,
+    "cost": 4.0873698625,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20770,
+    "week": 45,
+    "dow": 4,
+    "tokens": 90103896,
+    "cost": 70.440398622,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20771,
+    "week": 45,
+    "dow": 5,
+    "tokens": 36868012,
+    "cost": 22.110972775,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20772,
+    "week": 45,
+    "dow": 6,
+    "tokens": 43177020,
+    "cost": 35.72832734000001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20773,
+    "week": 46,
+    "dow": 0,
+    "tokens": 116752489,
+    "cost": 77.93269895000002,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20774,
+    "week": 46,
+    "dow": 1,
+    "tokens": 84108593,
+    "cost": 57.48430476,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20775,
+    "week": 46,
+    "dow": 2,
+    "tokens": 110092964,
+    "cost": 81.402201772,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20776,
+    "week": 46,
+    "dow": 3,
+    "tokens": 150113067,
+    "cost": 98.6794725925,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20777,
+    "week": 46,
+    "dow": 4,
+    "tokens": 112243558,
+    "cost": 80.80213322249999,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20778,
+    "week": 46,
+    "dow": 5,
+    "tokens": 39623447,
+    "cost": 29.254057767499997,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20779,
+    "week": 46,
+    "dow": 6,
+    "tokens": 38209066,
+    "cost": 26.143215089999998,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20780,
+    "week": 47,
+    "dow": 0,
+    "tokens": 56357309,
+    "cost": 49.152665643499994,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20781,
+    "week": 47,
+    "dow": 1,
+    "tokens": 87437617,
+    "cost": 68.43655193,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20782,
+    "week": 47,
+    "dow": 2,
+    "tokens": 90647924,
+    "cost": 72.164733389,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20783,
+    "week": 47,
+    "dow": 3,
+    "tokens": 119104437,
+    "cost": 92.25698999149999,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20784,
+    "week": 47,
+    "dow": 4,
+    "tokens": 94697772,
+    "cost": 79.43512750849999,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20785,
+    "week": 47,
+    "dow": 5,
+    "tokens": 34724258,
+    "cost": 25.787212393,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20786,
+    "week": 47,
+    "dow": 6,
+    "tokens": 16295367,
+    "cost": 16.699453724999998,
+    "tool": "gemini"
+   },
+   {
+    "day": 20787,
+    "week": 48,
+    "dow": 0,
+    "tokens": 130191203,
+    "cost": 94.4616403785,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20788,
+    "week": 48,
+    "dow": 1,
+    "tokens": 98851849,
+    "cost": 78.71573813200001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20789,
+    "week": 48,
+    "dow": 2,
+    "tokens": 150727918,
+    "cost": 102.0671380175,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20790,
+    "week": 48,
+    "dow": 3,
+    "tokens": 103372310,
+    "cost": 74.00182996999999,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20791,
+    "week": 48,
+    "dow": 4,
+    "tokens": 80708621,
+    "cost": 64.9963521375,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20792,
+    "week": 48,
+    "dow": 5,
+    "tokens": 8851623,
+    "cost": 3.45086165,
+    "tool": "opencode"
+   },
+   {
+    "day": 20793,
+    "week": 48,
+    "dow": 6,
+    "tokens": 11634593,
+    "cost": 10.84226455,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20794,
+    "week": 49,
+    "dow": 0,
+    "tokens": 89854856,
+    "cost": 63.3462618725,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20795,
+    "week": 49,
+    "dow": 1,
+    "tokens": 79395333,
+    "cost": 56.4172016925,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20796,
+    "week": 49,
+    "dow": 2,
+    "tokens": 61365493,
+    "cost": 59.733640598,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20797,
+    "week": 49,
+    "dow": 3,
+    "tokens": 97406644,
+    "cost": 63.802493105,
+    "tool": "codex"
+   },
+   {
+    "day": 20798,
+    "week": 49,
+    "dow": 4,
+    "tokens": 105798875,
+    "cost": 78.86878090750001,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20799,
+    "week": 49,
+    "dow": 5,
+    "tokens": 45142171,
+    "cost": 35.42163925,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20800,
+    "week": 49,
+    "dow": 6,
+    "tokens": 37210857,
+    "cost": 23.239757949999998,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20801,
+    "week": 50,
+    "dow": 0,
+    "tokens": 127898141,
+    "cost": 94.96654758849999,
+    "tool": "claude_code"
+   },
+   {
+    "day": 20802,
+    "week": 50,
+    "dow": 1,
+    "tokens": 20283523,
+    "cost": 178.326097925,
+    "tool": "claude_code"
+   }
+  ],
+  "maxTokens": 150727918,
+  "maxCost": 178.326097925,
+  "totalTokens": 19129366868,
+  "totalCost": 13988.970968221507,
+  "tools": [
+   [
+    "claude_code",
+    8936735866
+   ],
+   [
+    "codex",
+    4167467720
+   ],
+   [
+    "cursor",
+    2267125278
+   ],
+   [
+    "antigravity",
+    1184385185
+   ],
+   [
+    "opencode",
+    1132496971
+   ],
+   [
+    "gemini",
+    835695565
+   ],
+   [
+    "copilot",
+    305616883
+   ],
+   [
+    "cline",
+    299843400
+   ]
+  ],
+  "years": [
+   2026,
+   2025
+  ]
+ },
  "reports": [
   {
    "week": "2026-W50",
    "fromDay": 20794,
    "toDay": 20800,
-   "createdAt": 1797311476434,
+   "createdAt": 1797311966297,
    "tokens": 516174229,
    "cost": 380.8297753755,
    "prevTokens": 584338117,
@@ -7767,7 +10575,7 @@
    "week": "2026-W49",
    "fromDay": 20787,
    "toDay": 20793,
-   "createdAt": 1797311476434,
+   "createdAt": 1797311966297,
    "tokens": 584338117,
    "cost": 428.5358248355,
    "prevTokens": 499264684,
@@ -7777,7 +10585,7 @@
    "week": "2026-W48",
    "fromDay": 20780,
    "toDay": 20786,
-   "createdAt": 1797311476434,
+   "createdAt": 1797311966297,
    "tokens": 499264684,
    "cost": 403.9327345805,
    "prevTokens": 651143184,
@@ -7787,7 +10595,7 @@
    "week": "2026-W47",
    "fromDay": 20773,
    "toDay": 20779,
-   "createdAt": 1797311476434,
+   "createdAt": 1797311966297,
    "tokens": 651143184,
    "cost": 451.6980841545,
    "prevTokens": 526629410,
@@ -7810,13 +10618,13 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.config/claude/projects",
+     "path": "/tmp/.tmpcs2a8p/.config/claude/projects",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.claude/projects",
+     "path": "/tmp/.tmpcs2a8p/.claude/projects",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -7825,7 +10633,7 @@
    "files": 0,
    "events": 108816,
    "tokens": 9331789637,
-   "lastEventTs": 1797310486434,
+   "lastEventTs": 1797310976297,
    "errors": [],
    "lastScan": null
   },
@@ -7838,13 +10646,13 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.codex/sessions",
+     "path": "/tmp/.tmpcs2a8p/.codex/sessions",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.codex/archived_sessions",
+     "path": "/tmp/.tmpcs2a8p/.codex/archived_sessions",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -7866,7 +10674,7 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.gemini/tmp",
+     "path": "/tmp/.tmpcs2a8p/.gemini/tmp",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -7888,25 +10696,25 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.gemini/antigravity-cli",
+     "path": "/tmp/.tmpcs2a8p/.gemini/antigravity-cli",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.gemini/antigravity",
+     "path": "/tmp/.tmpcs2a8p/.gemini/antigravity",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.gemini/antigravity-ide",
+     "path": "/tmp/.tmpcs2a8p/.gemini/antigravity-ide",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/orca/agy-sessions",
+     "path": "/tmp/.tmpcs2a8p/.config/orca/agy-sessions",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -7928,55 +10736,55 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Code/User/globalStorage/saoudrizwan.claude-dev/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Code/User/globalStorage/saoudrizwan.claude-dev/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Code - Insiders/User/globalStorage/saoudrizwan.claude-dev/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Code - Insiders/User/globalStorage/saoudrizwan.claude-dev/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/VSCodium/User/globalStorage/saoudrizwan.claude-dev/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/VSCodium/User/globalStorage/saoudrizwan.claude-dev/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Cursor/User/globalStorage/saoudrizwan.claude-dev/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Cursor/User/globalStorage/saoudrizwan.claude-dev/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Windsurf/User/globalStorage/saoudrizwan.claude-dev/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Windsurf/User/globalStorage/saoudrizwan.claude-dev/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Kiro/User/globalStorage/saoudrizwan.claude-dev/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Kiro/User/globalStorage/saoudrizwan.claude-dev/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Trae/User/globalStorage/saoudrizwan.claude-dev/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Trae/User/globalStorage/saoudrizwan.claude-dev/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev/tasks",
+     "path": "/tmp/.tmpcs2a8p/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.cursor-server/data/User/globalStorage/saoudrizwan.claude-dev/tasks",
+     "path": "/tmp/.tmpcs2a8p/.cursor-server/data/User/globalStorage/saoudrizwan.claude-dev/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -7998,55 +10806,55 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Code/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Code/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Code - Insiders/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Code - Insiders/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/VSCodium/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/VSCodium/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Cursor/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Cursor/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Windsurf/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Windsurf/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Kiro/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Kiro/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Trae/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Trae/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.vscode-server/data/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
+     "path": "/tmp/.tmpcs2a8p/.vscode-server/data/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.cursor-server/data/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
+     "path": "/tmp/.tmpcs2a8p/.cursor-server/data/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -8068,55 +10876,55 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Code/User/globalStorage/kilocode.kilo-code/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Code/User/globalStorage/kilocode.kilo-code/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Code - Insiders/User/globalStorage/kilocode.kilo-code/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Code - Insiders/User/globalStorage/kilocode.kilo-code/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/VSCodium/User/globalStorage/kilocode.kilo-code/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/VSCodium/User/globalStorage/kilocode.kilo-code/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Cursor/User/globalStorage/kilocode.kilo-code/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Cursor/User/globalStorage/kilocode.kilo-code/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Windsurf/User/globalStorage/kilocode.kilo-code/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Windsurf/User/globalStorage/kilocode.kilo-code/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Kiro/User/globalStorage/kilocode.kilo-code/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Kiro/User/globalStorage/kilocode.kilo-code/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.config/Trae/User/globalStorage/kilocode.kilo-code/tasks",
+     "path": "/tmp/.tmpcs2a8p/.config/Trae/User/globalStorage/kilocode.kilo-code/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.vscode-server/data/User/globalStorage/kilocode.kilo-code/tasks",
+     "path": "/tmp/.tmpcs2a8p/.vscode-server/data/User/globalStorage/kilocode.kilo-code/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.cursor-server/data/User/globalStorage/kilocode.kilo-code/tasks",
+     "path": "/tmp/.tmpcs2a8p/.cursor-server/data/User/globalStorage/kilocode.kilo-code/tasks",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -8138,7 +10946,7 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.cline/data/sessions",
+     "path": "/tmp/.tmpcs2a8p/.cline/data/sessions",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -8160,13 +10968,13 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.copilot/session-store.db",
+     "path": "/tmp/.tmpcs2a8p/.copilot/session-store.db",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.copilot/otel",
+     "path": "/tmp/.tmpcs2a8p/.copilot/otel",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -8188,7 +10996,7 @@
    "enabled": false,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/Downloads",
+     "path": "/tmp/.tmpcs2a8p/Downloads",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -8210,7 +11018,7 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.local/share/opencode",
+     "path": "/tmp/.tmpcs2a8p/.local/share/opencode",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -8232,7 +11040,7 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.local/share/kilo",
+     "path": "/tmp/.tmpcs2a8p/.local/share/kilo",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -8254,7 +11062,7 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.qwen/projects",
+     "path": "/tmp/.tmpcs2a8p/.qwen/projects",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -8276,7 +11084,7 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.factory/sessions",
+     "path": "/tmp/.tmpcs2a8p/.factory/sessions",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -8298,13 +11106,13 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.local/share/goose/sessions/sessions.db",
+     "path": "/tmp/.tmpcs2a8p/.local/share/goose/sessions/sessions.db",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.local/share/Block/goose/sessions/sessions.db",
+     "path": "/tmp/.tmpcs2a8p/.local/share/Block/goose/sessions/sessions.db",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -8326,13 +11134,13 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.kimi/sessions",
+     "path": "/tmp/.tmpcs2a8p/.kimi/sessions",
      "machine": "",
      "exists": false,
      "userAdded": false
     },
     {
-     "path": "/tmp/.tmpBEpt5c/.kimi-code/sessions",
+     "path": "/tmp/.tmpcs2a8p/.kimi-code/sessions",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -8354,7 +11162,7 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.grok/logs/unified.jsonl",
+     "path": "/tmp/.tmpcs2a8p/.grok/logs/unified.jsonl",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -8376,7 +11184,7 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.local/share/zed/threads/threads.db",
+     "path": "/tmp/.tmpcs2a8p/.local/share/zed/threads/threads.db",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -8398,7 +11206,7 @@
    "enabled": true,
    "roots": [
     {
-     "path": "/tmp/.tmpBEpt5c/.local/share/amp/threads",
+     "path": "/tmp/.tmpcs2a8p/.local/share/amp/threads",
      "machine": "",
      "exists": false,
      "userAdded": false
@@ -8417,7 +11225,7 @@
   "helpers": [
    {
     "tool": "claude",
-    "path": "/tmp/.tmpBEpt5c/.claude/settings.json",
+    "path": "/tmp/.tmpcs2a8p/.claude/settings.json",
     "exists": false,
     "installed": false,
     "command": null,
@@ -8426,7 +11234,7 @@
    },
    {
     "tool": "antigravity",
-    "path": "/tmp/.tmpBEpt5c/.gemini/antigravity-cli/settings.json",
+    "path": "/tmp/.tmpcs2a8p/.gemini/antigravity-cli/settings.json",
     "exists": false,
     "installed": false,
     "command": null,
@@ -8435,8 +11243,6 @@
    }
   ]
  },
- "price_overrides": [],
- "backup_list": [],
  "tag_rules": [
   {
    "id": 1,
@@ -8445,6 +11251,8 @@
    "pattern": "notes"
   }
  ],
+ "price_overrides": [],
+ "backup_list": [],
  "card_svg": {
   "bytes": 26099,
   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"560\" height=\"252\" viewBox=\"0 0 560 252\" role=\"img\" aria-labelledby=\"t\" font-family=\"-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif\"><title id=\"t\">MyAIStats card: 20B total tokens</title><style>.bg{fill:#ffffff}.bgs{stroke:#ffffff}.bd{fill:#e4e4ee}.bds{stroke:#e4e4ee}.fg{fill:#17171f}.fgs{stroke:#17171f}.mu{fill:#5b5b6b}.mus{stroke:#5b5b6b}.ac{fill:#6d56f5}.acs{stroke:#6d56f5}.l0{fill:#ebebf2}.l0s{stroke:#ebebf2}.l1{fill:#d9d1ff}.l1s{stroke:#d9d1ff}.l2{fill:#b3a3ff}.l2s{stroke:#b3a3ff}.l3{fill:#8b73fb}.l3s{stroke:#8b73fb}.l4{fill:#6d56f5}.l4s{stroke:#6d56f5}@media (prefers-color-scheme:dark){.bg{fill:#16161e}.bgs{stroke:#16161e}.bd{fill:#2a2a36}.bds{stroke:#2a2a36}.fg{fill:#ececf3}.fgs{stroke:#ececf3}.mu{fill:#9a9aac}.mus{stroke:#9a9aac}.ac{fill:#b9a8ff}.acs{stroke:#b9a8ff}.l0{fill:#23232e}.l0s{stroke:#23232e}.l1{fill:#3b3270}.l1s{stroke:#3b3270}.l2{fill:#5a49b8}.l2s{stroke:#5a49b8}.l3{fill:#8b73fb}.l3s{stroke:#8b73fb}.l4{fill:#c9bcff}.l4s{stroke:#c9bcff}}</style><rect x=\"0.5\" y=\"0.5\" width=\"559\" height=\"251\" rx=\"10\" class=\"bg bds\" stroke-width=\"1\"/><text x=\"16\" y=\"30\" font-size=\"16\" font-weight=\"700\" class=\"fg\">MyAIStats</text><text x=\"544\" y=\"30\" font-size=\"12\" text-anchor=\"end\" class=\"mu\">AI coding usage</text><text x=\"16\" y=\"66\" font-size=\"22\" font-weight=\"700\" class=\"ac\">20B</text><text x=\"16\" y=\"84\" font-size=\"11\" class=\"mu\">Total tokens</text><text x=\"148\" y=\"66\" font-size=\"22\" font-weight=\"700\" class=\"fg\">$14,603</text><text x=\"148\" y=\"84\" font-size=\"11\" class=\"mu\">At API prices</text><text x=\"280\" y=\"66\" font-size=\"22\" font-weight=\"700\" class=\"fg\">263<tspan font-size=\"12\" font-weight=\"400\" dx=\"4\" class=\"mu\">days</tspan></text><text x=\"280\" y=\"84\" font-size=\"11\" class=\"mu\">Current streak</text><text x=\"412\" y=\"66\" font-size=\"22\" font-weight=\"700\" class=\"fg\">263<tspan font-size=\"12\" font-weight=\"400\" dx=\"4\" class=\"mu\">days</tspan></text><text x=\"412\" y=\"84\" font-size=\"11\" class=\"mu\">Longest streak</text><text x=\"16\" y=\"112\" font-size=\"11\" class=\"mu\">Top tool</text><text x=\"16\" y=\"129\" font-size=\"13\" font-weight=\"600\" class=\"fg\">Claude</text><text x=\"280\" y=\"112\" font-size=\"11\" class=\"mu\">Top model</text><text x=\"280\" y=\"129\" font-size=\"13\" font-weight=\"600\" class=\"fg\">claude-sonnet-4-5</text><text x=\"16\" y=\"151\" font-size=\"11\" class=\"mu\">Last 12 months</text><rect x=\"16\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"16\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"16\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"16\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"16\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"16\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"16\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"26\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"26\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"26\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"26\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"26\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"26\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"26\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"36\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"36\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"36\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"36\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"36\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"36\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"36\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"46\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"46\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"46\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"46\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"46\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"46\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l0\"/><rect x=\"46\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"56\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"56\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"56\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"56\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"56\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"56\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l0\"/><rect x=\"56\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"66\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"66\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"66\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"66\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"66\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"66\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"66\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"76\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"76\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"76\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"76\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"76\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"76\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"76\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"86\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"86\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"86\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"86\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"86\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"86\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"86\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"96\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l0\"/><rect x=\"96\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"96\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"96\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"96\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"96\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"96\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"106\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"106\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"106\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"106\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"106\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"106\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"106\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"116\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"116\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"116\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"116\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"116\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"116\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"116\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"126\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"126\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"126\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"126\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"126\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"126\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"126\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"136\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"136\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"136\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"136\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"136\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"136\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"136\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l0\"/><rect x=\"146\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"146\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"146\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"146\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"146\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"146\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"146\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"156\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"156\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"156\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"156\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"156\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l0\"/><rect x=\"156\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"156\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"166\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"166\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"166\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"166\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"166\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"166\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"166\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"176\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"176\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"176\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"176\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"176\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"176\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"176\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"186\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"186\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"186\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"186\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"186\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"186\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"186\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"196\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"196\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"196\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"196\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"196\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"196\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"196\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"206\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"206\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"206\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"206\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"206\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"206\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"206\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"216\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"216\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"216\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"216\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"216\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"216\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"216\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"226\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"226\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"226\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"226\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"226\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"226\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"226\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"236\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"236\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"236\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"236\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"236\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"236\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"236\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"246\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"246\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"246\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"246\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"246\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"246\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"246\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"256\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"256\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"256\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"256\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"256\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"256\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"256\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"266\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"266\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"266\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"266\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"266\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"266\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"266\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"276\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"276\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"276\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"276\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"276\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"276\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"276\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"286\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"286\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"286\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"286\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"286\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"286\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"286\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"296\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"296\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"296\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"296\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"296\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"296\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"296\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"306\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"306\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"306\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"306\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"306\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"306\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"306\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"316\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"316\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"316\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"316\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"316\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"316\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"316\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"326\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"326\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"326\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"326\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"326\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"326\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"326\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"336\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"336\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"336\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"336\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"336\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"336\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"336\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"346\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"346\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"346\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"346\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"346\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"346\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"346\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"356\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"356\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"356\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"356\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"356\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"356\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"356\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"366\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"366\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"366\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"366\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"366\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"366\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"366\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"376\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"376\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"376\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"376\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"376\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"376\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"376\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"386\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"386\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"386\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"386\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"386\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"386\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"386\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"396\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"396\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"396\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"396\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"396\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"396\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"396\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"406\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"406\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"406\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"406\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"406\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"406\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"406\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"416\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"416\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"416\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"416\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"416\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"416\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"416\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"426\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"426\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"426\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"426\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"426\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"426\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"426\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"436\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"436\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"436\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"436\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"436\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"436\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"436\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"446\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"446\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"446\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"446\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"446\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"446\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"446\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"456\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"456\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"456\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"456\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"456\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"456\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"456\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"466\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"466\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"466\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"466\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"466\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"466\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"466\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"476\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"476\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"476\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"476\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"476\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"476\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"476\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"486\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"486\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"486\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"486\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"486\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"486\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"486\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"496\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"496\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"496\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"496\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"496\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"496\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"496\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"506\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"506\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"506\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"506\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"506\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"506\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"506\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"516\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"516\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"516\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"516\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"516\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"516\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"516\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"526\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"526\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"526\" y=\"184\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"526\" y=\"194\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"526\" y=\"204\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"526\" y=\"214\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"526\" y=\"224\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"536\" y=\"164\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><rect x=\"536\" y=\"174\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><text x=\"46\" y=\"244\" font-size=\"9\" class=\"mu\">Jan</text><text x=\"86\" y=\"244\" font-size=\"9\" class=\"mu\">Feb</text><text x=\"126\" y=\"244\" font-size=\"9\" class=\"mu\">Mar</text><text x=\"176\" y=\"244\" font-size=\"9\" class=\"mu\">Apr</text><text x=\"216\" y=\"244\" font-size=\"9\" class=\"mu\">May</text><text x=\"256\" y=\"244\" font-size=\"9\" class=\"mu\">Jun</text><text x=\"306\" y=\"244\" font-size=\"9\" class=\"mu\">Jul</text><text x=\"346\" y=\"244\" font-size=\"9\" class=\"mu\">Aug</text><text x=\"396\" y=\"244\" font-size=\"9\" class=\"mu\">Sep</text><text x=\"436\" y=\"244\" font-size=\"9\" class=\"mu\">Oct</text><text x=\"476\" y=\"244\" font-size=\"9\" class=\"mu\">Nov</text><text x=\"466\" y=\"151\" font-size=\"9\" text-anchor=\"end\" class=\"mu\">Less</text><rect x=\"470\" y=\"143\" width=\"8\" height=\"8\" rx=\"2\" class=\"l0\"/><rect x=\"480\" y=\"143\" width=\"8\" height=\"8\" rx=\"2\" class=\"l1\"/><rect x=\"490\" y=\"143\" width=\"8\" height=\"8\" rx=\"2\" class=\"l2\"/><rect x=\"500\" y=\"143\" width=\"8\" height=\"8\" rx=\"2\" class=\"l3\"/><rect x=\"510\" y=\"143\" width=\"8\" height=\"8\" rx=\"2\" class=\"l4\"/><text x=\"544\" y=\"151\" font-size=\"9\" text-anchor=\"end\" class=\"mu\">More</text></svg>\n",
@@ -8498,7 +11306,7 @@
     "lines": 911,
     "sessions": 6,
     "firstTs": 1797280058150,
-    "lastTs": 1797307756434
+    "lastTs": 1797308246297
    },
    {
     "repo": "atlas-api",
@@ -8510,7 +11318,7 @@
     "lines": 8095,
     "sessions": 49,
     "firstTs": 1794848952965,
-    "lastTs": 1797304246434
+    "lastTs": 1797304736297
    },
    {
     "repo": "atlas-web",
@@ -8627,7 +11435,7 @@
    {
     "repo": "atlas-api",
     "hash": "4410f304ae8985e47ae29fc3f82bfac68d6b3602",
-    "ts": 1797307756434,
+    "ts": 1797308246297,
     "subject": "Add CSV export",
     "added": 74,
     "deleted": 34,
@@ -8655,7 +11463,7 @@
    {
     "repo": "atlas-api",
     "hash": "56408b3074cec7f252c0c0cc5ee986e0a144e2e6",
-    "ts": 1797304246434,
+    "ts": 1797304736297,
     "subject": "Update changelog",
     "added": 29,
     "deleted": 4,
@@ -9037,230 +11845,6 @@
    2
   ],
   "note": null
- },
- "session_context": {
-  "source": "cursor",
-  "sessionId": "demo-0000065e",
-  "model": "gpt-5",
-  "window": 272000,
-  "peakPct": 56.275735294117645,
-  "flagged": false,
-  "reason": null,
-  "growth": 1.1280087927284037,
-  "advice": "new_session",
-  "flaggedAt": null,
-  "points": [
-   {
-    "ts": 1797305407813,
-    "prompt": 24824,
-    "pct": 9.126470588235295,
-    "cost": 0.057824875000000005
-   },
-   {
-    "ts": 1797305559845,
-    "prompt": 20329,
-    "pct": 7.473897058823529,
-    "cost": 0.038802
-   },
-   {
-    "ts": 1797305649073,
-    "prompt": 27764,
-    "pct": 10.20735294117647,
-    "cost": 0.02484675
-   },
-   {
-    "ts": 1797305735620,
-    "prompt": 28500,
-    "pct": 10.477941176470589,
-    "cost": 0.014067250000000002
-   },
-   {
-    "ts": 1797305795728,
-    "prompt": 34397,
-    "pct": 12.645955882352942,
-    "cost": 0.06621675
-   },
-   {
-    "ts": 1797305946620,
-    "prompt": 36692,
-    "pct": 13.489705882352943,
-    "cost": 0.025425875
-   },
-   {
-    "ts": 1797306153173,
-    "prompt": 40762,
-    "pct": 14.986029411764706,
-    "cost": 0.024707749999999997
-   },
-   {
-    "ts": 1797306264213,
-    "prompt": 45561,
-    "pct": 16.750367647058823,
-    "cost": 0.022168375000000004
-   },
-   {
-    "ts": 1797306383805,
-    "prompt": 50545,
-    "pct": 18.582720588235293,
-    "cost": 0.032728625000000004
-   },
-   {
-    "ts": 1797306555779,
-    "prompt": 59483,
-    "pct": 21.868750000000002,
-    "cost": 0.02199225
-   },
-   {
-    "ts": 1797306630300,
-    "prompt": 54351,
-    "pct": 19.981985294117646,
-    "cost": 0.047445375
-   },
-   {
-    "ts": 1797306789187,
-    "prompt": 58438,
-    "pct": 21.48455882352941,
-    "cost": 0.04850600000000001
-   },
-   {
-    "ts": 1797306799797,
-    "prompt": 65274,
-    "pct": 23.997794117647057,
-    "cost": 0.040215625000000005
-   },
-   {
-    "ts": 1797307007453,
-    "prompt": 71531,
-    "pct": 26.29816176470588,
-    "cost": 0.03446925
-   },
-   {
-    "ts": 1797307066540,
-    "prompt": 76092,
-    "pct": 27.975,
-    "cost": 0.049974450000000004
-   },
-   {
-    "ts": 1797307195728,
-    "prompt": 83462,
-    "pct": 30.68455882352941,
-    "cost": 0.0389085
-   },
-   {
-    "ts": 1797307332345,
-    "prompt": 91876,
-    "pct": 33.77794117647059,
-    "cost": 0.06372075
-   },
-   {
-    "ts": 1797307485498,
-    "prompt": 84300,
-    "pct": 30.99264705882353,
-    "cost": 0.026958875000000004
-   },
-   {
-    "ts": 1797307708237,
-    "prompt": 86840,
-    "pct": 31.926470588235293,
-    "cost": 0.023674
-   },
-   {
-    "ts": 1797307748524,
-    "prompt": 89893,
-    "pct": 33.04889705882353,
-    "cost": 0.043955125000000005
-   },
-   {
-    "ts": 1797307920058,
-    "prompt": 96089,
-    "pct": 35.32683823529412,
-    "cost": 0.040035
-   },
-   {
-    "ts": 1797308123439,
-    "prompt": 99747,
-    "pct": 36.67169117647059,
-    "cost": 0.03582875
-   },
-   {
-    "ts": 1797308229363,
-    "prompt": 104356,
-    "pct": 38.366176470588236,
-    "cost": 0.056981125
-   },
-   {
-    "ts": 1797308377937,
-    "prompt": 109129,
-    "pct": 40.120955882352945,
-    "cost": 0.026072625000000002
-   },
-   {
-    "ts": 1797308387488,
-    "prompt": 110991,
-    "pct": 40.80551470588235,
-    "cost": 0.048432
-   },
-   {
-    "ts": 1797308543327,
-    "prompt": 115067,
-    "pct": 42.30404411764706,
-    "cost": 0.052800750000000014
-   },
-   {
-    "ts": 1797308662812,
-    "prompt": 124786,
-    "pct": 45.87720588235294,
-    "cost": 0.067344125
-   },
-   {
-    "ts": 1797308732422,
-    "prompt": 125804,
-    "pct": 46.25147058823529,
-    "cost": 0.029346875
-   },
-   {
-    "ts": 1797308802035,
-    "prompt": 128246,
-    "pct": 47.14926470588235,
-    "cost": 0.027820875000000002
-   },
-   {
-    "ts": 1797308884843,
-    "prompt": 133152,
-    "pct": 48.95294117647059,
-    "cost": 0.05677412500000001
-   },
-   {
-    "ts": 1797308952317,
-    "prompt": 136777,
-    "pct": 50.28566176470588,
-    "cost": 0.056366875
-   },
-   {
-    "ts": 1797309110428,
-    "prompt": 140817,
-    "pct": 51.77095588235294,
-    "cost": 0.039113625
-   },
-   {
-    "ts": 1797309182969,
-    "prompt": 145516,
-    "pct": 53.49852941176471,
-    "cost": 0.028995375
-   },
-   {
-    "ts": 1797309312614,
-    "prompt": 148178,
-    "pct": 54.47720588235294,
-    "cost": 0.041216375
-   },
-   {
-    "ts": 1797309361942,
-    "prompt": 153070,
-    "pct": 56.275735294117645,
-    "cost": 0.061892125
-   }
-  ]
  },
  "session_detail": {
   "session": {
@@ -10239,6 +12823,230 @@
     "tokens": 156936,
     "cost": 0.061892125,
     "gapBefore": 0
+   }
+  ]
+ },
+ "session_context": {
+  "source": "cursor",
+  "sessionId": "demo-0000065e",
+  "model": "gpt-5",
+  "window": 272000,
+  "peakPct": 56.275735294117645,
+  "flagged": false,
+  "reason": null,
+  "growth": 1.1280087927284037,
+  "advice": "new_session",
+  "flaggedAt": null,
+  "points": [
+   {
+    "ts": 1797305407813,
+    "prompt": 24824,
+    "pct": 9.126470588235295,
+    "cost": 0.057824875000000005
+   },
+   {
+    "ts": 1797305559845,
+    "prompt": 20329,
+    "pct": 7.473897058823529,
+    "cost": 0.038802
+   },
+   {
+    "ts": 1797305649073,
+    "prompt": 27764,
+    "pct": 10.20735294117647,
+    "cost": 0.02484675
+   },
+   {
+    "ts": 1797305735620,
+    "prompt": 28500,
+    "pct": 10.477941176470589,
+    "cost": 0.014067250000000002
+   },
+   {
+    "ts": 1797305795728,
+    "prompt": 34397,
+    "pct": 12.645955882352942,
+    "cost": 0.06621675
+   },
+   {
+    "ts": 1797305946620,
+    "prompt": 36692,
+    "pct": 13.489705882352943,
+    "cost": 0.025425875
+   },
+   {
+    "ts": 1797306153173,
+    "prompt": 40762,
+    "pct": 14.986029411764706,
+    "cost": 0.024707749999999997
+   },
+   {
+    "ts": 1797306264213,
+    "prompt": 45561,
+    "pct": 16.750367647058823,
+    "cost": 0.022168375000000004
+   },
+   {
+    "ts": 1797306383805,
+    "prompt": 50545,
+    "pct": 18.582720588235293,
+    "cost": 0.032728625000000004
+   },
+   {
+    "ts": 1797306555779,
+    "prompt": 59483,
+    "pct": 21.868750000000002,
+    "cost": 0.02199225
+   },
+   {
+    "ts": 1797306630300,
+    "prompt": 54351,
+    "pct": 19.981985294117646,
+    "cost": 0.047445375
+   },
+   {
+    "ts": 1797306789187,
+    "prompt": 58438,
+    "pct": 21.48455882352941,
+    "cost": 0.04850600000000001
+   },
+   {
+    "ts": 1797306799797,
+    "prompt": 65274,
+    "pct": 23.997794117647057,
+    "cost": 0.040215625000000005
+   },
+   {
+    "ts": 1797307007453,
+    "prompt": 71531,
+    "pct": 26.29816176470588,
+    "cost": 0.03446925
+   },
+   {
+    "ts": 1797307066540,
+    "prompt": 76092,
+    "pct": 27.975,
+    "cost": 0.049974450000000004
+   },
+   {
+    "ts": 1797307195728,
+    "prompt": 83462,
+    "pct": 30.68455882352941,
+    "cost": 0.0389085
+   },
+   {
+    "ts": 1797307332345,
+    "prompt": 91876,
+    "pct": 33.77794117647059,
+    "cost": 0.06372075
+   },
+   {
+    "ts": 1797307485498,
+    "prompt": 84300,
+    "pct": 30.99264705882353,
+    "cost": 0.026958875000000004
+   },
+   {
+    "ts": 1797307708237,
+    "prompt": 86840,
+    "pct": 31.926470588235293,
+    "cost": 0.023674
+   },
+   {
+    "ts": 1797307748524,
+    "prompt": 89893,
+    "pct": 33.04889705882353,
+    "cost": 0.043955125000000005
+   },
+   {
+    "ts": 1797307920058,
+    "prompt": 96089,
+    "pct": 35.32683823529412,
+    "cost": 0.040035
+   },
+   {
+    "ts": 1797308123439,
+    "prompt": 99747,
+    "pct": 36.67169117647059,
+    "cost": 0.03582875
+   },
+   {
+    "ts": 1797308229363,
+    "prompt": 104356,
+    "pct": 38.366176470588236,
+    "cost": 0.056981125
+   },
+   {
+    "ts": 1797308377937,
+    "prompt": 109129,
+    "pct": 40.120955882352945,
+    "cost": 0.026072625000000002
+   },
+   {
+    "ts": 1797308387488,
+    "prompt": 110991,
+    "pct": 40.80551470588235,
+    "cost": 0.048432
+   },
+   {
+    "ts": 1797308543327,
+    "prompt": 115067,
+    "pct": 42.30404411764706,
+    "cost": 0.052800750000000014
+   },
+   {
+    "ts": 1797308662812,
+    "prompt": 124786,
+    "pct": 45.87720588235294,
+    "cost": 0.067344125
+   },
+   {
+    "ts": 1797308732422,
+    "prompt": 125804,
+    "pct": 46.25147058823529,
+    "cost": 0.029346875
+   },
+   {
+    "ts": 1797308802035,
+    "prompt": 128246,
+    "pct": 47.14926470588235,
+    "cost": 0.027820875000000002
+   },
+   {
+    "ts": 1797308884843,
+    "prompt": 133152,
+    "pct": 48.95294117647059,
+    "cost": 0.05677412500000001
+   },
+   {
+    "ts": 1797308952317,
+    "prompt": 136777,
+    "pct": 50.28566176470588,
+    "cost": 0.056366875
+   },
+   {
+    "ts": 1797309110428,
+    "prompt": 140817,
+    "pct": 51.77095588235294,
+    "cost": 0.039113625
+   },
+   {
+    "ts": 1797309182969,
+    "prompt": 145516,
+    "pct": 53.49852941176471,
+    "cost": 0.028995375
+   },
+   {
+    "ts": 1797309312614,
+    "prompt": 148178,
+    "pct": 54.47720588235294,
+    "cost": 0.041216375
+   },
+   {
+    "ts": 1797309361942,
+    "prompt": 153070,
+    "pct": 56.275735294117645,
+    "cost": 0.061892125
    }
   ]
  },

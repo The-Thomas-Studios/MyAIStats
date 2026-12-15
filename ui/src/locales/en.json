@@ -16,7 +16,8 @@
     "sources": "Sources",
     "settings": "Settings",
     "savings": "Savings",
-    "reports": "Reports"
+    "reports": "Reports",
+    "city": "City"
   },
   "common": {
     "add": "Add",
@@ -647,6 +648,13 @@
       "folder": "Also save files to",
       "folderHint": "Writes MyAIStats-week-YYYY-Www.md and .html in the app language. Leave empty to keep reports in the app only.",
       "folderNone": "No folder"
+    },
+    "city": {
+      "title": "City and 3D print",
+      "intro": "The STL export of the City screen: a closed mesh with a base plate, ready for a slicer. Colour comes from your filament, not the tools.",
+      "length": "Plate length (mm)",
+      "lengthHint": "Along the 53 weeks. Depth and height scale with it.",
+      "yearText": "Raised year on the plate's front"
     }
   },
   "soon": {
@@ -1230,5 +1238,22 @@
     "copy": "Copy",
     "saved": "Saved to {{path}} ({{size}} KB)",
     "downloaded": "Downloaded {{name}}"
+  },
+  "city": {
+    "title": "City",
+    "subtitle": "Your year as a skyline: one building per day",
+    "year": "Year",
+    "metric": "Building height",
+    "tokens": "Tokens",
+    "cost": "Cost",
+    "scale": "Scale",
+    "linear": "Linear",
+    "log": "Log",
+    "empty": "No usage in this year",
+    "hint": "Drag to orbit, scroll to zoom, hover a building for its day",
+    "stlHint": "STL for 3D printing: {{mm}} mm long, with a base plate.",
+    "stlSettings": "Change",
+    "stlSaved": "Saved {{name}} ({{size}} mm)",
+    "pngSaved": "PNG saved"
   }
 }

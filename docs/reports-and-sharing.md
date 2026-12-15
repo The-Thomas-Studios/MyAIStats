@@ -103,3 +103,45 @@ Settings shows the Markdown to paste next to the file:
 ```markdown
 ![MyAIStats](myaistats.svg)
 ```
+
+## City (3D year)
+
+The *City* screen shows a year as a skyline:
+
+- **Layout:** 53 weeks from left to right and 7 weekdays from back to front.
+- **Buildings:** one per active day. The height is that day's tokens or cost (cost uses your cost
+  mode), on a linear or logarithmic scale.
+- **Colour:** the day's dominant tool, the one with the most tokens that day.
+- **Controls:**
+  - Drag to orbit and scroll to zoom.
+  - Hovering a building shows the date, the tool, exact tokens and cost.
+  - Switch the year, metric and scale above the view.
+- **Rendering:** three.js through `@react-three/fiber` and `@react-three/drei`, with one instanced
+  mesh for all buildings.
+
+### PNG
+
+*PNG* renders the current camera view once and saves it.
+
+### STL for 3D printing
+
+*STL* writes a binary STL that is built and tested in Rust (`crates/core/src/city.rs`).
+
+- **Size:** the plate is 180 mm long by default. You can change it under *Settings → City and 3D
+  print*. Depth, plate thickness (3 %) and maximum building height (22 %) scale with the length.
+- **Base plate:** buildings stand on it. Days with any usage are at least 0.6 mm tall.
+- **Year:** optional, raised 0.8 mm as seven-segment digits on a strip at the plate's front.
+- **Watertight:**
+  - Every part is a closed box with outward normals.
+  - Parts never share an edge.
+  - Tests assert that every edge belongs to exactly two triangles, used in opposite directions.
+  - Tests also check the normals, a positive volume and the expected bounding box.
+  - Buildings and digits sink 0.4 mm into the plate, so slicers fuse them into one solid.
+- **Example:** the demo year at default settings is about 180 × 38 × 45 mm and 4,400 triangles.
+
+### Frame rate
+
+After the intro animation the scene does no per-frame JavaScript work: one instanced draw call plus
+the plate. In headless Chromium with software WebGL (SwiftShader, no GPU) it ran at about 22 fps
+at 1166 × 670 and 29 fps at 526 × 460. A GPU-backed WebView should reach 60 fps, but that has not
+been measured yet.

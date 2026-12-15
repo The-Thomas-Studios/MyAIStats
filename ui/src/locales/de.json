@@ -16,7 +16,8 @@
     "sources": "Datenquellen",
     "settings": "Einstellungen",
     "savings": "Einsparungen",
-    "reports": "Berichte"
+    "reports": "Berichte",
+    "city": "Stadt"
   },
   "common": {
     "add": "Hinzufügen",
@@ -647,6 +648,13 @@
       "folder": "Dateien auch speichern in",
       "folderHint": "Schreibt MyAIStats-week-YYYY-Www.md und .html in der App-Sprache. Leer lassen, um Berichte nur in der App zu behalten.",
       "folderNone": "Kein Ordner"
+    },
+    "city": {
+      "title": "Stadt und 3D-Druck",
+      "intro": "Der STL-Export des Stadt-Bildschirms: ein geschlossenes Netz mit Grundplatte, bereit für den Slicer. Die Farbe bestimmt Ihr Filament, nicht die Tools.",
+      "length": "Plattenlänge (mm)",
+      "lengthHint": "Entlang der 53 Wochen. Tiefe und Höhe skalieren mit.",
+      "yearText": "Erhabene Jahreszahl vorn auf der Platte"
     }
   },
   "soon": {
@@ -1230,5 +1238,22 @@
     "copy": "Kopieren",
     "saved": "Gespeichert unter {{path}} ({{size}} KB)",
     "downloaded": "{{name}} heruntergeladen"
+  },
+  "city": {
+    "title": "Stadt",
+    "subtitle": "Ihr Jahr als Skyline: ein Gebäude pro Tag",
+    "year": "Jahr",
+    "metric": "Gebäudehöhe",
+    "tokens": "Tokens",
+    "cost": "Kosten",
+    "scale": "Skala",
+    "linear": "Linear",
+    "log": "Log",
+    "empty": "In diesem Jahr keine Nutzung",
+    "hint": "Ziehen zum Drehen, scrollen zum Zoomen, Gebäude überfahren für den Tag",
+    "stlHint": "STL für den 3D-Druck: {{mm}} mm lang, mit Grundplatte.",
+    "stlSettings": "Ändern",
+    "stlSaved": "{{name}} gespeichert ({{size}} mm)",
+    "pngSaved": "PNG gespeichert"
   }
 }

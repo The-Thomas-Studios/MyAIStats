@@ -1,4 +1,4 @@
-import { FileText, GitCommitHorizontal, Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
+import { Building2, FileText, GitCommitHorizontal, Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, LANGUAGE_NAMES } from "@/i18n";
@@ -44,7 +44,7 @@ export default function Settings() {
 
   const ready = s != null;
   useEffect(() => {
-    const anchor = /#(prices|reports|card|data)$/.exec(location.hash)?.[1];
+    const anchor = /#(prices|reports|card|city|data)$/.exec(location.hash)?.[1];
     if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth" }), 50);
   }, [ready]);
 
@@ -303,6 +303,15 @@ export default function Settings() {
           </Field>
         </Section>
         <CardSettings />
+        <Section id="city" title={t("settings.city.title")} icon={<Building2 size={14} className="text-fg-3" />}>
+          <p className="pb-2 pt-1 text-xs leading-relaxed text-fg-3">{t("settings.city.intro")}</p>
+          <Field label={t("settings.city.length")} hint={t("settings.city.lengthHint")}>
+            <NumInput value={s.cityLengthMm} min={40} onChange={(v) => set({ cityLengthMm: Math.min(500, v) })} label={t("settings.city.length")} />
+          </Field>
+          <Field label={t("settings.city.yearText")}>
+            <Switch checked={s.cityYearText} onChange={(v) => set({ cityYearText: v })} label={t("settings.city.yearText")} />
+          </Field>
+        </Section>
       </Grid>
 
       <Grid className="mt-4">

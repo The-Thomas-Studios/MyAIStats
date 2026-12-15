@@ -96,6 +96,12 @@ pub struct AppSettings {
     pub card_show_cost: bool,
     pub card_path: String,
     pub card_auto: bool,
+    /// City view (F5): metric and scale of the buildings, STL plate length in mm and whether the
+    /// year is raised on the plate.
+    pub city_metric: crate::city::CityMetric,
+    pub city_scale: crate::city::CityScale,
+    pub city_length_mm: f64,
+    pub city_year_text: bool,
     /// First-run onboarding finished.
     pub onboarded: bool,
 }
@@ -147,6 +153,10 @@ impl Default for AppSettings {
             card_show_cost: true,
             card_path: String::new(),
             card_auto: false,
+            city_metric: crate::city::CityMetric::Tokens,
+            city_scale: crate::city::CityScale::Linear,
+            city_length_mm: 180.0,
+            city_year_text: true,
             onboarded: false,
         }
     }
@@ -171,6 +181,13 @@ impl AppSettings {
         }
         s.limit_threshold = s.limit_threshold.clamp(1.0, 100.0);
         s.context_warn_pct = s.context_warn_pct.clamp(10.0, 100.0);
+        s.city_length_mm = if s.city_length_mm.is_finite() {
+            s.city_length_mm.clamp(40.0, 500.0)
+        } else {
+            180.0
+        };
+        s.report_day = s.report_day.min(6);
+        s.report_hour = s.report_hour.min(23);
         s.savings_simple_output = s.savings_simple_output.clamp(1, 100_000);
         s.savings_simple_prompt = s.savings_simple_prompt.clamp(1, 2_000_000);
         s.quiet_start %= 24;
