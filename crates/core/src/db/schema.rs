@@ -346,6 +346,43 @@ ALTER TABLE subscription ADD COLUMN period_months INTEGER NOT NULL DEFAULT 1;
     r#"
 DELETE FROM limit_snapshot WHERE is_estimate = 1;
 "#,
+    // Extra usage, saved (banked) resets and the ledger of limit resets.
+    r#"
+CREATE TABLE extra_usage (
+    id INTEGER PRIMARY KEY,
+    tool TEXT NOT NULL,
+    observed_at INTEGER NOT NULL,
+    is_enabled INTEGER NOT NULL,
+    monthly_limit REAL,
+    used REAL,
+    utilization REAL,
+    spend TEXT,
+    UNIQUE (tool, observed_at)
+);
+CREATE TABLE banked_state (
+    id INTEGER PRIMARY KEY,
+    tool TEXT NOT NULL,
+    observed_at INTEGER NOT NULL,
+    eligible INTEGER NOT NULL,
+    reason TEXT,
+    grants TEXT NOT NULL,
+    UNIQUE (tool, observed_at)
+);
+CREATE TABLE limit_reset (
+    id INTEGER PRIMARY KEY,
+    tool TEXT NOT NULL,
+    window TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('scheduled','unscheduled','banked')),
+    at INTEGER NOT NULL,
+    used_before REAL,
+    used_after REAL,
+    expected_at INTEGER,
+    value_usd REAL,
+    label TEXT,
+    UNIQUE (tool, window, at)
+);
+CREATE INDEX ix_limit_reset_at ON limit_reset(at);
+"#,
 ];
 
 pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;

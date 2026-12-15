@@ -442,6 +442,10 @@
       "title": "Claude Code limits need the helper",
       "network": "Ask Anthropic for the limits (opt-in, network)",
       "required": "Claude Code does not write its usage limits to its logs. Install the status-line helper: Claude Code passes the exact 5-hour and weekly values to it, and they show up here within a minute of your next message. Your current status line keeps working."
+    },
+    "source": {
+      "api": "From Anthropic",
+      "statusline": "From the status line"
     }
   },
   "budgets": {
@@ -1474,5 +1478,39 @@
     "showPeriod": "Show this period on every page",
     "filterBy": "Filter the dashboard by it",
     "openTools": "Tools & models"
+  },
+  "resets": {
+    "saved": {
+      "title": "Saved resets",
+      "subtitle": "Resets Anthropic gives your account to spend when a window runs out",
+      "available_one": "{{count}} available",
+      "available_other": "{{count}} available",
+      "none": "No saved resets",
+      "needApi": "Saved resets come from Anthropic: turn on “Ask Anthropic for my Claude limits” in Settings.",
+      "ineligible": "Saved resets are not offered to this account ({{reason}}).",
+      "left": "{{left}} of {{total}} left",
+      "ends": "Use by {{date}} ({{when}})",
+      "paused": "Paused",
+      "notYet": "Not usable yet",
+      "ready": "Ready",
+      "clears": "Clears: {{windows}}"
+    },
+    "extra": {
+      "title": "Extra usage",
+      "subtitle": "Pay-as-you-go use beyond the plan, this month",
+      "off": "Extra usage is turned off for this account."
+    },
+    "bonus": {
+      "title": "Bonus from resets",
+      "subtitle": "What early resets gave back: the share of the window and its value at API prices",
+      "week": "7 days",
+      "month": "30 days",
+      "all": "All time",
+      "count_one": "{{count}} reset",
+      "count_other": "{{count}} resets",
+      "split": "{{banked}} saved, {{unscheduled}} unscheduled",
+      "windowPct": "{{pct}}% of the {{window}}",
+      "empty": "No early resets yet"
+    }
   }
 }

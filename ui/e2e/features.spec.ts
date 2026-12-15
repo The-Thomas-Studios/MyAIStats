@@ -177,3 +177,16 @@ test("limits require the status-line helper when Claude Code is used without lim
   await expect(page.getByTestId("limit-card")).toHaveCount(1);
   await expect(page.getByText("estimate", { exact: false })).toHaveCount(0);
 });
+
+test("limits show the source, saved resets, extra usage and the bonus from resets", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/#/limits");
+  await expect(page.getByTestId("limit-source")).toHaveText("From Anthropic");
+  const saved = page.getByTestId("saved-resets");
+  await expect(saved.getByTestId("saved-reset")).toHaveCount(2);
+  await expect(saved).toContainText("2 available");
+  await expect(saved).toContainText("1 of 2 left");
+  await expect(page.getByTestId("extra-usage")).toContainText("$18.40");
+  await expect(page.getByTestId("reset-bonus").getByTestId("bonus-period")).toHaveCount(3);
+  await expect(page.getByTestId("reset-bonus")).toContainText("1 saved");
+});

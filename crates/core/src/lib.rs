@@ -32,6 +32,7 @@ pub mod pricing;
 pub mod project;
 pub mod query;
 pub mod report;
+pub mod resets;
 pub mod savings;
 pub mod scanner;
 pub mod settings;

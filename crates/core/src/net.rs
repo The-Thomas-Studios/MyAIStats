@@ -4,7 +4,9 @@
 //! logged.
 //!
 //! * "Sync Cursor usage": Cursor dashboard usage events (undocumented endpoint).
-//! * "Ask Anthropic for my Claude limits": Claude subscription windows (undocumented endpoint).
+//! * "Ask Anthropic for my Claude limits": Claude subscription windows, extra usage and saved
+//!   resets (undocumented endpoint). When it works it is the main source of Claude limits; the
+//!   status-line helper is the fallback.
 //!
 // Request shapes ported from Tokscale crates/tokscale-cli/src/cursor.rs and
 // crates/tokscale-cli/src/commands/usage/claude.rs (MIT).
@@ -17,6 +19,7 @@ use crate::env::{Env, Os};
 use crate::model::LimitSnapshot;
 #[cfg(feature = "cursor-sync")]
 use crate::model::ParseOutput;
+use crate::resets::{window_id, Banked, ExtraUsage, Grant};
 use crate::sources::claude_code;
 #[cfg(feature = "cursor-sync")]
 use crate::sources::cursor;
@@ -26,6 +29,9 @@ use crate::sources::cursor;
 pub enum NetError {
     #[error("not signed in: {0}")]
     NotSignedIn(String),
+    /// The stored login is past its expiry time: no request is made.
+    #[error("login expired; open Claude Code once so it refreshes its login")]
+    Expired,
     #[error("the login token is encrypted by the OS; use CSV import instead")]
     TokenEncrypted,
     /// 401/403: the token expired. The app never refreshes it.
@@ -141,14 +147,34 @@ pub use cursor_sync_impl::{cursor_sync, CURSOR_USAGE_URL};
 // ------------------------------------------------------------------------------------ Claude
 
 pub const ANTHROPIC_USAGE_URL: &str = "https://api.anthropic.com/api/oauth/usage";
+/// `?cedar_ember=1` adds the saved-resets block to the same response.
+const USAGE_QUERY: &str = "cedar_ember=1";
 const ANTHROPIC_BETA: &str = "oauth-2025-04-20";
+/// The saved-resets block is only sent to Claude Code's own client string.
+const CLAUDE_CLI_VERSION: &str = "2.1.0";
 
-/// Claude Code's OAuth access token: macOS Keychain first, then `.credentials.json` in every
-/// Claude config dir. Returned to the caller only for the duration of one request.
-fn claude_access_token(env: &Env) -> Result<String, NetError> {
-    let from_json = |text: &str| -> Option<String> {
+pub fn claude_user_agent() -> String {
+    format!("claude-cli/{CLAUDE_CLI_VERSION} (external, cli)")
+}
+
+/// Claude Code's OAuth access token: `CLAUDE_CODE_OAUTH_TOKEN`, then the macOS Keychain, then
+/// `.credentials.json` in every Claude config dir. Returned to the caller only for the duration
+/// of one request. A stored login past its `expiresAt` is reported as expired without a request.
+fn claude_access_token(env: &Env, now_ms: i64) -> Result<String, NetError> {
+    if let Some(t) = env.var("CLAUDE_CODE_OAUTH_TOKEN") {
+        return Ok(t.to_string());
+    }
+    let mut expired = false;
+    let mut from_json = |text: &str| -> Option<String> {
         let v: Value = serde_json::from_str(text).ok()?;
         let t = v.pointer("/claudeAiOauth/accessToken")?.as_str()?.trim();
+        let exp = v
+            .pointer("/claudeAiOauth/expiresAt")
+            .and_then(|e| crate::util::json_ts(Some(e)));
+        if exp.is_some_and(|e| e <= now_ms) {
+            expired = true;
+            return None;
+        }
         (!t.is_empty()).then(|| t.to_string())
     };
     if env.os == Os::MacOs && !env.is_wsl {
@@ -177,6 +203,9 @@ fn claude_access_token(env: &Env) -> Result<String, NetError> {
                 return Ok(t);
             }
         }
+    }
+    if expired {
+        return Err(NetError::Expired);
     }
     Err(NetError::NotSignedIn(
         "no Claude Code login found; run `claude` and log in".into(),
@@ -228,24 +257,39 @@ pub fn parse_claude_usage(v: &Value, observed_at: i64) -> Vec<LimitSnapshot> {
         .into_iter()
         .flatten()
     {
-        if l.get("kind").and_then(Value::as_str) != Some("weekly_scoped") {
+        let kind = l.get("kind").and_then(Value::as_str).unwrap_or_default();
+        let Some(pct) = l
+            .get("percent")
+            .or_else(|| l.get("utilization"))
+            .and_then(Value::as_f64)
+        else {
             continue;
-        }
+        };
         let model = l
             .pointer("/scope/model/id")
             .or_else(|| l.pointer("/scope/model/display_name"))
             .and_then(Value::as_str)
             .map(|m| m.trim().to_ascii_lowercase());
-        let (Some(model), Some(pct)) = (model, l.get("percent").and_then(Value::as_f64)) else {
-            continue;
+        let window = match (kind, model) {
+            ("weekly_scoped", Some(m)) => format!("model_weekly:{m}"),
+            // Other kinds keep their name, so a new limit still shows up.
+            (k, m) if !k.is_empty() => match m {
+                Some(m) => format!("{k}:{m}"),
+                None => k.to_string(),
+            },
+            _ => continue,
         };
-        let window = format!("model_weekly:{model}");
+        let minutes = if kind.starts_with("weekly") {
+            Some(10080)
+        } else {
+            l.get("window_minutes").and_then(Value::as_i64)
+        };
         if out.iter().any(|s: &LimitSnapshot| s.window == window) {
             continue;
         }
         out.push(snap(
             &window,
-            Some(10080),
+            minutes,
             Some(pct),
             iso_ms(l.get("resets_at")),
         ));
@@ -253,15 +297,122 @@ pub fn parse_claude_usage(v: &Value, observed_at: i64) -> Vec<LimitSnapshot> {
     out
 }
 
-/// One request to Anthropic's usage endpoint. The caller polls at most once a minute and
-/// backs off after errors.
-pub fn claude_limits(env: &Env, now_ms: i64) -> Result<Vec<LimitSnapshot>, NetError> {
-    let token = claude_access_token(env)?;
+fn num(v: Option<&Value>) -> Option<f64> {
+    match v? {
+        Value::Number(n) => n.as_f64(),
+        Value::String(s) => s.trim().parse().ok(),
+        _ => None,
+    }
+    .filter(|x: &f64| x.is_finite())
+}
+
+/// `extra_usage`: Anthropic reports the cap and the spend in cents.
+pub fn parse_extra_usage(v: &Value) -> Option<ExtraUsage> {
+    let e = v.get("extra_usage").filter(|e| e.is_object())?;
+    let mut spend = Vec::new();
+    if let Some(sp) = v.get("spend").and_then(Value::as_object) {
+        for (k, x) in sp {
+            match x {
+                Value::Object(inner) => {
+                    for (k2, y) in inner {
+                        if let Some(n) = num(Some(y)) {
+                            spend.push((format!("{k}.{k2}"), n));
+                        }
+                    }
+                }
+                other => {
+                    if let Some(n) = num(Some(other)) {
+                        spend.push((k.clone(), n));
+                    }
+                }
+            }
+        }
+    }
+    Some(ExtraUsage {
+        is_enabled: e
+            .get("is_enabled")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        monthly_limit: num(e.get("monthly_limit")).map(|c| c / 100.0),
+        used: num(e.get("used_credits")).map(|c| c / 100.0),
+        utilization: num(e.get("utilization")),
+        spend,
+    })
+}
+
+/// `cedar_ember`: the account's saved resets.
+pub fn parse_banked(v: &Value) -> Option<Banked> {
+    let c = v.get("cedar_ember").filter(|c| c.is_object())?;
+    let grants = c
+        .get("grants")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter(|g| g.is_object())
+        .map(|g| {
+            let clears = match g.get("clears") {
+                Some(Value::Array(a)) => {
+                    a.iter().filter_map(Value::as_str).map(window_id).collect()
+                }
+                Some(Value::String(s)) => s.split(',').map(window_id).collect(),
+                _ => Vec::new(),
+            };
+            Grant {
+                label: g
+                    .get("label")
+                    .and_then(Value::as_str)
+                    .unwrap_or("reset")
+                    .to_string(),
+                resets_total: num(g.get("resets_total")).unwrap_or(0.0) as i64,
+                resets_left: num(g.get("resets_left")).unwrap_or(0.0) as i64,
+                starts_at: iso_ms(g.get("starts_at")),
+                ends_at: iso_ms(g.get("ends_at")),
+                clears,
+                paused: g.get("paused").and_then(Value::as_bool).unwrap_or(false),
+                usable_now: g
+                    .get("usable_now")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false),
+            }
+        })
+        .collect();
+    Some(Banked {
+        eligible: c.get("eligible").and_then(Value::as_bool).unwrap_or(false),
+        ineligible_reason: c
+            .get("ineligible_reason")
+            .and_then(Value::as_str)
+            .map(str::to_string),
+        grants,
+    })
+}
+
+/// Everything one request to the usage endpoint returns.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct ClaudeUsage {
+    pub windows: Vec<LimitSnapshot>,
+    pub extra: Option<ExtraUsage>,
+    pub banked: Option<Banked>,
+}
+
+pub fn parse_claude_response(v: &Value, observed_at: i64) -> ClaudeUsage {
+    ClaudeUsage {
+        windows: parse_claude_usage(v, observed_at),
+        extra: parse_extra_usage(v),
+        banked: parse_banked(v),
+    }
+}
+
+/// One request to Anthropic's usage endpoint, with the headers Claude Code sends. The caller
+/// polls at most once a minute and backs off after errors.
+pub fn claude_usage(env: &Env, now_ms: i64) -> Result<ClaudeUsage, NetError> {
+    let token = claude_access_token(env, now_ms)?;
     let resp = client()?
-        .get(ANTHROPIC_USAGE_URL)
+        .get(format!("{ANTHROPIC_USAGE_URL}?{USAGE_QUERY}"))
         .bearer_auth(&token)
         .header("anthropic-beta", ANTHROPIC_BETA)
+        .header("User-Agent", claude_user_agent())
         .header("Accept", "application/json")
+        .header("Content-Type", "application/json")
         .send()
         .map_err(|e| NetError::Network(e.without_url().to_string()))?;
     drop(token);
@@ -269,13 +420,14 @@ pub fn claude_limits(env: &Env, now_ms: i64) -> Result<Vec<LimitSnapshot>, NetEr
     let v: Value = resp
         .json()
         .map_err(|e| NetError::BadResponse(e.without_url().to_string()))?;
-    let snaps = parse_claude_usage(&v, now_ms);
-    if snaps.is_empty() {
+    let usage = parse_claude_response(&v, now_ms);
+    if usage.windows.is_empty() {
+        // The format changed: the status-line helper takes over.
         return Err(NetError::BadResponse(
             "no usage windows in the response".into(),
         ));
     }
-    Ok(snaps)
+    Ok(usage)
 }
 
 /// Minimum spacing between requests: once a minute, doubling after each error up to 30 min.
@@ -320,7 +472,9 @@ mod tests {
             ]
         });
         let s = parse_claude_usage(&v, 1);
-        assert_eq!(s.len(), 3);
+        assert_eq!(s.len(), 4);
+        // An unknown kind still shows up under its own name.
+        assert_eq!(s[3].window, "something_new");
         assert_eq!(s[0].window, "5h");
         assert_eq!(s[0].used_percent, Some(62.0));
         assert_eq!(s[0].resets_at, Some(1_797_278_400_000));
@@ -332,6 +486,79 @@ mod tests {
         // A non-array `limits` does not break the windows.
         let v = serde_json::json!({"five_hour": {"utilization": 1.0}, "limits": {"x": 1}});
         assert_eq!(parse_claude_usage(&v, 1).len(), 1);
+    }
+
+    #[test]
+    fn extra_usage_and_saved_resets() {
+        let v = serde_json::json!({
+            "five_hour": {"utilization": 10.0, "resets_at": "2026-12-14T20:00:00Z"},
+            "extra_usage": {"is_enabled": true, "monthly_limit": 5000, "used_credits": 1234.0, "utilization": 24.68},
+            "spend": {"total": 12.5, "by_model": {"opus": 10, "sonnet": "2.5"}, "note": "x"},
+            "cedar_ember": {
+                "eligible": true,
+                "grants": [
+                    {"label": "Holiday reset", "resets_total": 2, "resets_left": 1,
+                     "starts_at": "2026-12-01T00:00:00Z", "ends_at": "2026-12-31T00:00:00Z",
+                     "clears": ["five_hour", "seven_day"], "paused": false, "usable_now": true},
+                    {"label": "Paused", "resets_total": 1, "resets_left": 1, "paused": true, "usable_now": true},
+                    "garbage"
+                ]
+            }
+        });
+        let u = parse_claude_response(&v, 1);
+        assert_eq!(u.windows.len(), 1);
+        let e = u.extra.unwrap();
+        assert!(e.is_enabled);
+        assert_eq!(e.monthly_limit, Some(50.0));
+        assert_eq!(e.used, Some(12.34));
+        assert_eq!(e.spend.len(), 3);
+        let b = u.banked.unwrap();
+        assert!(b.eligible);
+        assert_eq!(b.grants.len(), 2);
+        assert_eq!(b.grants[0].clears, vec!["5h", "weekly"]);
+        assert_eq!(b.grants[0].ends_at, Some(1_798_675_200_000));
+        // Only the first grant can be spent now.
+        assert_eq!(b.available(), 1);
+        // Ineligible accounts and missing blocks.
+        let v =
+            serde_json::json!({"cedar_ember": {"eligible": false, "ineligible_reason": "surface"}});
+        let b = parse_banked(&v).unwrap();
+        assert_eq!(
+            (b.eligible, b.ineligible_reason.as_deref()),
+            (false, Some("surface"))
+        );
+        assert_eq!(b.available(), 0);
+        assert!(parse_extra_usage(&serde_json::json!({})).is_none());
+        assert!(
+            claude_user_agent().starts_with("claude-cli/")
+                && claude_user_agent().ends_with("(external, cli)")
+        );
+    }
+
+    #[test]
+    fn token_from_the_environment_and_expiry() {
+        let d = tempfile::tempdir().unwrap();
+        let mut env = Env::with_home(d.path(), Os::Linux);
+        std::fs::create_dir_all(d.path().join(".claude")).unwrap();
+        std::fs::write(
+            d.path().join(".claude/.credentials.json"),
+            r#"{"claudeAiOauth":{"accessToken":"placeholder-token","expiresAt":1797000000000}}"#,
+        )
+        .unwrap();
+        assert!(matches!(
+            claude_access_token(&env, 1_797_000_000_001),
+            Err(NetError::Expired)
+        ));
+        assert_eq!(
+            claude_access_token(&env, 1_796_999_999_999).unwrap(),
+            "placeholder-token"
+        );
+        env.vars
+            .insert("CLAUDE_CODE_OAUTH_TOKEN".into(), "env-placeholder".into());
+        assert_eq!(
+            claude_access_token(&env, 1_797_000_000_001).unwrap(),
+            "env-placeholder"
+        );
     }
 
     #[test]
@@ -352,7 +579,7 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let env = Env::with_home(d.path(), Os::Linux);
         assert!(matches!(
-            claude_limits(&env, 0),
+            claude_usage(&env, 0),
             Err(NetError::NotSignedIn(_))
         ));
         #[cfg(feature = "cursor-sync")]

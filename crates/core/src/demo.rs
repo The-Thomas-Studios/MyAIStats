@@ -304,60 +304,128 @@ pub fn generate(
     Db::rebuild_all_rollups(&tx)?;
     demo_code_and_tags(&tx, &mut rng)?;
     tx.commit()?;
-    // A few limit snapshots so the Limits screen has something to show.
+    // 30 days of hourly limit snapshots: scheduled resets, a few early ones, saved resets and
+    // extra usage, so every part of the Limits screen has something to show.
     let tx = db.transaction()?;
-    let mut snaps = Vec::new();
-    for k in 0..48 {
-        let at = now_ms - (47 - k) * 3_600_000;
-        snaps.push(crate::model::LimitSnapshot {
-            tool: "codex".into(),
-            window: "5h".into(),
-            used_percent: Some(((k % 5) as f64 * 19.0 + 7.0).min(100.0)),
-            window_minutes: Some(300),
-            resets_at: Some(at + (5 - k % 5) * 3_600_000),
-            observed_at: at,
-            is_estimate: false,
-            origin: "codex_log".into(),
-            plan: Some("plus".into()),
-        });
-        // Claude Code windows as the status-line helper reports them.
-        snaps.push(crate::model::LimitSnapshot {
-            tool: "claude_code".into(),
-            window: "5h".into(),
-            used_percent: Some(((k % 5) as f64 * 14.0 + 9.0).min(100.0)),
-            window_minutes: Some(300),
-            resets_at: Some(at + (5 - k % 5) * 3_600_000),
-            observed_at: at,
-            is_estimate: false,
-            origin: "claude_statusline".into(),
-            plan: None,
-        });
-        snaps.push(crate::model::LimitSnapshot {
-            tool: "claude_code".into(),
-            window: "weekly".into(),
-            used_percent: Some(31.0 + k as f64 * 0.4),
-            window_minutes: Some(10080),
-            resets_at: Some(now_ms + 4 * 86_400_000),
-            observed_at: at,
-            is_estimate: false,
-            origin: "claude_statusline".into(),
-            plan: None,
-        });
-        snaps.push(crate::model::LimitSnapshot {
-            tool: "codex".into(),
-            window: "weekly".into(),
-            used_percent: Some(20.0 + k as f64 * 0.6),
-            window_minutes: Some(10080),
-            resets_at: Some(now_ms + 3 * 86_400_000),
-            observed_at: at,
-            is_estimate: false,
-            origin: "codex_log".into(),
-            plan: Some("plus".into()),
-        });
-    }
-    Db::insert_limits(&tx, &snaps)?;
+    demo_limits(&tx, &mut rng, now_ms)?;
     tx.commit()?;
     Ok(made)
+}
+
+fn demo_limits(tx: &rusqlite::Transaction, rng: &mut Rng, now_ms: i64) -> Result<()> {
+    use crate::model::LimitSnapshot;
+    use crate::resets::{Banked, ExtraUsage, Grant};
+    const HOUR: i64 = 3_600_000;
+    const DAY: i64 = 86_400_000;
+    let now = now_ms - now_ms % HOUR;
+    let start = now - 30 * DAY;
+    // Early resets: (tool, window, hour). The Claude 5-hour one spends a saved reset.
+    let day_at = |d: i64, h: i64| now - d * DAY - (now % DAY) + h * HOUR;
+    let banked_at = day_at(3, 15);
+    let early = [
+        ("claude_code", "weekly", day_at(9, 14)),
+        ("claude_code", "5h", banked_at),
+        ("codex", "weekly", day_at(6, 11)),
+    ];
+    let specs: [(&str, &str, i64, f64, Option<&str>); 4] = [
+        ("claude_code", "5h", 300, 15.0, None),
+        ("claude_code", "weekly", 10080, 0.55, None),
+        ("codex", "5h", 300, 12.0, Some("plus")),
+        ("codex", "weekly", 10080, 0.5, Some("plus")),
+    ];
+    let mut snaps = Vec::new();
+    for (tool, window, minutes, rate, plan) in specs {
+        let len = minutes * 60_000;
+        let mut cycle = start - start.rem_euclid(len);
+        let mut used: f64 = 0.0;
+        let mut at = start;
+        while at <= now {
+            if at >= cycle + len {
+                cycle += len * ((at - cycle) / len);
+                used = 0.0;
+            }
+            if early
+                .iter()
+                .any(|(t, w, e)| *t == tool && *w == window && *e == at)
+            {
+                cycle = at;
+                used = 0.0;
+            }
+            let h = at.rem_euclid(DAY) / HOUR;
+            if (7..23).contains(&h) {
+                used = (used + rate * rng.range(30, 170) as f64 / 100.0).min(100.0);
+            }
+            // A busy window just before each early reset.
+            if early
+                .iter()
+                .any(|(t, w, e)| *t == tool && *w == window && *e == at + HOUR)
+            {
+                used = used.max(rng.range(68, 88) as f64);
+            }
+            // The last hours of Claude come from Anthropic's usage endpoint.
+            let origin = match tool {
+                "codex" => "codex_log",
+                _ if at > now - 6 * HOUR => "claude_oauth",
+                _ => "claude_statusline",
+            };
+            snaps.push(LimitSnapshot {
+                tool: tool.into(),
+                window: window.into(),
+                used_percent: Some((used * 10.0).round() / 10.0),
+                window_minutes: Some(minutes),
+                resets_at: Some(cycle + len),
+                observed_at: at,
+                is_estimate: false,
+                origin: origin.into(),
+                plan: plan.map(str::to_string),
+            });
+            at += HOUR;
+        }
+    }
+    Db::insert_limits(tx, &snaps)?;
+    let grants = |left: i64| Banked {
+        eligible: true,
+        ineligible_reason: None,
+        grants: vec![
+            Grant {
+                label: "Holiday reset".into(),
+                resets_total: 2,
+                resets_left: left,
+                starts_at: Some(now - 20 * DAY),
+                // Runs out tomorrow: the "use it or lose it" reminder shows.
+                ends_at: Some(now + 20 * HOUR),
+                clears: vec!["5h".into(), "weekly".into()],
+                paused: false,
+                usable_now: true,
+            },
+            Grant {
+                label: "Launch week".into(),
+                resets_total: 1,
+                resets_left: 1,
+                starts_at: Some(now - 2 * DAY),
+                ends_at: Some(now + 12 * DAY),
+                clears: vec!["5h".into()],
+                paused: false,
+                usable_now: true,
+            },
+        ],
+    };
+    crate::resets::store_banked(tx, "claude_code", banked_at - 2 * HOUR, &grants(2))?;
+    crate::resets::store_banked(tx, "claude_code", banked_at + 5 * 60_000, &grants(1))?;
+    crate::resets::store_banked(tx, "claude_code", now, &grants(1))?;
+    // Extra usage this month, growing.
+    for (k, used) in [(9, 6.2), (5, 11.8), (2, 15.1), (0, 18.4)] {
+        let e = ExtraUsage {
+            is_enabled: true,
+            monthly_limit: Some(50.0),
+            used: Some(used),
+            utilization: Some(used / 50.0 * 100.0),
+            spend: Vec::new(),
+        };
+        crate::resets::store_extra(tx, "claude_code", now - k * DAY, &e)?;
+    }
+    crate::resets::detect(tx)?;
+    Ok(())
 }
 
 const DEMO_REPOS: [&str; 4] = [

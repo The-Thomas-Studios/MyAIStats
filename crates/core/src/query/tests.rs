@@ -819,3 +819,50 @@ fn limits_of_idle_tools_without_a_subscription_are_hidden() {
     // gemini's plan ended, claude_code only had an estimate (never shown).
     assert_eq!(tools, vec!["codex", "cursor"]);
 }
+
+#[test]
+fn fresh_api_limits_win_over_newer_status_line_values() {
+    use crate::model::LimitSnapshot;
+    let now = ms(2026, 3, 18, 12, 0);
+    let snap = |origin: &str, at: i64, used: f64| LimitSnapshot {
+        tool: "claude_code".into(),
+        window: "5h".into(),
+        used_percent: Some(used),
+        window_minutes: Some(300),
+        resets_at: Some(now + 3_600_000),
+        observed_at: at,
+        is_estimate: false,
+        origin: origin.into(),
+        plan: None,
+    };
+    let mut db = db_with(
+        &[ev(
+            "claude_code",
+            "s1",
+            "k1",
+            "claude-sonnet-4-5",
+            now - 60_000,
+            1,
+            1,
+        )],
+        "UTC",
+    );
+    let tx = db.transaction().unwrap();
+    Db::insert_limits(
+        &tx,
+        &[
+            snap("claude_oauth", now - 5 * 60_000, 40.0),
+            snap("claude_statusline", now - 60_000, 38.0),
+        ],
+    )
+    .unwrap();
+    tx.commit().unwrap();
+    let l = limits(&db.conn, now).unwrap();
+    assert_eq!(
+        (l[0].origin.as_str(), l[0].used_percent),
+        ("claude_oauth", Some(40.0))
+    );
+    // Twenty minutes later the API answer is stale: the status line takes over.
+    let l = limits(&db.conn, now + 20 * 60_000).unwrap();
+    assert_eq!(l[0].origin, "claude_statusline");
+}

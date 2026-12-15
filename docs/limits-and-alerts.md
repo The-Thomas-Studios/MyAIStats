@@ -1,7 +1,8 @@
 # Limits, forecasts and alerts
 
 Everything on this page runs locally on data MyAIStats already has. The only network request
-involved is the optional Claude limits endpoint (Settings → Network, off by default).
+involved is the optional Claude limits endpoint (Settings → Network, off by default), which also
+reports extra usage and saved resets.
 
 ## Where limit values come from
 
@@ -13,6 +14,16 @@ involved is the optional Claude limits endpoint (Settings → Network, off by de
 | `antigravity_statusline` | Antigravity CLI | the status-line helper records the `quota` buckets |
 | `claude_oauth` | Claude Code | opt-in request to Anthropic's usage endpoint, at most once a minute with back-off; the login token is read at request time, kept in memory and never refreshed or stored |
 
+**Claude: Anthropic first, status line as fallback.** With the network opt-in on, Anthropic's
+answer is the main source of Claude windows: an API value younger than 10 minutes wins over newer
+status-line values. When there is no login, the login expired, the request fails or the response
+no longer has the expected windows, the status-line helper's values are used, and the Limits card
+says which source is shown. The login token comes from `CLAUDE_CODE_OAUTH_TOKEN`, the macOS
+Keychain or `.credentials.json` (in that order); a stored login past its `expiresAt` is treated as
+expired without a request. The request sends the same headers as Claude Code
+(`claude-cli/<version> (external, cli)` and `anthropic-beta: oauth-2025-04-20`) to
+`/api/oauth/usage?cedar_ember=1`.
+
 MyAIStats does not estimate limits: every value comes from the tool itself. Claude Code does not
 write its limits to its logs, so its windows need the status-line helper (or the network opt-in).
 When Claude Code was used in the last 30 days and no window is known, the Limits page asks you to
@@ -23,6 +34,39 @@ The Limits page shows one card per tool with all of its windows (5-hour, weekly,
 whichever the tool reports). Windows of an older plan are hidden once the tool reports a newer one.
 A tool's limits are hidden when it was not used in the last 30 days and has no active subscription
 on the Limits page; notifications, the tray and the MCP server follow the same rule.
+
+## Saved resets, extra usage and bonus value
+
+The same Anthropic answer carries:
+
+- `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet` and `limits[]`: the windows.
+  Entries of `limits[]` with an unknown `kind` still show up, under that kind's name.
+- `extra_usage` (`is_enabled`, `monthly_limit`, `used_credits`, `utilization`): pay-as-you-go use
+  beyond the plan. Anthropic reports money in cents; MyAIStats stores dollars. Numeric fields of
+  `spend` are kept alongside.
+- `cedar_ember` (only sent to Claude Code's client string): saved resets with `eligible` and
+  `grants[]` (`label`, `resets_total`, `resets_left`, `starts_at`, `ends_at`, `clears`, `paused`,
+  `usable_now`). A reset can be spent when the account is eligible and the grant is `usable_now`,
+  not `paused` and has `resets_left > 0`.
+
+Extra usage and saved resets are stored only when they change (and once an hour otherwise), so
+polling does not grow the database.
+
+**Resets.** Every tool's snapshot history is checked for resets (`limit_reset`):
+
+| Kind | Rule |
+|---|---|
+| `scheduled` | the window reached its `resets_at` (2 minutes of clock slack) and dropped or moved on to a new reset time |
+| `banked` | the window dropped by at least 10 points, to at most half, before its reset time, and a saved reset's `resets_left` went down within 10 minutes of the drop |
+| `unscheduled` | the same early drop with no saved reset spent: a reset the provider granted |
+
+One reset per window is kept within 10 minutes, however many sources reported it.
+
+**Bonus value.** An early reset gave back the percent used just before it. Its value at API prices
+is the API-price spend of that tool in the window so far; for a window younger or quieter than 5 %
+it is the price of a percent in the last 10 closed windows of the same kind times the percent given
+back. The Limits page sums resets, percent per window and value for the last 7 days, 30 days and
+all time.
 
 ## Forecast (F6)
 

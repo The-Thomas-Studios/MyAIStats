@@ -29,6 +29,7 @@ use crate::query::{
     Subscription,
 };
 use crate::report;
+use crate::resets;
 use crate::scanner::{self, Progress, ScanCtx, ScanReport};
 use crate::settings::{self, AppSettings};
 use crate::statusline::{self, HelperConfig, HelperTool, InstallPlan};
@@ -218,6 +219,23 @@ pub struct Core {
 
 /// Last error of the Claude limits opt-in (empty when the last request worked).
 pub const CLAUDE_LIMITS_ERROR: &str = "net.claude_limits.error";
+/// Kind of that error: `signed_out`, `expired`, `rate_limited`, `http`, `network`, `format`.
+pub const CLAUDE_LIMITS_ERROR_KIND: &str = "net.claude_limits.error_kind";
+/// Last time the request worked (UTC ms).
+pub const CLAUDE_LIMITS_OK_AT: &str = "net.claude_limits.ok_at";
+
+/// Short machine-readable kind of a network error, for translated explanations.
+pub fn net_error_kind(e: &crate::net::NetError) -> &'static str {
+    use crate::net::NetError::*;
+    match e {
+        NotSignedIn(_) | TokenEncrypted => "signed_out",
+        Expired | Unauthorized(_) => "expired",
+        RateLimited(_) => "rate_limited",
+        Http(_) => "http",
+        Network(_) => "network",
+        BadResponse(_) => "format",
+    }
+}
 
 fn now_ms() -> i64 {
     chrono::Utc::now().timestamp_millis()
@@ -336,20 +354,17 @@ impl Core {
     }
 
     /// One poll of the Claude limits endpoint if the user opted in and the throttle allows.
-    /// Returns whether new snapshots were stored. Errors are remembered for the Limits screen.
+    /// Returns whether new data was stored. Errors are remembered for the Limits screen and the
+    /// tray, which then say that the status-line helper is used instead.
     pub fn poll_claude_limits(&self, throttle: &mut crate::net::Throttle) -> Result<bool> {
         let now = self.now();
         if !self.settings().claude_oauth_limits || !throttle.ready(now) {
             return Ok(false);
         }
-        match crate::net::claude_limits(&self.env, now) {
-            Ok(snaps) => {
+        match crate::net::claude_usage(&self.env, now) {
+            Ok(u) => {
                 throttle.success(now);
-                self.store_limits(&snaps)?;
-                self.write
-                    .lock()
-                    .unwrap()
-                    .set_setting(CLAUDE_LIMITS_ERROR, "")?;
+                self.store_claude_usage(&u, now)?;
                 Ok(true)
             }
             Err(e) => {
@@ -358,13 +373,30 @@ impl Core {
                     _ => None,
                 };
                 throttle.failure(now, retry);
-                self.write
-                    .lock()
-                    .unwrap()
-                    .set_setting(CLAUDE_LIMITS_ERROR, &e.to_string())?;
+                let db = self.write.lock().unwrap();
+                db.set_setting(CLAUDE_LIMITS_ERROR, &e.to_string())?;
+                db.set_setting(CLAUDE_LIMITS_ERROR_KIND, net_error_kind(&e))?;
                 Ok(false)
             }
         }
+    }
+
+    /// Store one answer of the usage endpoint: windows, extra usage and saved resets.
+    pub fn store_claude_usage(&self, u: &crate::net::ClaudeUsage, now: i64) -> Result<()> {
+        let mut db = self.write.lock().unwrap();
+        let tx = db.transaction()?;
+        Db::insert_limits(&tx, &u.windows)?;
+        if let Some(e) = &u.extra {
+            resets::store_extra(&tx, crate::sources::claude_code::ID, now, e)?;
+        }
+        if let Some(b) = &u.banked {
+            resets::store_banked(&tx, crate::sources::claude_code::ID, now, b)?;
+        }
+        tx.commit()?;
+        db.set_setting(CLAUDE_LIMITS_ERROR, "")?;
+        db.set_setting(CLAUDE_LIMITS_ERROR_KIND, "")?;
+        db.set_setting(CLAUDE_LIMITS_OK_AT, &now.to_string())?;
+        Ok(())
     }
 
     pub fn set_helper_exe(&self, path: PathBuf) {
@@ -423,6 +455,8 @@ impl Core {
         let bucketer = self.bucketer();
         let mut db = self.write.lock().unwrap();
         let limits_changed = statusline::ingest(&mut db, &data)? > 0;
+        // Resets found in the snapshot history (scheduled, early, saved).
+        resets::detect(&db.conn)?;
         let ach_due = {
             let mut last = self.last_achievements.lock().unwrap();
             let due = now - *last >= 60_000;
@@ -1063,10 +1097,54 @@ impl Core {
                         [],
                         |r| r.get(0),
                     )?;
+                    let windows = query::limits(&db.conn, now)?;
+                    let origins: Vec<&str> = windows
+                        .iter()
+                        .filter(|w| w.tool == crate::sources::claude_code::ID)
+                        .map(|w| w.origin.as_str())
+                        .collect();
+                    // Where the Claude windows shown now come from.
+                    let source = if origins.contains(&query::API_ORIGIN) {
+                        "api"
+                    } else if origins.is_empty() {
+                        "none"
+                    } else {
+                        "statusline"
+                    };
+                    let setting = |k: &str| -> Result<Option<String>> {
+                        Ok(db.get_setting(k)?.filter(|e| !e.is_empty()))
+                    };
                     Ok(json!({
                         "recentUsage": recent,
                         "statusline": statusline,
                         "network": s.claude_oauth_limits,
+                        "source": source,
+                        "error": if s.claude_oauth_limits { setting(CLAUDE_LIMITS_ERROR)? } else { None },
+                        "errorKind": if s.claude_oauth_limits { setting(CLAUDE_LIMITS_ERROR_KIND)? } else { None },
+                        "okAt": setting(CLAUDE_LIMITS_OK_AT)?.and_then(|v| v.parse::<i64>().ok()),
+                    }))
+                })
+            }
+            "resets" => {
+                let now = self.now();
+                let tool = a.tool.clone();
+                self.with_read(|db| {
+                    let claude = crate::sources::claude_code::ID;
+                    let banked = resets::banked_at(&db.conn, claude, i64::MAX)?;
+                    let extra = resets::extra(&db.conn, claude)?;
+                    Ok(json!({
+                        "banked": banked.map(|(at, b)| json!({
+                            "observedAt": at,
+                            "available": b.available(),
+                            "eligible": b.eligible,
+                            "ineligibleReason": b.ineligible_reason,
+                            "grants": b.grants.iter().map(|g| json!({
+                                "grant": g,
+                                "available": g.available(b.eligible),
+                            })).collect::<Vec<_>>(),
+                        })),
+                        "extra": extra.map(|(at, e)| json!({ "observedAt": at, "extra": e })),
+                        "bonus": resets::bonus(&db.conn, tool.as_deref(), now)?,
                     }))
                 })
             }

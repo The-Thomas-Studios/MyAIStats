@@ -12,6 +12,7 @@ import { Dialog } from "@/components/ui/overlay";
 import { Sparkline } from "@/components/Sparkline";
 import { paceText, type ForecastData } from "@/components/Insights";
 import { StatuslineHelpers } from "@/components/StatuslineSettings";
+import { BonusCard, ExtraUsageCard, SavedResets, type ResetsData } from "@/components/LimitExtras";
 import { useAction, useAppInfo, useCall, useDash } from "@/hooks/api";
 import { fmtCompact, fmtDay, fmtMoney, fmtPercent, fmtRelative, fmtTokens } from "@/lib/format";
 import { TOOLS, toolColor, toolName } from "@/lib/tools";
@@ -69,10 +70,15 @@ function windowOrder(w: string) {
   return 3;
 }
 
-interface ClaudeStatus {
+export interface ClaudeStatus {
   recentUsage: boolean;
   statusline: boolean;
   network: boolean;
+  /** Where the Claude windows shown come from. */
+  source: "api" | "statusline" | "none";
+  error: string | null;
+  errorKind: string | null;
+  okAt: number | null;
 }
 
 export default function Limits() {
@@ -80,6 +86,7 @@ export default function Limits() {
   const limits = useCall<LimitWindow[]>("limits");
   const netError = useCall<string | null>("claude_limits_error");
   const claude = useCall<ClaudeStatus>("claude_limits_status").data;
+  const resets = useCall<ResetsData>("resets").data;
   const byTool = new Map<string, LimitWindow[]>();
   for (const w of limits.data ?? []) byTool.set(w.tool, [...(byTool.get(w.tool) ?? []), w]);
   for (const ws of byTool.values()) ws.sort((a, b) => windowOrder(a.window) - windowOrder(b.window));
@@ -106,9 +113,20 @@ export default function Limits() {
           </Card>
           )
         ) : (
-          [...byTool.entries()].map(([tool, ws]) => <ToolLimits key={tool} tool={tool} windows={ws} />)
+          [...byTool.entries()].map(([tool, ws]) => (
+            <ToolLimits key={tool} tool={tool} windows={ws} source={tool === "claude_code" ? claude?.source : undefined} />
+          ))
         )}
       </Grid>
+      {(claudeWindows || resets?.banked || resets?.extra) && (
+        <Grid className="mt-4 grid-cols-1 lg:grid-cols-3">
+          <SavedResets data={resets} network={!!claude?.network} />
+          <div className="space-y-4 lg:col-span-2">
+            <BonusCard data={resets} />
+            <ExtraUsageCard data={resets} />
+          </div>
+        </Grid>
+      )}
       <Grid className="mt-4 grid-cols-1">
         <Subscriptions />
         <Budgets />
@@ -147,7 +165,7 @@ function ClaudeHelperRequired({ network }: { network: boolean }) {
   );
 }
 
-function ToolLimits({ tool, windows }: { tool: string; windows: LimitWindow[] }) {
+function ToolLimits({ tool, windows, source }: { tool: string; windows: LimitWindow[]; source?: ClaudeStatus["source"] }) {
   const { t } = useTranslation();
   const fc = useCall<ForecastData>("forecast");
   const now = useAppInfo().data?.now ?? Date.now();
@@ -158,6 +176,11 @@ function ToolLimits({ tool, windows }: { tool: string; windows: LimitWindow[] })
         <Dot color={toolColor(tool)} />
         {toolName(tool)}
         {plan && <Badge>{plan}</Badge>}
+        {source && source !== "none" && (
+          <span className="ml-auto" data-testid="limit-source">
+            <Badge tone={source === "api" ? "accent" : "neutral"}>{t(`limits.source.${source}`)}</Badge>
+          </span>
+        )}
       </div>
       <div className="mt-3 divide-y divide-line">
         {windows.map((w) => {

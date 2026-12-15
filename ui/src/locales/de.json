@@ -442,6 +442,10 @@
       "title": "Claude-Code-Limits brauchen den Helfer",
       "network": "Limits bei Anthropic abfragen (optional, Netzwerk)",
       "required": "Claude Code schreibt seine Limits nicht in die Logs. Installiere den Statuszeilen-Helfer: Claude Code gibt ihm die genauen Werte des 5-Stunden- und Wochenfensters, und sie erscheinen hier spätestens eine Minute nach deiner nächsten Nachricht. Deine bisherige Statuszeile funktioniert weiter."
+    },
+    "source": {
+      "api": "Von Anthropic",
+      "statusline": "Aus der Statuszeile"
     }
   },
   "budgets": {
@@ -1474,5 +1478,39 @@
     "showPeriod": "Diesen Zeitraum überall zeigen",
     "filterBy": "Dashboard danach filtern",
     "openTools": "Werkzeuge & Modelle"
+  },
+  "resets": {
+    "saved": {
+      "title": "Gespeicherte Resets",
+      "subtitle": "Resets, die Anthropic Ihrem Konto gibt, wenn ein Fenster aufgebraucht ist",
+      "available_one": "{{count}} verfügbar",
+      "available_other": "{{count}} verfügbar",
+      "none": "Keine gespeicherten Resets",
+      "needApi": "Gespeicherte Resets kommen von Anthropic: Aktivieren Sie „Claude-Limits bei Anthropic abfragen“ in den Einstellungen.",
+      "ineligible": "Gespeicherte Resets sind für dieses Konto nicht verfügbar ({{reason}}).",
+      "left": "{{left}} von {{total}} übrig",
+      "ends": "Nutzen bis {{date}} ({{when}})",
+      "paused": "Pausiert",
+      "notYet": "Noch nicht nutzbar",
+      "ready": "Bereit",
+      "clears": "Setzt zurück: {{windows}}"
+    },
+    "extra": {
+      "title": "Zusätzliche Nutzung",
+      "subtitle": "Nutzung über den Plan hinaus, diesen Monat",
+      "off": "Zusätzliche Nutzung ist für dieses Konto ausgeschaltet."
+    },
+    "bonus": {
+      "title": "Bonus durch Resets",
+      "subtitle": "Was vorzeitige Resets zurückgegeben haben: Anteil des Fensters und sein Wert zu API-Preisen",
+      "week": "7 Tage",
+      "month": "30 Tage",
+      "all": "Gesamt",
+      "count_one": "{{count}} Reset",
+      "count_other": "{{count}} Resets",
+      "split": "{{banked}} gespeichert, {{unscheduled}} außerplanmäßig",
+      "windowPct": "{{pct}} % von {{window}}",
+      "empty": "Noch keine vorzeitigen Resets"
+    }
   }
 }

@@ -37,6 +37,10 @@ pub struct LimitWindow {
 
 /// Days without use after which a tool's limits are hidden, unless it has an active subscription.
 pub const LIMITS_IDLE_DAYS: i64 = 30;
+/// Origin of limits read from Anthropic's usage endpoint.
+pub const API_ORIGIN: &str = "claude_oauth";
+/// An API observation younger than this wins over newer status-line values.
+pub const API_FRESH_MS: i64 = 10 * 60_000;
 
 /// Latest observation per tool and window, as read from the tools themselves. Tools not used in
 /// the last [`LIMITS_IDLE_DAYS`] days and without an active subscription are left out.
@@ -56,6 +60,10 @@ pub fn limits(conn: &Connection, now_ms: i64) -> Result<Vec<LimitWindow>> {
         .map(|d| d.format("%Y-%m-%d").to_string())
         .unwrap_or_default();
     let mut out: Vec<LimitWindow> = Vec::new();
+    // Anthropic's own answer is the main source of Claude limits while it is fresh; otherwise
+    // the newest observation of any origin (the status-line helper) is used.
+    let fresh_api =
+        |w: &LimitWindow| w.origin == API_ORIGIN && w.observed_at >= now_ms - API_FRESH_MS;
     let rows = st.query_map(params![since, today], |r| {
         Ok(LimitWindow {
             tool: r.get(0)?,
@@ -71,8 +79,12 @@ pub fn limits(conn: &Connection, now_ms: i64) -> Result<Vec<LimitWindow>> {
     })?;
     for row in rows {
         let row = row?;
-        match out.last() {
-            Some(last) if last.tool == row.tool && last.window == row.window => {}
+        match out.last_mut() {
+            Some(last) if last.tool == row.tool && last.window == row.window => {
+                if fresh_api(&row) && !fresh_api(last) {
+                    *last = row;
+                }
+            }
             _ => out.push(row),
         }
     }

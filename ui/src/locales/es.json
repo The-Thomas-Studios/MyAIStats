@@ -442,6 +442,10 @@
       "title": "Los límites de Claude Code necesitan el asistente",
       "network": "Pedir los límites a Anthropic (opcional, red)",
       "required": "Claude Code no guarda sus límites en los registros. Instala el asistente de la línea de estado: Claude Code le pasa los valores exactos de la ventana de 5 horas y la semanal, y aparecerán aquí un minuto después de tu próximo mensaje. Tu línea de estado actual sigue funcionando."
+    },
+    "source": {
+      "api": "De Anthropic",
+      "statusline": "De la línea de estado"
     }
   },
   "budgets": {
@@ -1474,5 +1478,39 @@
     "showPeriod": "Mostrar este periodo en todas las páginas",
     "filterBy": "Filtrar el panel por él",
     "openTools": "Herramientas y modelos"
+  },
+  "resets": {
+    "saved": {
+      "title": "Reinicios guardados",
+      "subtitle": "Reinicios que Anthropic da a tu cuenta para usar cuando se agota una ventana",
+      "available_one": "{{count}} disponible",
+      "available_other": "{{count}} disponibles",
+      "none": "No hay reinicios guardados",
+      "needApi": "Los reinicios guardados vienen de Anthropic: activa «Pedir mis límites de Claude a Anthropic» en Ajustes.",
+      "ineligible": "Los reinicios guardados no están disponibles para esta cuenta ({{reason}}).",
+      "left": "Quedan {{left}} de {{total}}",
+      "ends": "Usar antes del {{date}} ({{when}})",
+      "paused": "En pausa",
+      "notYet": "Aún no disponible",
+      "ready": "Listo",
+      "clears": "Reinicia: {{windows}}"
+    },
+    "extra": {
+      "title": "Uso adicional",
+      "subtitle": "Uso pagado más allá del plan, este mes",
+      "off": "El uso adicional está desactivado para esta cuenta."
+    },
+    "bonus": {
+      "title": "Bonus de reinicios",
+      "subtitle": "Lo que devolvieron los reinicios anticipados: la parte de la ventana y su valor a precios de API",
+      "week": "7 días",
+      "month": "30 días",
+      "all": "Todo",
+      "count_one": "{{count}} reinicio",
+      "count_other": "{{count}} reinicios",
+      "split": "{{banked}} guardados, {{unscheduled}} imprevistos",
+      "windowPct": "{{pct}} % de {{window}}",
+      "empty": "Aún no hubo reinicios anticipados"
+    }
   }
 }

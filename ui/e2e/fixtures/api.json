@@ -13403,7 +13403,11 @@
  "claude_limits_status": {
   "recentUsage": true,
   "statusline": true,
-  "network": false
+  "network": false,
+  "source": "api",
+  "error": null,
+  "errorKind": null,
+  "okAt": null
  },
  "what_if_models": [
   {
@@ -13586,5 +13590,106 @@
    "input": 0.5,
    "output": 2.5
   }
- ]
+ ],
+ "resets": {
+  "banked": {
+   "observedAt": 1797368400000,
+   "available": 2,
+   "eligible": true,
+   "ineligibleReason": null,
+   "grants": [
+    {
+     "grant": {
+      "label": "Holiday reset",
+      "resetsTotal": 2,
+      "resetsLeft": 1,
+      "startsAt": 1795640400000,
+      "endsAt": 1797440400000,
+      "clears": [
+       "5h",
+       "weekly"
+      ],
+      "paused": false,
+      "usableNow": true
+     },
+     "available": true
+    },
+    {
+     "grant": {
+      "label": "Launch week",
+      "resetsTotal": 1,
+      "resetsLeft": 1,
+      "startsAt": 1797195600000,
+      "endsAt": 1798405200000,
+      "clears": [
+       "5h"
+      ],
+      "paused": false,
+      "usableNow": true
+     },
+     "available": true
+    }
+   ]
+  },
+  "extra": {
+   "observedAt": 1797368400000,
+   "extra": {
+    "isEnabled": true,
+    "monthlyLimit": 50.0,
+    "used": 18.4,
+    "utilization": 36.8,
+    "spend": []
+   }
+  },
+  "bonus": {
+   "week": {
+    "resets": 2,
+    "banked": 1,
+    "unscheduled": 1,
+    "percent": [
+     [
+      "5h",
+      80.0
+     ],
+     [
+      "weekly",
+      73.0
+     ]
+    ],
+    "valueUsd": 28.171465125
+   },
+   "month": {
+    "resets": 3,
+    "banked": 1,
+    "unscheduled": 2,
+    "percent": [
+     [
+      "5h",
+      80.0
+     ],
+     [
+      "weekly",
+      154.0
+     ]
+    ],
+    "valueUsd": 119.37178577499999
+   },
+   "all": {
+    "resets": 3,
+    "banked": 1,
+    "unscheduled": 2,
+    "percent": [
+     [
+      "5h",
+      80.0
+     ],
+     [
+      "weekly",
+      154.0
+     ]
+    ],
+    "valueUsd": 119.37178577499999
+   }
+  }
+ }
 }
