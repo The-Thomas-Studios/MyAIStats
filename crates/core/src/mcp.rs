@@ -258,8 +258,22 @@ fn session_rows(core: &Core, f: &Filters, limit: i64) -> Result<Vec<crate::query
 
 /// The latest session whose project folder is `cwd` (or contains it, or lies inside it).
 fn session_for_cwd(core: &Core, cwd: &Path) -> Result<Option<crate::query::SessionRow>> {
-    let want = norm_path(&cwd.to_string_lossy());
-    if want.is_empty() {
+    // Compare both the path as given and with symlinks resolved: on macOS a process sees
+    // /private/var/… where the tool's log may say /var/… (and the other way round).
+    let variants = |p: &Path| -> Vec<String> {
+        let mut v = vec![norm_path(&p.to_string_lossy())];
+        if let Ok(c) = std::fs::canonicalize(p) {
+            let c = norm_path(&c.to_string_lossy());
+            let c = c.strip_prefix("//?/").map(str::to_string).unwrap_or(c);
+            if !v.contains(&c) {
+                v.push(c);
+            }
+        }
+        v.retain(|x| !x.is_empty());
+        v
+    };
+    let wants = variants(cwd);
+    if wants.is_empty() {
         return Ok(None);
     }
     let q = SessionQuery {
@@ -273,20 +287,25 @@ fn session_for_cwd(core: &Core, cwd: &Path) -> Result<Option<crate::query::Sessi
         core.with_read(|db| crate::query::sessions(&db.conn, &Filters::default(), mode, &q))?;
     let mut best: Option<(usize, crate::query::SessionRow)> = None;
     for r in page.rows {
-        let Some(p) = r.project_path.as_deref().map(norm_path) else {
+        let Some(project) = r.project_path.as_deref() else {
             continue;
         };
-        if p.is_empty() {
-            continue;
-        }
+        let paths = variants(Path::new(project));
         // Exact folder first, then the closest parent or child folder.
-        let score = if p == want {
-            0
-        } else if want.starts_with(&format!("{p}/")) || p.starts_with(&format!("{want}/")) {
-            1
-        } else {
-            continue;
-        };
+        let score = paths
+            .iter()
+            .flat_map(|p| wants.iter().map(move |w| (p, w)))
+            .filter_map(|(p, w)| {
+                if p == w {
+                    Some(0)
+                } else if w.starts_with(&format!("{p}/")) || p.starts_with(&format!("{w}/")) {
+                    Some(1)
+                } else {
+                    None
+                }
+            })
+            .min();
+        let Some(score) = score else { continue };
         let better = match &best {
             None => true,
             Some((s, b)) => score < *s || (score == *s && r.end_ts > b.end_ts),

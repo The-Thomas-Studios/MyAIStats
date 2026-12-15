@@ -431,3 +431,35 @@ fn tools_are_listed_with_object_schemas() {
         assert!(!t.description.is_empty());
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn the_working_directory_matches_through_symlinks() {
+    // macOS: the log says /var/…, the process sees /private/var/… (a symlink in between).
+    let dir = tempfile::tempdir().unwrap();
+    let real = dir.path().join("real/project-a");
+    std::fs::create_dir_all(&real).unwrap();
+    let link = dir.path().join("link");
+    std::os::unix::fs::symlink(dir.path().join("real"), &link).unwrap();
+    let logged = link.join("project-a");
+    let env = Env::with_home(dir.path(), Os::Linux);
+    let core = Core::open(&dir.path().join("myaistats.db"), env).unwrap();
+    let events = [ev(
+        "claude_code",
+        "s1",
+        "sess-linked",
+        &logged.to_string_lossy(),
+        now(),
+        1.0,
+    )];
+    crate::testutil::insert(&mut core.write.lock().unwrap(), &events, "UTC");
+    for cwd in [&real, &logged, &real.join("src")] {
+        let found = session_for_cwd(&core, cwd).unwrap();
+        assert_eq!(
+            found.map(|r| r.session_id),
+            Some("sess-linked".to_string()),
+            "{}",
+            cwd.display()
+        );
+    }
+}

@@ -269,12 +269,24 @@ fn default_line(tool: Tool, input: &Value) -> String {
 fn shell(cmd: &str) -> Command {
     #[cfg(windows)]
     {
-        // Claude Code runs status lines with Git Bash on Windows when it is installed.
-        let has_bash = std::env::var_os("PATH")
-            .map(|p| std::env::split_paths(&p).any(|d| d.join("bash.exe").is_file()))
-            .unwrap_or(false);
-        if has_bash {
-            let mut c = Command::new("bash");
+        // Claude Code runs status lines with Git Bash on Windows when it is installed. The
+        // `bash.exe` in the Windows folder is the WSL launcher, which fails without a distro and
+        // runs in Linux otherwise: skip it.
+        let windir = std::env::var_os("SystemRoot")
+            .or_else(|| std::env::var_os("windir"))
+            .map(|w| w.to_string_lossy().to_lowercase());
+        let bash = std::env::var_os("PATH").and_then(|p| {
+            std::env::split_paths(&p)
+                .filter(|d| {
+                    let d = d.to_string_lossy().to_lowercase();
+                    !windir.as_deref().is_some_and(|w| d.starts_with(w))
+                        && !d.contains("windowsapps")
+                })
+                .map(|d| d.join("bash.exe"))
+                .find(|b| b.is_file())
+        });
+        if let Some(bash) = bash {
+            let mut c = Command::new(bash);
             c.arg("-c").arg(cmd);
             return c;
         }
