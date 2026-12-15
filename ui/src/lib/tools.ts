@@ -42,6 +42,7 @@ export function toolMeta(id: string): ToolMeta {
   const m = TOOLS[id];
   if (m) return m;
   if (id.startsWith("custom:")) return T(id.slice(7), null, 40);
+  if (id.startsWith("plugin:")) return T(id.slice(7), null, 45);
   return T(id, null, 50);
 }
 

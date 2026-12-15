@@ -1328,5 +1328,27 @@
     },
     "dayWarn": "Warnung bei Tagesausgaben (USD)",
     "dayWarnHint": "Die MCP-Tools warnen Claude Code, wenn die heutigen Ausgaben diesen Betrag erreichen. Für Sitzungen gilt die Schwelle der Statuszeile. 0 schaltet sie aus."
+  },
+  "plugins": {
+    "title": "Plugins",
+    "subtitle": "Quellen von Drittanbietern als WebAssembly-Plugins, in einer Sandbox ausgeführt",
+    "add": "Plugin hinzufügen…",
+    "added": "{{name}} {{version}} hinzugefügt. Es bleibt aus, bis Sie einen Ordner freigeben und es einschalten.",
+    "empty": "Keine Plugins. Ein Plugin ist eine .wasm-Datei, die die Logs eines Tools liest, das MyAIStats noch nicht unterstützt. Es gibt keinen Plugin-Store: Fügen Sie nur Dateien hinzu, denen Sie vertrauen.",
+    "sandbox": "Plugins erhalten nur die Bytes passender Dateien in den freigegebenen Ordnern. Sie haben keinen Zugriff auf Dateien, Netzwerk, Uhr oder Umgebung und laufen mit Zeit- und Speicherlimits. Ein Plugin, das abstürzt, hängt oder falsche Daten liefert, wird ausgeschaltet.",
+    "thirdParty": "Drittanbieter",
+    "stats": "{{files}} Dateien · {{events}} Anfragen · {{tokens}} Tokens",
+    "enabled": "Aktiv",
+    "enable": "Einschalten",
+    "remove": "Plugin entfernen",
+    "disabledBecause": "Ausgeschaltet: {{error}}",
+    "noFolders": "Noch kein Ordner freigegeben: Das Plugin liest nichts.",
+    "addFolder": "Ordner freigeben…",
+    "removeFolder": "Ordner entfernen",
+    "folderPlaceholder": "/pfad/zu/logs",
+    "confirmTitle": "{{name}} einschalten?",
+    "confirmIntro": "Dieses Plugin stammt nicht von MyAIStats.",
+    "warning": "Es ist Code von Dritten. Es läuft in einer Sandbox und sieht nur die freigegebenen Dateien, aber seine Zahlen sind nur so gut wie sein Autor. Schalten Sie es nur ein, wenn Sie der Herkunft vertrauen.",
+    "reads": "Liest {{globs}}"
   }
 }

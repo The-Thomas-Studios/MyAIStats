@@ -1,0 +1,14 @@
+[package]
+name = "example-jsonl"
+description = "Example MyAIStats plugin: usage records in JSON lines"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+myaistats-plugin-sdk = { path = "../../crates/plugin-sdk" }
+serde_json = "1"

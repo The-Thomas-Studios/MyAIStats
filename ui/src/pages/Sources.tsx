@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/layout/AppShell";
 import { InteropCard } from "@/components/Interop";
+import { PluginsCard } from "@/components/Plugins";
 import { Card, Grid } from "@/components/ui/card";
 import { Badge, Dot, Input, Select, Skeleton, Switch } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
@@ -64,6 +65,7 @@ export default function Sources() {
           : sorted.map((s) => <SourceRow key={s.id} s={s} />)}
       </Grid>
       <InteropCard />
+      <PluginsCard />
       <p className="mt-6 max-w-3xl text-xs leading-relaxed text-fg-3">{t("sources.readOnly")}</p>
       {importing && <ImportDialog onClose={() => setImporting(false)} />}
     </>

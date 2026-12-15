@@ -1,0 +1,14 @@
+[package]
+# Rename: the package name only names the .wasm file.
+name = "my-plugin"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# Outside this repository use a git dependency:
+# myaistats-plugin-sdk = { git = "https://github.com/The-Thomas-Studios/MyAIStats" }
+myaistats-plugin-sdk = { path = "../../crates/plugin-sdk" }

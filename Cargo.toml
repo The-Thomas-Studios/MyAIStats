@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["crates/core", "crates/statusline", "crates/mcp", "src-tauri"]
+members = ["crates/core", "crates/statusline", "crates/mcp", "crates/plugin-sdk", "src-tauri"]
+exclude = ["plugins"]
 
 [workspace.package]
 version = "0.1.0"

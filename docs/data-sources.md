@@ -343,6 +343,12 @@ into an empty database gives the same token and cost totals (tested for every fo
 
 ---
 
+## 12. Source plugins (F4)
+
+Tools without a built-in parser can be added as WebAssembly plugins: a sandboxed component gets
+the bytes of matching files in folders the user approves and returns usage events (tool id
+`plugin:<id>`). Off until enabled, read-only, no system access. See [plugins.md](plugins.md).
+
 ## Pricing notes
 
 See [`pricing.md`](pricing.md) for the price list, model matching, tiers and fast mode.

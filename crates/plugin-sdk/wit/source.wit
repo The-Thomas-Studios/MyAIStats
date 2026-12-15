@@ -1,0 +1,72 @@
+/// MyAIStats source plugins, version 0.1.0.
+///
+/// A plugin turns the bytes of AI-tool log files into usage events. The host does all file
+/// reading and gives the plugin nothing else: no filesystem, network, clock, environment or
+/// randomness. Any import a component declares is linked to a function that traps.
+///
+/// There is deliberately no free-text field: an event is numbers, a model id, a session id, a
+/// project path and a timestamp. The host validates every event and disables a plugin that
+/// returns invalid data.
+package myaistats:source@0.1.0;
+
+interface types {
+    /// What the plugin is and which files it wants.
+    record plugin-info {
+        /// Stable id: 2-32 characters of a-z, 0-9, `-` and `_`, starting with a letter. Also
+        /// the tool id of its events. Must not be a built-in tool id.
+        id: string,
+        /// Name shown in the app (at most 48 characters).
+        name: string,
+        /// Version of the plugin, e.g. `1.0.0` (at most 32 characters).
+        version: string,
+        /// Glob patterns, relative to each folder the user approves, of the files to read,
+        /// e.g. `**/*.jsonl`. At most 16.
+        globs: list<string>,
+    }
+
+    /// One model request. Token buckets are disjoint: `input` excludes cached tokens and
+    /// `output` excludes reasoning tokens.
+    record usage-event {
+        /// Unique key of the event within the plugin (at most 128 characters). Events with the
+        /// same key are stored once, so re-reading a file never double-counts.
+        id: string,
+        /// UTC milliseconds since 1970.
+        timestamp-ms: s64,
+        /// Model id as the tool reports it, e.g. `claude-sonnet-4-5` (1-128 characters of
+        /// letters, digits and `.-_:/@+`).
+        model: string,
+        /// Session id (at most 128 characters of letters, digits and `.-_:`).
+        session-id: option<string>,
+        /// Project folder (absolute path, at most 1024 characters, no control characters).
+        project-path: option<string>,
+        input: u64,
+        output: u64,
+        reasoning: u64,
+        cache-read: u64,
+        cache-write-5m: u64,
+        cache-write-1h: u64,
+        /// Cost the tool itself reported, in USD. Leave empty to price by model.
+        cost-usd: option<f64>,
+    }
+
+    record parse-result {
+        events: list<usage-event>,
+        /// State handed back with the next bytes of the same file (at most 1 MiB).
+        state: list<u8>,
+    }
+}
+
+world source {
+    use types.{plugin-info, parse-result};
+
+    /// Called once when the plugin is loaded.
+    export describe: func() -> plugin-info;
+
+    /// Called with bytes appended to one file since the last call, in order, plus the state
+    /// returned by the previous call for that file (empty the first time, and again whenever
+    /// the file was rewritten and is read from the start). Bytes arrive in chunks of at most
+    /// 8 MiB, so a record may be split between calls: keep the incomplete tail in the state.
+    /// An error disables the plugin; it is shown on the Sources screen (at most 200 characters,
+    /// never include file content in it).
+    export parse: func(bytes: list<u8>, state: list<u8>) -> result<parse-result, string>;
+}

@@ -11,11 +11,15 @@ Local desktop dashboard for AI coding tool usage. Tauri 2 + Rust backend, React 
   and fast (< 50 ms), must never fail loudly.
 - `crates/mcp` — the `myaistats-mcp` sidecar: stdio MCP server (rmcp) over the database opened
   read-only. Tools and answers live in `core::mcp`; see `docs/mcp.md`.
+- `crates/plugin-sdk` — guest SDK for WebAssembly source plugins; the WIT interface is
+  `crates/plugin-sdk/wit/source.wit`. The host (wasmtime sandbox) is `core::plugins`.
+- `plugins/` — separate workspace built for `wasm32-wasip2`: example plugin, template, and the
+  misbehaving plugin used by the host tests. Needs `rustup target add wasm32-wasip2`.
 - `src-tauri` — Tauri shell: commands, tray, notifications, file watcher wiring.
 - `ui` — React app (Vite, Tailwind v4, shadcn-style components, ECharts, TanStack Query, Zustand,
   react-i18next).
 - `docs/` — `data-sources.md`, `pricing.md`, `limits-and-alerts.md`, `code-and-savings.md`,
-  `wrapped-and-data.md`, `reports-and-sharing.md`, `mcp.md`, screenshots.
+  `wrapped-and-data.md`, `reports-and-sharing.md`, `mcp.md`, `plugins.md`, screenshots.
 
 ## Hard rules
 
@@ -54,7 +58,7 @@ Local desktop dashboard for AI coding tool usage. Tauri 2 + Rust backend, React 
 ## Useful commands
 
 - `pnpm install` then `pnpm tauri dev`
-- `cargo test --workspace`
+- `cargo test --workspace` (the plugin tests build `plugins/` for `wasm32-wasip2`)
 - `node scripts/build-sidecar.mjs --debug` (needed once before `cargo build` of the app)
 - `cargo run -p myaistats-core --example scan` — scan this machine and print totals
 - `cargo run -p myaistats-core --example serve -- --demo` — dev bridge on 127.0.0.1:1421 with

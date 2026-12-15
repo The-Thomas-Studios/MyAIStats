@@ -34,6 +34,8 @@ gif = "0.13"
 png = "0.17"
 base64 = "0.22"
 sys-locale = "0.3"
+toml = "0.9"
+wasmtime = { version = "51", optional = true, default-features = false, features = ["cranelift", "runtime", "component-model", "std", "anyhow", "parallel-compilation"] }
 
 [dev-dependencies]
 pretty_assertions = "1"
@@ -41,6 +43,9 @@ quick-xml = "0.42"
 tiny_http = "0.12"
 
 [features]
+default = ["plugins"]
+# WebAssembly source plugins (wasmtime). The MCP server builds without it.
+plugins = ["dep:wasmtime"]
 # Network sync of Cursor usage from cursor.com. Off by default and not exposed in the UI:
 # v1 reads Cursor data from the CSV import only. Kept for a later decision.
 cursor-sync = []

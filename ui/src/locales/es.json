@@ -1328,5 +1328,27 @@
     },
     "dayWarn": "Aviso de gasto diario (USD)",
     "dayWarnHint": "Las herramientas MCP avisan a Claude Code cuando el gasto de hoy llega a esta cantidad. Las sesiones usan el umbral de la línea de estado. 0 lo desactiva."
+  },
+  "plugins": {
+    "title": "Plugins",
+    "subtitle": "Fuentes de terceros como plugins WebAssembly, ejecutados en un entorno aislado",
+    "add": "Añadir plugin…",
+    "added": "Se ha añadido {{name}} {{version}}. Seguirá apagado hasta que apruebes una carpeta y lo actives.",
+    "empty": "No hay plugins. Un plugin es un archivo .wasm que lee los registros de una herramienta que MyAIStats aún no admite. No hay tienda de plugins: añade solo archivos en los que confíes.",
+    "sandbox": "Los plugins solo reciben los bytes de los archivos que coinciden en las carpetas que apruebas. No tienen acceso a archivos, red, reloj ni entorno, y funcionan con límites de tiempo y memoria. Un plugin que falla, se queda en bucle o devuelve datos incorrectos se apaga.",
+    "thirdParty": "de terceros",
+    "stats": "{{files}} archivos · {{events}} solicitudes · {{tokens}} tokens",
+    "enabled": "Activado",
+    "enable": "Activar",
+    "remove": "Quitar plugin",
+    "disabledBecause": "Apagado: {{error}}",
+    "noFolders": "Aún no hay carpetas aprobadas: el plugin no lee nada.",
+    "addFolder": "Aprobar carpeta…",
+    "removeFolder": "Quitar carpeta",
+    "folderPlaceholder": "/ruta/a/registros",
+    "confirmTitle": "¿Activar {{name}}?",
+    "confirmIntro": "Este plugin no lo ha escrito MyAIStats.",
+    "warning": "Es código de terceros. Se ejecuta aislado y solo ve los archivos que apruebas, pero sus cifras son tan fiables como su autor. Actívalo solo si confías en su origen.",
+    "reads": "Lee {{globs}}"
   }
 }

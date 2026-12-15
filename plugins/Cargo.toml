@@ -1,0 +1,12 @@
+# Plugins built for wasm32-wasip2: `cargo build --release --target wasm32-wasip2`.
+# Kept out of the main workspace, which builds for the host.
+[workspace]
+resolver = "2"
+members = ["example-jsonl", "template", "test-misbehave"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

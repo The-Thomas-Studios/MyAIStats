@@ -98,6 +98,10 @@ struct Args {
     text: Option<String>,
     name: Option<String>,
     export_format: Option<interop::ExportFormat>,
+    /// Plugin id.
+    plugin: Option<String>,
+    /// `.wasm` file content, base64 (the browser has no file paths).
+    wasm_base64: Option<String>,
 }
 
 /// Result of one background tick.
@@ -147,6 +151,9 @@ pub struct Core {
     helper_exe: RwLock<Option<PathBuf>>,
     /// Path of the `myaistats-mcp` sidecar (set by the shell).
     mcp_exe: RwLock<Option<PathBuf>>,
+    /// WebAssembly plugin host, created on first use.
+    #[cfg(feature = "plugins")]
+    plugins: Mutex<Option<crate::plugins::Registry>>,
     /// When estimated limits were last stored.
     last_estimate: Mutex<i64>,
     /// Last time achievements were synced (UTC ms).
@@ -193,6 +200,8 @@ impl Core {
             now_override: None,
             helper_exe: RwLock::new(None),
             mcp_exe: RwLock::new(None),
+            #[cfg(feature = "plugins")]
+            plugins: Mutex::new(None),
             last_estimate: Mutex::new(0),
             last_achievements: Mutex::new(0),
             last_card: Mutex::new(i64::MIN),
@@ -228,6 +237,8 @@ impl Core {
             now_override: None,
             helper_exe: RwLock::new(None),
             mcp_exe: RwLock::new(None),
+            #[cfg(feature = "plugins")]
+            plugins: Mutex::new(None),
             last_estimate: Mutex::new(0),
             last_achievements: Mutex::new(0),
             last_card: Mutex::new(i64::MIN),
@@ -258,6 +269,8 @@ impl Core {
             .map(|r| r.path)
             .filter(|p| p.exists())
             .collect();
+        #[cfg(feature = "plugins")]
+        out.extend(crate::plugins::watch_folders(&self.read.lock().unwrap()));
         out.sort();
         out.dedup();
         out
@@ -581,10 +594,53 @@ impl Core {
             cancel,
             progress,
         };
-        match paths {
-            Some(p) => scanner::scan_paths(&mut db, &roots, p, &ctx),
-            None => scanner::scan(&mut db, &roots, &ctx),
+        #[allow(unused_mut)]
+        let mut report = match paths {
+            Some(p) => scanner::scan_paths(&mut db, &roots, p, &ctx)?,
+            None => scanner::scan(&mut db, &roots, &ctx)?,
+        };
+        #[cfg(feature = "plugins")]
+        if !self.read_only && !report.cancelled {
+            let mut reg = self.plugins.lock().unwrap();
+            if crate::plugins::discover(&self.data_dir()).is_empty() {
+                // Nothing to run: do not start the engine.
+            } else {
+                if reg.is_none() {
+                    *reg = Some(crate::plugins::Registry::new()?);
+                }
+                let diags = crate::plugins::scan(
+                    &mut db,
+                    reg.as_mut().unwrap(),
+                    &self.data_dir(),
+                    &ctx,
+                    paths,
+                    self.now(),
+                )?;
+                for d in &diags {
+                    report.files_seen += d.files_seen;
+                    report.files_parsed += d.files_parsed;
+                    report.events_inserted += d.events;
+                }
+                report.sources.extend(diags);
+            }
         }
+        Ok(report)
+    }
+
+    /// Run `f` with the plugin registry (created on first use).
+    #[cfg(feature = "plugins")]
+    fn with_plugins<T>(
+        &self,
+        f: impl FnOnce(&mut crate::plugins::Registry) -> Result<T>,
+    ) -> Result<T> {
+        if self.read_only {
+            bail!("plugins are not available in read-only mode");
+        }
+        let mut reg = self.plugins.lock().unwrap();
+        if reg.is_none() {
+            *reg = Some(crate::plugins::Registry::new()?);
+        }
+        f(reg.as_mut().unwrap())
     }
 
     /// Download prices when due (or forced) and re-price stored events if the catalog changed.
@@ -1327,6 +1383,62 @@ impl Core {
                 self.write.lock().unwrap().delete_source(&src)?;
                 Ok(Value::Null)
             }
+            // ---------------------------------------------------------------- plugins (F4)
+            #[cfg(feature = "plugins")]
+            "plugins" => self.with_read(|db| to_value(crate::plugins::list(db, &self.data_dir())?)),
+            #[cfg(feature = "plugins")]
+            "plugin_add" => {
+                let wasm = match (&a.path, &a.wasm_base64) {
+                    (Some(p), _) => crate::plugins::read_wasm(Path::new(p))?,
+                    (None, Some(b)) => {
+                        use base64::Engine as _;
+                        base64::engine::general_purpose::STANDARD
+                            .decode(b.trim())
+                            .context("the plugin file is not valid base64")?
+                    }
+                    _ => bail!("missing plugin file"),
+                };
+                let now = self.now();
+                let m = self.with_plugins(|reg| {
+                    crate::plugins::add(
+                        reg,
+                        &self.write.lock().unwrap(),
+                        &self.data_dir(),
+                        &wasm,
+                        now,
+                    )
+                })?;
+                Ok(json!({ "id": m.id, "name": m.name, "version": m.version }))
+            }
+            #[cfg(feature = "plugins")]
+            "plugin_set_enabled" => {
+                let id = need(a.plugin, "plugin")?;
+                crate::plugins::set_enabled(
+                    &self.write.lock().unwrap(),
+                    &self.data_dir(),
+                    &id,
+                    a.enabled.unwrap_or(false),
+                )?;
+                Ok(Value::Null)
+            }
+            #[cfg(feature = "plugins")]
+            "plugin_add_folder" => {
+                let (id, path) = (need(a.plugin, "plugin")?, need(a.path, "path")?);
+                crate::plugins::add_folder(&self.write.lock().unwrap(), &id, Path::new(&path))?;
+                Ok(Value::Null)
+            }
+            #[cfg(feature = "plugins")]
+            "plugin_remove_folder" => {
+                let (id, path) = (need(a.plugin, "plugin")?, need(a.path, "path")?);
+                crate::plugins::remove_folder(&self.write.lock().unwrap(), &id, &path)?;
+                Ok(Value::Null)
+            }
+            #[cfg(feature = "plugins")]
+            "plugin_remove" => {
+                let id = need(a.plugin, "plugin")?;
+                crate::plugins::remove(&mut self.write.lock().unwrap(), &self.data_dir(), &id)?;
+                Ok(Value::Null)
+            }
             "scan" => to_value(self.scan(&|_| {})?),
             "scan_cancel" => {
                 self.cancel_scan();
@@ -1758,5 +1870,54 @@ mod tests {
             std::fs::read_to_string(&cfg).unwrap(),
             "{\n  \"numStartups\": 3\n}\n"
         );
+    }
+    #[cfg(feature = "plugins")]
+    #[test]
+    fn plugins_round_trip_through_the_api() {
+        use base64::Engine as _;
+        let dir = tempfile::tempdir().unwrap();
+        let env = Env::with_home(dir.path(), crate::env::Os::Linux);
+        let core = Core::open(&dir.path().join("data").join("t.db"), env).unwrap();
+        let logs = dir.path().join("logs");
+        std::fs::create_dir_all(&logs).unwrap();
+        std::fs::copy(crate::plugins::tests::fixture(), logs.join("usage.jsonl")).unwrap();
+        // No plugins folder: nothing listed, scanning works.
+        assert_eq!(core.call("plugins", Value::Null).unwrap(), json!([]));
+        core.call("scan", Value::Null).unwrap();
+
+        let b64 = base64::engine::general_purpose::STANDARD
+            .encode(crate::plugins::tests::wasm("example_jsonl"));
+        let added = core
+            .call("plugin_add", json!({ "wasmBase64": b64 }))
+            .unwrap();
+        assert_eq!(added["id"], "jsonl-usage");
+        let p = json!({ "plugin": "jsonl-usage" });
+        core.call(
+            "plugin_add_folder",
+            json!({ "plugin": "jsonl-usage", "path": logs.to_string_lossy() }),
+        )
+        .unwrap();
+        // Disabled until enabled: the scan reads nothing.
+        core.call("scan", Value::Null).unwrap();
+        assert_eq!(core.call("plugins", Value::Null).unwrap()[0]["events"], 0);
+        core.call(
+            "plugin_set_enabled",
+            json!({ "plugin": "jsonl-usage", "enabled": true }),
+        )
+        .unwrap();
+        core.call("scan", Value::Null).unwrap();
+        let list = core.call("plugins", Value::Null).unwrap();
+        assert_eq!(list[0]["enabled"], true);
+        assert_eq!(list[0]["events"], 6);
+        assert!(core.watch_roots().contains(&logs));
+        let ov = core
+            .call(
+                "overview",
+                json!({ "filters": { "sources": ["plugin:jsonl-usage"] } }),
+            )
+            .unwrap();
+        assert!(ov["allTime"]["tokens"]["total"].as_i64().unwrap() > 0);
+        core.call("plugin_remove", p).unwrap();
+        assert_eq!(core.call("plugins", Value::Null).unwrap(), json!([]));
     }
 }

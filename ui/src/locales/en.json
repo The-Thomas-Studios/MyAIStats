@@ -1328,5 +1328,27 @@
     },
     "dayWarn": "Daily spend warning (USD)",
     "dayWarnHint": "The MCP tools warn Claude Code when today's spend reaches this. Sessions use the status-line threshold. 0 turns it off."
+  },
+  "plugins": {
+    "title": "Plugins",
+    "subtitle": "Third-party sources as WebAssembly plugins, run in a sandbox",
+    "add": "Add plugin…",
+    "added": "Added {{name}} {{version}}. It stays off until you approve a folder and turn it on.",
+    "empty": "No plugins. A plugin is a .wasm file that reads the logs of a tool MyAIStats does not support yet. There is no plugin store: add a file you trust.",
+    "sandbox": "Plugins get only the bytes of matching files in the folders you approve. They have no file, network, clock or environment access, and run with time and memory limits. A plugin that crashes, loops or returns bad data is turned off.",
+    "thirdParty": "third-party",
+    "stats": "{{files}} files · {{events}} requests · {{tokens}} tokens",
+    "enabled": "Enabled",
+    "enable": "Turn on",
+    "remove": "Remove plugin",
+    "disabledBecause": "Turned off: {{error}}",
+    "noFolders": "No folder approved yet: the plugin reads nothing.",
+    "addFolder": "Approve folder…",
+    "removeFolder": "Remove folder",
+    "folderPlaceholder": "/path/to/logs",
+    "confirmTitle": "Turn on {{name}}?",
+    "confirmIntro": "This plugin was not written by MyAIStats.",
+    "warning": "It is third-party code. It runs sandboxed and only sees the files you approve, but its numbers are only as good as its author. Turn it on only if you trust where it came from.",
+    "reads": "Reads {{globs}}"
   }
 }
