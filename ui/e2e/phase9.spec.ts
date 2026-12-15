@@ -121,3 +121,18 @@ test("weekly report settings save day, hour and folder", async ({ page }) => {
     })
     .toEqual([4, 9, "/home/demo/reports"]);
 });
+
+test("README card settings preview the card and download it in the browser", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/settings");
+  await expect(page.getByTestId("card-preview")).toBeVisible();
+  await expect(page.getByTestId("card-size")).toContainText("KB");
+  await expect(page.getByTestId("card-snippet")).toHaveText("![MyAIStats](myaistats.svg)");
+  await page.locator("#card").getByRole("radio", { name: "Light" }).click();
+  await expect
+    .poll(() => (bodiesOf(calls, "settings_set").at(-1)?.settings as Record<string, unknown> | undefined)?.cardTheme)
+    .toBe("light");
+  await expect.poll(() => bodiesOf(calls, "card_svg").some((b) => b.theme === "light")).toBe(true);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("card-save").click()]);
+  expect(download.suggestedFilename()).toBe("myaistats.svg");
+});

@@ -54,3 +54,52 @@ language (en, ru, de or es):
 
 Week ids are ISO weeks (`2026-W50`), named after the Thursday inside the seven days. You can also
 save any report as `.md` or `.html` from the *Reports* screen.
+
+## README card
+
+*Settings → README card* makes a small SVG for a GitHub profile or project README.
+
+### Contents
+
+- Total tokens.
+- Cost at API prices. You can hide it.
+- Top tool and top model.
+- Current and longest streak.
+- A heatmap of the last 53 weeks.
+
+Totals, tops and streaks are all-time. Project names never appear on the card.
+
+### Options
+
+- **Theme:** `auto`, `light` or `dark`. `auto` follows the reader's `prefers-color-scheme`. On
+  GitHub this is the viewer's system setting.
+- **Language:** the app language (en, ru, de or es).
+- **Currency:** your display currency.
+
+### GitHub-safe
+
+Tests check every theme and language for these rules:
+
+- The file parses as XML.
+- It stays under 50 KB (about 26 KB in practice).
+- It has no `<script>`, `<foreignObject>`, `<image>`, `<use>` or links.
+- It loads no fonts or other external resources.
+- It uses the system font stack.
+- Light and dark use presentation attributes only.
+- `auto` adds a single `<style>` element. It holds the colour classes and the
+  `prefers-color-scheme` media query, which cannot be expressed in attributes.
+
+### Saving
+
+- *Save to…* asks for a file and writes the card there. In the browser dev mode it downloads
+  `myaistats.svg`.
+- *Regenerate daily* rewrites that file once a day while the app runs. The card is also
+  rewritten soon after you change its options.
+- MyAIStats never commits or pushes. Put the file in your README repository and commit it
+  yourself.
+
+Settings shows the Markdown to paste next to the file:
+
+```markdown
+![MyAIStats](myaistats.svg)
+```

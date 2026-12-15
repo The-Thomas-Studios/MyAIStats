@@ -1208,5 +1208,27 @@
     "writeFolder": "Escribir en la carpeta",
     "saved": "Guardado {{name}}",
     "written": "Escrito en {{path}}"
+  },
+  "card": {
+    "title": "Tarjeta para README",
+    "intro": "Una tarjeta SVG con tus totales, rachas y un mapa de calor del año, creada en este ordenador. Es segura para GitHub: sin scripts, fuentes ni imágenes externas. MyAIStats nunca hace commit ni push de ella.",
+    "size": "{{size}} KB",
+    "theme": "Tema",
+    "themeHint": "Auto sigue el tema claro u oscuro de quien la lee.",
+    "auto": "Auto",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "showCost": "Mostrar el coste a precios de API",
+    "path": "Archivo",
+    "pathHint": "Por ejemplo, la carpeta del repositorio del README de tu perfil.",
+    "noPath": "Aún sin guardar",
+    "saveTo": "Guardar en…",
+    "autoRegen": "Regenerar cada día",
+    "autoHint": "Escribe la tarjeta en el archivo una vez al día mientras MyAIStats esté abierto. Hacer commit depende de ti.",
+    "snippet": "Markdown para tu README",
+    "snippetHint": "Pégalo en el README junto al archivo guardado y haz commit de ambos.",
+    "copy": "Copiar",
+    "saved": "Guardado en {{path}} ({{size}} KB)",
+    "downloaded": "Descargado {{name}}"
   }
 }

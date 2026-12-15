@@ -13,6 +13,7 @@ use ts_rs::TS;
 
 use crate::achievements;
 use crate::alerts::{self, Notice, TrayInfo};
+use crate::card;
 use crate::data::{self, DataFormat, Dataset};
 use crate::db::Db;
 use crate::env::Env;
@@ -59,6 +60,8 @@ struct Args {
     week: Option<String>,
     /// UI language for rendered text (falls back to the settings language).
     lang: Option<String>,
+    theme: Option<card::CardTheme>,
+    show_cost: Option<bool>,
     target: Option<String>,
     query: Option<SessionQuery>,
     source: Option<String>,
@@ -136,6 +139,8 @@ pub struct Core {
     last_estimate: Mutex<i64>,
     /// Last time achievements were synced (UTC ms).
     last_achievements: Mutex<i64>,
+    /// Local day the README card was last regenerated automatically.
+    last_card: Mutex<i64>,
     /// Last savings result: (filters JSON, database version) → result.
     savings_cache: Mutex<Option<(String, i64, Value)>>,
     /// Last git sync (UTC ms).
@@ -173,6 +178,7 @@ impl Core {
             helper_exe: RwLock::new(None),
             last_estimate: Mutex::new(0),
             last_achievements: Mutex::new(0),
+            last_card: Mutex::new(i64::MIN),
             git_synced_at: Mutex::new(0),
             savings_cache: Mutex::new(None),
         })
@@ -298,6 +304,18 @@ impl Core {
             // Not during a scan: the numbers would be incomplete.
             if !self.is_scanning() {
                 report::catch_up(&db.conn, &s, &prices, &bucketer, now)?;
+                // README card: regenerated once a day when turned on.
+                let today = bucketer.today(now);
+                let path = s.card_path.trim();
+                let mut last = self.last_card.lock().unwrap();
+                if s.card_auto && !path.is_empty() && *last != today {
+                    *last = today;
+                    let d = card::data(&db.conn, &s, today)?;
+                    let svg = card::render(&d, &card::CardOptions::from_settings(&s, s.lang()));
+                    if let Err(e) = card::save(&svg, Path::new(path)) {
+                        tracing::warn!("README card: {e:#}");
+                    }
+                }
             }
         }
         let c = alerts::Ctx {
@@ -916,6 +934,39 @@ impl Core {
                 report::store(&db.conn, &r)?;
                 to_value(r)
             }
+            "card_svg" => {
+                // Preview: options from the request override the saved ones.
+                let lang = pick_lang(a.lang.as_deref(), &s);
+                let mut o = card::CardOptions::from_settings(&s, lang);
+                if let Some(t) = a.theme {
+                    o.theme = t;
+                }
+                if let Some(c) = a.show_cost {
+                    o.show_cost = c;
+                }
+                let d = self.with_read(|db| card::data(&db.conn, &s, cal.today))?;
+                let svg = card::render(&d, &o);
+                Ok(json!({
+                    "bytes": svg.len(),
+                    "svg": svg,
+                    "snippet": card::markdown_snippet(&s.card_path),
+                }))
+            }
+            "card_save" => {
+                let path = a
+                    .path
+                    .clone()
+                    .filter(|p| !p.trim().is_empty())
+                    .unwrap_or_else(|| s.card_path.clone());
+                if path.trim().is_empty() {
+                    bail!("choose where to save the card");
+                }
+                let lang = pick_lang(a.lang.as_deref(), &s);
+                let d = self.with_read(|db| card::data(&db.conn, &s, cal.today))?;
+                let svg = card::render(&d, &card::CardOptions::from_settings(&s, lang));
+                card::save(&svg, Path::new(path.trim()))?;
+                Ok(json!({ "path": path.trim(), "bytes": svg.len() }))
+            }
             "wrapped_periods" => self.with_read(|db| to_value(wrapped::periods(&db.conn)?)),
             "anomalies" => {
                 let to = f.to_day.unwrap_or(cal.today).min(cal.today);
@@ -1045,6 +1096,22 @@ impl Core {
                 let git_off = s.git_link && !new.git_link;
                 let git_on = !s.git_link && new.git_link;
                 let hide_changed = s.git_hide_subjects != new.git_hide_subjects;
+                if (
+                    &new.card_path,
+                    new.card_theme,
+                    new.card_show_cost,
+                    new.card_auto,
+                    &new.language,
+                ) != (
+                    &s.card_path,
+                    s.card_theme,
+                    s.card_show_cost,
+                    s.card_auto,
+                    &s.language,
+                ) {
+                    // Write the card again on the next tick with the new options.
+                    *self.last_card.lock().unwrap() = i64::MIN;
+                }
                 {
                     let mut db = self.write.lock().unwrap();
                     new.save(&db)?;
@@ -1218,6 +1285,46 @@ mod tests {
         );
         assert!(core.call("nope", Value::Null).is_err());
         assert!(core.call("what_if", json!({})).is_err());
+    }
+
+    #[test]
+    fn tick_writes_the_card_once_a_day_and_catches_up_reports() {
+        let dir = tempfile::tempdir().unwrap();
+        let now = 1_765_000_000_000; // 2025-12-06 05:46 UTC, a Saturday
+        let core = live_core(dir.path(), now);
+        {
+            let mut db = core.write.lock().unwrap();
+            let b = core.bucketer();
+            crate::demo::generate(&mut db, 2_000, 60, core.now(), 7, &b, &core.prices()).unwrap();
+        }
+        let card = dir.path().join("profile/myaistats.svg");
+        let mut st = core.settings();
+        st.card_auto = true;
+        st.card_path = card.to_string_lossy().into_owned();
+        st.card_theme = card::CardTheme::Dark;
+        core.call("settings_set", json!({ "settings": st }))
+            .unwrap();
+        core.tick().unwrap();
+        let svg = std::fs::read_to_string(&card).unwrap();
+        assert!(svg.starts_with("<svg") && svg.contains("fill=\"#16161e\""));
+        // Same day: not written again.
+        std::fs::remove_file(&card).unwrap();
+        *core.last_achievements.lock().unwrap() = 0;
+        core.tick().unwrap();
+        assert!(!card.exists());
+        // Missed weekly reports were built: the last four due weeks.
+        let reports = core.call("reports", Value::Null).unwrap();
+        assert_eq!(reports.as_array().unwrap().len(), 4);
+        // The preview follows the request's theme and language.
+        let v = core
+            .call(
+                "card_svg",
+                json!({ "theme": "light", "showCost": false, "lang": "de" }),
+            )
+            .unwrap();
+        let preview = v["svg"].as_str().unwrap();
+        assert!(preview.contains("Tokens gesamt") && !preview.contains("API-Preisen"));
+        assert_eq!(v["snippet"], "![MyAIStats](myaistats.svg)");
     }
 
     fn live_core(dir: &Path, now: i64) -> Core {

@@ -1208,5 +1208,27 @@
     "writeFolder": "In Ordner schreiben",
     "saved": "{{name}} gespeichert",
     "written": "Geschrieben nach {{path}}"
+  },
+  "card": {
+    "title": "README-Karte",
+    "intro": "Eine SVG-Karte mit Ihren Summen, Serien und einer Jahres-Heatmap, erstellt auf diesem Computer. Sicher für GitHub: keine Skripte, keine externen Schriften oder Bilder. MyAIStats committet oder pusht sie nie.",
+    "size": "{{size}} KB",
+    "theme": "Design",
+    "themeHint": "Auto folgt dem hellen oder dunklen Design der Lesenden.",
+    "auto": "Auto",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "showCost": "Kosten zu API-Preisen anzeigen",
+    "path": "Datei",
+    "pathHint": "Zum Beispiel der Ordner Ihres Profil-README-Repositorys.",
+    "noPath": "Noch nicht gespeichert",
+    "saveTo": "Speichern unter…",
+    "autoRegen": "Täglich neu erstellen",
+    "autoHint": "Schreibt die Karte einmal am Tag in die Datei, solange MyAIStats läuft. Das Committen bleibt Ihnen überlassen.",
+    "snippet": "Markdown für Ihr README",
+    "snippetHint": "Fügen Sie es in das README neben der gespeicherten Datei ein und committen Sie beides.",
+    "copy": "Kopieren",
+    "saved": "Gespeichert unter {{path}} ({{size}} KB)",
+    "downloaded": "{{name}} heruntergeladen"
   }
 }

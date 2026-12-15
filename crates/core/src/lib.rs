@@ -6,6 +6,7 @@ pub mod achievements;
 pub mod alerts;
 pub mod anomaly;
 pub mod api;
+pub mod card;
 pub mod compare;
 pub mod context;
 pub mod data;

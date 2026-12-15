@@ -37,6 +37,7 @@ sys-locale = "0.3"
 
 [dev-dependencies]
 pretty_assertions = "1"
+quick-xml = "0.42"
 tiny_http = "0.12"
 
 [features]

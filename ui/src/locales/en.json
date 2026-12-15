@@ -1208,5 +1208,27 @@
     "writeFolder": "Write to folder",
     "saved": "Saved {{name}}",
     "written": "Written to {{path}}"
+  },
+  "card": {
+    "title": "README card",
+    "intro": "An SVG card with your totals, streaks and a year heatmap, made on this computer. It is safe for GitHub: no scripts, no external fonts or images. MyAIStats never commits or pushes it.",
+    "size": "{{size}} KB",
+    "theme": "Theme",
+    "themeHint": "Auto follows the reader's light or dark preference.",
+    "auto": "Auto",
+    "light": "Light",
+    "dark": "Dark",
+    "showCost": "Show the cost at API prices",
+    "path": "File",
+    "pathHint": "For example the folder of your profile README repository.",
+    "noPath": "Not saved yet",
+    "saveTo": "Save to…",
+    "autoRegen": "Regenerate daily",
+    "autoHint": "Writes the card to the file once a day while MyAIStats runs. Committing it is up to you.",
+    "snippet": "Markdown for your README",
+    "snippetHint": "Paste it into the README next to the saved file, then commit both.",
+    "copy": "Copy",
+    "saved": "Saved to {{path}} ({{size}} KB)",
+    "downloaded": "Downloaded {{name}}"
   }
 }

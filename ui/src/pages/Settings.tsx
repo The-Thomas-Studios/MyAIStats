@@ -15,6 +15,7 @@ import { useAction, useAppInfo, useCall, useSaveSettings, useSettings } from "@/
 import { fmtCompact, fmtRelative, weekdayName } from "@/lib/format";
 import { StatuslineHelpers } from "@/components/StatuslineSettings";
 import { DataSettings } from "@/components/DataSettings";
+import { CardSettings } from "@/components/CardSettings";
 import type { AppSettings } from "@/bindings/AppSettings";
 import type { CostMode } from "@/bindings/CostMode";
 import type { PriceOverride } from "@/bindings/PriceOverride";
@@ -301,6 +302,7 @@ export default function Settings() {
             <FolderInput value={s.reportFolder} onChange={(v) => set({ reportFolder: v })} label={t("settings.reports.folder")} testid="report-folder" />
           </Field>
         </Section>
+        <CardSettings />
       </Grid>
 
       <Grid className="mt-4">

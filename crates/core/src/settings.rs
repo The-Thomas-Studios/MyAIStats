@@ -90,6 +90,12 @@ pub struct AppSettings {
     pub report_hour: u8,
     /// Folder the report files are written to; empty = in the app only.
     pub report_folder: String,
+    /// README card (F8): theme, whether to show the cost, the file it is saved to and whether
+    /// it is regenerated there once a day.
+    pub card_theme: crate::card::CardTheme,
+    pub card_show_cost: bool,
+    pub card_path: String,
+    pub card_auto: bool,
     /// First-run onboarding finished.
     pub onboarded: bool,
 }
@@ -137,6 +143,10 @@ impl Default for AppSettings {
             report_day: 6,
             report_hour: 20,
             report_folder: String::new(),
+            card_theme: crate::card::CardTheme::Auto,
+            card_show_cost: true,
+            card_path: String::new(),
+            card_auto: false,
             onboarded: false,
         }
     }
