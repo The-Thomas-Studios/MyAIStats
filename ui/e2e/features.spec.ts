@@ -59,7 +59,7 @@ test("projects show the code view", async ({ page }) => {
   await mockApi(page);
   await page.goto("/#/projects");
   await page.getByRole("radio", { name: "Code" }).click();
-  await expect(page.getByText("Cost per commit")).toBeVisible();
+  await expect(page.getByText("Cost per commit", { exact: true })).toBeVisible();
   await expect(page.getByTestId("feature-row").first()).toBeVisible();
   await expect(page.getByTestId("commit-row").first()).toBeVisible();
 });
@@ -133,4 +133,20 @@ test("what if picks a target from the catalog and can replace one model", async 
   await expect
     .poll(() => bodiesOf(calls, "what_if").some((b) => b.target === "gemini-2.5-flash" && b.fromModel === "gpt-5-codex"))
     .toBe(true);
+});
+
+test("clicking a project card filters the dashboard but keeps every card listed", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/projects");
+  const cards = page.getByTestId("project-card");
+  await expect(cards.first()).toBeVisible();
+  const count = await cards.count();
+  await cards.first().click();
+  await expect(cards.first()).toHaveAttribute("aria-pressed", "true");
+  await expect(cards).toHaveCount(count);
+  await expect(page.getByText("1 project in the filter")).toBeVisible();
+  const projectsCalls = bodiesOf(calls, "projects");
+  expect((projectsCalls.at(-1)?.filters as { projects: string[] }).projects).toEqual([]);
+  await page.getByText("1 project in the filter").click();
+  await expect(cards.first()).toHaveAttribute("aria-pressed", "false");
 });

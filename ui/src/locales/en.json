@@ -334,7 +334,23 @@
       "label": "View",
       "projects": "Projects",
       "code": "Code"
-    }
+    },
+    "sortLabel": "Sort by",
+    "allTime": "all time",
+    "hint": "{{range}} · {{order}}.",
+    "order": {
+      "tokens": "most tokens first",
+      "cost": "most expensive first",
+      "sessions": "most sessions first",
+      "recent": "most recently active first"
+    },
+    "clickHint": "Click a card to show only that project on every page (the Projects filter at the top); click again to remove it.",
+    "inFilter": "In filter",
+    "filtered_one": "{{count}} project in the filter",
+    "filtered_other": "{{count}} projects in the filter",
+    "codeHint": "{{range}} · spend of sessions linked to git commits: cost per commit, per pull request and per changed line.",
+    "trendTitle": "Tokens per day",
+    "shareTitle": "Tokens compared with the largest project"
   },
   "sessions": {
     "title": "Sessions",

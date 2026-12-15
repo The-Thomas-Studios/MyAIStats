@@ -334,7 +334,23 @@
       "label": "Ansicht",
       "projects": "Projekte",
       "code": "Code"
-    }
+    },
+    "sortLabel": "Sortieren nach",
+    "allTime": "gesamter Zeitraum",
+    "hint": "{{range}} · {{order}}.",
+    "order": {
+      "tokens": "meiste Tokens zuerst",
+      "cost": "teuerste zuerst",
+      "sessions": "meiste Sitzungen zuerst",
+      "recent": "zuletzt aktive zuerst"
+    },
+    "clickHint": "Klicke auf eine Karte, um auf allen Seiten nur dieses Projekt zu zeigen (Projektfilter oben); erneut klicken entfernt es.",
+    "inFilter": "Im Filter",
+    "filtered_one": "{{count}} Projekt im Filter",
+    "filtered_other": "{{count}} Projekte im Filter",
+    "codeHint": "{{range}} · Ausgaben von Sitzungen mit Git-Commits: Kosten pro Commit, Pull Request und geänderter Zeile.",
+    "trendTitle": "Tokens pro Tag",
+    "shareTitle": "Tokens im Vergleich zum größten Projekt"
   },
   "sessions": {
     "title": "Sitzungen",

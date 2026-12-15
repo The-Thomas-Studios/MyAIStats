@@ -47,9 +47,10 @@ export function useFilters(): Filters | null {
 }
 
 /** A dashboard query scoped by the global filters (plus extra args). */
-export function useDash<T>(cmd: string, extra: Record<string, unknown> = {}, opts: { ignoreDates?: boolean } = {}) {
+export function useDash<T>(cmd: string, extra: Record<string, unknown> = {}, opts: { ignoreDates?: boolean; ignoreProjects?: boolean } = {}) {
   const filters = useFilters();
-  const f = filters && opts.ignoreDates ? { ...filters, fromDay: undefined, toDay: undefined } : filters;
+  let f = filters && opts.ignoreDates ? { ...filters, fromDay: undefined, toDay: undefined } : filters;
+  if (f && opts.ignoreProjects) f = { ...f, projects: [] };
   return useQuery({
     queryKey: [cmd, f, extra],
     queryFn: () => call<T>(cmd, { filters: f, ...extra }),
