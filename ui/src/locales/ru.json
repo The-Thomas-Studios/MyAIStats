@@ -404,7 +404,15 @@
     "windows": {
       "5h": "Окно 5 часов",
       "weekly": "Недельное окно",
-      "modelWeekly": "Неделя · {{model}}"
+      "modelWeekly": "Неделя · {{model}}",
+      "hours_one": "Окно {{count}} час",
+      "hours_few": "Окно {{count}} часа",
+      "hours_many": "Окно {{count}} часов",
+      "hours_other": "Окно {{count}} часа",
+      "days_one": "Окно {{count}} день",
+      "days_few": "Окно {{count}} дня",
+      "days_many": "Окно {{count}} дней",
+      "days_other": "Окно {{count}} дня"
     },
     "origins": {
       "codex_log": "лог Codex",
@@ -418,7 +426,16 @@
       "title": "Данных о лимитах пока нет",
       "body": "Codex пишет окна лимитов в свои логи — они появятся здесь сами. Для Claude нужна статус-строка или опция Anthropic в настройках."
     },
-    "netError": "Запрос лимитов у Anthropic не удался: {{error}}"
+    "netError": "Запрос лимитов у Anthropic не удался: {{error}}",
+    "fromSubscription": "оценка по подписке {{plan}}",
+    "claude": {
+      "title": "Лимиты Claude Code",
+      "none": "Claude Code не пишет лимиты тарифа в свои логи, поэтому нужен один из способов:",
+      "estimateOnly": "Это оценка. Точные цифры от самого Claude Code:",
+      "statusline": "Установить помощник строки состояния (точно, локально)",
+      "plan": "Выбрать тариф Claude (оценка)",
+      "network": "Запросить лимиты у Anthropic (по желанию, через сеть)"
+    }
   },
   "budgets": {
     "title": "Бюджеты",

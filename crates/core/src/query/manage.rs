@@ -73,6 +73,27 @@ pub fn limits(conn: &Connection, now_ms: i64) -> Result<Vec<LimitWindow>> {
             _ => out.push(row),
         }
     }
+    // A tool's windows from an older plan (e.g. a free plan's 30-day window after upgrading to
+    // Plus) are no longer the user's limits: keep only the plan of the newest observation.
+    let mut current_plan: std::collections::HashMap<String, (i64, String)> =
+        std::collections::HashMap::new();
+    for w in out.iter().filter(|w| !w.is_estimate) {
+        if let Some(p) = &w.plan {
+            let e = current_plan
+                .entry(w.tool.clone())
+                .or_insert((w.observed_at, p.clone()));
+            if w.observed_at > e.0 {
+                *e = (w.observed_at, p.clone());
+            }
+        }
+    }
+    out.retain(|w| {
+        w.is_estimate
+            || match (&w.plan, current_plan.get(&w.tool)) {
+                (Some(p), Some((_, cur))) => p == cur,
+                _ => true,
+            }
+    });
     let mut hist = conn.prepare(
         "SELECT observed_at, used_percent FROM limit_snapshot
          WHERE tool = ?1 AND window = ?2 AND observed_at >= ?3 AND used_percent IS NOT NULL

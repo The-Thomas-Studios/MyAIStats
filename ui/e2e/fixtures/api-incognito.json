@@ -15624,5 +15624,12 @@
    "sessions": 1,
    "share": 1
   }
- ]
+ ],
+ "claude_limits_status": {
+  "recentUsage": true,
+  "plan": "custom",
+  "planSource": "settings",
+  "statusline": false,
+  "network": false
+ }
 }

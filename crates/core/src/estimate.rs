@@ -105,6 +105,43 @@ pub fn calibrate(
     Ok((median(five), median(week)))
 }
 
+/// Claude plan of the user's active Claude Code subscription (Limits page, Subscriptions), for
+/// the estimate when no plan is chosen in Settings. By name first ("Pro", "Max 5x", "Max 20x"),
+/// then by the monthly-equivalent price.
+pub fn plan_from_subscriptions(conn: &Connection, today_iso: &str) -> Result<Option<String>> {
+    let mut st = conn.prepare(
+        "SELECT plan, monthly_price / max(period_months, 1) FROM subscription
+         WHERE tool = 'claude_code' AND (start_date IS NULL OR start_date <= ?1)
+           AND (end_date IS NULL OR end_date >= ?1)
+         ORDER BY monthly_price / max(period_months, 1) DESC",
+    )?;
+    let rows: Vec<(String, f64)> = st
+        .query_map([today_iso], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    Ok(rows.into_iter().find_map(|(name, monthly)| {
+        let n = name.to_ascii_lowercase().replace([' ', '-', '_'], "");
+        let by_name = if n.contains("max") && n.contains("20") {
+            Some("max20")
+        } else if n.contains("max") {
+            Some("max5")
+        } else if n.contains("pro") {
+            Some("pro")
+        } else {
+            None
+        };
+        let by_price = if monthly <= 0.0 {
+            None
+        } else if monthly < 60.0 {
+            Some("pro")
+        } else if monthly < 150.0 {
+            Some("max5")
+        } else {
+            Some("max20")
+        };
+        by_name.or(by_price).map(str::to_string)
+    }))
+}
+
 /// Settings that drive the estimate.
 #[derive(Debug, Clone, Default)]
 pub struct PlanSettings {
@@ -191,6 +228,40 @@ pub fn claude(conn: &Connection, s: &PlanSettings, now: i64) -> Result<Vec<Limit
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn plan_comes_from_the_active_claude_subscription() {
+        let db = Db::open_in_memory().unwrap();
+        let add = |plan: &str, price: f64, months: i64, start: &str, end: Option<&str>| {
+            db.conn
+                .execute(
+                    "INSERT INTO subscription (tool, plan, monthly_price, currency, start_date, end_date, period_months)
+                     VALUES ('claude_code', ?1, ?2, 'USD', ?3, ?4, ?5)",
+                    params![plan, price, start, end, months],
+                )
+                .unwrap();
+        };
+        let today = "2026-06-15";
+        assert_eq!(plan_from_subscriptions(&db.conn, today).unwrap(), None);
+        add("Max 20x", 200.0, 1, "2026-01-01", Some("2026-03-01"));
+        assert_eq!(plan_from_subscriptions(&db.conn, today).unwrap(), None);
+        add("Pro", 20.0, 1, "2026-05-01", None);
+        assert_eq!(
+            plan_from_subscriptions(&db.conn, today).unwrap().as_deref(),
+            Some("pro")
+        );
+        add("Team", 1200.0, 12, "2026-06-01", None);
+        // Highest monthly price wins; a nameless plan falls back to its price ($100/month).
+        assert_eq!(
+            plan_from_subscriptions(&db.conn, today).unwrap().as_deref(),
+            Some("max5")
+        );
+        add("Max 5x", 100.0, 1, "2026-06-01", None);
+        assert_eq!(
+            plan_from_subscriptions(&db.conn, today).unwrap().as_deref(),
+            Some("max5")
+        );
+    }
     use crate::db::Db;
     use crate::model::UsageEvent;
 

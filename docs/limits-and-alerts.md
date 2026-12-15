@@ -30,8 +30,16 @@ windows:
   usage ÷ reported percent), or a rough plan default (Pro $6 / $60, Max 5× $30 / $300,
   Max 20× $120 / $1200 per 5 hours / week). The defaults are guesses; calibration and manual values
   are better.
+- The plan is the one chosen in Settings. When none is chosen, it comes from the active Claude Code
+  subscription on the Limits page: by name (Pro, Max 5×, Max 20×), else by its monthly price
+  (under $60 Pro, under $150 Max 5×, otherwise Max 20×). A free plan gives no estimate.
 - Estimates are stored at most every 5 minutes and only while no real Claude 5-hour value is
   current.
+
+The Limits page shows one card per tool with all of its windows (5-hour, weekly, per-model weekly,
+whichever the tool reports). Windows of an older plan are hidden once the tool reports a newer one.
+When Claude Code is used but no window is known, the page says how to get them: the status line
+helper, a plan for the estimate, or the network opt-in.
 
 ## Forecast (F6)
 

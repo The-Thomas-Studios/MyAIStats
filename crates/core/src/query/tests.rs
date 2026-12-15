@@ -723,3 +723,34 @@ fn subscription_value_per_billing_period() {
     assert_eq!(p.cycles.len(), 2);
     assert_eq!(p.cycles[0].to_day, day(2026, 3, 1));
 }
+
+#[test]
+fn limits_drop_windows_of_an_older_plan() {
+    use crate::model::LimitSnapshot;
+    let mut db = Db::open_in_memory().unwrap();
+    let w = |window: &str, minutes: i64, plan: &str, at: i64| LimitSnapshot {
+        tool: "codex".into(),
+        window: window.into(),
+        used_percent: Some(10.0),
+        window_minutes: Some(minutes),
+        resets_at: None,
+        observed_at: at,
+        is_estimate: false,
+        origin: "codex_log".into(),
+        plan: Some(plan.into()),
+    };
+    let tx = db.transaction().unwrap();
+    Db::insert_limits(
+        &tx,
+        &[
+            w("43200m", 43_200, "free", 1_000),
+            w("5h", 300, "plus", 5_000),
+            w("weekly", 10_080, "plus", 5_000),
+        ],
+    )
+    .unwrap();
+    tx.commit().unwrap();
+    let l = limits(&db.conn, 10_000).unwrap();
+    let names: Vec<&str> = l.iter().map(|w| w.window.as_str()).collect();
+    assert_eq!(names, vec!["5h", "weekly"]);
+}

@@ -2,6 +2,7 @@ import { ChevronRight, Gauge, Pencil, Plus, Trash2, Wallet } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import type { TFunction } from "i18next";
 import { PageHeader } from "@/components/layout/AppShell";
 import { Card, CardHeader, Grid } from "@/components/ui/card";
@@ -50,15 +51,42 @@ function windowLabel(t: TFunction, w: string) {
   if (w === "5h") return t("limits.windows.5h");
   if (w === "weekly") return t("limits.windows.weekly");
   if (w.startsWith("model_weekly:")) return t("limits.windows.modelWeekly", { model: w.slice(13) });
+  const m = /^(\d+)m$/.exec(w);
+  if (m) {
+    const minutes = Number(m[1]);
+    if (minutes % 1440 === 0) return t("limits.windows.days", { count: minutes / 1440 });
+    if (minutes % 60 === 0) return t("limits.windows.hours", { count: minutes / 60 });
+  }
   return w;
+}
+
+/** 5-hour first, then weekly, per-model weeks, anything else. */
+function windowOrder(w: string) {
+  if (w === "5h") return 0;
+  if (w === "weekly") return 1;
+  if (w.startsWith("model_weekly:")) return 2;
+  return 3;
+}
+
+interface ClaudeStatus {
+  recentUsage: boolean;
+  plan: string;
+  planSource: "settings" | "subscription" | null;
+  statusline: boolean;
+  network: boolean;
 }
 
 export default function Limits() {
   const { t } = useTranslation();
   const limits = useCall<LimitWindow[]>("limits");
-  const fc = useCall<ForecastData>("forecast");
   const netError = useCall<string | null>("claude_limits_error");
-  const now = useAppInfo().data?.now ?? Date.now();
+  const claude = useCall<ClaudeStatus>("claude_limits_status").data;
+  const byTool = new Map<string, LimitWindow[]>();
+  for (const w of limits.data ?? []) byTool.set(w.tool, [...(byTool.get(w.tool) ?? []), w]);
+  for (const ws of byTool.values()) ws.sort((a, b) => windowOrder(a.window) - windowOrder(b.window));
+  const claudeWindows = byTool.get("claude_code");
+  // Claude Code needs a helper, an opt-in or a plan; say so when it is used but has no exact numbers.
+  const claudeHint = claude?.recentUsage && (!claudeWindows || claudeWindows.every((w) => w.isEstimate)) ? (claudeWindows ? "estimate" : "none") : null;
   return (
     <>
       <PageHeader title={t("limits.title")} subtitle={t("limits.subtitle")} />
@@ -67,55 +95,20 @@ export default function Limits() {
           {t("limits.netError", { error: netError.data })}
         </p>
       )}
-      <Grid className="grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+      <Grid className="grid-cols-1 lg:grid-cols-2">
         {!limits.data ? (
-          Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-40 rounded-2xl" />)
-        ) : limits.data.length === 0 ? (
-          <Card className="md:col-span-2 xl:col-span-3">
+          Array.from({ length: 2 }, (_, i) => <Skeleton key={i} className="h-48 rounded-2xl" />)
+        ) : byTool.size === 0 && !claudeHint ? (
+          <Card className="lg:col-span-2">
             <Empty icon={<Gauge size={18} />} title={t("limits.empty.title")} body={t("limits.empty.body")} />
           </Card>
         ) : (
-          limits.data.map((w) => {
-            const used = (w.usedPercent ?? 0) / 100;
-            const f = fc.data?.limits.find((x) => x.tool === w.tool && x.window === w.window);
-            const pace = paceText(t, f);
-            return (
-              <Card key={`${w.tool}:${w.window}`} className="p-4">
-                <div className="flex items-start gap-4">
-                  <div className="relative">
-                    <Ring fraction={used} />
-                    <div className="absolute inset-0 grid place-items-center text-[13px] font-semibold">{w.usedPercent == null ? "—" : fmtPercent(used)}</div>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 text-[13px] font-medium">
-                      <Dot color={toolColor(w.tool)} />
-                      {toolName(w.tool)}
-                    </div>
-                    <div className="mt-0.5 text-xs text-fg-2">{windowLabel(t, w.window)}</div>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {w.plan && <Badge>{w.plan}</Badge>}
-                      {w.isEstimate && <Badge tone="warn">{t("limits.estimate")}</Badge>}
-                    </div>
-                  </div>
-                </div>
-                {pace && (
-                  <div className={`mt-3 text-xs ${f?.hitsBeforeReset ? "text-serious" : "text-fg-2"}`}>
-                    {pace}
-                    {f?.basis === "usage" && <span className="text-fg-3"> · {t("forecast.basisUsage")}</span>}
-                  </div>
-                )}
-                <div className="mt-3 space-y-1 text-[11px] text-fg-3">
-                  {w.resetsAt != null && <div>{t("limits.resets", { when: fmtRelative(w.resetsAt, now) })}</div>}
-                  <div>{t("limits.observed", { when: fmtRelative(w.observedAt, now), origin: t(`limits.origins.${w.origin}`, { defaultValue: w.origin }) })}</div>
-                </div>
-                {w.history.length > 1 && (
-                  <div className="-mx-4 -mb-4 mt-2">
-                    <Sparkline values={w.history.map((p) => p.usedPercent)} height={34} />
-                  </div>
-                )}
-              </Card>
-            );
-          })
+          <>
+            {claudeHint === "none" && <ClaudeHint mode="none" status={claude!} />}
+            {[...byTool.entries()].map(([tool, ws]) => (
+              <ToolLimits key={tool} tool={tool} windows={ws} claude={tool === "claude_code" ? claude : undefined} hint={tool === "claude_code" && claudeHint === "estimate"} />
+            ))}
+          </>
         )}
       </Grid>
       <Grid className="mt-4 grid-cols-1">
@@ -123,6 +116,92 @@ export default function Limits() {
         <Budgets />
       </Grid>
     </>
+  );
+}
+
+function ClaudeHint({ mode, status, inline }: { mode: "none" | "estimate"; status: ClaudeStatus; inline?: boolean }) {
+  const { t } = useTranslation();
+  const links: [string, string][] = [
+    ["/settings#statusline", t("limits.claude.statusline")],
+    ...(status.planSource !== "settings" ? ([["/settings#estimate", t("limits.claude.plan")]] as [string, string][]) : []),
+    ...(!status.network ? ([["/settings#network", t("limits.claude.network")]] as [string, string][]) : []),
+  ];
+  const body = (
+    <>
+      <p className="text-xs leading-relaxed text-fg-2">{t(mode === "none" ? "limits.claude.none" : "limits.claude.estimateOnly")}</p>
+      <ul className="mt-2 space-y-1 text-xs">
+        {links.map(([to, label]) => (
+          <li key={to}>
+            <Link to={to} className="inline-flex items-center gap-1 text-accent hover:underline">
+              <ChevronRight size={12} />
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+  if (inline) return <div className="mt-3 border-t border-line pt-3">{body}</div>;
+  return (
+    <Card className="p-4" data-testid="claude-limits-hint">
+      <div className="mb-2 flex items-center gap-2 text-[13px] font-medium">
+        <Dot color={toolColor("claude_code")} />
+        {t("limits.claude.title")}
+      </div>
+      {body}
+    </Card>
+  );
+}
+
+function ToolLimits({ tool, windows, claude, hint }: { tool: string; windows: LimitWindow[]; claude?: ClaudeStatus; hint?: boolean }) {
+  const { t } = useTranslation();
+  const fc = useCall<ForecastData>("forecast");
+  const now = useAppInfo().data?.now ?? Date.now();
+  const plan = windows.find((w) => w.plan)?.plan;
+  const estimate = windows.some((w) => w.isEstimate);
+  return (
+    <Card className="p-4" data-testid="limit-card">
+      <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium">
+        <Dot color={toolColor(tool)} />
+        {toolName(tool)}
+        {plan && <Badge>{plan}</Badge>}
+        {estimate && <Badge tone="warn">{claude?.planSource === "subscription" ? t("limits.fromSubscription", { plan: plan ?? claude.plan }) : t("limits.estimate")}</Badge>}
+      </div>
+      <div className="mt-3 divide-y divide-line">
+        {windows.map((w) => {
+          const used = (w.usedPercent ?? 0) / 100;
+          const f = fc.data?.limits.find((x) => x.tool === w.tool && x.window === w.window);
+          const pace = paceText(t, f);
+          return (
+            <div key={w.window} className="flex items-start gap-4 py-3 first:pt-0 last:pb-0" data-testid="limit-window">
+              <div className="relative shrink-0">
+                <Ring fraction={used} size={56} />
+                <div className="absolute inset-0 grid place-items-center text-[12px] font-semibold">{w.usedPercent == null ? "—" : fmtPercent(used)}</div>
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-medium text-fg">{windowLabel(t, w.window)}</div>
+                {pace && (
+                  <div className={`mt-1 text-xs ${f?.hitsBeforeReset ? "text-serious" : "text-fg-2"}`}>
+                    {pace}
+                    {f?.basis === "usage" && <span className="text-fg-3"> · {t("forecast.basisUsage")}</span>}
+                  </div>
+                )}
+                <div className="mt-1 space-y-0.5 text-[11px] text-fg-3">
+                  {w.resetsAt != null && <div>{t("limits.resets", { when: fmtRelative(w.resetsAt, now) })}</div>}
+                  <div>{t("limits.observed", { when: fmtRelative(w.observedAt, now), origin: t(`limits.origins.${w.origin}`, { defaultValue: w.origin }) })}</div>
+                </div>
+              </div>
+              {w.history.length > 1 && (
+                <div className="w-28 shrink-0 self-center">
+                  <Sparkline values={w.history.map((p) => p.usedPercent)} height={30} />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {hint && claude && <ClaudeHint mode="estimate" status={claude} inline />}
+    </Card>
   );
 }
 

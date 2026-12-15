@@ -437,7 +437,7 @@ impl Core {
         };
         if due && !self.has_live_claude_limits(&db.conn, now)? {
             let plan = estimate::PlanSettings {
-                plan: s.claude_plan.clone(),
+                plan: self.claude_plan(&db.conn, &s)?.0,
                 ceiling_5h: s.claude_ceiling_5h,
                 ceiling_weekly: s.claude_ceiling_weekly,
             };
@@ -518,6 +518,25 @@ impl Core {
     }
 
     /// A real Claude 5-hour window (status line or API) that has not reset yet.
+    /// Claude plan for the estimate and where it came from: Settings first, else the active
+    /// Claude Code subscription (`("", None)` when neither names one).
+    fn claude_plan(
+        &self,
+        conn: &rusqlite::Connection,
+        s: &AppSettings,
+    ) -> Result<(String, Option<&'static str>)> {
+        if !s.claude_plan.is_empty() {
+            return Ok((s.claude_plan.clone(), Some("settings")));
+        }
+        let today = crate::tz::date_from_day(self.calendar().today)
+            .format("%Y-%m-%d")
+            .to_string();
+        Ok(match estimate::plan_from_subscriptions(conn, &today)? {
+            Some(p) => (p, Some("subscription")),
+            None => (String::new(), None),
+        })
+    }
+
     fn has_live_claude_limits(&self, conn: &rusqlite::Connection, now: i64) -> Result<bool> {
         Ok(conn.query_row(
             "SELECT EXISTS(SELECT 1 FROM limit_snapshot WHERE tool = 'claude_code' AND is_estimate = 0
@@ -1086,6 +1105,30 @@ impl Core {
             }),
             // ---------------------------------------------------------------- limits & money
             "limits" => self.with_read(|db| to_value(query::limits(&db.conn, self.now())?)),
+            "claude_limits_status" => {
+                let s = self.settings();
+                let now = self.now();
+                self.with_read(|db| {
+                    let (plan, plan_source) = self.claude_plan(&db.conn, &s)?;
+                    let recent: bool = db.conn.query_row(
+                        "SELECT EXISTS(SELECT 1 FROM usage_event WHERE source = 'claude_code' AND ts >= ?1)",
+                        [now - 30 * 86_400_000],
+                        |r| r.get(0),
+                    )?;
+                    let statusline: bool = db.conn.query_row(
+                        "SELECT EXISTS(SELECT 1 FROM limit_snapshot WHERE tool = 'claude_code' AND origin = 'claude_statusline')",
+                        [],
+                        |r| r.get(0),
+                    )?;
+                    Ok(json!({
+                        "recentUsage": recent,
+                        "plan": plan,
+                        "planSource": plan_source,
+                        "statusline": statusline,
+                        "network": s.claude_oauth_limits,
+                    }))
+                })
+            }
             "claude_limits_error" => self.with_read(|db| {
                 to_value(
                     db.get_setting(CLAUDE_LIMITS_ERROR)?

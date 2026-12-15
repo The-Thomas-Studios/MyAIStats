@@ -392,7 +392,11 @@
     "windows": {
       "5h": "5-Stunden-Fenster",
       "weekly": "Wochenfenster",
-      "modelWeekly": "Wöchentlich · {{model}}"
+      "modelWeekly": "Wöchentlich · {{model}}",
+      "hours_one": "{{count}}-Stunden-Fenster",
+      "hours_other": "{{count}}-Stunden-Fenster",
+      "days_one": "{{count}}-Tage-Fenster",
+      "days_other": "{{count}}-Tage-Fenster"
     },
     "origins": {
       "codex_log": "Codex-Protokoll",
@@ -406,7 +410,16 @@
       "title": "Noch keine Limitdaten",
       "body": "Codex schreibt seine Tarif-Zeitfenster in die Protokolle; sie erscheinen hier automatisch. Für Claude-Limits braucht es die Statuszeile oder die Anthropic-Option in den Einstellungen."
     },
-    "netError": "Abfrage der Anthropic-Limits fehlgeschlagen: {{error}}"
+    "netError": "Abfrage der Anthropic-Limits fehlgeschlagen: {{error}}",
+    "fromSubscription": "Schätzung aus Ihrem {{plan}}-Abo",
+    "claude": {
+      "title": "Limits von Claude Code",
+      "none": "Claude Code schreibt seine Tarif-Limits nicht in die Logs. Dafür brauchen Sie eine dieser Optionen:",
+      "estimateOnly": "Das sind Schätzungen. Genaue Werte direkt von Claude Code:",
+      "statusline": "Statuszeilen-Helfer installieren (genau, lokal)",
+      "plan": "Claude-Tarif wählen (Schätzung)",
+      "network": "Limits bei Anthropic abfragen (optional, Netzwerk)"
+    }
   },
   "budgets": {
     "title": "Budgets",

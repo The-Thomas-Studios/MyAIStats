@@ -392,7 +392,11 @@
     "windows": {
       "5h": "Ventana de 5 horas",
       "weekly": "Ventana semanal",
-      "modelWeekly": "Semanal · {{model}}"
+      "modelWeekly": "Semanal · {{model}}",
+      "hours_one": "Ventana de {{count}} hora",
+      "hours_other": "Ventana de {{count}} horas",
+      "days_one": "Ventana de {{count}} día",
+      "days_other": "Ventana de {{count}} días"
     },
     "origins": {
       "codex_log": "Registro de Codex",
@@ -406,7 +410,16 @@
       "title": "Aún no hay datos de límites",
       "body": "Codex guarda las ventanas de su plan en sus registros y aparecen aquí automáticamente. Para los límites de Claude hace falta la línea de estado o la opción de Anthropic en Ajustes."
     },
-    "netError": "Ha fallado la consulta de límites a Anthropic: {{error}}"
+    "netError": "Ha fallado la consulta de límites a Anthropic: {{error}}",
+    "fromSubscription": "estimación según tu suscripción {{plan}}",
+    "claude": {
+      "title": "Límites de Claude Code",
+      "none": "Claude Code no escribe los límites de su plan en sus registros, así que necesita una de estas opciones:",
+      "estimateOnly": "Son estimaciones. Para cifras exactas del propio Claude Code:",
+      "statusline": "Instalar el asistente de la línea de estado (exacto, local)",
+      "plan": "Elegir tu plan de Claude (estimación)",
+      "network": "Pedir los límites a Anthropic (opcional, red)"
+    }
   },
   "budgets": {
     "title": "Presupuestos",
