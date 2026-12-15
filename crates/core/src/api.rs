@@ -34,7 +34,7 @@ use crate::settings::{self, AppSettings};
 use crate::statusline::{self, HelperConfig, HelperTool, InstallPlan};
 use crate::tz::Bucketer;
 use crate::wrapped;
-use crate::{anomaly, compare, context, estimate, forecast, git, savings, tags};
+use crate::{anomaly, compare, context, forecast, git, savings, tags};
 
 /// A supported language from the request, else the settings language.
 fn pick_lang<'a>(lang: Option<&'a str>, s: &'a AppSettings) -> &'a str {
@@ -198,7 +198,6 @@ pub struct Core {
     #[cfg(feature = "plugins")]
     plugins: Mutex<Option<crate::plugins::Registry>>,
     /// When estimated limits were last stored.
-    last_estimate: Mutex<i64>,
     /// Last time achievements were synced (UTC ms).
     last_achievements: Mutex<i64>,
     /// Local day the README card was last regenerated automatically.
@@ -250,7 +249,6 @@ impl Core {
             mcp_exe: RwLock::new(None),
             #[cfg(feature = "plugins")]
             plugins: Mutex::new(None),
-            last_estimate: Mutex::new(0),
             last_achievements: Mutex::new(0),
             last_card: Mutex::new(i64::MIN),
             git_synced_at: Mutex::new(0),
@@ -290,7 +288,6 @@ impl Core {
             mcp_exe: RwLock::new(None),
             #[cfg(feature = "plugins")]
             plugins: Mutex::new(None),
-            last_estimate: Mutex::new(0),
             last_achievements: Mutex::new(0),
             last_card: Mutex::new(i64::MIN),
             git_synced_at: Mutex::new(0),
@@ -413,9 +410,8 @@ impl Core {
         ((self.now() - start) as f64 / 86_400_000.0).clamp(0.0, 1.0)
     }
 
-    /// Background work, every few seconds to a minute: read status-line snapshots, store
-    /// estimated Claude limits (at most every 5 minutes), update the context flags the
-    /// status-line helper reads, and work out notifications and tray lines.
+    /// Background work, every few seconds to a minute: read status-line snapshots, update the
+    /// context flags the status-line helper reads, and work out notifications and tray lines.
     pub fn tick(&self) -> Result<TickOutput> {
         if self.read_only {
             return Ok(TickOutput::default());
@@ -426,29 +422,7 @@ impl Core {
         let prices = self.prices();
         let bucketer = self.bucketer();
         let mut db = self.write.lock().unwrap();
-        let mut limits_changed = statusline::ingest(&mut db, &data)? > 0;
-        let due = {
-            let mut last = self.last_estimate.lock().unwrap();
-            let due = now - *last >= 5 * 60_000 || limits_changed;
-            if due {
-                *last = now;
-            }
-            due
-        };
-        if due && !self.has_live_claude_limits(&db.conn, now)? {
-            let plan = estimate::PlanSettings {
-                plan: self.claude_plan(&db.conn, &s)?.0,
-                ceiling_5h: s.claude_ceiling_5h,
-                ceiling_weekly: s.claude_ceiling_weekly,
-            };
-            let est = estimate::claude(&db.conn, &plan, now)?;
-            if !est.is_empty() {
-                let tx = db.transaction()?;
-                Db::insert_limits(&tx, &est)?;
-                tx.commit()?;
-                limits_changed = true;
-            }
-        }
+        let limits_changed = statusline::ingest(&mut db, &data)? > 0;
         let ach_due = {
             let mut last = self.last_achievements.lock().unwrap();
             let due = now - *last >= 60_000;
@@ -515,35 +489,6 @@ impl Core {
             tray,
             limits_changed,
         })
-    }
-
-    /// A real Claude 5-hour window (status line or API) that has not reset yet.
-    /// Claude plan for the estimate and where it came from: Settings first, else the active
-    /// Claude Code subscription (`("", None)` when neither names one).
-    fn claude_plan(
-        &self,
-        conn: &rusqlite::Connection,
-        s: &AppSettings,
-    ) -> Result<(String, Option<&'static str>)> {
-        if !s.claude_plan.is_empty() {
-            return Ok((s.claude_plan.clone(), Some("settings")));
-        }
-        let today = crate::tz::date_from_day(self.calendar().today)
-            .format("%Y-%m-%d")
-            .to_string();
-        Ok(match estimate::plan_from_subscriptions(conn, &today)? {
-            Some(p) => (p, Some("subscription")),
-            None => (String::new(), None),
-        })
-    }
-
-    fn has_live_claude_limits(&self, conn: &rusqlite::Connection, now: i64) -> Result<bool> {
-        Ok(conn.query_row(
-            "SELECT EXISTS(SELECT 1 FROM limit_snapshot WHERE tool = 'claude_code' AND is_estimate = 0
-               AND window = '5h' AND resets_at > ?1 AND observed_at > ?1 - 5 * 3600000)",
-            [now],
-            |r| r.get(0),
-        )?)
     }
 
     /// Settings files the status-line helper may be installed into, checked against `path`.
@@ -781,7 +726,6 @@ impl Core {
         *self.prices.write().unwrap() = Arc::new(fetch::load_book(db)?);
         *self.savings_cache.lock().unwrap() = None;
         *self.last_achievements.lock().unwrap() = 0;
-        *self.last_estimate.lock().unwrap() = 0;
         *self.git_synced_at.lock().unwrap() = 0;
         Ok(())
     }
@@ -1109,10 +1053,9 @@ impl Core {
                 let s = self.settings();
                 let now = self.now();
                 self.with_read(|db| {
-                    let (plan, plan_source) = self.claude_plan(&db.conn, &s)?;
                     let recent: bool = db.conn.query_row(
                         "SELECT EXISTS(SELECT 1 FROM usage_event WHERE source = 'claude_code' AND ts >= ?1)",
-                        [now - 30 * 86_400_000],
+                        [now - query::LIMITS_IDLE_DAYS * 86_400_000],
                         |r| r.get(0),
                     )?;
                     let statusline: bool = db.conn.query_row(
@@ -1122,8 +1065,6 @@ impl Core {
                     )?;
                     Ok(json!({
                         "recentUsage": recent,
-                        "plan": plan,
-                        "planSource": plan_source,
                         "statusline": statusline,
                         "network": s.claude_oauth_limits,
                     }))
@@ -2019,6 +1960,16 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let now = 1_765_000_000_000; // 05:46 UTC
         let core = live_core(dir.path(), now);
+        // Limits are shown for tools in use or paid for.
+        core.write
+            .lock()
+            .unwrap()
+            .conn
+            .execute(
+                "INSERT INTO subscription(tool, plan, monthly_price) VALUES ('claude_code', 'Max 5x', 100)",
+                [],
+            )
+            .unwrap();
         let file = statusline::snapshots_path(&core.data_dir(), HelperTool::Claude);
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
         let line = |ts: i64, pct: f64| {

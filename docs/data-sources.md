@@ -79,7 +79,7 @@ distro is never started just to be scanned.
   in the file is the parent's) and are flagged `is_subagent`.
 * **Real limit resets.** An `isApiErrorMessage` line containing
   `Claude AI usage limit reached|<unix_seconds>` gives the true reset time of the current
-  5-hour window; it is stored as a `limit_snapshot` and used to calibrate the estimate.
+  5-hour window; it is stored as a `limit_snapshot`.
 * **Timestamp.** The assistant line's own `timestamp` (as ccusage). **Δ** Tokscale dates a
   response at the preceding user message; daily totals may differ around midnight.
 

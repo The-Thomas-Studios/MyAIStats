@@ -29,7 +29,7 @@ English · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Españo
 - **Savings:** where a cheaper model, better caching or a smaller context would have saved money.
 - **Limits:**
   - Claude Code 5-hour and weekly windows, from the official status-line data
-    (status-line helper), an opt-in request to Anthropic, or an estimate, always labelled;
+    (status-line helper, required) or an opt-in request to Anthropic; never estimated;
   - Codex limits from its own logs and Antigravity quota buckets;
   - budgets with tray alerts and notifications.
 - **Wrapped:** monthly and yearly recap cards, exported as PNG, ZIP or video.
@@ -140,7 +140,7 @@ pnpm --dir ui dev
 
 - [Data sources](docs/data-sources.md): every path and format
 - [Pricing](docs/pricing.md): price list, matching, overrides, tiers
-- [Limits and alerts](docs/limits-and-alerts.md): status-line helper, estimates, budgets,
+- [Limits and alerts](docs/limits-and-alerts.md): status-line helper, budgets,
   forecast, anomalies
 - [Code and savings](docs/code-and-savings.md): git link, savings, tags, search, compare
 - [Wrapped and data](docs/wrapped-and-data.md): recap, achievements, export, backup

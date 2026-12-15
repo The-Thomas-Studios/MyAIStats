@@ -727,7 +727,7 @@ fn subscription_value_per_billing_period() {
 #[test]
 fn limits_drop_windows_of_an_older_plan() {
     use crate::model::LimitSnapshot;
-    let mut db = Db::open_in_memory().unwrap();
+    let mut db = db_with(&[ev("codex", "s", "k", "gpt-5", 9_000, 1, 1)], "UTC");
     let w = |window: &str, minutes: i64, plan: &str, at: i64| LimitSnapshot {
         tool: "codex".into(),
         window: window.into(),
@@ -753,4 +753,69 @@ fn limits_drop_windows_of_an_older_plan() {
     let l = limits(&db.conn, 10_000).unwrap();
     let names: Vec<&str> = l.iter().map(|w| w.window.as_str()).collect();
     assert_eq!(names, vec!["5h", "weekly"]);
+}
+
+#[test]
+fn limits_of_idle_tools_without_a_subscription_are_hidden() {
+    use crate::model::LimitSnapshot;
+    let now = ms(2026, 3, 18, 12, 0);
+    let sub = |tool: &str, start: &str, end: &str| Subscription {
+        id: None,
+        tool: tool.into(),
+        plan: "Pro".into(),
+        price: 20.0,
+        period_months: 1,
+        currency: "USD".into(),
+        start_date: Some(start.into()),
+        end_date: Some(end.into()),
+    };
+    let snap = |tool: &str, estimate: bool| LimitSnapshot {
+        tool: tool.into(),
+        window: "5h".into(),
+        used_percent: Some(10.0),
+        window_minutes: Some(300),
+        resets_at: None,
+        observed_at: now - 3_600_000,
+        is_estimate: estimate,
+        origin: "test".into(),
+        plan: None,
+    };
+    // codex used yesterday, gemini 40 days ago, cursor 40 days ago but paid for until April.
+    let mut db = db_with(
+        &[
+            ev("codex", "s1", "k1", "gpt-5", now - 86_400_000, 1, 1),
+            ev(
+                "gemini",
+                "s2",
+                "k2",
+                "gemini-2.5-pro",
+                now - 40 * 86_400_000,
+                1,
+                1,
+            ),
+            ev("cursor", "s3", "k3", "gpt-5", now - 40 * 86_400_000, 1, 1),
+        ],
+        "UTC",
+    );
+    save_subscription(&db.conn, &sub("cursor", "2026-01-01", "2026-04-01")).unwrap();
+    save_subscription(&db.conn, &sub("gemini", "2025-01-01", "2026-03-01")).unwrap();
+    let tx = db.transaction().unwrap();
+    Db::insert_limits(
+        &tx,
+        &[
+            snap("codex", false),
+            snap("gemini", false),
+            snap("cursor", false),
+            snap("claude_code", true),
+        ],
+    )
+    .unwrap();
+    tx.commit().unwrap();
+    let tools: Vec<String> = limits(&db.conn, now)
+        .unwrap()
+        .into_iter()
+        .map(|w| w.tool)
+        .collect();
+    // gemini's plan ended, claude_code only had an estimate (never shown).
+    assert_eq!(tools, vec!["codex", "cursor"]);
 }

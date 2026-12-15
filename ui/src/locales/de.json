@@ -415,7 +415,6 @@
   "limits": {
     "title": "Limits & Budgets",
     "subtitle": "Tarif-Zeitfenster aus den Protokollen Ihrer Tools, Ihre Budgets und was Ihre Abos wert sind",
-    "estimate": "Schätzung",
     "resets": "Zurückgesetzt {{when}}",
     "observed": "Erfasst {{when}} · {{origin}}",
     "windows": {
@@ -432,22 +431,17 @@
       "claude_transcript": "Claude-Transkript",
       "claude_statusline": "Claude-Statuszeile",
       "claude_oauth": "Anthropic-API",
-      "antigravity_statusline": "Antigravity",
-      "estimate": "Schätzung"
+      "antigravity_statusline": "Antigravity"
     },
     "empty": {
       "title": "Noch keine Limitdaten",
       "body": "Codex schreibt seine Tarif-Zeitfenster in die Protokolle; sie erscheinen hier automatisch. Für Claude-Limits braucht es die Statuszeile oder die Anthropic-Option in den Einstellungen."
     },
     "netError": "Abfrage der Anthropic-Limits fehlgeschlagen: {{error}}",
-    "fromSubscription": "Schätzung aus Ihrem {{plan}}-Abo",
     "claude": {
-      "title": "Limits von Claude Code",
-      "none": "Claude Code schreibt seine Tarif-Limits nicht in die Logs. Dafür brauchen Sie eine dieser Optionen:",
-      "estimateOnly": "Das sind Schätzungen. Genaue Werte direkt von Claude Code:",
-      "statusline": "Statuszeilen-Helfer installieren (genau, lokal)",
-      "plan": "Claude-Tarif wählen (Schätzung)",
-      "network": "Limits bei Anthropic abfragen (optional, Netzwerk)"
+      "title": "Claude-Code-Limits brauchen den Helfer",
+      "network": "Limits bei Anthropic abfragen (optional, Netzwerk)",
+      "required": "Claude Code schreibt seine Limits nicht in die Logs. Installiere den Statuszeilen-Helfer: Claude Code gibt ihm die genauen Werte des 5-Stunden- und Wochenfensters, und sie erscheinen hier spätestens eine Minute nach deiner nächsten Nachricht. Deine bisherige Statuszeile funktioniert weiter."
     }
   },
   "budgets": {
@@ -682,19 +676,6 @@
     "quietFrom": "Von",
     "quietTo": "Bis",
     "statusline": "Statuszeile",
-    "estimate": "Schätzung der Claude-Limits",
-    "estimateIntro": "Ohne Statuszeile und ohne Anthropic-Abfrage schätzt MyAIStats die Claude-Limits anhand Ihrer Nutzung. Die Werte sind API-Äquivalent in USD pro Fenster und nur ein Richtwert.",
-    "claudePlan": "Claude-Tarif",
-    "plans": {
-      "none": "Nicht festgelegt",
-      "pro": "Pro",
-      "max5": "Max 5×",
-      "max20": "Max 20×",
-      "custom": "Eigener Wert"
-    },
-    "ceiling5h": "Kapazität des 5-Stunden-Fensters (USD)",
-    "ceilingWeekly": "Kapazität des Wochenfensters (USD)",
-    "ceilingHint": "Bei 0 gilt der Tarifstandard oder die Kalibrierung aus echten Limitwerten.",
     "git": {
       "title": "Git-Verknüpfung",
       "intro": "Verknüpft Sitzungen mit Ihren Commits im selben Projektordner. Git wird nur gelesen (keine Sperren, keine Schreibzugriffe). Gespeichert werden nur Hash, Zeit, erste Zeile der Nachricht und Zeilenzahlen.",
@@ -780,7 +761,6 @@
     "budgetExceed": "Bei diesem Tempo überschreiten Sie das Monatsbudget von {{amount}} am {{date}}.",
     "budgetOver": "Das Monatsbudget von {{amount}} ist bereits aufgebraucht.",
     "paceHit": "Bei diesem Tempo 100 % um {{time}}",
-    "paceHitEstimate": "Bei diesem Tempo 100 % um {{time}} (Schätzung)",
     "paceSafe": "Erreicht vor dem Zurücksetzen keine 100 %",
     "basisUsage": "aus der Nutzung der letzten Stunde"
   },

@@ -320,6 +320,29 @@ pub fn generate(
             origin: "codex_log".into(),
             plan: Some("plus".into()),
         });
+        // Claude Code windows as the status-line helper reports them.
+        snaps.push(crate::model::LimitSnapshot {
+            tool: "claude_code".into(),
+            window: "5h".into(),
+            used_percent: Some(((k % 5) as f64 * 14.0 + 9.0).min(100.0)),
+            window_minutes: Some(300),
+            resets_at: Some(at + (5 - k % 5) * 3_600_000),
+            observed_at: at,
+            is_estimate: false,
+            origin: "claude_statusline".into(),
+            plan: None,
+        });
+        snaps.push(crate::model::LimitSnapshot {
+            tool: "claude_code".into(),
+            window: "weekly".into(),
+            used_percent: Some(31.0 + k as f64 * 0.4),
+            window_minutes: Some(10080),
+            resets_at: Some(now_ms + 4 * 86_400_000),
+            observed_at: at,
+            is_estimate: false,
+            origin: "claude_statusline".into(),
+            plan: None,
+        });
         snaps.push(crate::model::LimitSnapshot {
             tool: "codex".into(),
             window: "weekly".into(),

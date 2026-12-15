@@ -68,7 +68,7 @@ tools' reported cost, following the cost mode in Settings.
 | Tool | Arguments | Returns |
 |---|---|---|
 | `get_spend` | `period`: `today` (default), `week`, `month`, `range`, `all`; `from`/`to` (`YYYY-MM-DD`) for `range`; `group_by`: `tool`, `model`, `project` | cost, tokens by bucket, request count; `groups` when grouped |
-| `get_limits` | none | each limit window: percent used, `label` `real` or `estimate`, `resetsAt`, `observedAt`, plan |
+| `get_limits` | none | each limit window as the tool reported it: percent used, `resetsAt`, `observedAt`, plan |
 | `get_forecast` | `tool` (optional tool id) | month-end spend (low/expected/high) and when each limit window runs out at the current pace (F6) |
 | `get_session_cost` | `session_id` (full or prefix), or `cwd`; neither: the server's working directory | the session's cost, tokens, model, project, start/end, `active` (activity in the last 30 minutes) |
 | `top_sessions` | `period` (default `week`), `from`/`to`, `limit` 1–50 (default 5) | most expensive sessions |
@@ -89,7 +89,7 @@ Every result carries `warnings`, so Claude Code sees them without asking:
 - **Day:** today's spend reached *Daily spend warning* from Settings → Add to Claude Code
   (0, the default, turns it off).
 - **Limits:** a limit window is at or above the *Warn at* percentage from Settings → Limits,
-  with `(estimate)` when the value is estimated and the reset time.
+  with the reset time.
 
 ## Privacy
 

@@ -1,4 +1,4 @@
-import { ChevronRight, Gauge, Pencil, Plus, Trash2, Wallet } from "lucide-react";
+import { ChevronRight, Gauge, Pencil, Plus, PlugZap, Trash2, Wallet } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/overlay";
 import { Sparkline } from "@/components/Sparkline";
 import { paceText, type ForecastData } from "@/components/Insights";
+import { StatuslineHelpers } from "@/components/StatuslineSettings";
 import { useAction, useAppInfo, useCall, useDash } from "@/hooks/api";
 import { fmtCompact, fmtDay, fmtMoney, fmtPercent, fmtRelative, fmtTokens } from "@/lib/format";
 import { TOOLS, toolColor, toolName } from "@/lib/tools";
@@ -70,8 +71,6 @@ function windowOrder(w: string) {
 
 interface ClaudeStatus {
   recentUsage: boolean;
-  plan: string;
-  planSource: "settings" | "subscription" | null;
   statusline: boolean;
   network: boolean;
 }
@@ -85,11 +84,13 @@ export default function Limits() {
   for (const w of limits.data ?? []) byTool.set(w.tool, [...(byTool.get(w.tool) ?? []), w]);
   for (const ws of byTool.values()) ws.sort((a, b) => windowOrder(a.window) - windowOrder(b.window));
   const claudeWindows = byTool.get("claude_code");
-  // Claude Code needs a helper, an opt-in or a plan; say so when it is used but has no exact numbers.
-  const claudeHint = claude?.recentUsage && (!claudeWindows || claudeWindows.every((w) => w.isEstimate)) ? (claudeWindows ? "estimate" : "none") : null;
+  // Claude Code does not write its limits to its logs: without the helper (or the network
+  // opt-in) there is nothing to show, so the helper is required.
+  const needHelper = !!claude?.recentUsage && !claudeWindows;
   return (
     <>
       <PageHeader title={t("limits.title")} subtitle={t("limits.subtitle")} />
+      {needHelper && <ClaudeHelperRequired network={claude!.network} />}
       {netError.data && (
         <p role="status" className="mb-3 rounded-xl border border-warn/40 bg-warn/10 px-4 py-2 text-xs text-fg-2">
           {t("limits.netError", { error: netError.data })}
@@ -98,17 +99,14 @@ export default function Limits() {
       <Grid className="grid-cols-1 lg:grid-cols-2">
         {!limits.data ? (
           Array.from({ length: 2 }, (_, i) => <Skeleton key={i} className="h-48 rounded-2xl" />)
-        ) : byTool.size === 0 && !claudeHint ? (
+        ) : byTool.size === 0 ? (
+          !needHelper && (
           <Card className="lg:col-span-2">
             <Empty icon={<Gauge size={18} />} title={t("limits.empty.title")} body={t("limits.empty.body")} />
           </Card>
+          )
         ) : (
-          <>
-            {claudeHint === "none" && <ClaudeHint mode="none" status={claude!} />}
-            {[...byTool.entries()].map(([tool, ws]) => (
-              <ToolLimits key={tool} tool={tool} windows={ws} claude={tool === "claude_code" ? claude : undefined} hint={tool === "claude_code" && claudeHint === "estimate"} />
-            ))}
-          </>
+          [...byTool.entries()].map(([tool, ws]) => <ToolLimits key={tool} tool={tool} windows={ws} />)
         )}
       </Grid>
       <Grid className="mt-4 grid-cols-1">
@@ -119,53 +117,47 @@ export default function Limits() {
   );
 }
 
-function ClaudeHint({ mode, status, inline }: { mode: "none" | "estimate"; status: ClaudeStatus; inline?: boolean }) {
+/** Claude Code keeps its limits to itself: the status-line helper is the way to read them. */
+function ClaudeHelperRequired({ network }: { network: boolean }) {
   const { t } = useTranslation();
-  const links: [string, string][] = [
-    ["/settings#statusline", t("limits.claude.statusline")],
-    ...(status.planSource !== "settings" ? ([["/settings#estimate", t("limits.claude.plan")]] as [string, string][]) : []),
-    ...(!status.network ? ([["/settings#network", t("limits.claude.network")]] as [string, string][]) : []),
-  ];
-  const body = (
-    <>
-      <p className="text-xs leading-relaxed text-fg-2">{t(mode === "none" ? "limits.claude.none" : "limits.claude.estimateOnly")}</p>
-      <ul className="mt-2 space-y-1 text-xs">
-        {links.map(([to, label]) => (
-          <li key={to}>
-            <Link to={to} className="inline-flex items-center gap-1 text-accent hover:underline">
-              <ChevronRight size={12} />
-              {label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-  if (inline) return <div className="mt-3 border-t border-line pt-3">{body}</div>;
   return (
-    <Card className="p-4" data-testid="claude-limits-hint">
-      <div className="mb-2 flex items-center gap-2 text-[13px] font-medium">
-        <Dot color={toolColor("claude_code")} />
-        {t("limits.claude.title")}
+    <Card className="mb-4 border-warn/40 p-5" data-testid="claude-helper-required">
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 rounded-lg bg-warn/15 p-1.5 text-warn">
+          <PlugZap size={16} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 text-[13px] font-semibold">
+            <Dot color={toolColor("claude_code")} />
+            {t("limits.claude.title")}
+          </div>
+          <p className="mt-1 text-xs leading-relaxed text-fg-2">{t("limits.claude.required")}</p>
+          <div className="mt-3 rounded-xl border border-line bg-bg-elev px-3">
+            <StatuslineHelpers only="claude" />
+          </div>
+          {!network && (
+            <Link to="/settings#network" className="mt-3 inline-flex items-center gap-1 text-xs text-fg-3 hover:text-accent hover:underline">
+              <ChevronRight size={12} />
+              {t("limits.claude.network")}
+            </Link>
+          )}
+        </div>
       </div>
-      {body}
     </Card>
   );
 }
 
-function ToolLimits({ tool, windows, claude, hint }: { tool: string; windows: LimitWindow[]; claude?: ClaudeStatus; hint?: boolean }) {
+function ToolLimits({ tool, windows }: { tool: string; windows: LimitWindow[] }) {
   const { t } = useTranslation();
   const fc = useCall<ForecastData>("forecast");
   const now = useAppInfo().data?.now ?? Date.now();
   const plan = windows.find((w) => w.plan)?.plan;
-  const estimate = windows.some((w) => w.isEstimate);
   return (
     <Card className="p-4" data-testid="limit-card">
       <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium">
         <Dot color={toolColor(tool)} />
         {toolName(tool)}
         {plan && <Badge>{plan}</Badge>}
-        {estimate && <Badge tone="warn">{claude?.planSource === "subscription" ? t("limits.fromSubscription", { plan: plan ?? claude.plan }) : t("limits.estimate")}</Badge>}
       </div>
       <div className="mt-3 divide-y divide-line">
         {windows.map((w) => {
@@ -200,7 +192,6 @@ function ToolLimits({ tool, windows, claude, hint }: { tool: string; windows: Li
           );
         })}
       </div>
-      {hint && claude && <ClaudeHint mode="estimate" status={claude} inline />}
     </Card>
   );
 }

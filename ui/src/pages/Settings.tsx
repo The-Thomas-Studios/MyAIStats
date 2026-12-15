@@ -231,34 +231,6 @@ export default function Settings() {
             <NumInput value={s.dayWarnUsd} min={0} onChange={(v) => set({ dayWarnUsd: v })} label={t("mcp.dayWarn")} />
           </Field>
         </Section>
-        <Section id="estimate" title={t("settings.estimate")}>
-          <p className="pb-2 pt-1 text-xs leading-relaxed text-fg-3">{t("settings.estimateIntro")}</p>
-          <Field label={t("settings.claudePlan")}>
-            <Select aria-label={t("settings.claudePlan")} value={s.claudePlan} onChange={(e) => set({ claudePlan: e.target.value })} className="w-44">
-              {["", "pro", "max5", "max20", "custom"].map((p) => (
-                <option key={p} value={p}>
-                  {t(`settings.plans.${p || "none"}`)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label={t("settings.ceiling5h")} hint={t("settings.ceilingHint")}>
-            <NumInput
-              value={s.claudeCeiling5h ?? 0}
-              min={0}
-              onChange={(v) => set({ claudeCeiling5h: v > 0 ? v : null })}
-              label={t("settings.ceiling5h")}
-            />
-          </Field>
-          <Field label={t("settings.ceilingWeekly")}>
-            <NumInput
-              value={s.claudeCeilingWeekly ?? 0}
-              min={0}
-              onChange={(v) => set({ claudeCeilingWeekly: v > 0 ? v : null })}
-              label={t("settings.ceilingWeekly")}
-            />
-          </Field>
-        </Section>
       </Grid>
 
       <Grid className="mt-4 grid-cols-1 xl:grid-cols-2">

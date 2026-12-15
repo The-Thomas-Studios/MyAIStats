@@ -172,16 +172,11 @@ fn limit_notices(conn: &Connection, c: &Ctx, out: &mut Vec<Notice>) -> Result<()
                     &[("tool", &tool), ("window", &window), ("pct", &p)],
                 )
             };
-            let body_key = if w.is_estimate {
-                "limit_body_est"
-            } else {
-                "limit_body"
-            };
             out.push(Notice {
                 key: format!("limit:{}:{}:{cycle}:{level}", w.tool, w.window),
                 kind: "limit".into(),
                 title,
-                body: t(lang, body_key, &[("pct", &p), ("reset", &reset)])
+                body: t(lang, "limit_body", &[("pct", &p), ("reset", &reset)])
                     .trim()
                     .to_string(),
             });
@@ -533,9 +528,6 @@ fn limit_line(c: &Ctx, w: &LimitWindow, f: Option<&&LimitForecast>) -> String {
         i18n::window_name(lang, &w.window),
         pct(lang, used)
     );
-    if w.is_estimate {
-        line.push_str(&format!(" ({})", t(lang, "estimate", &[])));
-    }
     let extra = match f {
         Some(f) if f.hits_before_reset => f
             .hits_at
@@ -591,6 +583,15 @@ mod tests {
     fn put(db: &mut Db, s: &[LimitSnapshot]) {
         let tx = db.transaction().unwrap();
         Db::insert_limits(&tx, s).unwrap();
+        // Limits are shown for tools in use: give each tool an open-ended subscription.
+        for l in s {
+            tx.execute(
+                "INSERT INTO subscription(tool, plan, monthly_price)
+                 SELECT ?1, 'Pro', 20 WHERE NOT EXISTS (SELECT 1 FROM subscription WHERE tool = ?1)",
+                [&l.tool],
+            )
+            .unwrap();
+        }
         tx.commit().unwrap();
     }
 

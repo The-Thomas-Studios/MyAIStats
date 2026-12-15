@@ -96,14 +96,6 @@ statuslineWarnings: boolean,
  */
 dayWarnUsd: number, 
 /**
- * Claude plan for estimated limits: `pro`, `max5`, `max20`, `custom` or empty.
- */
-claudePlan: string, 
-/**
- * Manual calibration: API-equivalent USD a 5-hour / weekly window holds.
- */
-claudeCeiling5h: number | null, claudeCeilingWeekly: number | null, 
-/**
  * Savings: a request is "simple" up to this many output tokens…
  */
 savingsSimpleOutput: number, 

@@ -45,9 +45,6 @@
   "statuslineWarnUsd": 5,
   "statuslineWarnings": true,
   "dayWarnUsd": 0,
-  "claudePlan": "custom",
-  "claudeCeiling5h": 400,
-  "claudeCeilingWeekly": 4000,
   "savingsSimpleOutput": 600,
   "savingsSimplePrompt": 30000,
   "gitLink": true,
@@ -1817,7 +1814,6 @@
     "hitsAt": 1797328225932,
     "resetsAt": 1797318000000,
     "hitsBeforeReset": false,
-    "isEstimate": true,
     "basis": "usage"
    },
    {
@@ -1828,7 +1824,6 @@
     "hitsAt": 1797493138933,
     "resetsAt": null,
     "hitsBeforeReset": true,
-    "isEstimate": true,
     "basis": "usage"
    },
    {
@@ -1839,7 +1834,6 @@
     "hitsAt": 1797327769054,
     "resetsAt": 1797328148002,
     "hitsBeforeReset": true,
-    "isEstimate": false,
     "basis": "snapshots"
    },
    {
@@ -1850,7 +1844,6 @@
     "hitsAt": 1797628148001,
     "resetsAt": 1797576548002,
     "hitsBeforeReset": false,
-    "isEstimate": false,
     "basis": "snapshots"
    }
   ]
@@ -7458,8 +7451,7 @@
    "windowMinutes": 300,
    "resetsAt": 1797318000000,
    "observedAt": 1797317348002,
-   "isEstimate": true,
-   "origin": "estimate",
+   "origin": "claude_statusline",
    "plan": "custom",
    "history": [
     {
@@ -7475,8 +7467,7 @@
    "windowMinutes": 10080,
    "resetsAt": null,
    "observedAt": 1797317348002,
-   "isEstimate": true,
-   "origin": "estimate",
+   "origin": "claude_statusline",
    "plan": "custom",
    "history": [
     {
@@ -7492,7 +7483,6 @@
    "windowMinutes": 300,
    "resetsAt": 1797328148002,
    "observedAt": 1797317348002,
-   "isEstimate": false,
    "origin": "codex_log",
    "plan": "plus",
    "history": [
@@ -7697,7 +7687,6 @@
    "windowMinutes": 10080,
    "resetsAt": 1797576548002,
    "observedAt": 1797317348002,
-   "isEstimate": false,
    "origin": "codex_log",
    "plan": "plus",
    "history": [
@@ -15627,9 +15616,7 @@
  ],
  "claude_limits_status": {
   "recentUsage": true,
-  "plan": "custom",
-  "planSource": "settings",
-  "statusline": false,
+  "statusline": true,
   "network": false
  },
  "what_if_models": [

@@ -342,6 +342,10 @@ CREATE INDEX imported_aggregate_batch ON imported_aggregate(batch);
     r#"
 ALTER TABLE subscription ADD COLUMN period_months INTEGER NOT NULL DEFAULT 1;
 "#,
+    // Limits are no longer estimated: only values read from the tools themselves are kept.
+    r#"
+DELETE FROM limit_snapshot WHERE is_estimate = 1;
+"#,
 ];
 
 pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;

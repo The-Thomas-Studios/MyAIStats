@@ -284,7 +284,6 @@ fn tools_over_stdio() {
         .expect("5h window")
         .clone();
     assert_eq!(win["usedPercent"], 95.0);
-    assert_eq!(win["label"], "real");
     assert!(win["resetsAt"].is_string());
 
     // get_forecast answers with its cost basis.

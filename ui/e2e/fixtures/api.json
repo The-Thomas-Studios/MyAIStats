@@ -287,9 +287,6 @@
   "contextOverrides": {},
   "statuslineWarnUsd": 5,
   "statuslineWarnings": true,
-  "claudePlan": "custom",
-  "claudeCeiling5h": 400,
-  "claudeCeilingWeekly": 4000,
   "savingsSimpleOutput": 600,
   "savingsSimplePrompt": 30000,
   "gitLink": true,
@@ -1671,7 +1668,6 @@
     "hitsAt": 1797324196064,
     "resetsAt": 1797318000000,
     "hitsBeforeReset": false,
-    "isEstimate": true,
     "basis": "usage"
    },
    {
@@ -1682,7 +1678,6 @@
     "hitsAt": 1797489109065,
     "resetsAt": null,
     "hitsBeforeReset": true,
-    "isEstimate": true,
     "basis": "usage"
    },
    {
@@ -1693,7 +1688,6 @@
     "hitsAt": 1797323739186,
     "resetsAt": 1797324118134,
     "hitsBeforeReset": true,
-    "isEstimate": false,
     "basis": "snapshots"
    },
    {
@@ -1704,7 +1698,6 @@
     "hitsAt": 1797624118133,
     "resetsAt": 1797572518134,
     "hitsBeforeReset": false,
-    "isEstimate": false,
     "basis": "snapshots"
    }
   ]
@@ -7403,8 +7396,7 @@
    "windowMinutes": 300,
    "resetsAt": 1797318000000,
    "observedAt": 1797313318134,
-   "isEstimate": true,
-   "origin": "estimate",
+   "origin": "claude_statusline",
    "plan": "custom",
    "history": [
     {
@@ -7420,8 +7412,7 @@
    "windowMinutes": 10080,
    "resetsAt": null,
    "observedAt": 1797313318134,
-   "isEstimate": true,
-   "origin": "estimate",
+   "origin": "claude_statusline",
    "plan": "custom",
    "history": [
     {
@@ -7437,7 +7428,6 @@
    "windowMinutes": 300,
    "resetsAt": 1797324118134,
    "observedAt": 1797313318134,
-   "isEstimate": false,
    "origin": "codex_log",
    "plan": "plus",
    "history": [
@@ -7642,7 +7632,6 @@
    "windowMinutes": 10080,
    "resetsAt": 1797572518134,
    "observedAt": 1797313318134,
-   "isEstimate": false,
    "origin": "codex_log",
    "plan": "plus",
    "history": [
@@ -13413,9 +13402,7 @@
  ],
  "claude_limits_status": {
   "recentUsage": true,
-  "plan": "custom",
-  "planSource": "settings",
-  "statusline": false,
+  "statusline": true,
   "network": false
  },
  "what_if_models": [

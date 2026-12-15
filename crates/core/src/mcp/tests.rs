@@ -361,7 +361,7 @@ fn every_tool_warns_about_the_day_the_session_and_limits() {
 }
 
 #[test]
-fn limits_carry_label_and_reset() {
+fn limits_carry_percent_and_reset() {
     let (_dir, _path, core) = fixture();
     let v = call(&core, "get_limits", &json!({}), None).unwrap();
     let w = v["windows"]
@@ -372,7 +372,6 @@ fn limits_carry_label_and_reset() {
         .unwrap()
         .clone();
     assert_eq!(w["usedPercent"], 91.0);
-    assert_eq!(w["label"], "real");
     assert_eq!(w["resetsAt"], "2026-03-18T14:00:00Z");
     assert_eq!(v["warnAtPercent"], 80.0);
 }

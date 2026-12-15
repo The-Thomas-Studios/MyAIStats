@@ -166,3 +166,14 @@ test("overview blocks open a detail drawer", async ({ page }) => {
   await page.getByText("Priciest session").click();
   await expect(page.getByRole("dialog").getByText("Context window")).toBeVisible();
 });
+
+test("limits require the status-line helper when Claude Code is used without limits", async ({ page }) => {
+  const limits = fixtures.limits.filter((w) => w.tool !== "claude_code");
+  await mockApi(page, { limits, claude_limits_status: { recentUsage: true, statusline: false, network: false } });
+  await page.goto("/#/limits");
+  const card = page.getByTestId("claude-helper-required");
+  await expect(card).toBeVisible();
+  await expect(card.getByRole("button", { name: "Install" })).toBeVisible();
+  await expect(page.getByTestId("limit-card")).toHaveCount(1);
+  await expect(page.getByText("estimate", { exact: false })).toHaveCount(0);
+});

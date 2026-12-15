@@ -271,7 +271,7 @@ export function paceText(
 ): string | null {
   if (!f) return null;
   if (f.hitsBeforeReset && f.hitsAt != null) {
-    return t(f.isEstimate ? "forecast.paceHitEstimate" : "forecast.paceHit", {
+    return t("forecast.paceHit", {
       time: fmtTs(f.hitsAt, new Date(f.hitsAt).toDateString() !== new Date().toDateString()),
     });
   }

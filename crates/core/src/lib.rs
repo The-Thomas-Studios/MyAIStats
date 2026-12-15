@@ -14,7 +14,6 @@ pub mod data;
 pub mod db;
 pub mod demo;
 pub mod env;
-pub mod estimate;
 pub mod forecast;
 pub mod gifenc;
 pub mod git;

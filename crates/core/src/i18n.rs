@@ -32,7 +32,6 @@ fn table(key: &str) -> Option<[&'static str; 4]> {
             "Heute: {tokens} Tokens · {cost}",
             "Hoy: {tokens} tokens · {cost}",
         ],
-        "estimate" => ["оценка", "estimate", "Schätzung", "estimación"],
         "pace_hit" => [
             "в этом темпе 100% в {time}",
             "at this pace 100% at {time}",
@@ -73,12 +72,6 @@ fn table(key: &str) -> Option<[&'static str; 4]> {
             "{pct}% of the window used. {reset}",
             "{pct} % des Fensters verbraucht. {reset}",
             "Has usado el {pct} % de la ventana. {reset}",
-        ],
-        "limit_body_est" => [
-            "Около {pct}% окна по оценке. {reset}",
-            "About {pct}% of the window used (estimate). {reset}",
-            "Etwa {pct} % des Fensters verbraucht (Schätzung). {reset}",
-            "Has usado cerca del {pct} % de la ventana (estimación). {reset}",
         ],
         "limit_full_title" => [
             "{tool} {window}: лимит исчерпан",
@@ -518,7 +511,6 @@ mod tests {
     fn every_key_has_four_non_empty_texts() {
         for key in [
             "today",
-            "estimate",
             "pace_hit",
             "pace_safe",
             "resets_in",
@@ -530,7 +522,6 @@ mod tests {
             "no_usage",
             "limit_title",
             "limit_body",
-            "limit_body_est",
             "limit_full_title",
             "reset_at",
             "reset_title",

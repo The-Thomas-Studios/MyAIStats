@@ -14,10 +14,6 @@ hitsAt: number | null, resetsAt: number | null,
  */
 hitsBeforeReset: boolean, 
 /**
- * The window value is an estimate.
- */
-isEstimate: boolean, 
-/**
  * `snapshots` (slope of recent observations) or `usage` (share of the window's spend made
  * in the last hour).
  */

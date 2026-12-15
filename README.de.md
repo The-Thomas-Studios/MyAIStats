@@ -34,8 +34,8 @@ Windows 10/11, macOS und Linux.
   gespart hätte.
 - **Limits:**
   - 5-Stunden- und Wochenfenster von Claude Code: aus den offiziellen Statuszeilen-Daten
-    (Statuszeilen-Helfer), aus einer Anfrage an Anthropic (nur mit Zustimmung) oder als
-    Schätzung, immer gekennzeichnet;
+    (Statuszeilen-Helfer, erforderlich) oder aus einer Anfrage an Anthropic (nur mit
+    Zustimmung); nie geschätzt;
   - Codex-Limits aus den eigenen Protokollen und Antigravity-Kontingente;
   - Budgets mit Hinweisen im Infobereich und Benachrichtigungen.
 - **Wrapped:** Monats- und Jahresrückblick als Karten, Export als PNG, ZIP oder Video.
@@ -151,7 +151,7 @@ pnpm --dir ui dev
 
 - [Datenquellen](docs/data-sources.md): alle Pfade und Formate
 - [Preise](docs/pricing.md): Preisliste, Modellzuordnung, Überschreibungen, Stufen
-- [Limits und Benachrichtigungen](docs/limits-and-alerts.md): Statuszeilen-Helfer, Schätzungen,
+- [Limits und Benachrichtigungen](docs/limits-and-alerts.md): Statuszeilen-Helfer,
   Budgets, Prognose, Anomalien
 - [Code und Einsparungen](docs/code-and-savings.md): Git-Verknüpfung, Einsparungen, Tags, Suche,
   Vergleich

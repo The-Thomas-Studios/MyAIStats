@@ -32,8 +32,8 @@ Linux.
   ahorrado dinero.
 - **Límites:**
   - ventanas de 5 horas y semanales de Claude Code: a partir de los datos oficiales de la línea
-    de estado (asistente de línea de estado), de una consulta a Anthropic (solo con tu
-    consentimiento) o de una estimación, siempre etiquetadas;
+    de estado (asistente de línea de estado, obligatorio) o de una consulta a Anthropic (solo con tu
+    consentimiento); nunca estimadas;
   - límites de Codex desde sus propios registros y cuotas de Antigravity;
   - presupuestos con avisos en la bandeja y notificaciones.
 - **Wrapped:** resumen mensual y anual en tarjetas, exportable como PNG, ZIP o vídeo.
@@ -150,7 +150,7 @@ pnpm --dir ui dev
 
 - [Fuentes de datos](docs/data-sources.md): todas las rutas y formatos
 - [Precios](docs/pricing.md): lista de precios, asignación de modelos, ajustes manuales, tramos
-- [Límites y avisos](docs/limits-and-alerts.md): asistente de línea de estado, estimaciones,
+- [Límites y avisos](docs/limits-and-alerts.md): asistente de línea de estado,
   presupuestos, previsión, anomalías
 - [Código y ahorro](docs/code-and-savings.md): enlace con git, ahorro, etiquetas, búsqueda,
   comparación

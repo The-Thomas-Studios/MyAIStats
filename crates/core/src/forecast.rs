@@ -330,8 +330,6 @@ pub struct LimitForecast {
     pub resets_at: Option<i64>,
     /// True when `hits_at` comes before the reset.
     pub hits_before_reset: bool,
-    /// The window value is an estimate.
-    pub is_estimate: bool,
     /// `snapshots` (slope of recent observations) or `usage` (share of the window's spend made
     /// in the last hour).
     pub basis: String,
@@ -421,7 +419,6 @@ pub fn limit_forecasts(
             },
             hits_at: hits,
             resets_at: w.resets_at,
-            is_estimate: w.is_estimate,
             basis: basis.into(),
         });
     }

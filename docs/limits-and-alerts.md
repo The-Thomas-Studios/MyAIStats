@@ -12,34 +12,17 @@ involved is the optional Claude limits endpoint (Settings → Network, off by de
 | `claude_statusline` | Claude Code | the status-line helper (below) records `rate_limits.five_hour` / `seven_day` from the JSON Claude Code passes to status-line commands |
 | `antigravity_statusline` | Antigravity CLI | the status-line helper records the `quota` buckets |
 | `claude_oauth` | Claude Code | opt-in request to Anthropic's usage endpoint, at most once a minute with back-off; the login token is read at request time, kept in memory and never refreshed or stored |
-| `estimate` | Claude Code | computed from your usage (below), labelled "estimate" everywhere |
 
-A real value always wins over an estimate unless the estimate is more than 10 minutes newer.
-
-### Claude estimate
-
-Without the status line or the network opt-in, MyAIStats estimates the 5-hour and weekly Claude
-windows:
-
-- 5-hour blocks start at the first request after the previous block ended, floored to the hour
-  (the rule ccusage uses); usage is the API-equivalent USD spent in the current block. The weekly
-  window is aligned to the last real weekly reset when one was ever seen, otherwise it is the last
-  7 days.
-- The ceiling of a window, in API-equivalent USD, comes from (first that exists): the value you
-  set in Settings, a calibration from real snapshots of the last 30 days (median of
-  usage ÷ reported percent), or a rough plan default (Pro $6 / $60, Max 5× $30 / $300,
-  Max 20× $120 / $1200 per 5 hours / week). The defaults are guesses; calibration and manual values
-  are better.
-- The plan is the one chosen in Settings. When none is chosen, it comes from the active Claude Code
-  subscription on the Limits page: by name (Pro, Max 5×, Max 20×), else by its monthly price
-  (under $60 Pro, under $150 Max 5×, otherwise Max 20×). A free plan gives no estimate.
-- Estimates are stored at most every 5 minutes and only while no real Claude 5-hour value is
-  current.
+MyAIStats does not estimate limits: every value comes from the tool itself. Claude Code does not
+write its limits to its logs, so its windows need the status-line helper (or the network opt-in).
+When Claude Code was used in the last 30 days and no window is known, the Limits page asks you to
+install the helper, with the install button right there. Estimates stored by earlier versions are
+deleted on upgrade.
 
 The Limits page shows one card per tool with all of its windows (5-hour, weekly, per-model weekly,
 whichever the tool reports). Windows of an older plan are hidden once the tool reports a newer one.
-When Claude Code is used but no window is known, the page says how to get them: the status line
-helper, a plan for the estimate, or the network opt-in.
+A tool's limits are hidden when it was not used in the last 30 days and has no active subscription
+on the Limits page; notifications, the tray and the MCP server follow the same rule.
 
 ## Forecast (F6)
 
@@ -52,8 +35,7 @@ tools and per tool, in tokens and money, together with the day a monthly budget 
 **Limit pace.** For every window with a percentage: the least-squares slope of the observations of
 the current window in the last 60 minutes (needs at least 5 minutes between first and last), else
 the share of the window's spend made in the last hour. The pace is projected to 100%; when that is
-after the reset the UI says "will not hit 100% before the reset". A pace built on an estimated
-window is labelled as an estimate. Full windows show the reset time instead of a pace.
+after the reset the UI says "will not hit 100% before the reset". Full windows show the reset time instead of a pace.
 
 ## Unusual spend (F23)
 
@@ -130,5 +112,5 @@ current session is flagged for its context (live from the status-line JSON, or f
 The app watches the tools' log folders (2-second debounce, at most 10 seconds of delay during a
 burst of writes) and re-parses only the changed files. A full incremental scan runs every 5 minutes
 as a safety net, or every minute when the file watcher cannot start. Every 15 seconds the app
-reads new status-line snapshots, stores estimates, works out notifications and refreshes the tray
+reads new status-line snapshots, works out notifications and refreshes the tray
 (`Claude 5h: 62% · at this pace 100% at 16:40`).

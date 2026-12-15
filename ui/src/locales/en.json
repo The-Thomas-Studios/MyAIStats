@@ -415,7 +415,6 @@
   "limits": {
     "title": "Limits & budgets",
     "subtitle": "Plan windows seen in your tools' logs, your budgets and what your plans are worth",
-    "estimate": "estimate",
     "resets": "Resets {{when}}",
     "observed": "Seen {{when}} · {{origin}}",
     "windows": {
@@ -432,22 +431,17 @@
       "claude_transcript": "Claude transcript",
       "claude_statusline": "Claude status line",
       "claude_oauth": "Anthropic API",
-      "antigravity_statusline": "Antigravity",
-      "estimate": "estimate"
+      "antigravity_statusline": "Antigravity"
     },
     "empty": {
       "title": "No limit data yet",
       "body": "Codex writes its plan windows to its logs, and they show up here automatically. Claude limits need the status line or the Anthropic opt-in in Settings."
     },
     "netError": "Anthropic limits request failed: {{error}}",
-    "fromSubscription": "estimate from your {{plan}} subscription",
     "claude": {
-      "title": "Claude Code limits",
-      "none": "Claude Code does not write its plan limits to its logs, so they need one of these:",
-      "estimateOnly": "These are estimates. For exact numbers from Claude Code itself:",
-      "statusline": "Install the status-line helper (exact, local)",
-      "plan": "Choose your Claude plan (estimate)",
-      "network": "Ask Anthropic for the limits (opt-in, network)"
+      "title": "Claude Code limits need the helper",
+      "network": "Ask Anthropic for the limits (opt-in, network)",
+      "required": "Claude Code does not write its usage limits to its logs. Install the status-line helper: Claude Code passes the exact 5-hour and weekly values to it, and they show up here within a minute of your next message. Your current status line keeps working."
     }
   },
   "budgets": {
@@ -682,19 +676,6 @@
     "quietFrom": "From",
     "quietTo": "To",
     "statusline": "Status line",
-    "estimate": "Claude limit estimate",
-    "estimateIntro": "Without the status line or the Anthropic opt-in, MyAIStats estimates Claude limits from your usage. Values are API-equivalent USD per window and only a guide.",
-    "claudePlan": "Claude plan",
-    "plans": {
-      "none": "Not set",
-      "pro": "Pro",
-      "max5": "Max 5×",
-      "max20": "Max 20×",
-      "custom": "Custom"
-    },
-    "ceiling5h": "5-hour window holds (USD)",
-    "ceilingWeekly": "Weekly window holds (USD)",
-    "ceilingHint": "Leave at 0 to use the plan default or the calibration from real limit values.",
     "git": {
       "title": "Git link",
       "intro": "Links sessions to the commits you made in the same project folder. Git is only read (no locks, no writes). Only the commit hash, time, first line of the message and line counts are stored.",
@@ -780,7 +761,6 @@
     "budgetExceed": "At this pace you exceed the monthly budget of {{amount}} on {{date}}.",
     "budgetOver": "The monthly budget of {{amount}} is already used up.",
     "paceHit": "At this pace 100% at {{time}}",
-    "paceHitEstimate": "At this pace 100% at {{time}} (estimate)",
     "paceSafe": "Will not hit 100% before the reset",
     "basisUsage": "from the last hour of usage"
   },

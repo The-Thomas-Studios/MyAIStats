@@ -60,13 +60,6 @@ fn main() -> anyhow::Result<()> {
     }
     let core = Arc::new(core);
     if demo {
-        // Claude ceilings so the estimated Claude windows show up too (the synthetic spend is
-        // far above any real plan, so the demo uses its own numbers).
-        let mut s = core.settings();
-        s.claude_plan = "custom".into();
-        s.claude_ceiling_5h = Some(400.0);
-        s.claude_ceiling_weekly = Some(4000.0);
-        core.call("settings_set", json!({ "settings": s }))?;
         // Plans so "what you paid" comparisons have something to show: a running monthly plan,
         // a yearly one, an expired monthly plan followed by a free one.
         let today = chrono::Utc::now().date_naive();

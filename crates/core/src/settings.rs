@@ -75,11 +75,6 @@ pub struct AppSettings {
     /// MCP server: warn when today's spend passes this (USD, 0 = never). Sessions use
     /// `statusline_warn_usd`.
     pub day_warn_usd: f64,
-    /// Claude plan for estimated limits: `pro`, `max5`, `max20`, `custom` or empty.
-    pub claude_plan: String,
-    /// Manual calibration: API-equivalent USD a 5-hour / weekly window holds.
-    pub claude_ceiling_5h: Option<f64>,
-    pub claude_ceiling_weekly: Option<f64>,
     /// Savings: a request is "simple" up to this many output tokens…
     pub savings_simple_output: i64,
     /// …and this many prompt tokens.
@@ -148,9 +143,6 @@ impl Default for AppSettings {
             statusline_warn_usd: 5.0,
             statusline_warnings: true,
             day_warn_usd: 0.0,
-            claude_plan: String::new(),
-            claude_ceiling_5h: None,
-            claude_ceiling_weekly: None,
             savings_simple_output: 600,
             savings_simple_prompt: 30_000,
             git_link: true,

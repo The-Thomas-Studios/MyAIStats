@@ -29,22 +29,34 @@ pub struct LimitWindow {
     pub window_minutes: Option<i64>,
     pub resets_at: Option<i64>,
     pub observed_at: i64,
-    pub is_estimate: bool,
     pub origin: String,
     pub plan: Option<String>,
     /// Observations over the last 7 days, oldest first.
     pub history: Vec<LimitPoint>,
 }
 
-/// Latest observation per tool and window. Real observations win over estimates of the same
-/// age or older.
+/// Days without use after which a tool's limits are hidden, unless it has an active subscription.
+pub const LIMITS_IDLE_DAYS: i64 = 30;
+
+/// Latest observation per tool and window, as read from the tools themselves. Tools not used in
+/// the last [`LIMITS_IDLE_DAYS`] days and without an active subscription are left out.
 pub fn limits(conn: &Connection, now_ms: i64) -> Result<Vec<LimitWindow>> {
     let mut st = conn.prepare(
-        "SELECT tool, window, used_percent, window_minutes, resets_at, observed_at, is_estimate, origin, plan
-         FROM limit_snapshot ORDER BY tool, window, is_estimate ASC, observed_at DESC",
+        "SELECT tool, window, used_percent, window_minutes, resets_at, observed_at, origin, plan
+         FROM limit_snapshot l
+         WHERE is_estimate = 0
+           AND (EXISTS (SELECT 1 FROM usage_event e WHERE e.source = l.tool AND e.ts >= ?1)
+             OR EXISTS (SELECT 1 FROM subscription s WHERE s.tool = l.tool
+                  AND (s.start_date IS NULL OR s.start_date <= ?2)
+                  AND (s.end_date IS NULL OR s.end_date >= ?2)))
+         ORDER BY tool, window, observed_at DESC",
     )?;
+    let since = now_ms - LIMITS_IDLE_DAYS * 86_400_000;
+    let today = chrono::DateTime::from_timestamp_millis(now_ms)
+        .map(|d| d.format("%Y-%m-%d").to_string())
+        .unwrap_or_default();
     let mut out: Vec<LimitWindow> = Vec::new();
-    let rows = st.query_map([], |r| {
+    let rows = st.query_map(params![since, today], |r| {
         Ok(LimitWindow {
             tool: r.get(0)?,
             window: r.get(1)?,
@@ -52,24 +64,15 @@ pub fn limits(conn: &Connection, now_ms: i64) -> Result<Vec<LimitWindow>> {
             window_minutes: r.get(3)?,
             resets_at: r.get(4)?,
             observed_at: r.get(5)?,
-            is_estimate: r.get::<_, i64>(6)? != 0,
-            origin: r.get(7)?,
-            plan: r.get(8)?,
+            origin: r.get(6)?,
+            plan: r.get(7)?,
             history: Vec::new(),
         })
     })?;
     for row in rows {
         let row = row?;
-        match out.last_mut() {
-            Some(last) if last.tool == row.tool && last.window == row.window => {
-                // An estimate replaces a real value only when it is much newer (10 min).
-                if !last.is_estimate
-                    && row.is_estimate
-                    && row.observed_at > last.observed_at + 600_000
-                {
-                    *last = row;
-                }
-            }
+        match out.last() {
+            Some(last) if last.tool == row.tool && last.window == row.window => {}
             _ => out.push(row),
         }
     }
@@ -77,7 +80,7 @@ pub fn limits(conn: &Connection, now_ms: i64) -> Result<Vec<LimitWindow>> {
     // Plus) are no longer the user's limits: keep only the plan of the newest observation.
     let mut current_plan: std::collections::HashMap<String, (i64, String)> =
         std::collections::HashMap::new();
-    for w in out.iter().filter(|w| !w.is_estimate) {
+    for w in &out {
         if let Some(p) = &w.plan {
             let e = current_plan
                 .entry(w.tool.clone())
@@ -87,16 +90,14 @@ pub fn limits(conn: &Connection, now_ms: i64) -> Result<Vec<LimitWindow>> {
             }
         }
     }
-    out.retain(|w| {
-        w.is_estimate
-            || match (&w.plan, current_plan.get(&w.tool)) {
-                (Some(p), Some((_, cur))) => p == cur,
-                _ => true,
-            }
+    out.retain(|w| match (&w.plan, current_plan.get(&w.tool)) {
+        (Some(p), Some((_, cur))) => p == cur,
+        _ => true,
     });
     let mut hist = conn.prepare(
         "SELECT observed_at, used_percent FROM limit_snapshot
          WHERE tool = ?1 AND window = ?2 AND observed_at >= ?3 AND used_percent IS NOT NULL
+           AND is_estimate = 0
          ORDER BY observed_at",
     )?;
     for w in &mut out {
@@ -110,7 +111,7 @@ pub fn limits(conn: &Connection, now_ms: i64) -> Result<Vec<LimitWindow>> {
             .collect::<rusqlite::Result<_>>()?;
         // A window whose reset time passed is back at zero.
         if let (Some(reset), Some(_)) = (w.resets_at, w.used_percent) {
-            if reset <= now_ms && !w.is_estimate {
+            if reset <= now_ms {
                 w.used_percent = Some(0.0);
                 w.resets_at = w.window_minutes.map(|m| {
                     let len = m * 60_000;

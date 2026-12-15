@@ -415,7 +415,6 @@
   "limits": {
     "title": "Límites y presupuestos",
     "subtitle": "Ventanas del plan vistas en los registros, tus presupuestos y lo que rinden tus planes",
-    "estimate": "estimación",
     "resets": "Se reinicia {{when}}",
     "observed": "Visto {{when}} · {{origin}}",
     "windows": {
@@ -432,22 +431,17 @@
       "claude_transcript": "Transcripción de Claude",
       "claude_statusline": "Línea de estado de Claude",
       "claude_oauth": "API de Anthropic",
-      "antigravity_statusline": "Antigravity",
-      "estimate": "estimación"
+      "antigravity_statusline": "Antigravity"
     },
     "empty": {
       "title": "Aún no hay datos de límites",
       "body": "Codex guarda las ventanas de su plan en sus registros y aparecen aquí automáticamente. Para los límites de Claude hace falta la línea de estado o la opción de Anthropic en Ajustes."
     },
     "netError": "Ha fallado la consulta de límites a Anthropic: {{error}}",
-    "fromSubscription": "estimación según tu suscripción {{plan}}",
     "claude": {
-      "title": "Límites de Claude Code",
-      "none": "Claude Code no escribe los límites de su plan en sus registros, así que necesita una de estas opciones:",
-      "estimateOnly": "Son estimaciones. Para cifras exactas del propio Claude Code:",
-      "statusline": "Instalar el asistente de la línea de estado (exacto, local)",
-      "plan": "Elegir tu plan de Claude (estimación)",
-      "network": "Pedir los límites a Anthropic (opcional, red)"
+      "title": "Los límites de Claude Code necesitan el asistente",
+      "network": "Pedir los límites a Anthropic (opcional, red)",
+      "required": "Claude Code no guarda sus límites en los registros. Instala el asistente de la línea de estado: Claude Code le pasa los valores exactos de la ventana de 5 horas y la semanal, y aparecerán aquí un minuto después de tu próximo mensaje. Tu línea de estado actual sigue funcionando."
     }
   },
   "budgets": {
@@ -682,19 +676,6 @@
     "quietFrom": "Desde",
     "quietTo": "Hasta",
     "statusline": "Línea de estado",
-    "estimate": "Estimación de límites de Claude",
-    "estimateIntro": "Sin la línea de estado ni la consulta a Anthropic, MyAIStats estima los límites de Claude a partir de tu uso. Los valores son USD equivalentes de API por ventana y solo orientativos.",
-    "claudePlan": "Plan de Claude",
-    "plans": {
-      "none": "Sin definir",
-      "pro": "Pro",
-      "max5": "Max 5×",
-      "max20": "Max 20×",
-      "custom": "Personalizado"
-    },
-    "ceiling5h": "Capacidad de la ventana de 5 horas (USD)",
-    "ceilingWeekly": "Capacidad de la ventana semanal (USD)",
-    "ceilingHint": "Déjalo en 0 para usar el valor del plan o la calibración con límites reales.",
     "git": {
       "title": "Vínculo con git",
       "intro": "Vincula las sesiones con tus commits en la misma carpeta del proyecto. Git solo se lee (sin bloqueos ni escrituras). Solo se guardan el hash, la hora, la primera línea del mensaje y el número de líneas.",
@@ -780,7 +761,6 @@
     "budgetExceed": "A este ritmo superarás el presupuesto mensual de {{amount}} el {{date}}.",
     "budgetOver": "Ya has agotado el presupuesto mensual de {{amount}}.",
     "paceHit": "A este ritmo, 100 % a las {{time}}",
-    "paceHitEstimate": "A este ritmo, 100 % a las {{time}} (estimación)",
     "paceSafe": "No llegará al 100 % antes del reinicio",
     "basisUsage": "según el uso de la última hora"
   },

@@ -59,7 +59,7 @@ pub fn tools() -> Vec<ToolDef> {
         ToolDef {
             name: "get_limits",
             title: "Limits",
-            description: "Current usage-limit windows per tool (for example Claude 5-hour and weekly) with percent used, whether the value is real or an estimate, and when each resets.",
+            description: "Current usage-limit windows per tool (for example Claude 5-hour and weekly) as read from the tools themselves, with percent used and when each resets.",
             schema: json!({ "type": "object", "properties": {} }),
         },
         ToolDef {
@@ -381,11 +381,10 @@ fn warnings(core: &Core, session: Option<&crate::query::SessionRow>) -> Result<V
                 .map(|t| format!(", resets {}", iso_ts(t)))
                 .unwrap_or_default();
             out.push(format!(
-                "{} {} limit at {:.0}%{}{}.",
+                "{} {} limit at {:.0}%{}.",
                 crate::i18n::tool_name(&w.tool),
                 window_name(&w.window),
                 pct,
-                if w.is_estimate { " (estimate)" } else { "" },
                 reset
             ));
         }
@@ -466,7 +465,6 @@ pub fn call(core: &Core, name: &str, args: &Value, cwd: Option<&Path>) -> Result
                     "toolName": crate::i18n::tool_name(&w.tool),
                     "window": w.window,
                     "usedPercent": w.used_percent.map(|p| (p * 10.0).round() / 10.0),
-                    "label": if w.is_estimate { "estimate" } else { "real" },
                     "resetsAt": w.resets_at.map(iso_ts),
                     "observedAt": iso_ts(w.observed_at),
                     "plan": w.plan,

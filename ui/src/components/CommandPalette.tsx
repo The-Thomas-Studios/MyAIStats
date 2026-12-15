@@ -42,7 +42,6 @@ const SETTINGS: [string, string][] = [
   ["network", "settings.network"],
   ["statusline", "settings.statusline"],
   ["mcp", "settings.mcp"],
-  ["estimate", "settings.estimate"],
   ["git", "settings.git.title"],
   ["savings", "settings.savings.title"],
   ["reports", "settings.reports.title"],

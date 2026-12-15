@@ -17,7 +17,8 @@ import type { UninstallOutcome } from "@/bindings/UninstallOutcome";
 
 type StatusResp = { available: boolean; helpers: HelperStatus[] };
 
-export function StatuslineHelpers() {
+/** Install / uninstall buttons per settings file; `only` limits them to one tool. */
+export function StatuslineHelpers({ only }: { only?: string } = {}) {
   const { t } = useTranslation();
   const q = useCall<StatusResp>("statusline_status");
   const now = useAppInfo().data?.now ?? Date.now();
@@ -43,7 +44,7 @@ export function StatuslineHelpers() {
   return (
     <>
       <PortableNote />
-      {q.data.helpers.map((h) => (
+      {q.data.helpers.filter((h) => !only || h.tool === only).map((h) => (
         <Field
           key={`${h.tool}:${h.path}`}
           label={t(`statusline.tools.${h.tool}`)}

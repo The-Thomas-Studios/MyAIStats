@@ -5,7 +5,7 @@ export type LimitWindow = { tool: string,
 /**
  * `5h`, `weekly`, `model_weekly:<model>` or a tool-specific bucket id.
  */
-window: string, usedPercent: number | null, windowMinutes: number | null, resetsAt: number | null, observedAt: number, isEstimate: boolean, origin: string, plan: string | null, 
+window: string, usedPercent: number | null, windowMinutes: number | null, resetsAt: number | null, observedAt: number, origin: string, plan: string | null, 
 /**
  * Observations over the last 7 days, oldest first.
  */
