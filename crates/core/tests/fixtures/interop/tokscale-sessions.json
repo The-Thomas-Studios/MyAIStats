@@ -1,0 +1,8 @@
+{
+  "sessions": [
+    {"client": "claude", "sessionId": "ses-demo-1", "title": null, "workspace": "project-a", "workspacePath": "/home/demo/project-a", "models": ["claude-sonnet-4-5"], "input": 900, "output": 400, "cacheRead": 12000, "cacheWrite": 800, "reasoning": 0, "cost": 0.0153, "messageCount": 7, "turnCount": 3, "subagentCount": 0, "firstActiveMs": 1735725600000, "lastActiveMs": 1735729200000},
+    {"client": "codex", "sessionId": "ses-demo-2", "title": null, "workspace": "project-b", "workspacePath": "/home/demo/project-b", "models": ["gpt-5"], "input": 2500, "output": 300, "cacheRead": 4000, "cacheWrite": 0, "reasoning": 90, "cost": 0.00713, "messageCount": 4, "turnCount": 2, "subagentCount": 0, "firstActiveMs": 1735812000000, "lastActiveMs": 1735815600000}
+  ],
+  "totalCost": 0.02243,
+  "processingTimeMs": 7
+}

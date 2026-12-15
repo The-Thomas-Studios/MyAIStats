@@ -16,6 +16,11 @@ matching order and general model aliases; the Anthropic OAuth usage request shap
 Files: `crates/core/src/sources/*.rs`, `crates/core/src/merge.rs`,
 `crates/core/src/pricing/{mod,matching}.rs`, `crates/core/src/net.rs`.
 
+Also used for: the JSON shapes of `tokscale --json`, `models`, `monthly`, `sessions` and `graph`
+and of the custom pricing file, read and written by `crates/core/src/interop/`. The test fixture
+`crates/core/tests/fixtures/interop/tokscale-graph.json` is a shortened copy of the project's
+`packages/frontend/public/sample-data.json`.
+
 ```
 MIT License
 
@@ -48,6 +53,11 @@ Used for: Claude Code config-dir resolution and transcript loading, provider cac
 defaults, whole-request long-context vendors and fast-mode multipliers.
 
 Files: `crates/core/src/sources/claude_code.rs`, `crates/core/src/pricing/mod.rs`.
+
+Also used for: the JSON shapes of `daily`, `monthly` and `session` reports, read and written by
+`crates/core/src/interop/`. The test fixtures `crates/core/tests/fixtures/interop/ccusage-*.json`
+are copies of the project's golden test output (`rust/crates/ccusage/tests/snapshots`), with
+project directories renamed to `/home/demo/project-*` and two files shortened.
 
 ```
 MIT License

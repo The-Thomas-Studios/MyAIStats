@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/layout/AppShell";
+import { InteropCard } from "@/components/Interop";
 import { Card, Grid } from "@/components/ui/card";
 import { Badge, Dot, Input, Select, Skeleton, Switch } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
@@ -62,6 +63,7 @@ export default function Sources() {
           ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-14 rounded-2xl" />)
           : sorted.map((s) => <SourceRow key={s.id} s={s} />)}
       </Grid>
+      <InteropCard />
       <p className="mt-6 max-w-3xl text-xs leading-relaxed text-fg-3">{t("sources.readOnly")}</p>
       {importing && <ImportDialog onClose={() => setImporting(false)} />}
     </>

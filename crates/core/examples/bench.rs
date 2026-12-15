@@ -46,6 +46,7 @@ fn main() -> anyhow::Result<()> {
         println!("generated {n} events in {:.1} s", t.elapsed().as_secs_f64());
     }
     let today = core.calendar().today;
+    let year = chrono::Datelike::year(&myaistats_core::tz::date_from_day(today));
     let cases: Vec<(&str, Value)> = vec![
         ("facets", Value::Null),
         ("overview", json!({})),
@@ -79,6 +80,11 @@ fn main() -> anyhow::Result<()> {
         ("budgets", Value::Null),
         ("subscriptions", json!({})),
         ("sources", Value::Null),
+        ("wrapped year", json!({ "year": year })),
+        ("city", json!({ "year": year })),
+        ("card_svg", json!({})),
+        ("reports", Value::Null),
+        ("interop_batches", Value::Null),
         (
             "overview 30d codex",
             json!({ "filters": { "sources": ["codex"], "fromDay": today - 29 } }),

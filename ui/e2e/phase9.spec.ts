@@ -168,3 +168,68 @@ test("city shows the year in 3D with a tooltip and exports STL and PNG", async (
   expect(pngFile.suggestedFilename()).toBe("myaistats-city-2026.png");
   expect(errors).toEqual([]);
 });
+
+const interopPreview = {
+  origin: "ccusage",
+  format: "ccusage daily",
+  total: { rows: 4, tokens: 5000, cost: 2 },
+  fileTokens: 5000,
+  fileCost: 2,
+  added: { rows: 3, tokens: 4000, cost: 1.5 },
+  sessionsListed: { rows: 0, tokens: 0, cost: 0 },
+  covered: { rows: 1, tokens: 1000, cost: 0.5 },
+  overlap: { rows: 0, tokens: 0, cost: 0 },
+  duplicate: { rows: 0, tokens: 0, cost: 0 },
+  undated: { rows: 0, tokens: 0, cost: 0 },
+  fromDay: 20449,
+  toDay: 20455,
+  tools: ["claude_code"],
+  prices: 0,
+  needsTool: true,
+};
+
+test("ccusage and Tokscale files: preview, pick the tool, import, list and export", async ({ page }) => {
+  const calls = await mockApi(page, {
+    interop_preview: { name: "ccusage-daily.json", preview: interopPreview },
+    interop_import: interopPreview,
+    interop_batches: [
+      {
+        id: 1,
+        origin: "ccusage",
+        format: "ccusage daily",
+        fileName: "ccusage-daily.json",
+        importedAt: Date.now(),
+        total: interopPreview.total,
+        used: interopPreview.added,
+        undated: interopPreview.undated,
+      },
+    ],
+    interop_export: { text: '{"daily":[]}', bytes: 12, name: "tokscale-graph.json" },
+  });
+  await page.goto("/#/sources");
+  await page.getByTestId("interop-file").setInputFiles({ name: "ccusage-daily.json", mimeType: "application/json", buffer: Buffer.from('{"daily":[]}') });
+  await expect(page.getByTestId("interop-preview")).toBeVisible();
+  await expect(page.getByTestId("interop-added")).toHaveAttribute("data-rows", "3");
+  await expect(page.getByTestId("interop-covered")).toHaveAttribute("data-rows", "1");
+  expect(bodiesOf(calls, "interop_preview")[0]).toMatchObject({ text: '{"daily":[]}', name: "ccusage-daily.json" });
+  await page.getByTestId("interop-tool").selectOption("codex");
+  await expect.poll(() => bodiesOf(calls, "interop_preview").at(-1)?.tool).toBe("codex");
+  await page.getByTestId("interop-import").click();
+  await expect(page.getByTestId("interop-msg")).toContainText("Imported");
+  expect(bodiesOf(calls, "interop_import")[0]).toMatchObject({ tool: "codex", name: "ccusage-daily.json" });
+  await expect(page.getByTestId("interop-batch")).toContainText("imported from ccusage");
+
+  await page.getByTestId("interop-format").selectOption("tokscale_graph");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("interop-export").click()]);
+  expect(download.suggestedFilename()).toBe("tokscale-graph.json");
+  expect(bodiesOf(calls, "interop_export")[0]).toMatchObject({ exportFormat: "tokscale_graph", all: false });
+});
+
+test("imported sessions are marked in the session list", async ({ page }) => {
+  const rows = structuredClone(fixtures.sessions.rows);
+  rows[0].machine = "@import";
+  await mockApi(page, { sessions: { ...fixtures.sessions, rows } });
+  await page.goto("/#/sessions");
+  await expect(page.getByTestId("session-imported")).toHaveCount(1);
+  await expect(page.getByTestId("session-imported")).toHaveText("imported from ccusage/Tokscale");
+});

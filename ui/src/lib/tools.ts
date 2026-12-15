@@ -25,8 +25,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   opencode: T("OpenCode", 6, 6),
   cursor: T("Cursor", 7, 7),
   cline: T("Cline", 8, 8),
-  roo: T("Roo Code", null, 20),
-  kilo: T("Kilo Code", null, 21),
+  roo_code: T("Roo Code", null, 20),
+  kilo_code: T("Kilo Code", null, 21),
   kilo_cli: T("Kilo CLI", null, 22),
   cline_cli: T("Cline CLI", null, 23),
   qwen: T("Qwen Code", null, 24),
@@ -48,3 +48,13 @@ export function toolMeta(id: string): ToolMeta {
 export const toolName = (id: string) => toolMeta(id).name;
 export const toolColor = (id: string) => toolMeta(id).color;
 export const TOOL_IDS = Object.keys(TOOLS);
+
+/** Machine name of rows imported from ccusage or Tokscale files (`core::interop::MACHINE`). */
+export const IMPORT_MACHINE = "@import";
+
+/** Display name of a machine: this computer, imported files, or the name itself. */
+export function machineLabel(id: string, t: (k: string) => string): string {
+  if (!id) return t("filters.thisComputer");
+  if (id === IMPORT_MACHINE) return t("interop.machine");
+  return id;
+}

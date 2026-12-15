@@ -22,7 +22,7 @@ import { SessionCode } from "@/components/Code";
 import type { Anomaly } from "@/bindings/Anomaly";
 import { fmtCompact, fmtDuration, fmtMoney, fmtTs, fmtTokens, shortModel } from "@/lib/format";
 import { seriesColor, cssColor } from "@/lib/colors";
-import { toolColor, toolName } from "@/lib/tools";
+import { IMPORT_MACHINE, toolColor, toolName } from "@/lib/tools";
 import { cn } from "@/lib/cn";
 import type { Option } from "@/components/charts/echarts";
 import type { SessionPage } from "@/bindings/SessionPage";
@@ -332,6 +332,11 @@ export default function Sessions() {
                     <div className="min-w-[140px] flex-1 truncate font-medium text-fg">
                       {r.project ?? <span className="text-fg-3">{t("common.unknown")}</span>}
                       {r.hasSubagents && <GitBranch size={11} className="ml-1.5 inline text-fg-3" aria-label={t("sessions.subagents")} />}
+                      {r.machine === IMPORT_MACHINE && (
+                        <span data-testid="session-imported">
+                          <Badge className="ml-1.5 h-4 px-1.5 text-[10px]">{t("interop.importedFromAny")}</Badge>
+                        </span>
+                      )}
                       <TagDots ids={r.tags} map={tagMap} />
                     </div>
                     <div className="w-[170px] truncate text-fg-2">{r.model ? shortModel(r.model) : "—"}</div>
@@ -451,7 +456,7 @@ function OverviewTab({ row, det }: { row: SessionRow; det: SessionDetail | null 
     <div className="space-y-5">
       <div className="flex flex-wrap gap-1.5">
         {s.hasSubagents && <Badge tone="accent">{t("sessions.subagents")}</Badge>}
-        {s.machine && <Badge>{s.machine}</Badge>}
+        {s.machine && <Badge>{s.machine === IMPORT_MACHINE ? t("interop.importedFromAny") : s.machine}</Badge>}
         <Badge className="font-mono">{s.sessionId.length > 24 ? `${s.sessionId.slice(0, 24)}…` : s.sessionId}</Badge>
       </div>
       {s.projectPath && <div className="break-all font-mono text-[11px] text-fg-3">{s.projectPath}</div>}

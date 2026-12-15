@@ -1255,5 +1255,52 @@
     "stlSettings": "Ändern",
     "stlSaved": "{{name}} gespeichert ({{size}} mm)",
     "pngSaved": "PNG gespeichert"
+  },
+  "interop": {
+    "title": "ccusage und Tokscale",
+    "machine": "Importierte Dateien",
+    "importedFrom": "importiert aus {{tool}}",
+    "importedFromAny": "importiert aus ccusage/Tokscale",
+    "failed": "Fehlgeschlagen: {{error}}",
+    "done": "Importiert. {{tokens}} Tokens und {{cost}} wurden dort ergänzt, wo MyAIStats keine Daten hatte.",
+    "pricesDone_one": "{{count}} eigener Preis importiert.",
+    "pricesDone_other": "{{count}} eigene Preise importiert.",
+    "exported": "Exportiert als {{format}}.",
+    "import": {
+      "title": "JSON-Datei importieren",
+      "hint": "Berichte aus ccusage (daily, monthly, session mit --json) oder Tokscale (--json, models, monthly, sessions, graph) oder eine Tokscale-Preisdatei. Es sind Summen, daher füllen sie nur Tage und Sitzungen ohne MyAIStats-Daten.",
+      "choose": "Datei wählen…",
+      "tool": "Werkzeug",
+      "toolHint": "Die Datei gibt nicht an, zu welchem Werkzeug sie gehört.",
+      "run": "Importieren"
+    },
+    "preview": {
+      "added": "Wird hinzugefügt",
+      "listed": "Sitzungen gelistet, Tokens bereits gezählt",
+      "covered": "Übersprungen: MyAIStats hat diese Daten bereits",
+      "overlap": "Übersprungen: in einer anderen importierten Datei enthalten",
+      "duplicate": "Bereits importiert",
+      "undated": "Ohne Datum: nur als Summe",
+      "total": "Datei: {{rows}} Zeilen, {{tokens}} Tokens, {{cost}}",
+      "fileTotal": "laut Datei {{tokens}}",
+      "prices_one": "{{count}} eigener Preis",
+      "prices_other": "{{count}} eigene Preise"
+    },
+    "batches": "Importierte Dateien",
+    "used": "{{used}} von {{total}} gezählt",
+    "export": {
+      "title": "Export für ccusage oder Tokscale",
+      "hint": "Die aktuelle Auswahl in deren JSON-Formaten. Kosten folgen Ihrem Kostenmodus; Projektnamen werden ausgeblendet, wenn diese Exporteinstellung aktiv ist.",
+      "format": "Format",
+      "run": "Exportieren"
+    },
+    "formats": {
+      "ccusage_daily": "ccusage daily",
+      "ccusage_monthly": "ccusage monthly",
+      "ccusage_session": "ccusage session",
+      "tokscale_models": "Tokscale models",
+      "tokscale_monthly": "Tokscale monthly",
+      "tokscale_graph": "Tokscale graph"
+    }
   }
 }

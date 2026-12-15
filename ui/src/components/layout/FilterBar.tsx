@@ -11,7 +11,7 @@ import { useAppInfo, useFacets } from "@/hooks/api";
 import { PRESETS, dayToIso, isoToDay, presetRange, type Preset } from "@/lib/days";
 import { fmtCompact, fmtDay, shortModel } from "@/lib/format";
 import { seriesColor } from "@/lib/colors";
-import { toolName } from "@/lib/tools";
+import { machineLabel, toolName } from "@/lib/tools";
 import { cn } from "@/lib/cn";
 import type { FacetItem } from "@/bindings/FacetItem";
 import type { CompareMode } from "@/bindings/CompareMode";
@@ -245,7 +245,7 @@ export function FilterBar() {
     ...s.sources.map((id) => ({ k: "sources" as Key, id, label: toolName(id) })),
     ...s.models.map((id) => ({ k: "models" as Key, id, label: shortModel(id) })),
     ...s.projects.map((id) => ({ k: "projects" as Key, id, label: id || t("common.unknown") })),
-    ...s.machines.map((id) => ({ k: "machines" as Key, id, label: id || t("filters.thisComputer") })),
+    ...s.machines.map((id) => ({ k: "machines" as Key, id, label: machineLabel(id, t) })),
     ...(s.tags ?? []).map((id) => {
       const tag = tagMap.get(id);
       return { k: "tags" as const, id: String(id), label: `# ${tag ? tagLabel(t, tag) : id}` };
@@ -266,7 +266,7 @@ export function FilterBar() {
         <MultiSelect k="models" label={t("filters.models")} items={facets?.models ?? []} name={shortModel} />
         <MultiSelect k="projects" label={t("filters.projects")} items={facets?.projects ?? []} name={(x) => x} />
         {(facets?.machines.length ?? 0) > 1 && (
-          <MultiSelect k="machines" label={t("filters.machines")} items={facets?.machines ?? []} name={(x) => x || t("filters.thisComputer")} />
+          <MultiSelect k="machines" label={t("filters.machines")} items={facets?.machines ?? []} name={(x) => machineLabel(x, t)} />
         )}
         <TagFilter />
         <div className="ml-auto flex items-center gap-2">

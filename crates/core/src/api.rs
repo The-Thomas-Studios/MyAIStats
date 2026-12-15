@@ -20,6 +20,7 @@ use crate::db::Db;
 use crate::env::Env;
 use crate::gifenc;
 use crate::import::{self, Mapping};
+use crate::interop;
 use crate::pricing::{fetch, Price, PriceBook};
 use crate::query::{
     self, Budget, Calendar, CostMode, Dimension, Filters, Granularity, Metric, SessionQuery,
@@ -92,6 +93,10 @@ struct Args {
     note: Option<String>,
     compare_mode: Option<compare::CompareMode>,
     compare_range: Option<compare::DayRange>,
+    /// File content (the browser has no file paths).
+    text: Option<String>,
+    name: Option<String>,
+    export_format: Option<interop::ExportFormat>,
 }
 
 /// Result of one background tick.
@@ -1252,8 +1257,88 @@ impl Core {
                     &prices,
                 )?)
             }
+            // ---------------------------------------------------------------- ccusage / Tokscale
+            "interop_preview" => {
+                let (p, name) = self.interop_parse(&a)?;
+                let mut out = self.with_read(|db| interop::preview(&db.conn, &p))?;
+                out.needs_tool = p.needs_tool;
+                Ok(json!({ "name": name, "preview": out }))
+            }
+            "interop_import" => {
+                let (p, name) = self.interop_parse(&a)?;
+                let out = {
+                    let mut db = self.write.lock().unwrap();
+                    for (model, price) in &p.prices {
+                        db.set_price_override(model, price)?;
+                    }
+                    let tx = db.transaction()?;
+                    let mut out = interop::import(&tx, &p, &name, self.now())?;
+                    tx.commit()?;
+                    out.needs_tool = p.needs_tool;
+                    out
+                };
+                if !p.prices.is_empty() {
+                    self.reload_prices(true)?;
+                }
+                to_value(out)
+            }
+            "interop_batches" => self.with_read(|db| to_value(interop::batches(&db.conn)?)),
+            "interop_delete" => {
+                let id = a.id.ok_or_else(|| anyhow!("missing id"))?;
+                let mut db = self.write.lock().unwrap();
+                let tx = db.transaction()?;
+                interop::remove(&tx, id)?;
+                tx.commit()?;
+                Ok(Value::Null)
+            }
+            "interop_export" => {
+                let fmt = a
+                    .export_format
+                    .ok_or_else(|| anyhow!("missing exportFormat"))?;
+                let all = Filters::default();
+                let ff = if a.all.unwrap_or(false) { &all } else { f };
+                let now = self.now();
+                let text = self.with_read(|db| {
+                    interop::export(&db.conn, fmt, ff, s.cost_mode, s.export_hide_projects, now)
+                })?;
+                let bytes = text.len();
+                match a.path.as_deref().filter(|p| !p.is_empty()) {
+                    Some(p) => {
+                        crate::statusline::write_atomic(Path::new(p), text.as_bytes())?;
+                        Ok(json!({ "path": p, "bytes": bytes, "name": fmt.file_name() }))
+                    }
+                    None => Ok(json!({ "text": text, "bytes": bytes, "name": fmt.file_name() })),
+                }
+            }
             _ => bail!("unknown command: {cmd}"),
         }
+    }
+
+    /// Read and parse a ccusage or Tokscale file given by path (desktop) or content (browser).
+    fn interop_parse(&self, a: &Args) -> Result<(interop::Parsed, String)> {
+        const MAX: u64 = 64 * 1024 * 1024;
+        let (text, name) = match (&a.text, a.path.as_deref().filter(|p| !p.is_empty())) {
+            (Some(t), _) => (
+                t.clone(),
+                a.name.clone().unwrap_or_else(|| "import.json".into()),
+            ),
+            (None, Some(p)) => {
+                let path = Path::new(p);
+                if std::fs::metadata(path)?.len() > MAX {
+                    bail!("the file is larger than 64 MB");
+                }
+                let name = path
+                    .file_name()
+                    .map(|n| n.to_string_lossy().into_owned())
+                    .unwrap_or_else(|| "import.json".into());
+                (std::fs::read_to_string(path)?, name)
+            }
+            (None, None) => bail!("missing path"),
+        };
+        let opts = interop::ParseOptions {
+            tool: a.tool.clone().filter(|t| !t.is_empty()),
+        };
+        Ok((interop::parse_text(&text, &self.bucketer(), &opts)?, name))
     }
 }
 
@@ -1451,5 +1536,73 @@ mod tests {
             .unwrap();
         assert_eq!(report["flagged"], true);
         assert_eq!(report["advice"], "compact");
+    }
+
+    #[test]
+    fn ccusage_and_tokscale_files_round_trip_through_the_api() {
+        let dir = tempfile::tempdir().unwrap();
+        let env = Env::with_home(dir.path(), crate::env::Os::Linux);
+        let core = Core::open(&dir.path().join("t.db"), env).unwrap();
+        let fixtures =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/interop");
+        let text = std::fs::read_to_string(fixtures.join("ccusage-daily.json")).unwrap();
+        let pre = core
+            .call(
+                "interop_preview",
+                json!({ "text": text, "name": "daily.json" }),
+            )
+            .unwrap();
+        assert_eq!(pre["name"], "daily.json");
+        assert_eq!(pre["preview"]["needsTool"], true);
+        let file_tokens = pre["preview"]["fileTokens"].as_i64().unwrap();
+        assert_eq!(
+            pre["preview"]["added"]["tokens"].as_i64().unwrap(),
+            file_tokens
+        );
+        let done = core
+            .call(
+                "interop_import",
+                json!({ "path": fixtures.join("ccusage-daily.json").to_string_lossy() }),
+            )
+            .unwrap();
+        assert_eq!(done["added"]["tokens"].as_i64().unwrap(), file_tokens);
+        let ov = core.call("overview", json!({ "filters": {} })).unwrap();
+        assert_eq!(
+            ov["allTime"]["tokens"]["total"].as_i64().unwrap(),
+            file_tokens
+        );
+        let batches = core.call("interop_batches", json!({})).unwrap();
+        assert_eq!(batches[0]["fileName"], "ccusage-daily.json");
+        assert_eq!(batches[0]["origin"], "ccusage");
+
+        let out = dir.path().join("graph.json");
+        let e = core
+            .call(
+                "interop_export",
+                json!({ "exportFormat": "tokscale_graph", "path": out.to_string_lossy() }),
+            )
+            .unwrap();
+        assert_eq!(e["name"], "tokscale-graph.json");
+        assert!(std::fs::read_to_string(&out)
+            .unwrap()
+            .contains("\"contributions\""));
+        let e = core
+            .call("interop_export", json!({ "exportFormat": "ccusage_daily" }))
+            .unwrap();
+        assert!(e["text"].as_str().unwrap().contains("\"daily\""));
+
+        // Prices from a Tokscale pricing file become overrides.
+        let pricing = std::fs::read_to_string(fixtures.join("tokscale-pricing.json")).unwrap();
+        let p = core
+            .call("interop_import", json!({ "text": pricing }))
+            .unwrap();
+        assert_eq!(p["prices"], 3);
+        let overrides = core.call("price_overrides", json!({})).unwrap();
+        assert!(overrides.to_string().contains("demo-local-model"));
+
+        let id = batches[0]["id"].as_i64().unwrap();
+        core.call("interop_delete", json!({ "id": id })).unwrap();
+        let ov = core.call("overview", json!({ "filters": {} })).unwrap();
+        assert_eq!(ov["allTime"]["tokens"]["total"].as_i64().unwrap(), 0);
     }
 }

@@ -172,7 +172,10 @@ pub fn compute(conn: &Connection, s: &AppSettings, b: &Bucketer) -> Result<Vec<A
             d.dow = r.get(2)?;
             d.tokens += tokens;
             d.cost += cost;
-            d.by_hour[hour.clamp(0, 23) as usize] += tokens;
+            // Imported aggregates have no hour (-1).
+            if hour >= 0 {
+                d.by_hour[hour.min(23) as usize] += tokens;
+            }
             d.prompt += r.get::<_, i64>(7)? as f64;
             d.cache_read += r.get::<_, i64>(8)? as f64;
             for (i, col) in [3usize, 4, 5].into_iter().enumerate() {

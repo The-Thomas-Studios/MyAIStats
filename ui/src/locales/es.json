@@ -1255,5 +1255,52 @@
     "stlSettings": "Cambiar",
     "stlSaved": "Guardado {{name}} ({{size}} mm)",
     "pngSaved": "PNG guardado"
+  },
+  "interop": {
+    "title": "ccusage y Tokscale",
+    "machine": "Archivos importados",
+    "importedFrom": "importado de {{tool}}",
+    "importedFromAny": "importado de ccusage/Tokscale",
+    "failed": "Error: {{error}}",
+    "done": "Importado. Se añadieron {{tokens}} tokens y {{cost}} donde MyAIStats no tenía datos.",
+    "pricesDone_one": "Se importó {{count}} precio propio.",
+    "pricesDone_other": "Se importaron {{count}} precios propios.",
+    "exported": "Exportado como {{format}}.",
+    "import": {
+      "title": "Importar un archivo JSON",
+      "hint": "Informes de ccusage (daily, monthly, session con --json) o Tokscale (--json, models, monthly, sessions, graph), o un archivo de precios de Tokscale. Son totales, así que solo rellenan días y sesiones sin datos de MyAIStats.",
+      "choose": "Elegir archivo…",
+      "tool": "Herramienta",
+      "toolHint": "El archivo no indica a qué herramienta corresponde.",
+      "run": "Importar"
+    },
+    "preview": {
+      "added": "Se añadirá",
+      "listed": "Sesiones listadas, tokens ya contados",
+      "covered": "Omitido: MyAIStats ya tiene estos datos",
+      "overlap": "Omitido: ya está en otro archivo importado",
+      "duplicate": "Ya importado",
+      "undated": "Sin fechas: solo como totales",
+      "total": "Archivo: {{rows}} filas, {{tokens}} tokens, {{cost}}",
+      "fileTotal": "el archivo indica {{tokens}}",
+      "prices_one": "{{count}} precio propio",
+      "prices_other": "{{count}} precios propios"
+    },
+    "batches": "Archivos importados",
+    "used": "{{used}} de {{total}} contados",
+    "export": {
+      "title": "Exportar para ccusage o Tokscale",
+      "hint": "La selección actual en sus formatos JSON. El coste sigue tu modo de coste; los nombres de proyecto se ocultan si ese ajuste de exportación está activado.",
+      "format": "Formato",
+      "run": "Exportar"
+    },
+    "formats": {
+      "ccusage_daily": "ccusage daily",
+      "ccusage_monthly": "ccusage monthly",
+      "ccusage_session": "ccusage session",
+      "tokscale_models": "Tokscale models",
+      "tokscale_monthly": "Tokscale monthly",
+      "tokscale_graph": "Tokscale graph"
+    }
   }
 }

@@ -433,13 +433,13 @@ impl Db {
                 params![a, b],
             )?;
         }
-        Ok(())
+        crate::interop::apply(tx)
     }
 
     pub fn rebuild_all_rollups(tx: &Transaction) -> Result<()> {
         tx.execute("DELETE FROM daily_rollup", [])?;
         tx.execute(&format!("{ROLLUP_INSERT_SQL} {ROLLUP_GROUP_SQL}"), [])?;
-        Ok(())
+        crate::interop::apply(tx)
     }
 
     /// Recompute local day/hour for every event (time-zone change) and rebuild derived data.

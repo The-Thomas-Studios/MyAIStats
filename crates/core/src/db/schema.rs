@@ -304,6 +304,40 @@ CREATE TABLE weekly_report (
     data TEXT NOT NULL
 );
 "#,
+    // v5: aggregates imported from ccusage / Tokscale JSON
+    r#"
+CREATE TABLE import_batch (
+    id INTEGER PRIMARY KEY,
+    origin TEXT NOT NULL,
+    format TEXT NOT NULL,
+    file_name TEXT NOT NULL,
+    imported_at INTEGER NOT NULL
+);
+CREATE TABLE imported_aggregate (
+    id INTEGER PRIMARY KEY,
+    batch INTEGER NOT NULL REFERENCES import_batch(id) ON DELETE CASCADE,
+    origin TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    key TEXT NOT NULL,
+    day INTEGER,
+    source TEXT NOT NULL,
+    model TEXT NOT NULL,
+    project_path TEXT NOT NULL DEFAULT '',
+    session_id TEXT NOT NULL DEFAULT '',
+    start_ts INTEGER,
+    end_ts INTEGER,
+    input INTEGER NOT NULL,
+    output INTEGER NOT NULL,
+    reasoning INTEGER NOT NULL,
+    cache_read INTEGER NOT NULL,
+    cache_write_5m INTEGER NOT NULL,
+    cache_write_1h INTEGER NOT NULL,
+    cost REAL NOT NULL,
+    messages INTEGER NOT NULL,
+    UNIQUE (origin, kind, key, source, model, project_path, session_id)
+);
+CREATE INDEX imported_aggregate_batch ON imported_aggregate(batch);
+"#,
 ];
 
 pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;

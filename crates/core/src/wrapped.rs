@@ -256,7 +256,10 @@ pub fn build(
             let d = days.entry(day).or_default();
             d.0 += t;
             d.1 += c;
-            hours[hour.clamp(0, 23) as usize] += t;
+            // Imported aggregates have no hour (-1).
+            if hour >= 0 {
+                hours[hour.min(23) as usize] += t;
+            }
             weekdays[dow.clamp(0, 6) as usize] += t;
             let slot = match month {
                 Some(_) => (day - from) as usize,

@@ -1,0 +1,16 @@
+{
+  "groupBy": "client,model",
+  "entries": [
+    {"client": "claude", "mergedClients": null, "model": "claude-sonnet-4-5", "provider": "anthropic", "input": 1200, "output": 800, "cacheRead": 50000, "cacheWrite": 3000, "reasoning": 0, "messageCount": 14, "cost": 0.0441, "performance": {"tokensPerSecond": null}},
+    {"client": "codex", "mergedClients": null, "model": "gpt-5", "provider": "openai", "input": 4000, "output": 600, "cacheRead": 9000, "cacheWrite": 0, "reasoning": 250, "messageCount": 6, "cost": 0.01225, "performance": {"tokensPerSecond": null}},
+    {"client": "opencode", "mergedClients": null, "model": "big-pickle", "provider": "opencode", "input": 300, "output": 90, "cacheRead": 0, "cacheWrite": 0, "reasoning": 0, "messageCount": 2, "cost": 0.0, "performance": {"tokensPerSecond": null}}
+  ],
+  "totalInput": 5500,
+  "totalOutput": 1490,
+  "totalCacheRead": 59000,
+  "totalCacheWrite": 3000,
+  "totalMessages": 22,
+  "totalCost": 0.05635,
+  "processingTimeMs": 12,
+  "undatedTokens": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0, "reasoning": 0}
+}

@@ -289,6 +289,58 @@ ISO 8601, epoch seconds/milliseconds, `YYYY-MM-DD` (stored at 12:00 UTC) and a f
 local formats. "Input includes cache" subtracts cache read and write from input. Every import
 is recorded in `import_log`.
 
+## 11. ccusage and Tokscale files (F25)
+
+Sources → "ccusage and Tokscale" reads the JSON reports people already have and writes the
+current selection back in the same shapes. Code: `crates/core/src/interop/`.
+
+**Formats read.** Fields are matched by name; anything unknown is ignored.
+
+| Tool | Command | Stored as |
+|---|---|---|
+| ccusage | `daily --json` (also `--breakdown`, `--instances`, `--by-agent`, combined `ccusage daily`) | one row per day, tool and model |
+| ccusage | `monthly --json` | one row per month, tool and model |
+| ccusage | `session --json` | one row per session and model |
+| Tokscale | `graph --output data.json` | one row per day, client and model |
+| Tokscale | `monthly --json` | one row per month (no tool: shown as "other") |
+| Tokscale | `sessions --json` | one row per session (titles are never read) |
+| Tokscale | `--json`, `models --json` with any `--group-by` | undated totals |
+| Tokscale | custom pricing file (`schemas/custom-pricing.schema.json`) | price overrides |
+
+ccusage weekly reports are refused (a week cannot be placed on days). Token buckets are made
+disjoint as everywhere else: ccusage's Codex output includes reasoning, so it is split out;
+`cacheCreation1hTokens` is split out of `cacheCreationTokens`; a total above the listed buckets
+(Goose) counts as reasoning. Codex reports give cost per day only, so it is spread over the
+day's models by tokens (the day's total is exact). Tools are named by ccusage's `agent` fields
+and `[agent] model` labels, or by Tokscale's `client`; a single-tool ccusage report does not
+say which tool it is about, so the preview asks (Claude Code by default).
+
+**Never on top of raw data.** The files are aggregates, so they are kept in
+`imported_aggregate` (with the file in `import_batch`) and placed into the rollups under the
+machine `@import` only where MyAIStats has nothing:
+
+- a day counts only for a (tool, day) without raw events; when two files cover it, the one
+  imported first wins;
+- a session is listed only when no raw session has its id; its tokens count on its last day
+  if that day is free;
+- a month counts only when that tool has no raw data and no imported days in it (Tokscale's
+  tool-less months: no data of any tool);
+- undated rows (Tokscale models) are kept as file totals and never placed in time.
+
+This is recomputed after every scan, so raw data that arrives later takes the day over.
+Imported rows have no hour (`hour = -1`); hour-of-day charts skip them. The preview shows what
+will be added, what is skipped because MyAIStats or another file already covers it, what was
+imported before and what has no date. Importing the same file twice changes nothing. Deleting
+a file from the list removes its rows and re-places the others. Sessions and batches are marked
+"imported from ccusage/Tokscale".
+
+**Export.** ccusage daily, monthly and session, and Tokscale models (`client,model`), monthly
+and graph, for the current filters or all data, in the chosen cost mode, with project names
+masked when "Hide project names" is on. ccusage has no reasoning field, so reasoning is added
+to output; tools other than Claude Code are written as `[tool] model`, the label ccusage uses
+in combined reports, so a re-import puts them back under their tool. Re-importing an export
+into an empty database gives the same token and cost totals (tested for every format).
+
 ---
 
 ## Pricing notes

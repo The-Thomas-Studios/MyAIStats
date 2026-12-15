@@ -1,0 +1,483 @@
+{
+  "meta": {
+    "generatedAt": "2025-12-01T14:42:08.173Z",
+    "version": "1.0.0",
+    "dateRange": {
+      "start": "2025-11-06",
+      "end": "2025-12-01"
+    }
+  },
+  "summary": {
+    "totalTokens": 691257397,
+    "totalCost": 1135.8287937500022,
+    "totalDays": 4,
+    "activeDays": 4,
+    "averagePerDay": 283.95719843750055,
+    "maxCostInSingleDay": 522.1466327000019,
+    "clients": [
+      "claude",
+      "opencode"
+    ],
+    "models": [
+      "<synthetic>",
+      "claude-3-5-sonnet-20241022",
+      "claude-haiku-4-5",
+      "claude-haiku-4-5-20251001",
+      "claude-opus-4-1-20250805",
+      "claude-opus-4-5",
+      "claude-opus-4-5-20251101",
+      "claude-opus-4-5-high",
+      "claude-sonnet-4-5",
+      "claude-sonnet-4-5-20250929"
+    ]
+  },
+  "years": [
+    {
+      "year": "2025",
+      "totalTokens": 691257397,
+      "totalCost": 1135.8287937500022,
+      "range": {
+        "start": "2025-11-06",
+        "end": "2025-12-01"
+      }
+    }
+  ],
+  "contributions": [
+    {
+      "date": "2025-11-06",
+      "totals": {
+        "tokens": 101364770,
+        "cost": 183.2395713500006,
+        "messages": 1595
+      },
+      "intensity": 2,
+      "tokenBreakdown": {
+        "input": 152926,
+        "output": 253944,
+        "cacheRead": 97450677,
+        "cacheWrite": 3507223,
+        "reasoning": 0
+      },
+      "clients": [
+        {
+          "client": "claude",
+          "modelId": "claude-opus-4-1-20250805",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 3421,
+            "output": 91902,
+            "cacheRead": 85042999,
+            "cacheWrite": 2404368,
+            "reasoning": 0
+          },
+          "cost": 179.5903635000003,
+          "messages": 1244
+        },
+        {
+          "client": "claude",
+          "modelId": "claude-haiku-4-5-20251001",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 145871,
+            "output": 161178,
+            "cacheRead": 12397274,
+            "cacheWrite": 1081988,
+            "reasoning": 0
+          },
+          "cost": 3.5439733999999947,
+          "messages": 337
+        },
+        {
+          "client": "claude",
+          "modelId": "claude-sonnet-4-5-20250929",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 3634,
+            "output": 864,
+            "cacheRead": 10404,
+            "cacheWrite": 20867,
+            "reasoning": 0
+          },
+          "cost": 0.10523445000000001,
+          "messages": 9
+        },
+        {
+          "client": "claude",
+          "modelId": "<synthetic>",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0
+          },
+          "cost": 0,
+          "messages": 5
+        }
+      ]
+    },
+    {
+      "date": "2025-11-28",
+      "totals": {
+        "tokens": 155874881,
+        "cost": 133.79964564999986,
+        "messages": 2352
+      },
+      "intensity": 2,
+      "tokenBreakdown": {
+        "input": 237073,
+        "output": 565988,
+        "cacheRead": 142931093,
+        "cacheWrite": 12140727,
+        "reasoning": 0
+      },
+      "clients": [
+        {
+          "client": "opencode",
+          "modelId": "claude-sonnet-4-5",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 1443,
+            "output": 162737,
+            "cacheRead": 20702978,
+            "cacheWrite": 1522264,
+            "reasoning": 0
+          },
+          "cost": 14.364767399999998,
+          "messages": 422
+        },
+        {
+          "client": "opencode",
+          "modelId": "claude-haiku-4-5",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 527,
+            "output": 86472,
+            "cacheRead": 9768706,
+            "cacheWrite": 891958,
+            "reasoning": 0
+          },
+          "cost": 2.5247051000000003,
+          "messages": 233
+        },
+        {
+          "client": "opencode",
+          "modelId": "claude-opus-4-5",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 31,
+            "output": 21168,
+            "cacheRead": 4092595,
+            "cacheWrite": 184387,
+            "reasoning": 0
+          },
+          "cost": 3.72807125,
+          "messages": 70
+        },
+        {
+          "client": "claude",
+          "modelId": "claude-opus-4-5-20251101",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 140143,
+            "output": 218358,
+            "cacheRead": 91079721,
+            "cacheWrite": 7653128,
+            "reasoning": 0
+          },
+          "cost": 99.5315754999999,
+          "messages": 1230
+        },
+        {
+          "client": "claude",
+          "modelId": "claude-haiku-4-5-20251001",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 30153,
+            "output": 259,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0
+          },
+          "cost": 0.031448,
+          "messages": 18
+        },
+        {
+          "client": "claude",
+          "modelId": "<synthetic>",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0
+          },
+          "cost": 0,
+          "messages": 14
+        },
+        {
+          "client": "claude",
+          "modelId": "claude-sonnet-4-5-20250929",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 64776,
+            "output": 76994,
+            "cacheRead": 17287093,
+            "cacheWrite": 1888990,
+            "reasoning": 0
+          },
+          "cost": 13.619078399999989,
+          "messages": 365
+        }
+      ]
+    },
+    {
+      "date": "2025-11-30",
+      "totals": {
+        "tokens": 186945537,
+        "cost": 296.64294405,
+        "messages": 2228
+      },
+      "intensity": 3,
+      "tokenBreakdown": {
+        "input": 19249,
+        "output": 900416,
+        "cacheRead": 171573531,
+        "cacheWrite": 14452341,
+        "reasoning": 0
+      },
+      "clients": [
+        {
+          "client": "opencode",
+          "modelId": "claude-sonnet-4-5",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0
+          },
+          "cost": 0,
+          "messages": 1
+        },
+        {
+          "client": "opencode",
+          "modelId": "claude-opus-4-5-high",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 6243,
+            "output": 289608,
+            "cacheRead": 71019995,
+            "cacheWrite": 3879322,
+            "reasoning": 0
+          },
+          "cost": 201.08152500000023,
+          "messages": 757
+        },
+        {
+          "client": "opencode",
+          "modelId": "claude-opus-4-5-20251101",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 772,
+            "output": 353831,
+            "cacheRead": 57363087,
+            "cacheWrite": 5223332,
+            "reasoning": 0
+          },
+          "cost": 70.17700349999994,
+          "messages": 715
+        },
+        {
+          "client": "opencode",
+          "modelId": "claude-opus-4-5",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 42,
+            "output": 48357,
+            "cacheRead": 6611263,
+            "cacheWrite": 1530362,
+            "reasoning": 0
+          },
+          "cost": 14.079528999999996,
+          "messages": 93
+        },
+        {
+          "client": "opencode",
+          "modelId": "claude-haiku-4-5",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 1439,
+            "output": 202254,
+            "cacheRead": 33908986,
+            "cacheWrite": 3492497,
+            "reasoning": 0
+          },
+          "cost": 8.769228850000003,
+          "messages": 561
+        },
+        {
+          "client": "opencode",
+          "modelId": "claude-3-5-sonnet-20241022",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0
+          },
+          "cost": 0,
+          "messages": 1
+        },
+        {
+          "client": "claude",
+          "modelId": "claude-sonnet-4-5-20250929",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 7076,
+            "output": 2517,
+            "cacheRead": 1749554,
+            "cacheWrite": 263091,
+            "reasoning": 0
+          },
+          "cost": 1.5704404500000002,
+          "messages": 59
+        },
+        {
+          "client": "claude",
+          "modelId": "claude-haiku-4-5-20251001",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 1318,
+            "output": 140,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0
+          },
+          "cost": 0.002018,
+          "messages": 2
+        },
+        {
+          "client": "claude",
+          "modelId": "claude-opus-4-5-20251101",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 2359,
+            "output": 3709,
+            "cacheRead": 920646,
+            "cacheWrite": 63737,
+            "reasoning": 0
+          },
+          "cost": 0.9631992499999998,
+          "messages": 39
+        }
+      ]
+    },
+    {
+      "date": "2025-12-01",
+      "totals": {
+        "tokens": 247072209,
+        "cost": 522.1466327000019,
+        "messages": 2865
+      },
+      "intensity": 4,
+      "tokenBreakdown": {
+        "input": 374493,
+        "output": 1035821,
+        "cacheRead": 226461121,
+        "cacheWrite": 19200774,
+        "reasoning": 0
+      },
+      "clients": [
+        {
+          "client": "opencode",
+          "modelId": "claude-opus-4-5-high",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 8180,
+            "output": 660496,
+            "cacheRead": 113297372,
+            "cacheWrite": 10315743,
+            "reasoning": 0
+          },
+          "cost": 413.02613925000077,
+          "messages": 1203
+        },
+        {
+          "client": "opencode",
+          "modelId": "claude-opus-4-5-20251101",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 69,
+            "output": 19601,
+            "cacheRead": 3451337,
+            "cacheWrite": 533552,
+            "reasoning": 0
+          },
+          "cost": 5.550738499999999,
+          "messages": 67
+        },
+        {
+          "client": "opencode",
+          "modelId": "claude-haiku-4-5",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 430,
+            "output": 69280,
+            "cacheRead": 8511694,
+            "cacheWrite": 627918,
+            "reasoning": 0
+          },
+          "cost": 1.9828969000000005,
+          "messages": 168
+        },
+        {
+          "client": "opencode",
+          "modelId": "claude-sonnet-4-5",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 49,
+            "output": 2611,
+            "cacheRead": 191239,
+            "cacheWrite": 49232,
+            "reasoning": 0
+          },
+          "cost": 0.2813037,
+          "messages": 9
+        },
+        {
+          "client": "claude",
+          "modelId": "claude-haiku-4-5-20251001",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 231479,
+            "output": 10375,
+            "cacheRead": 3766276,
+            "cacheWrite": 689693,
+            "reasoning": 0
+          },
+          "cost": 1.5220978500000029,
+          "messages": 168
+        },
+        {
+          "client": "claude",
+          "modelId": "claude-opus-4-5-20251101",
+          "providerId": "anthropic",
+          "tokens": {
+            "input": 134286,
+            "output": 273458,
+            "cacheRead": 97243203,
+            "cacheWrite": 6984636,
+            "reasoning": 0
+          },
+          "cost": 99.78345649999999,
+          "messages": 1250
+        }
+      ]
+    }
+  ]
+}

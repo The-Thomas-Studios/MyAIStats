@@ -1,0 +1,8 @@
+{
+  "entries": [
+    {"month": "2024-06", "models": ["claude-sonnet-4-5"], "input": 1000, "output": 500, "cacheRead": 20000, "cacheWrite": 1500, "reasoning": 0, "messageCount": 8, "cost": 0.0186},
+    {"month": "2025-01", "models": ["gpt-5", "claude-sonnet-4-5"], "input": 3000, "output": 700, "cacheRead": 6000, "cacheWrite": 0, "reasoning": 120, "messageCount": 5, "cost": 0.01375}
+  ],
+  "totalCost": 0.03235,
+  "processingTimeMs": 9
+}
