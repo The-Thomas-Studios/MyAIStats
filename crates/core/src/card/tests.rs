@@ -89,7 +89,10 @@ fn snapshot(name: &str, svg: &str) {
     if std::env::var_os("UPDATE_SNAPSHOTS").is_some() || !path.exists() {
         std::fs::write(&path, svg).unwrap();
     }
-    let want = std::fs::read_to_string(&path).unwrap();
+    // A Windows checkout may turn LF into CRLF.
+    let want = std::fs::read_to_string(&path)
+        .unwrap()
+        .replace("\r\n", "\n");
     pretty_assertions::assert_eq!(
         want,
         svg,

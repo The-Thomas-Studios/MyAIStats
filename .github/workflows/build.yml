@@ -72,8 +72,17 @@ jobs:
           cp dist/*.AppImage "$RUNNER_TEMP/usb/MyAIStats.AppImage"
           chmod +x "$RUNNER_TEMP/usb/MyAIStats.AppImage"
           cd "$RUNNER_TEMP/usb"
-          HOME="$RUNNER_TEMP/home" APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a timeout 30 ./MyAIStats.AppImage --portable || test $? -eq 124
+          # Unpacking the image takes a while on a runner: wait for the database, let the app
+          # run its start-up (scan, tick) for a bit, then stop it.
+          HOME="$RUNNER_TEMP/home" APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a timeout 180 ./MyAIStats.AppImage --portable &
+          for _ in $(seq 120); do
+            test -f "$RUNNER_TEMP/usb/MyAIStats.data/myaistats.db" && break
+            sleep 1
+          done
           test -f "$RUNNER_TEMP/usb/MyAIStats.data/myaistats.db"
+          sleep 15
+          pkill -f 'usr/bin/myaistats|MyAIStats.AppImage' || true
+          wait || true
           # The AppImage's GTK hook runs `gsettings get` before the app starts, and dconf
           # creates its cache file: that one file is the AppImage runtime's, not ours.
           left=$(find "$RUNNER_TEMP/home" -type f ! -path '*/.cache/dconf/user')
