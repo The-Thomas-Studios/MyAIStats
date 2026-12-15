@@ -438,6 +438,23 @@ fn context_notices(
     Ok(())
 }
 
+/// The newest weekly report built in the last two days.
+fn report_notices(conn: &Connection, c: &Ctx, out: &mut Vec<Notice>) -> Result<()> {
+    if !c.settings.weekly_report {
+        return Ok(());
+    }
+    if let Some(r) = crate::report::recent(conn, c.now)?.into_iter().next() {
+        let lang = c.lang();
+        out.push(Notice {
+            key: format!("report:{}", r.week),
+            kind: "report".into(),
+            title: crate::report::title(&r, lang),
+            body: crate::report::summary_line(&r, c.settings, lang),
+        });
+    }
+    Ok(())
+}
+
 /// Every notification that is due now and was not sent yet (nothing during quiet hours).
 /// Returned notices are marked as sent.
 pub fn evaluate(conn: &Connection, c: &Ctx, flags: &[ContextReport]) -> Result<Vec<Notice>> {
@@ -451,6 +468,7 @@ pub fn evaluate(conn: &Connection, c: &Ctx, flags: &[ContextReport]) -> Result<V
     anomaly_notices(conn, c, &mut all)?;
     context_notices(conn, c, flags, &mut all)?;
     achievement_notices(conn, c, &mut all)?;
+    report_notices(conn, c, &mut all)?;
     let mut out = Vec::new();
     for n in all {
         if !was_sent(conn, &n.key)? {

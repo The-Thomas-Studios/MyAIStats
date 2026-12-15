@@ -108,6 +108,18 @@ gitHideSubjects: boolean,
  */
 exportHideProjects: boolean, 
 /**
+ * Build a weekly report (F11).
+ */
+weeklyReport: boolean, 
+/**
+ * Weekday the report is built on (0 = Monday … 6 = Sunday) and the local hour.
+ */
+reportDay: number, reportHour: number, 
+/**
+ * Folder the report files are written to; empty = in the app only.
+ */
+reportFolder: string, 
+/**
  * First-run onboarding finished.
  */
 onboarded: boolean, };

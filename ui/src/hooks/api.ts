@@ -19,6 +19,8 @@ export function useSaveSettings() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (settings: AppSettings) => call<AppSettings>("settings_set", { settings }),
+    // Optimistic, so two quick changes in a row build on each other instead of the older state.
+    onMutate: (settings) => qc.setQueryData(["settings"], settings),
     onSuccess: (s, prev) => {
       qc.setQueryData(["settings"], s);
       // Time zone, week start or cost mode change every dashboard number.

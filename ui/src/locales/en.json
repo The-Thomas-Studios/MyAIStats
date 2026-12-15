@@ -15,7 +15,8 @@
     "achievements": "Achievements",
     "sources": "Sources",
     "settings": "Settings",
-    "savings": "Savings"
+    "savings": "Savings",
+    "reports": "Reports"
   },
   "common": {
     "add": "Add",
@@ -634,7 +635,19 @@
     },
     "notifyAchievements": "Notify about new achievements",
     "exportHideProjects": "Hide project names in exports",
-    "exportHideProjectsHint": "Wrapped cards, weekly reports and data files show “Project A”, “Project B”… instead of folder names."
+    "exportHideProjectsHint": "Wrapped cards, weekly reports and data files show “Project A”, “Project B”… instead of folder names.",
+    "reports": {
+      "title": "Weekly report",
+      "intro": "A summary of the finished week: tokens, cost, sessions, top tools and models, savings, forecast and new achievements. Built locally and shown under Reports with a notification.",
+      "enabled": "Build weekly reports",
+      "when": "When",
+      "whenHint": "Local time. The week follows your week start setting.",
+      "day": "Report day",
+      "hour": "Report hour",
+      "folder": "Also save files to",
+      "folderHint": "Writes MyAIStats-week-YYYY-Www.md and .html in the app language. Leave empty to keep reports in the app only.",
+      "folderNone": "No folder"
+    }
   },
   "soon": {
     "badge": "Coming in a later release"
@@ -1181,5 +1194,19 @@
       "word": "delete",
       "type": "Type “{{word}}” to confirm"
     }
+  },
+  "reports": {
+    "title": "Weekly reports",
+    "subtitle": "The finished week compared with the week before",
+    "buildNow": "Build last week now",
+    "off": "Scheduled reports are turned off.",
+    "openSettings": "Open settings",
+    "empty": "No reports yet",
+    "emptyHint": "A report for the finished week is built every {{day}} at {{hour}}:00. Missed reports are built on the next launch, up to the last four weeks.",
+    "saveMd": "Save .md",
+    "saveHtml": "Save .html",
+    "writeFolder": "Write to folder",
+    "saved": "Saved {{name}}",
+    "written": "Written to {{path}}"
   }
 }

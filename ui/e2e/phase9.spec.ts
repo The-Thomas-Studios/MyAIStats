@@ -76,3 +76,48 @@ test("deleting all data needs the confirmation word", async ({ page }) => {
   await confirm.click();
   await expect.poll(() => calls.filter((c) => c === "wipe_all").length).toBe(1);
 });
+
+const reportList = [
+  { week: "2026-W50", fromDay: 20794, toDay: 20800, createdAt: 0, tokens: 2_000_000, cost: 12.5, prevTokens: 1_000_000, prevCost: 10 },
+  { week: "2026-W49", fromDay: 20787, toDay: 20793, createdAt: 0, tokens: 1_000_000, cost: 10, prevTokens: 0, prevCost: 0 },
+];
+const rendered = (week: string) => ({
+  markdown: `# MyAIStats weekly report ${week}\n`,
+  html: `<!DOCTYPE html>\n<html lang="en"><head><title>${week}</title></head><body><h1>MyAIStats weekly report ${week}</h1></body></html>`,
+  mdName: `MyAIStats-week-${week}.md`,
+  htmlName: `MyAIStats-week-${week}.html`,
+});
+
+test("reports screen lists weeks, shows one and saves it as Markdown", async ({ page }) => {
+  const calls = await mockApi(page, { reports: reportList, report_render: rendered("2026-W50") });
+  await page.goto("/#/reports");
+  await expect(page.getByTestId("report-item")).toHaveCount(2);
+  await expect(page.getByTestId("report-item").first()).toContainText("+100%");
+  await expect(page.frameLocator("[data-testid=report-frame]").locator("h1")).toHaveText("MyAIStats weekly report 2026-W50");
+  await page.getByTestId("report-item").nth(1).click();
+  await expect(page.getByTestId("report-week")).toHaveText("2026-W49");
+  await expect.poll(() => bodiesOf(calls, "report_render").some((b) => b.week === "2026-W49" && b.lang === "en")).toBe(true);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("report-save-md").click()]);
+  expect(download.suggestedFilename()).toBe("MyAIStats-week-2026-W50.md");
+});
+
+test("reports screen without reports explains the schedule", async ({ page }) => {
+  await mockApi(page, { reports: [] });
+  await page.goto("/#/reports");
+  await expect(page.getByTestId("reports-empty")).toContainText("every Sunday at 20:00");
+});
+
+test("weekly report settings save day, hour and folder", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/settings");
+  await page.getByTestId("report-day").selectOption("4");
+  await page.getByLabel("Report hour").selectOption("9");
+  await page.getByTestId("report-folder").fill("/home/demo/reports");
+  await page.getByTestId("report-folder").blur();
+  await expect
+    .poll(() => {
+      const last = bodiesOf(calls, "settings_set").at(-1)?.settings as Record<string, unknown> | undefined;
+      return last && [last.reportDay, last.reportHour, last.reportFolder];
+    })
+    .toEqual([4, 9, "/home/demo/reports"]);
+});

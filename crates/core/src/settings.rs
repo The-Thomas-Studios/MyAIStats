@@ -83,6 +83,13 @@ pub struct AppSettings {
     /// Replace project names with "Project A", "Project B"… in every export (Wrapped cards,
     /// reports, data files).
     pub export_hide_projects: bool,
+    /// Build a weekly report (F11).
+    pub weekly_report: bool,
+    /// Weekday the report is built on (0 = Monday … 6 = Sunday) and the local hour.
+    pub report_day: u8,
+    pub report_hour: u8,
+    /// Folder the report files are written to; empty = in the app only.
+    pub report_folder: String,
     /// First-run onboarding finished.
     pub onboarded: bool,
 }
@@ -126,6 +133,10 @@ impl Default for AppSettings {
             git_link: true,
             git_hide_subjects: false,
             export_hide_projects: false,
+            weekly_report: true,
+            report_day: 6,
+            report_hour: 20,
+            report_folder: String::new(),
             onboarded: false,
         }
     }

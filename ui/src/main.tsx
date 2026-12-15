@@ -17,6 +17,7 @@ const Projects = lazy(() => import("@/pages/Projects"));
 const Sessions = lazy(() => import("@/pages/Sessions"));
 const Limits = lazy(() => import("@/pages/Limits"));
 const Wrapped = lazy(() => import("@/pages/Wrapped"));
+const Reports = lazy(() => import("@/pages/Reports"));
 const Achievements = lazy(() => import("@/pages/Achievements"));
 const Sources = lazy(() => import("@/pages/Sources"));
 const Settings = lazy(() => import("@/pages/Settings"));
@@ -56,6 +57,7 @@ const router = createHashRouter([
       { path: "/sessions", element: page(<Sessions />) },
       { path: "/limits", element: page(<Limits />) },
       { path: "/wrapped", element: page(<Wrapped />) },
+      { path: "/reports", element: page(<Reports />) },
       { path: "/achievements", element: page(<Achievements />) },
       { path: "/sources", element: page(<Sources />) },
       { path: "/settings", element: page(<Settings />) },

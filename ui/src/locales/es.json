@@ -15,7 +15,8 @@
     "achievements": "Logros",
     "sources": "Fuentes",
     "settings": "Ajustes",
-    "savings": "Ahorro"
+    "savings": "Ahorro",
+    "reports": "Informes"
   },
   "common": {
     "add": "Añadir",
@@ -634,7 +635,19 @@
     },
     "notifyAchievements": "Avisar de nuevos logros",
     "exportHideProjects": "Ocultar nombres de proyectos al exportar",
-    "exportHideProjectsHint": "Las tarjetas de resumen, los informes semanales y los archivos de datos muestran «Proyecto A», «Proyecto B»… en lugar de los nombres de carpeta."
+    "exportHideProjectsHint": "Las tarjetas de resumen, los informes semanales y los archivos de datos muestran «Proyecto A», «Proyecto B»… en lugar de los nombres de carpeta.",
+    "reports": {
+      "title": "Informe semanal",
+      "intro": "Un resumen de la semana terminada: tokens, coste, sesiones, herramientas y modelos principales, ahorro, previsión y nuevos logros. Se crea en local, aparece en Informes y te llega una notificación.",
+      "enabled": "Crear informes semanales",
+      "when": "Cuándo",
+      "whenHint": "Hora local. La semana sigue tu ajuste de inicio de semana.",
+      "day": "Día del informe",
+      "hour": "Hora del informe",
+      "folder": "Guardar también archivos en",
+      "folderHint": "Escribe MyAIStats-week-YYYY-Www.md y .html en el idioma de la app. Déjalo vacío para tener los informes solo en la app.",
+      "folderNone": "Sin carpeta"
+    }
   },
   "soon": {
     "badge": "Llegará en una próxima versión"
@@ -1181,5 +1194,19 @@
       "word": "eliminar",
       "type": "Escribe «{{word}}» para confirmar"
     }
+  },
+  "reports": {
+    "title": "Informes semanales",
+    "subtitle": "La semana terminada comparada con la anterior",
+    "buildNow": "Crear el de la semana pasada",
+    "off": "Los informes programados están desactivados.",
+    "openSettings": "Abrir ajustes",
+    "empty": "Aún no hay informes",
+    "emptyHint": "Cada {{day}} a las {{hour}}:00 se crea un informe de la semana terminada. Los informes perdidos se crean en el siguiente inicio, hasta las últimas cuatro semanas.",
+    "saveMd": "Guardar .md",
+    "saveHtml": "Guardar .html",
+    "writeFolder": "Escribir en la carpeta",
+    "saved": "Guardado {{name}}",
+    "written": "Escrito en {{path}}"
   }
 }

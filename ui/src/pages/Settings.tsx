@@ -1,4 +1,4 @@
-import { GitCommitHorizontal, Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
+import { FileText, GitCommitHorizontal, Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, LANGUAGE_NAMES } from "@/i18n";
@@ -10,8 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/overlay";
 import { TagManager } from "@/components/Tags";
 import type { SyncReport } from "@/bindings/SyncReport";
+import { isTauri, pickFolder } from "@/lib/api";
 import { useAction, useAppInfo, useCall, useSaveSettings, useSettings } from "@/hooks/api";
-import { fmtCompact, fmtRelative } from "@/lib/format";
+import { fmtCompact, fmtRelative, weekdayName } from "@/lib/format";
 import { StatuslineHelpers } from "@/components/StatuslineSettings";
 import { DataSettings } from "@/components/DataSettings";
 import type { AppSettings } from "@/bindings/AppSettings";
@@ -25,7 +26,7 @@ type OptIn = "claudeOauthLimits" | "antigravityRpc";
 const CURRENCIES = ["USD", "EUR", "GBP", "RUB", "JPY", "CNY", "INR", "BRL", "CAD", "AUD", "CHF", "PLN", "TRY", "KZT", "UAH"];
 
 export default function Settings() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const s = useSettings().data;
   const save = useSaveSettings();
   const info = useAppInfo().data;
@@ -40,9 +41,11 @@ export default function Settings() {
     }
   }, []);
 
+  const ready = s != null;
   useEffect(() => {
-    if (location.hash.endsWith("#prices")) document.getElementById("prices")?.scrollIntoView({ behavior: "smooth" });
-  }, []);
+    const anchor = /#(prices|reports|card|data)$/.exec(location.hash)?.[1];
+    if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth" }), 50);
+  }, [ready]);
 
   if (!s) return <Skeleton className="h-96 rounded-2xl" />;
 
@@ -270,6 +273,36 @@ export default function Settings() {
         </Section>
       </Grid>
 
+      <Grid className="mt-4 grid-cols-1 xl:grid-cols-2">
+        <Section id="reports" title={t("settings.reports.title")} icon={<FileText size={14} className="text-fg-3" />}>
+          <p className="pb-2 pt-1 text-xs leading-relaxed text-fg-3">{t("settings.reports.intro")}</p>
+          <Field label={t("settings.reports.enabled")}>
+            <Switch checked={s.weeklyReport} onChange={(v) => set({ weeklyReport: v })} label={t("settings.reports.enabled")} />
+          </Field>
+          <Field label={t("settings.reports.when")} hint={t("settings.reports.whenHint")}>
+            <div className="flex items-center gap-2">
+              <Select
+                aria-label={t("settings.reports.day")}
+                value={s.reportDay}
+                onChange={(e) => set({ reportDay: Number(e.target.value) })}
+                disabled={!s.weeklyReport}
+                data-testid="report-day"
+              >
+                {Array.from({ length: 7 }, (_, d) => (
+                  <option key={d} value={d}>
+                    {weekdayName(d, i18n.language)}
+                  </option>
+                ))}
+              </Select>
+              <HourSelect value={s.reportHour} onChange={(v) => set({ reportHour: v })} label={t("settings.reports.hour")} />
+            </div>
+          </Field>
+          <Field label={t("settings.reports.folder")} hint={t("settings.reports.folderHint")}>
+            <FolderInput value={s.reportFolder} onChange={(v) => set({ reportFolder: v })} label={t("settings.reports.folder")} testid="report-folder" />
+          </Field>
+        </Section>
+      </Grid>
+
       <Grid className="mt-4">
         <Card id="tags">
           <CardHeader title={t("tags.title")} subtitle={t("tags.subtitle")} />
@@ -340,12 +373,37 @@ export default function Settings() {
   );
 }
 
-function Section({ title, icon, children }: { title: string; icon?: ReactNode; children: ReactNode }) {
+function Section({ title, icon, children, id }: { title: string; icon?: ReactNode; children: ReactNode; id?: string }) {
   return (
-    <Card>
+    <Card id={id}>
       <CardHeader title={<span className="inline-flex items-center gap-1.5">{icon}{title}</span>} />
       <div className="divide-y divide-line px-5 pb-2 pt-1">{children}</div>
     </Card>
+  );
+}
+
+/** A folder path: typed, or picked with the native dialog in the app. */
+function FolderInput({ value, onChange, label, testid }: { value: string; onChange: (v: string) => void; label: string; testid?: string }) {
+  const { t } = useTranslation();
+  const [v, setV] = useState(value);
+  useEffect(() => setV(value), [value]);
+  return (
+    <div className="flex items-center gap-2">
+      <Input
+        aria-label={label}
+        className="w-56 font-mono text-[11px]"
+        placeholder={t("settings.reports.folderNone")}
+        value={v}
+        onChange={(e) => setV(e.target.value)}
+        onBlur={() => v.trim() !== value && onChange(v.trim())}
+        data-testid={testid}
+      />
+      {isTauri && (
+        <Button size="sm" onClick={() => void pickFolder().then((p) => p && onChange(p))}>
+          {t("common.browse")}
+        </Button>
+      )}
+    </div>
   );
 }
 

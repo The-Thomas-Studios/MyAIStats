@@ -23,12 +23,21 @@ use crate::query::{
     self, Budget, Calendar, CostMode, Dimension, Filters, Granularity, Metric, SessionQuery,
     Subscription,
 };
+use crate::report;
 use crate::scanner::{self, Progress, ScanCtx, ScanReport};
 use crate::settings::{self, AppSettings};
 use crate::statusline::{self, HelperConfig, HelperTool, InstallPlan};
 use crate::tz::Bucketer;
 use crate::wrapped;
 use crate::{anomaly, compare, context, estimate, forecast, git, savings, tags};
+
+/// A supported language from the request, else the settings language.
+fn pick_lang<'a>(lang: Option<&'a str>, s: &'a AppSettings) -> &'a str {
+    match lang {
+        Some(l) if crate::i18n::LANGS.contains(&l) => l,
+        _ => s.lang(),
+    }
+}
 
 /// Arguments of every command; each command reads the fields it needs.
 #[derive(Debug, Default, Deserialize)]
@@ -47,6 +56,9 @@ struct Args {
     dataset: Option<Dataset>,
     format: Option<DataFormat>,
     all: Option<bool>,
+    week: Option<String>,
+    /// UI language for rendered text (falls back to the settings language).
+    lang: Option<String>,
     target: Option<String>,
     query: Option<SessionQuery>,
     source: Option<String>,
@@ -282,6 +294,11 @@ impl Core {
             let tx = db.transaction()?;
             achievements::sync(&tx, &s, &bucketer)?;
             tx.commit()?;
+            // Weekly reports that are due (also the ones missed while the app was closed).
+            // Not during a scan: the numbers would be incomplete.
+            if !self.is_scanning() {
+                report::catch_up(&db.conn, &s, &prices, &bucketer, now)?;
+            }
         }
         let c = alerts::Ctx {
             settings: &s,
@@ -845,6 +862,59 @@ impl Core {
             "wipe_all" => {
                 self.wipe_all()?;
                 Ok(Value::Null)
+            }
+            // ---------------------------------------------------------------- weekly reports
+            "reports" => self.with_read(|db| to_value(report::list(&db.conn)?)),
+            "report" => {
+                let week = need(a.week.clone(), "week")?;
+                self.with_read(|db| to_value(report::get(&db.conn, &week)?))
+            }
+            "report_render" => {
+                let week = need(a.week.clone(), "week")?;
+                let r = self
+                    .with_read(|db| report::get(&db.conn, &week))?
+                    .ok_or_else(|| anyhow!("no report for {week}"))?;
+                let lang = pick_lang(a.lang.as_deref(), &s);
+                let (md, html) = report::file_names(&week);
+                Ok(json!({
+                    "markdown": report::markdown(&r, &s, lang),
+                    "html": report::html(&r, &s, lang),
+                    "mdName": md,
+                    "htmlName": html,
+                }))
+            }
+            "report_write" => {
+                let week = need(a.week.clone(), "week")?;
+                let dir = a
+                    .path
+                    .clone()
+                    .filter(|p| !p.is_empty())
+                    .unwrap_or_else(|| s.report_folder.clone());
+                if dir.trim().is_empty() {
+                    bail!("choose a folder for report files in Settings");
+                }
+                let r = self
+                    .with_read(|db| report::get(&db.conn, &week))?
+                    .ok_or_else(|| anyhow!("no report for {week}"))?;
+                let (md, html) = report::write_files(
+                    &r,
+                    &s,
+                    pick_lang(a.lang.as_deref(), &s),
+                    Path::new(dir.trim()),
+                )?;
+                Ok(json!({ "markdown": md.to_string_lossy(), "html": html.to_string_lossy() }))
+            }
+            "report_build" => {
+                // Build (or rebuild) the report of one week now: `day` is any day in it.
+                let day = a.day.unwrap_or(cal.today - 7);
+                let from = query::bucket_start(day, Granularity::Week, s.week_starts_monday);
+                let b = self.bucketer();
+                let prices = self.prices();
+                let now = self.now();
+                let db = self.write.lock().unwrap();
+                let r = report::build(&db.conn, &s, &prices, &b, from, now)?;
+                report::store(&db.conn, &r)?;
+                to_value(r)
             }
             "wrapped_periods" => self.with_read(|db| to_value(wrapped::periods(&db.conn)?)),
             "anomalies" => {

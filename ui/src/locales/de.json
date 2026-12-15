@@ -15,7 +15,8 @@
     "achievements": "Erfolge",
     "sources": "Datenquellen",
     "settings": "Einstellungen",
-    "savings": "Einsparungen"
+    "savings": "Einsparungen",
+    "reports": "Berichte"
   },
   "common": {
     "add": "Hinzufügen",
@@ -634,7 +635,19 @@
     },
     "notifyAchievements": "Über neue Erfolge benachrichtigen",
     "exportHideProjects": "Projektnamen in Exporten ausblenden",
-    "exportHideProjectsHint": "Rückblick-Karten, Wochenberichte und Datendateien zeigen „Projekt A“, „Projekt B“… statt Ordnernamen."
+    "exportHideProjectsHint": "Rückblick-Karten, Wochenberichte und Datendateien zeigen „Projekt A“, „Projekt B“… statt Ordnernamen.",
+    "reports": {
+      "title": "Wochenbericht",
+      "intro": "Eine Zusammenfassung der abgeschlossenen Woche: Tokens, Kosten, Sitzungen, Top-Tools und -Modelle, Einsparungen, Prognose und neue Erfolge. Wird lokal erstellt, unter Berichte angezeigt und per Benachrichtigung gemeldet.",
+      "enabled": "Wochenberichte erstellen",
+      "when": "Wann",
+      "whenHint": "Ortszeit. Die Woche richtet sich nach Ihrem eingestellten Wochenbeginn.",
+      "day": "Berichtstag",
+      "hour": "Berichtsstunde",
+      "folder": "Dateien auch speichern in",
+      "folderHint": "Schreibt MyAIStats-week-YYYY-Www.md und .html in der App-Sprache. Leer lassen, um Berichte nur in der App zu behalten.",
+      "folderNone": "Kein Ordner"
+    }
   },
   "soon": {
     "badge": "Kommt in einer späteren Version"
@@ -1181,5 +1194,19 @@
       "word": "löschen",
       "type": "Geben Sie „{{word}}“ zur Bestätigung ein"
     }
+  },
+  "reports": {
+    "title": "Wochenberichte",
+    "subtitle": "Die abgeschlossene Woche im Vergleich zur Vorwoche",
+    "buildNow": "Letzte Woche jetzt erstellen",
+    "off": "Geplante Berichte sind ausgeschaltet.",
+    "openSettings": "Einstellungen öffnen",
+    "empty": "Noch keine Berichte",
+    "emptyHint": "Jeden {{day}} um {{hour}}:00 wird ein Bericht für die abgeschlossene Woche erstellt. Verpasste Berichte werden beim nächsten Start nachgeholt, höchstens für die letzten vier Wochen.",
+    "saveMd": ".md speichern",
+    "saveHtml": ".html speichern",
+    "writeFolder": "In Ordner schreiben",
+    "saved": "{{name}} gespeichert",
+    "written": "Geschrieben nach {{path}}"
   }
 }

@@ -99,3 +99,9 @@ export function fmtRelative(ms: number, now = Date.now()): string {
 export function shortModel(m: string): string {
   return m.replace(/^(anthropic|openai|google|vertex_ai|bedrock|openrouter)\//, "").replace(/-\d{8}$/, "");
 }
+
+/** Weekday name for a Monday-based index (0 = Monday). */
+export function weekdayName(i: number, lang: string): string {
+  // 2024-01-01 was a Monday.
+  return new Intl.DateTimeFormat(lang, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 1 + i)));
+}

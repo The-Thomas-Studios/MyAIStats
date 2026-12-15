@@ -294,6 +294,16 @@ CREATE INDEX ix_event_fast ON usage_event(day) WHERE is_fast = 1;
 
 CREATE VIRTUAL TABLE session_fts USING fts5(text, tokenize = 'unicode61 remove_diacritics 2');
 "#,
+    // v4: weekly reports
+    r#"
+CREATE TABLE weekly_report (
+    week TEXT PRIMARY KEY,
+    from_day INTEGER NOT NULL,
+    to_day INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    data TEXT NOT NULL
+);
+"#,
 ];
 
 pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;
