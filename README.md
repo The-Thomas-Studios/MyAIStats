@@ -1,1 +1,157 @@
 # MyAIStats
+
+A local desktop dashboard for your AI coding usage. MyAIStats reads the logs that Claude Code,
+Codex CLI, Gemini CLI, Google Antigravity, GitHub Copilot, Cline, Roo Code, Kilo Code, OpenCode
+and other tools already leave on your computer. It shows how many tokens you used, what that
+would cost at API prices, which tools and models you prefer, when you work, and how close you
+are to your subscription limits.
+
+Fully local: no account, no telemetry, nothing uploaded. Runs on Windows 10/11, macOS and Linux.
+
+[Русская версия](README.ru.md)
+
+![Overview, dark theme](docs/screenshots/overview-dark.png)
+
+## Features
+
+- **Overview:** today, week, month and all time in tokens and dollars, subscription payback
+  ("Claude Max costs $100, you used $640 at API prices"), streaks, most expensive session,
+  forecast for the month and anomaly hints.
+- **Tokens & cost:** input, output, reasoning, cache read and cache write over time, and cost by
+  tool or model. Shows reported cost next to the API-equivalent cost, with a "what if on model X"
+  panel.
+- **Tools & models:** favourites by tokens, cost or sessions, and how your preferences shifted
+  month by month.
+- **Time:** a year heatmap, hour × weekday, streaks, and a night-owl or early-bird badge.
+- **Projects and sessions:** spend per repo (worktrees collapse into their repo). Sessions sit in
+  a virtualised, searchable table with a per-request timeline, tags and notes. The optional
+  **git link** ties sessions to commits, branches and PRs.
+- **Savings:** where a cheaper model, better caching or a smaller context would have saved money.
+- **Limits:**
+  - Claude Code 5-hour and weekly windows, from the official status-line data
+    (status-line helper), an opt-in request to Anthropic, or an estimate, always labelled;
+  - Codex limits from its own logs and Antigravity quota buckets;
+  - budgets with tray alerts and notifications.
+- **Wrapped:** monthly and yearly recap cards, exported as PNG, ZIP or video.
+- **Achievements:** more than 20 badges, all retroactive.
+- **3D city** of your activity, exportable as STL for 3D printing.
+- **Weekly report** as Markdown or HTML, plus an SVG **stats card** for your GitHub README.
+- **MCP server:** ask your AI tool about your own usage, read-only. See [docs/mcp.md](docs/mcp.md).
+- **Source plugins:** add a new tool as a sandboxed WebAssembly plugin. See
+  [docs/plugins.md](docs/plugins.md).
+- **Command palette** (`Ctrl/Cmd+K`) for screens, settings, sessions and actions.
+- **Incognito mode** (`Ctrl+Shift+H` or the tray): project, repo and machine names become
+  "Project A" and "Machine 1" everywhere, including exports and notifications. Use it for screen
+  sharing.
+- **Themes:** dark, light, neon, terminal and pastel, plus your own accent colour (adjusted
+  for contrast automatically).
+- **Portable version** for a USB drive. See [docs/portable.md](docs/portable.md).
+- Import from and export to **ccusage** and **Tokscale**. CSV and JSON export, backup and restore.
+- English, Russian, German and Spanish.
+
+| | | |
+| --- | --- | --- |
+| ![Tokens](docs/screenshots/tokens.png) | ![Time](docs/screenshots/time.png) | ![Sessions](docs/screenshots/sessions.png) |
+| ![Limits](docs/screenshots/limits.png) | ![City](docs/screenshots/city.png) | ![Command palette](docs/screenshots/palette.png) |
+
+### Themes
+
+| Dark | Light | Neon | Terminal | Pastel |
+| --- | --- | --- | --- | --- |
+| ![Dark](docs/screenshots/theme-dark.png) | ![Light](docs/screenshots/theme-light.png) | ![Neon](docs/screenshots/theme-neon.png) | ![Terminal](docs/screenshots/theme-terminal.png) | ![Pastel](docs/screenshots/theme-pastel.png) |
+
+All screenshots come from demo mode with synthetic data.
+
+## Privacy
+
+- **Local only.** By default the app makes one network request: it downloads the public
+  LiteLLM model price list. You can turn that off; a bundled snapshot is used then. Every
+  other network feature is off until you turn it on and accept a consent dialog:
+  - "Ask Anthropic for my Claude limits", an unofficial endpoint;
+  - the local Antigravity language server on `127.0.0.1`.
+- **Read-only towards your tools.** Other tools' files and databases are opened read-only. The
+  only exceptions are the status-line helper and the MCP install, and both happen only when you
+  press Install after seeing the change. A backup is made first, and Uninstall restores it
+  exactly.
+- **No prompt or response text.** Parsers keep only numbers, model ids, timestamps, session ids
+  and project paths.
+- **No stored login tokens.** The Claude limits opt-in reads Claude Code's token at request
+  time, keeps it in memory only and never refreshes or writes it.
+
+## Supported tools
+
+| Tool | Status | Where the data comes from |
+| --- | --- | --- |
+| Claude Code | stable | `~/.claude/projects/**/*.jsonl` (`CLAUDE_CONFIG_DIR`) |
+| Codex CLI | stable | `~/.codex/sessions/**/rollout-*.jsonl` (`CODEX_HOME`) |
+| Gemini CLI | stable | `~/.gemini/tmp/*/chats/*.json` |
+| Google Antigravity | beta | `~/.gemini/antigravity*/conversations/**/*.db` |
+| Cursor | stable | CSV export from cursor.com (Settings → Usage) |
+| GitHub Copilot | stable | `~/.copilot/session-store.db`, OTEL export |
+| Cline / Roo Code / Kilo Code | stable | VS Code `globalStorage/<extension>/tasks/` |
+| Cline CLI, Kilo CLI | stable | `~/.cline/data/sessions/`, `~/.local/share/kilo/kilo.db` |
+| OpenCode | stable | `~/.local/share/opencode/` |
+| Zed Agent, Qwen CLI, Droid, Goose, Kimi | stable | see [docs/data-sources.md](docs/data-sources.md) |
+| Grok Build, Amp | beta | see [docs/data-sources.md](docs/data-sources.md) |
+| Anything else | | generic CSV / JSON import, ccusage and Tokscale files, or a [plugin](docs/plugins.md) |
+
+On Windows, WSL distros that are running are scanned as well.
+
+## Install
+
+Download the file for your system from the
+[Releases](https://github.com/the-thomas-studios/myaistats/releases) page:
+
+- **Windows:** `…-windows-x64-setup.exe` (installer), or `…-windows-x64-portable.zip`. Unzip it
+  anywhere; all data stays in `.\data`.
+- **Linux:** `…-linux-x86_64.AppImage` (`chmod +x`, then run; add `--portable` to keep data
+  next to it) or `…-linux-amd64.deb`.
+- **macOS:** `…-macos.dmg`. The build is not signed yet: right-click → Open the first time.
+
+### Build from source
+
+You need Rust (stable), Node.js 22, pnpm and the
+[Tauri prerequisites](https://tauri.app/start/prerequisites/) for your OS.
+
+```bash
+pnpm install
+```
+
+```bash
+node scripts/build-sidecar.mjs
+```
+
+```bash
+pnpm tauri build
+```
+
+For development, run `pnpm tauri dev`. To work on the UI in a plain browser with synthetic data,
+start the demo bridge first:
+
+```bash
+cargo run -p myaistats-core --example serve -- --demo
+```
+
+```bash
+pnpm --dir ui dev
+```
+
+## Documentation
+
+- [Data sources](docs/data-sources.md): every path and format
+- [Pricing](docs/pricing.md): price list, matching, overrides, tiers
+- [Limits and alerts](docs/limits-and-alerts.md): status-line helper, estimates, budgets,
+  forecast, anomalies
+- [Code and savings](docs/code-and-savings.md): git link, savings, tags, search, compare
+- [Wrapped and data](docs/wrapped-and-data.md): recap, achievements, export, backup
+- [Reports and sharing](docs/reports-and-sharing.md): weekly report, README stats card, 3D city,
+  ccusage/Tokscale
+- [MCP server](docs/mcp.md)
+- [Source plugins](docs/plugins.md)
+- [Portable mode and packages](docs/portable.md)
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). Parts are ported from [ccusage](https://github.com/ryoppippi/ccusage)
+and [Tokscale](https://github.com/junhoyeo/tokscale) (both MIT); see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
