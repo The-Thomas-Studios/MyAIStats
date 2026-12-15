@@ -4,7 +4,7 @@ name: Release
 # release. A maintainer reviews the draft and publishes it by hand. Uses only GITHUB_TOKEN.
 # If the release for the tag already exists (made by hand on github.com), the files are uploaded
 # to it instead. Run it by hand with `tag` to (re)build an existing tag and attach the files.
-# Release notes come from docs/releases/<tag>.md when that file exists.
+# Release notes are written directly in the GitHub release; this workflow never changes them.
 
 on:
   push:
@@ -80,28 +80,16 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.tag || github.ref }}
-          path: src
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
       - name: Checksums
         run: cd dist && sha256sum * > SHA256SUMS.txt
-      - name: Create the draft release or update the existing one
+      - name: Create the draft release or add the files to the existing one
         run: |
-          notes="src/docs/releases/$TAG.md"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
-            body=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
-            if [ -z "$body" ] && [ -f "$notes" ]; then
-              gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$notes"
-            fi
-          elif [ -f "$notes" ]; then
-            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --draft \
-              --title "MyAIStats ${TAG#v}" --notes-file "$notes"
           else
             gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --draft \
               --title "MyAIStats ${TAG#v}" --generate-notes

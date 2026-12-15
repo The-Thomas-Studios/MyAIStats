@@ -46,6 +46,8 @@ Local desktop dashboard for AI coding tool usage. Tauri 2 + Rust backend, React 
   `THIRD_PARTY_NOTICES.md`.
 - When a parser's output changes, bump that source's `PARSER_VERSION` so files are re-parsed.
 - Commit messages: plain, descriptive, imperative mood; no attribution trailers.
+- Release notes (the list of changes) are written directly in the GitHub release, not in files in
+  the repo. `release.yml` only builds and attaches the files; it never changes a release's text.
 
 ## Adding a data source
 
