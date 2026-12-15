@@ -159,7 +159,13 @@ fn calls_and_results_meet_in_any_order() {
 #[test]
 fn spend_is_split_by_action_kind() {
     let db = fixture();
-    let a = by_action(&db.conn, &Filters::default(), CostMode::Reported).unwrap();
+    let a = by_action(
+        &db.conn,
+        &Filters::default(),
+        CostMode::Reported,
+        &crate::tz::Bucketer::from_name("UTC"),
+    )
+    .unwrap();
     let get = |k: &str| a.iter().find(|x| x.kind == k).cloned().unwrap_or_default();
     assert!((get("read").cost - 4.25).abs() < 1e-9, "{a:?}");
     assert_eq!(get("read").calls, 5);

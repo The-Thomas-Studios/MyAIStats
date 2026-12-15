@@ -24,8 +24,8 @@ Windows 10/11, macOS und Linux.
   API-Äquivalentkosten, dazu ein Bereich „Was wäre mit Modell X“.
 - **Werkzeuge & Modelle:** Favoriten nach Tokens, Kosten oder Sitzungen und wie sich Ihre
   Vorlieben von Monat zu Monat verschoben haben.
-- **Zeit:** eine Jahres-Heatmap, Stunde × Wochentag, Serien und ein Nachteulen- oder
-  Frühaufsteher-Abzeichen.
+- **Zeit:** eine Jahres-Heatmap, aktive Stunden pro Tag, Stunde × Wochentag, Serien und ein
+  Nachteulen- oder Frühaufsteher-Abzeichen.
 - **Projekte und Sitzungen:** Ausgaben pro Repository (Worktrees werden ihrem Repository
   zugeordnet). Die Sitzungen stehen in einer virtualisierten, durchsuchbaren Tabelle mit
   Zeitleiste pro Anfrage, Tags und Notizen. Die optionale **Git-Verknüpfung** ordnet Sitzungen
@@ -78,7 +78,9 @@ Alle Bildschirmfotos stammen aus dem Demo-Modus mit synthetischen Daten.
   mitgelieferte Kopie verwendet. Alle anderen Netzwerkfunktionen bleiben aus, bis Sie sie
   einschalten und einem Zustimmungsdialog zustimmen:
   - „Meine Claude-Limits bei Anthropic abfragen“ (inoffizieller Endpunkt);
-  - der lokale Antigravity-Sprachserver auf `127.0.0.1`.
+  - der lokale Antigravity-Sprachserver auf `127.0.0.1`;
+  - „Nach neuen Versionen suchen“: einmal am Tag die öffentliche Release-API von GitHub. Es
+    erscheint nur ein Link zur Release-Seite; nichts wird heruntergeladen oder installiert.
 - **Nur lesender Zugriff auf Ihre Werkzeuge.** Dateien und Datenbanken anderer Werkzeuge werden
   nur lesend geöffnet. Ausnahmen sind der Statuszeilen-Helfer und die MCP-Installation; beide
   geschehen erst, wenn Sie nach Ansicht der Änderung auf „Installieren“ klicken. Vorher wird

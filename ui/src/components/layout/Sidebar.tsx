@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { UpdateBanner } from "@/components/Update";
 import { NavLink, useLocation } from "react-router-dom";
 import { EyeOff, RefreshCw, Search } from "lucide-react";
 import { useIncognito } from "@/hooks/incognito";
@@ -93,6 +94,7 @@ export function Sidebar() {
         ))}
       </nav>
       <div className="border-t border-line p-3">
+        <UpdateBanner />
         <button
           onClick={() => rescan.mutate({})}
           disabled={!!busy}

@@ -1,4 +1,5 @@
 import { Building2, FileText, GitCommitHorizontal, Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
+import { UpdateSettingsRow } from "@/components/Update";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
@@ -26,7 +27,7 @@ import type { Price } from "@/bindings/Price";
 import type { Resolved } from "@/bindings/Resolved";
 import type { RefreshOutcome } from "@/bindings/RefreshOutcome";
 
-type OptIn = "claudeOauthLimits" | "antigravityRpc";
+type OptIn = "claudeOauthLimits" | "antigravityRpc" | "updateCheck";
 const CURRENCIES = ["USD", "EUR", "GBP", "RUB", "JPY", "CNY", "INR", "BRL", "CAD", "AUD", "CHF", "PLN", "TRY", "KZT", "UAH"];
 
 export default function Settings() {
@@ -179,6 +180,12 @@ export default function Settings() {
           <Field label={t("settings.notifyAchievements")}>
             <Switch checked={s.notifyAchievements} onChange={(v) => set({ notifyAchievements: v })} label={t("settings.notifyAchievements")} />
           </Field>
+          <Field label={t("settings.notifySessionEnd")} hint={t("settings.notifySessionEndHint")}>
+            <Switch checked={s.notifySessionEnd} onChange={(v) => set({ notifySessionEnd: v })} label={t("settings.notifySessionEnd")} />
+          </Field>
+          <Field label={t("settings.sessionEndMin")} hint={t("settings.sessionEndMinHint")}>
+            <NumInput value={s.sessionEndMinMinutes} min={0} onChange={(v) => set({ sessionEndMinMinutes: Math.round(v) })} label={t("settings.sessionEndMin")} />
+          </Field>
           <Field label={t("settings.contextPct")}>
             <div className="flex items-center gap-2">
               <input
@@ -224,7 +231,7 @@ export default function Settings() {
           <Field label={t("settings.priceDownload")} hint={t("settings.priceDownloadHint")}>
             <Switch checked={s.priceDownload} onChange={(v) => set({ priceDownload: v })} label={t("settings.priceDownload")} />
           </Field>
-          {(["claudeOauthLimits", "antigravityRpc"] as OptIn[]).map((k) => (
+          {(["claudeOauthLimits", "antigravityRpc", "updateCheck"] as OptIn[]).map((k) => (
             <Field key={k} label={t(`settings.optin.${k}.label`)} hint={t(`settings.optin.${k}.hint`)}>
               <Switch checked={s[k]} onChange={(v) => (v ? setConsent(k) : set({ [k]: false }))} label={t(`settings.optin.${k}.label`)} />
             </Field>
@@ -340,6 +347,9 @@ export default function Settings() {
         <Section id="about" title={t("settings.about")}>
           <Field label={t("settings.version")}>
             <span className="text-xs text-fg-2">{info?.version}</span>
+          </Field>
+          <Field label={t("update.title")} hint={t("update.hint")}>
+            <UpdateSettingsRow />
           </Field>
           <Field label={t("settings.database")} hint={t("settings.databaseHint")}>
             <span className="block max-w-md truncate font-mono text-[11px] text-fg-2" title={info?.dbPath}>

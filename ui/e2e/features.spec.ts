@@ -286,3 +286,48 @@ test("a session is priced on other models from its drawer", async ({ page }) => 
   const google = fixtures.session_what_if.alternatives.filter((a) => a.provider === "google").length;
   await expect(page.getByTestId("session-model-row")).toHaveCount(google);
 });
+
+test("the time page charts active hours per day", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/time");
+  await expect(page.getByText("Active hours")).toBeVisible();
+  const hours = Math.round(fixtures.active_hours.totalMs / 3_600_000);
+  await expect(page.getByTestId("active-total")).toHaveText(`${hours.toLocaleString("en-US")} h`);
+  expect(bodiesOf(calls, "active_hours")[0]).toHaveProperty("filters");
+});
+
+test("palette search finds session notes and projects by path", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/");
+  await expect(page.getByTestId("palette-open")).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await page.getByTestId("palette-input").fill("router");
+  const note = page.locator('[data-testid="palette-item"][data-kind="note"]');
+  await expect(note).toContainText("Big refactor of the request router");
+  await expect(page.locator('[data-testid="palette-item"][data-kind="project"]').filter({ hasText: "lsp-kit" })).toBeVisible();
+  await expect.poll(() => bodiesOf(calls, "search").some((b) => b.text === "router")).toBe(true);
+  await note.click();
+  await expect(page).toHaveURL(/#\/sessions/);
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(bodiesOf(calls, "session_detail").at(-1)).toMatchObject({ source: "cursor" });
+});
+
+test("settings: session summary switch and the update check needs consent", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/settings");
+  await expect(page.getByRole("switch", { name: /Session summary/ })).toBeChecked();
+  await expect(page.getByTestId("update-check")).toBeDisabled();
+  const before = calls.filter((c) => c === "settings_set").length;
+  await page.getByRole("switch", { name: /Check for new versions/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("api.github.com");
+  expect(calls.filter((c) => c === "settings_set").length).toBe(before);
+});
+
+test("a newer release shows a banner that opens the release page", async ({ page }) => {
+  const status = { ...fixtures.update_status, enabled: true, latest: "9.9.0", newer: true };
+  await mockApi(page, { update_status: status, settings_get: { ...fixtures.settings_get, updateCheck: true } });
+  await page.goto("/#/settings");
+  await expect(page.getByTestId("update-banner")).toContainText("9.9.0");
+  await expect(page.getByTestId("update-row")).toContainText("Version 9.9.0 is available");
+  await expect(page.getByTestId("update-check")).toBeEnabled();
+});

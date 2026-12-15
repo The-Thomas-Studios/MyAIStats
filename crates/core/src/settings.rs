@@ -50,6 +50,8 @@ pub struct AppSettings {
     pub claude_oauth_limits: bool,
     /// Opt-in: query the local Antigravity language server for quota (localhost only).
     pub antigravity_rpc: bool,
+    /// Opt-in: look for a new release on GitHub once a day.
+    pub update_check: bool,
     /// Notify when a limit window resets.
     pub notify_resets: bool,
     /// Notify about saved resets (one about to run out, a good moment to spend one) and about
@@ -63,6 +65,10 @@ pub struct AppSettings {
     pub notify_context: bool,
     /// Notify when an achievement is unlocked.
     pub notify_achievements: bool,
+    /// When a session ends (15 minutes without a request), notify its cost, tokens and length.
+    pub notify_session_end: bool,
+    /// Sessions with less active time than this (minutes) are not reported.
+    pub session_end_min_minutes: u32,
     /// No notifications between `quiet_start` and `quiet_end` (local hours, 0–23).
     pub quiet_hours: bool,
     pub quiet_start: u8,
@@ -137,6 +143,9 @@ impl Default for AppSettings {
             antigravity_rpc: false,
             notify_resets: false,
             notify_saved_resets: true,
+            notify_session_end: true,
+            update_check: false,
+            session_end_min_minutes: 5,
             reset_hint_pct: 85.0,
             notify_anomalies: true,
             notify_context: true,
@@ -202,6 +211,7 @@ impl AppSettings {
             180.0
         };
         s.report_day = s.report_day.min(6);
+        s.session_end_min_minutes = s.session_end_min_minutes.min(240);
         s.report_hour = s.report_hour.min(23);
         s.savings_simple_output = s.savings_simple_output.clamp(1, 100_000);
         s.savings_simple_prompt = s.savings_simple_prompt.clamp(1, 2_000_000);

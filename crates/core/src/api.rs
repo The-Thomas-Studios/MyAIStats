@@ -77,6 +77,9 @@ const UNMASKED: &[&str] = &[
     "price_override_set",
     "price_override_delete",
     "gif_encode",
+    "update_status",
+    "update_check_now",
+    "update_open",
 ];
 
 /// Arguments of every command; each command reads the fields it needs.
@@ -211,6 +214,9 @@ pub struct Core {
     last_card: Mutex<i64>,
     /// Last savings result: (filters JSON, database version) → result.
     savings_cache: Mutex<Option<(String, i64, Value)>>,
+    /// Answers of the slow full-history commands (agents page, active hours): key → (database
+    /// version, answer). Emptied when it grows past `HEAVY_CACHE_MAX`.
+    heavy_cache: Mutex<HashMap<String, (i64, Value)>>,
     /// Last git sync (UTC ms).
     git_synced_at: Mutex<i64>,
     /// Incognito alias tables, rebuilt when the sessions change: (version key, mask).
@@ -277,6 +283,7 @@ impl Core {
             last_card: Mutex::new(i64::MIN),
             git_synced_at: Mutex::new(0),
             savings_cache: Mutex::new(None),
+            heavy_cache: Mutex::new(HashMap::new()),
             mask_cache: Mutex::new(None),
             short_sessions: Mutex::new(HashMap::new()),
             read_only: false,
@@ -316,6 +323,7 @@ impl Core {
             last_card: Mutex::new(i64::MIN),
             git_synced_at: Mutex::new(0),
             savings_cache: Mutex::new(None),
+            heavy_cache: Mutex::new(HashMap::new()),
             mask_cache: Mutex::new(None),
             short_sessions: Mutex::new(HashMap::new()),
             read_only: true,
@@ -385,6 +393,65 @@ impl Core {
                 Ok(false)
             }
         }
+    }
+
+    /// What the last update check found.
+    pub fn update_status(&self) -> Result<crate::update::UpdateStatus> {
+        use crate::update::*;
+        let db = self.read.lock().unwrap();
+        let get = |k: &str| -> Result<Option<String>> {
+            Ok(db.get_setting(k)?.filter(|v| !v.is_empty()))
+        };
+        let current = env!("CARGO_PKG_VERSION").to_string();
+        let latest = get(KEY_LATEST)?;
+        Ok(UpdateStatus {
+            enabled: self.settings().update_check,
+            newer: latest.as_deref().is_some_and(|l| is_newer(l, &current)),
+            current,
+            latest,
+            url: get(KEY_URL)?,
+            checked_at: get(KEY_CHECKED)?.and_then(|v| v.parse().ok()),
+            error: get(KEY_ERROR)?,
+        })
+    }
+
+    /// Ask GitHub for the newest release if the user opted in and a check is due (`force`: now).
+    /// Returns a notice the first time a newer version is seen.
+    pub fn poll_update(&self, force: bool) -> Result<Option<alerts::Notice>> {
+        use crate::update::*;
+        let s = self.settings();
+        if !s.update_check || self.read_only || self.now_override.is_some() {
+            return Ok(None);
+        }
+        let now = self.now();
+        let before = self.update_status()?;
+        if !force && !due(now, before.checked_at, before.error.is_some()) {
+            return Ok(None);
+        }
+        let result = fetch_latest();
+        let db = self.write.lock().unwrap();
+        db.set_setting(KEY_CHECKED, &now.to_string())?;
+        match result {
+            Ok(r) => {
+                db.set_setting(KEY_LATEST, &r.version)?;
+                db.set_setting(KEY_URL, &r.url)?;
+                db.set_setting(KEY_ERROR, "")?;
+                let current = env!("CARGO_PKG_VERSION");
+                let key = format!("update:{}", r.version);
+                if is_newer(&r.version, current) && !alerts::was_sent(&db.conn, &key)? {
+                    alerts::mark_sent(&db.conn, &key, now)?;
+                    let lang = s.lang();
+                    return Ok(Some(alerts::Notice {
+                        key,
+                        kind: "update".into(),
+                        title: crate::i18n::t(lang, "update_title", &[("version", &r.version)]),
+                        body: crate::i18n::t(lang, "update_body", &[("current", current)]),
+                    }));
+                }
+            }
+            Err(e) => db.set_setting(KEY_ERROR, &e.to_string())?,
+        }
+        Ok(None)
     }
 
     /// Store one answer of the usage endpoint: windows, extra usage and saved resets.
@@ -765,6 +832,7 @@ impl Core {
         *self.settings.write().unwrap() = AppSettings::load(db);
         *self.prices.write().unwrap() = Arc::new(fetch::load_book(db)?);
         *self.savings_cache.lock().unwrap() = None;
+        self.heavy_cache.lock().unwrap().clear();
         *self.last_achievements.lock().unwrap() = 0;
         *self.git_synced_at.lock().unwrap() = 0;
         Ok(())
@@ -813,6 +881,38 @@ impl Core {
     pub(crate) fn with_read<T>(&self, f: impl FnOnce(&Db) -> Result<T>) -> Result<T> {
         let db = self.read.lock().unwrap();
         f(&db)
+    }
+
+    /// `with_read` for a slow command, cached until the database changes (`PRAGMA
+    /// data_version`; settings and prices live in the database too) or the day changes.
+    fn cached_read(
+        &self,
+        cmd: &str,
+        f: &Filters,
+        mode: CostMode,
+        run: impl FnOnce(&Db) -> Result<Value>,
+    ) -> Result<Value> {
+        const HEAVY_CACHE_MAX: usize = 48;
+        let key = format!(
+            "{cmd}|{}|{mode:?}|{}",
+            serde_json::to_string(f)?,
+            self.calendar().today
+        );
+        self.with_read(|db| {
+            let version: i64 = db.conn.query_row("PRAGMA data_version", [], |r| r.get(0))?;
+            if let Some((v, out)) = self.heavy_cache.lock().unwrap().get(&key) {
+                if *v == version {
+                    return Ok(out.clone());
+                }
+            }
+            let out = run(db)?;
+            let mut cache = self.heavy_cache.lock().unwrap();
+            if cache.len() >= HEAVY_CACHE_MAX {
+                cache.clear();
+            }
+            cache.insert(key, (version, out.clone()));
+            Ok(out)
+        })
     }
 
     /// Run `f` in one write transaction.
@@ -1026,15 +1126,20 @@ impl Core {
             "code_stats" => self.with_read(|db| to_value(git::code_stats(&db.conn, f, mode)?)),
             // ------------------------------------------------------------- agents and models
             "agent_actions" => {
-                self.with_read(|db| to_value(crate::agents::by_action(&db.conn, f, mode)?))
+                let b = self.bucketer();
+                self.cached_read(cmd, f, mode, |db| {
+                    to_value(crate::agents::by_action(&db.conn, f, mode, &b)?)
+                })
             }
             "agent_loops" => {
                 let b = self.bucketer();
-                self.with_read(|db| to_value(crate::agents::loops(&db.conn, f, mode, &b, 50)?))
+                self.cached_read(cmd, f, mode, |db| {
+                    to_value(crate::agents::loops(&db.conn, f, mode, &b, 50)?)
+                })
             }
             "heavy_files" => {
                 let (b, prices) = (self.bucketer(), self.prices());
-                self.with_read(|db| {
+                self.cached_read(cmd, f, mode, |db| {
                     to_value(crate::agents::heavy_files(&db.conn, f, &b, &prices, 50)?)
                 })
             }
@@ -1042,10 +1147,12 @@ impl Core {
                 let b = self.bucketer();
                 self.with_read(|db| to_value(crate::agents::errors(&db.conn, f, &b)?))
             }
-            "model_speed" => self.with_read(|db| to_value(crate::agents::speed(&db.conn, f)?)),
-            "line_cost" => {
-                self.with_read(|db| to_value(crate::agents::line_cost(&db.conn, f, mode)?))
-            }
+            "model_speed" => self.cached_read(cmd, f, mode, |db| {
+                to_value(crate::agents::speed(&db.conn, f)?)
+            }),
+            "line_cost" => self.cached_read(cmd, f, mode, |db| {
+                to_value(crate::agents::line_cost(&db.conn, f, mode)?)
+            }),
             "session_what_if" => {
                 let (src, id) = (need(a.source, "source")?, need(a.session_id, "sessionId")?);
                 let prices = self.prices();
@@ -1054,6 +1161,28 @@ impl Core {
                         &db.conn, &src, &id, &prices,
                     )?)
                 })
+            }
+            "active_hours" => self.cached_read(cmd, f, mode, |db| {
+                to_value(query::active_hours(&db.conn, f)?)
+            }),
+            "search" => {
+                let text = a.text.unwrap_or_default();
+                self.with_read(|db| to_value(crate::search::search(&db.conn, &text, mode, 8)?))
+            }
+            "update_status" => to_value(self.update_status()?),
+            "update_open" => {
+                let url = self.update_status()?.url;
+                crate::update::open_release_page(
+                    url.as_deref().unwrap_or(crate::update::RELEASES_PAGE),
+                )?;
+                Ok(Value::Null)
+            }
+            "update_check_now" => {
+                if !self.settings().update_check {
+                    bail!("turn on the update check first");
+                }
+                self.poll_update(true)?;
+                to_value(self.update_status()?)
             }
             "plan_advice" => {
                 let now = self.now();
@@ -1929,6 +2058,9 @@ mod tests {
                 json!({ "query": { "sort": "cost", "ascending": false, "offset": 0, "limit": 500 } }),
             ),
             ("code_stats", json!({})),
+            ("active_hours", json!({})),
+            ("search", json!({ "text": "router" })),
+            ("search", json!({ "text": "demo" })),
             ("agent_loops", json!({})),
             ("heavy_files", json!({})),
             ("agent_actions", json!({})),

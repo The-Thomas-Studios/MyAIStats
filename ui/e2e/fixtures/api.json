@@ -306,7 +306,10 @@
   "cityYearText": true,
   "onboarded": true,
   "notifySavedResets": true,
-  "resetHintPct": 85
+  "resetHintPct": 85,
+  "notifySessionEnd": true,
+  "sessionEndMinMinutes": 5,
+  "updateCheck": false
  },
  "achievements": [
   {
@@ -14929,5 +14932,957 @@
     "delta": 100.821447
    }
   ]
+ },
+ "active_hours": {
+  "days": [
+   {
+    "day": 20773,
+    "activeMs": 59460019,
+    "bySource": [
+     [
+      "codex",
+      41986549
+     ],
+     [
+      "claude_code",
+      25128141
+     ],
+     [
+      "antigravity",
+      18484642
+     ],
+     [
+      "gemini",
+      10482939
+     ],
+     [
+      "cline",
+      7973954
+     ],
+     [
+      "copilot",
+      3249879
+     ]
+    ],
+    "sessions": 29
+   },
+   {
+    "day": 20774,
+    "activeMs": 61031967,
+    "bySource": [
+     [
+      "claude_code",
+      43563741
+     ],
+     [
+      "codex",
+      26431094
+     ],
+     [
+      "opencode",
+      12729597
+     ],
+     [
+      "cursor",
+      12327310
+     ],
+     [
+      "antigravity",
+      6659262
+     ]
+    ],
+    "sessions": 25
+   },
+   {
+    "day": 20775,
+    "activeMs": 62590067,
+    "bySource": [
+     [
+      "claude_code",
+      44364337
+     ],
+     [
+      "codex",
+      29568928
+     ],
+     [
+      "copilot",
+      8819447
+     ],
+     [
+      "cursor",
+      6825061
+     ],
+     [
+      "antigravity",
+      3554501
+     ],
+     [
+      "cline",
+      2134126
+     ],
+     [
+      "gemini",
+      288443
+     ]
+    ],
+    "sessions": 26
+   },
+   {
+    "day": 20776,
+    "activeMs": 68149118,
+    "bySource": [
+     [
+      "claude_code",
+      47197094
+     ],
+     [
+      "cursor",
+      36657655
+     ],
+     [
+      "codex",
+      26844759
+     ],
+     [
+      "gemini",
+      14334870
+     ],
+     [
+      "antigravity",
+      11188752
+     ],
+     [
+      "opencode",
+      1870337
+     ]
+    ],
+    "sessions": 32
+   },
+   {
+    "day": 20777,
+    "activeMs": 64943093,
+    "bySource": [
+     [
+      "claude_code",
+      44614117
+     ],
+     [
+      "codex",
+      41227706
+     ],
+     [
+      "gemini",
+      30150596
+     ],
+     [
+      "cline",
+      12466851
+     ],
+     [
+      "cursor",
+      4483957
+     ],
+     [
+      "antigravity",
+      1382644
+     ],
+     [
+      "opencode",
+      1154141
+     ]
+    ],
+    "sessions": 30
+   },
+   {
+    "day": 20778,
+    "activeMs": 36272835,
+    "bySource": [
+     [
+      "claude_code",
+      19716365
+     ],
+     [
+      "codex",
+      16055629
+     ],
+     [
+      "gemini",
+      10741710
+     ],
+     [
+      "cursor",
+      5590031
+     ],
+     [
+      "cline",
+      1124667
+     ]
+    ],
+    "sessions": 11
+   },
+   {
+    "day": 20779,
+    "activeMs": 41575930,
+    "bySource": [
+     [
+      "claude_code",
+      28254833
+     ],
+     [
+      "antigravity",
+      14310580
+     ],
+     [
+      "codex",
+      7682387
+     ],
+     [
+      "gemini",
+      6078930
+     ]
+    ],
+    "sessions": 10
+   },
+   {
+    "day": 20780,
+    "activeMs": 58949187,
+    "bySource": [
+     [
+      "claude_code",
+      45097602
+     ],
+     [
+      "gemini",
+      34492916
+     ],
+     [
+      "cursor",
+      12525716
+     ],
+     [
+      "codex",
+      9535749
+     ],
+     [
+      "cline",
+      7562442
+     ],
+     [
+      "antigravity",
+      6191052
+     ],
+     [
+      "opencode",
+      4038156
+     ]
+    ],
+    "sessions": 30
+   },
+   {
+    "day": 20781,
+    "activeMs": 57696313,
+    "bySource": [
+     [
+      "claude_code",
+      34497207
+     ],
+     [
+      "codex",
+      22902791
+     ],
+     [
+      "gemini",
+      21470736
+     ],
+     [
+      "cursor",
+      16536974
+     ],
+     [
+      "opencode",
+      14602026
+     ],
+     [
+      "antigravity",
+      10534199
+     ],
+     [
+      "cline",
+      4347718
+     ]
+    ],
+    "sessions": 27
+   },
+   {
+    "day": 20782,
+    "activeMs": 67993837,
+    "bySource": [
+     [
+      "claude_code",
+      53292341
+     ],
+     [
+      "cursor",
+      20870054
+     ],
+     [
+      "cline",
+      15297412
+     ],
+     [
+      "codex",
+      9826057
+     ],
+     [
+      "antigravity",
+      2567595
+     ]
+    ],
+    "sessions": 26
+   },
+   {
+    "day": 20783,
+    "activeMs": 67691245,
+    "bySource": [
+     [
+      "claude_code",
+      35107797
+     ],
+     [
+      "cursor",
+      31784020
+     ],
+     [
+      "codex",
+      27402359
+     ],
+     [
+      "gemini",
+      27332592
+     ],
+     [
+      "cline",
+      8278454
+     ],
+     [
+      "copilot",
+      6843307
+     ]
+    ],
+    "sessions": 30
+   },
+   {
+    "day": 20784,
+    "activeMs": 63667973,
+    "bySource": [
+     [
+      "claude_code",
+      47927571
+     ],
+     [
+      "cursor",
+      22307568
+     ],
+     [
+      "codex",
+      20194791
+     ],
+     [
+      "cline",
+      11986170
+     ],
+     [
+      "opencode",
+      5532337
+     ]
+    ],
+    "sessions": 27
+   },
+   {
+    "day": 20785,
+    "activeMs": 34688199,
+    "bySource": [
+     [
+      "claude_code",
+      14548546
+     ],
+     [
+      "codex",
+      11196431
+     ],
+     [
+      "cursor",
+      8558031
+     ],
+     [
+      "opencode",
+      4532002
+     ],
+     [
+      "copilot",
+      3490070
+     ]
+    ],
+    "sessions": 9
+   },
+   {
+    "day": 20786,
+    "activeMs": 19786678,
+    "bySource": [
+     [
+      "claude_code",
+      8830597
+     ],
+     [
+      "gemini",
+      7614308
+     ],
+     [
+      "codex",
+      3341773
+     ]
+    ],
+    "sessions": 5
+   },
+   {
+    "day": 20787,
+    "activeMs": 65201081,
+    "bySource": [
+     [
+      "claude_code",
+      49145736
+     ],
+     [
+      "cursor",
+      22021074
+     ],
+     [
+      "copilot",
+      19137990
+     ],
+     [
+      "codex",
+      14669397
+     ],
+     [
+      "gemini",
+      12003127
+     ]
+    ],
+    "sessions": 31
+   },
+   {
+    "day": 20788,
+    "activeMs": 63525469,
+    "bySource": [
+     [
+      "codex",
+      32754838
+     ],
+     [
+      "claude_code",
+      28962242
+     ],
+     [
+      "gemini",
+      18726283
+     ],
+     [
+      "cursor",
+      16111744
+     ],
+     [
+      "cline",
+      11444036
+     ],
+     [
+      "opencode",
+      10721057
+     ],
+     [
+      "antigravity",
+      9976979
+     ],
+     [
+      "copilot",
+      5048150
+     ]
+    ],
+    "sessions": 33
+   },
+   {
+    "day": 20789,
+    "activeMs": 62639405,
+    "bySource": [
+     [
+      "claude_code",
+      56436378
+     ],
+     [
+      "codex",
+      24996914
+     ],
+     [
+      "copilot",
+      9814964
+     ],
+     [
+      "opencode",
+      8394028
+     ],
+     [
+      "cursor",
+      8341791
+     ],
+     [
+      "gemini",
+      4873066
+     ],
+     [
+      "antigravity",
+      1130583
+     ]
+    ],
+    "sessions": 31
+   },
+   {
+    "day": 20790,
+    "activeMs": 56068653,
+    "bySource": [
+     [
+      "claude_code",
+      31251103
+     ],
+     [
+      "codex",
+      28915084
+     ],
+     [
+      "cursor",
+      28304572
+     ],
+     [
+      "gemini",
+      17245477
+     ],
+     [
+      "antigravity",
+      10591728
+     ],
+     [
+      "opencode",
+      8385880
+     ],
+     [
+      "copilot",
+      1521532
+     ]
+    ],
+    "sessions": 32
+   },
+   {
+    "day": 20791,
+    "activeMs": 66403077,
+    "bySource": [
+     [
+      "claude_code",
+      46213564
+     ],
+     [
+      "gemini",
+      18805985
+     ],
+     [
+      "codex",
+      10664158
+     ],
+     [
+      "cline",
+      9029633
+     ],
+     [
+      "antigravity",
+      6871804
+     ],
+     [
+      "opencode",
+      4742449
+     ],
+     [
+      "cursor",
+      1622049
+     ]
+    ],
+    "sessions": 28
+   },
+   {
+    "day": 20792,
+    "activeMs": 7133525,
+    "bySource": [
+     [
+      "claude_code",
+      7133525
+     ]
+    ],
+    "sessions": 1
+   },
+   {
+    "day": 20793,
+    "activeMs": 22835931,
+    "bySource": [
+     [
+      "claude_code",
+      14399993
+     ],
+     [
+      "gemini",
+      4553752
+     ],
+     [
+      "opencode",
+      4167501
+     ],
+     [
+      "codex",
+      1043846
+     ]
+    ],
+    "sessions": 8
+   },
+   {
+    "day": 20794,
+    "activeMs": 66534227,
+    "bySource": [
+     [
+      "claude_code",
+      45268104
+     ],
+     [
+      "codex",
+      22525506
+     ],
+     [
+      "antigravity",
+      19459565
+     ],
+     [
+      "cursor",
+      12500328
+     ],
+     [
+      "gemini",
+      10616739
+     ],
+     [
+      "cline",
+      7127286
+     ],
+     [
+      "copilot",
+      7119980
+     ],
+     [
+      "opencode",
+      4835329
+     ]
+    ],
+    "sessions": 33
+   },
+   {
+    "day": 20795,
+    "activeMs": 54951440,
+    "bySource": [
+     [
+      "claude_code",
+      40048455
+     ],
+     [
+      "codex",
+      15543042
+     ],
+     [
+      "cline",
+      15222824
+     ],
+     [
+      "antigravity",
+      12241459
+     ],
+     [
+      "cursor",
+      6634460
+     ],
+     [
+      "opencode",
+      3071945
+     ]
+    ],
+    "sessions": 21
+   },
+   {
+    "day": 20796,
+    "activeMs": 54594911,
+    "bySource": [
+     [
+      "claude_code",
+      32947050
+     ],
+     [
+      "gemini",
+      30655685
+     ],
+     [
+      "codex",
+      27295372
+     ],
+     [
+      "opencode",
+      17935071
+     ],
+     [
+      "copilot",
+      16605112
+     ],
+     [
+      "antigravity",
+      10326488
+     ],
+     [
+      "cursor",
+      7142669
+     ]
+    ],
+    "sessions": 34
+   },
+   {
+    "day": 20797,
+    "activeMs": 76414355,
+    "bySource": [
+     [
+      "claude_code",
+      50881675
+     ],
+     [
+      "antigravity",
+      22403860
+     ],
+     [
+      "codex",
+      17339618
+     ],
+     [
+      "gemini",
+      15538884
+     ],
+     [
+      "cursor",
+      12018898
+     ],
+     [
+      "copilot",
+      8268315
+     ],
+     [
+      "opencode",
+      6508957
+     ]
+    ],
+    "sessions": 32
+   },
+   {
+    "day": 20798,
+    "activeMs": 66665470,
+    "bySource": [
+     [
+      "claude_code",
+      44265361
+     ],
+     [
+      "codex",
+      31784659
+     ],
+     [
+      "opencode",
+      30773899
+     ],
+     [
+      "antigravity",
+      15739404
+     ],
+     [
+      "copilot",
+      11174684
+     ],
+     [
+      "cursor",
+      7687665
+     ],
+     [
+      "gemini",
+      4189255
+     ]
+    ],
+    "sessions": 30
+   },
+   {
+    "day": 20799,
+    "activeMs": 24846107,
+    "bySource": [
+     [
+      "claude_code",
+      8709426
+     ],
+     [
+      "antigravity",
+      8087757
+     ],
+     [
+      "codex",
+      4677069
+     ],
+     [
+      "cursor",
+      3616213
+     ],
+     [
+      "gemini",
+      2896324
+     ],
+     [
+      "copilot",
+      1260815
+     ]
+    ],
+    "sessions": 10
+   },
+   {
+    "day": 20800,
+    "activeMs": 23582285,
+    "bySource": [
+     [
+      "claude_code",
+      15858619
+     ],
+     [
+      "codex",
+      6010909
+     ],
+     [
+      "cursor",
+      682157
+     ]
+    ],
+    "sessions": 7
+   },
+   {
+    "day": 20801,
+    "activeMs": 61784914,
+    "bySource": [
+     [
+      "claude_code",
+      30093564
+     ],
+     [
+      "codex",
+      29276708
+     ],
+     [
+      "gemini",
+      24126377
+     ],
+     [
+      "cursor",
+      21782035
+     ],
+     [
+      "cline",
+      17950257
+     ],
+     [
+      "opencode",
+      17781052
+     ],
+     [
+      "antigravity",
+      5768966
+     ],
+     [
+      "copilot",
+      4263425
+     ]
+    ],
+    "sessions": 27
+   },
+   {
+    "day": 20802,
+    "activeMs": 57953593,
+    "bySource": [
+     [
+      "claude_code",
+      47885637
+     ],
+     [
+      "cursor",
+      29631753
+     ],
+     [
+      "cline",
+      8089862
+     ],
+     [
+      "opencode",
+      7814342
+     ],
+     [
+      "codex",
+      5802746
+     ],
+     [
+      "antigravity",
+      3599666
+     ],
+     [
+      "gemini",
+      1407094
+     ]
+    ],
+    "sessions": 27
+   }
+  ],
+  "totalMs": 1595630904,
+  "avgMs": 53187696,
+  "maxDay": 20797,
+  "maxMs": 76414355
+ },
+ "update_status": {
+  "enabled": false,
+  "current": "0.2.0",
+  "latest": "0.2.0",
+  "url": "https://github.com/the-thomas-studios/myaistats/releases/latest",
+  "newer": false,
+  "checkedAt": 1797368195345,
+  "error": null
+ },
+ "search": {
+  "notes": [
+   {
+    "source": "cursor",
+    "sessionId": "demo-0000065e",
+    "project": "atlas-web",
+    "startTs": 1797305407813,
+    "note": "Big refactor of the request router; check the retry path"
+   }
+  ],
+  "projects": [
+   {
+    "project": "lsp-kit",
+    "path": "/home/demo/oss/lsp-kit",
+    "sessions": 312,
+    "cost": 420.5,
+    "lastTs": 1797305407813
+   }
+  ],
+  "tags": []
  }
 }

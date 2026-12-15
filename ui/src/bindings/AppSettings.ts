@@ -51,6 +51,10 @@ claudeOauthLimits: boolean,
  */
 antigravityRpc: boolean, 
 /**
+ * Opt-in: look for a new release on GitHub once a day.
+ */
+updateCheck: boolean, 
+/**
  * Notify when a limit window resets.
  */
 notifyResets: boolean, 
@@ -75,6 +79,14 @@ notifyContext: boolean,
  * Notify when an achievement is unlocked.
  */
 notifyAchievements: boolean, 
+/**
+ * When a session ends (15 minutes without a request), notify its cost, tokens and length.
+ */
+notifySessionEnd: boolean, 
+/**
+ * Sessions with less active time than this (minutes) are not reported.
+ */
+sessionEndMinMinutes: number, 
 /**
  * No notifications between `quiet_start` and `quiet_end` (local hours, 0–23).
  */

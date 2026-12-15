@@ -155,8 +155,27 @@ Advice, using only commands the tools really have:
 | Saved reset runs out | a saved reset with resets left ends within 24 hours | once per grant and end time |
 | Spend a saved reset | a Claude window is at or above the hint threshold (default 85%, Settings), more than 2 hours from its scheduled reset, and a saved reset that clears it can be spent | once per window cycle |
 | Unscheduled reset | a window reset early with no saved reset spent (seen in the last 6 hours) | once per reset |
+| Session summary | a session got no request for 15 minutes, had at least the minimum active time (default 5 minutes, Settings) and ended within the last 2 hours | once per session |
+| New version (opt-in) | the update check found a newer release | once per version |
 
-The last three are one setting, "Saved and unscheduled resets" (on by default).
+The saved-reset and unscheduled-reset rows are one setting, "Saved and unscheduled resets" (on
+by default).
+
+The session summary (on by default, "Session summary" in Settings) reads "Session finished:
+Claude · atlas" with cost, tokens, length and active time, e.g. "$2.50 · 160K tokens · 40m (40m
+active)". Only sessions that ended in the last two hours are summed up, so the first scan after
+install does not announce old sessions. In incognito mode the project name is replaced by its
+alias.
+
+### Update check (opt-in)
+
+"Check for new versions" (Settings → Network, off by default, consent dialog) asks
+`api.github.com/repos/the-thomas-studios/myaistats/releases/latest` once a day, or three hours
+after a failed check. Drafts and pre-releases are ignored. The request carries no token and no
+data about you beyond what any HTTPS request does. When a newer version exists the sidebar shows a
+banner, Settings → About shows the version and a notification is sent once. Nothing is downloaded
+or installed: the button opens the release page in the browser, and only links under the
+project's releases are opened.
 
 The tray lists each window with its pace, the fallback reason when Claude limits come from the
 status line, and "Saved resets: N · next runs out …" while any can be spent.

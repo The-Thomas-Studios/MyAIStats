@@ -22,7 +22,8 @@ English · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Españo
   everything on one model, or replace one model with another.
 - **Tools & models:** favourites by tokens, cost or sessions, and how your preferences shifted
   month by month.
-- **Time:** a year heatmap, hour × weekday, streaks, and a night-owl or early-bird badge.
+- **Time:** a year heatmap, active hours per day, hour × weekday, streaks, and a night-owl or
+  early-bird badge.
 - **Projects and sessions:** spend per repo (worktrees collapse into their repo). Sessions sit in
   a virtualised, searchable table with a per-request timeline, tags and notes. The optional
   **git link** ties sessions to commits, branches and PRs.
@@ -69,7 +70,9 @@ All screenshots come from demo mode with synthetic data.
   LiteLLM model price list. You can turn that off; a bundled snapshot is used then. Every
   other network feature is off until you turn it on and accept a consent dialog:
   - "Ask Anthropic for my Claude limits", an unofficial endpoint;
-  - the local Antigravity language server on `127.0.0.1`.
+  - the local Antigravity language server on `127.0.0.1`;
+  - "Check for new versions": once a day, GitHub's public releases API. It only shows a link to
+    the release page; nothing is downloaded or installed.
 - **Read-only towards your tools.** Other tools' files and databases are opened read-only. The
   only exceptions are the status-line helper and the MCP install, and both happen only when you
   press Install after seeing the change. A backup is made first, and Uninstall restores it

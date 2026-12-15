@@ -80,6 +80,14 @@ Tags work as a filter in the top bar (a session matches when it has any selected
 "Work types" card on Tools & models shows cost per tag. A session with several tags counts under
 each of them.
 
+## Global search (Ctrl+K)
+
+The command palette searches screens, actions, sessions, projects, tags and session notes in one
+box. Projects match by name or path and show their session count and cost; tags show how many
+sessions carry them; a note match shows the text around the match and opens that session. Notes
+and tags are MyAIStats' own metadata, so this never touches prompt text. At least two characters
+are needed; `%` and `_` are matched literally.
+
 ## Session search
 
 The search box matches word prefixes over tool, project, path, model, machine, tags, note,
@@ -105,3 +113,14 @@ Compare mode (top bar) puts the selected range next to another one:
 Each metric shows the % change; when the earlier value is zero the change reads "new" (or 0% when
 both are zero). The Overview card compares this month so far with the same days a year earlier and
 says so when there is no data for last year.
+
+## Active hours (Time)
+
+The Time screen charts active hours per day for the selected filters. Requests of all tools are
+put on one timeline; the gap between two neighbouring requests counts as active when it is under
+15 minutes, and longer gaps are breaks. Two tools working in parallel therefore count once, so a
+day never has more than 24 active hours. The tooltip splits the day by tool (each tool's own
+requests, measured the same way; these can add up to more than the day) and gives the number of
+sessions. The card shows the total, the daily average over active days and the busiest day.
+Session active time in the drawer and the weekly report uses the same 15-minute rule within one
+session.

@@ -250,6 +250,30 @@ fn table(key: &str) -> Option<[&'static str; 4]> {
             "Empieza una sesión nueva.",
         ],
         "unknown_project" => ["без проекта", "no project", "ohne Projekt", "sin proyecto"],
+        "update_title" => [
+            "Доступна MyAIStats {version}",
+            "MyAIStats {version} is available",
+            "MyAIStats {version} ist verfügbar",
+            "MyAIStats {version} está disponible",
+        ],
+        "update_body" => [
+            "У вас {current}. Скачать: Настройки → О приложении.",
+            "You have {current}. Download it from Settings → About.",
+            "Sie haben {current}. Download unter Einstellungen → Über.",
+            "Tienes la {current}. Descárgala en Ajustes → Acerca de.",
+        ],
+        "session_end_title" => [
+            "Сессия завершена: {tool} · {project}",
+            "Session finished: {tool} · {project}",
+            "Sitzung beendet: {tool} · {project}",
+            "Sesión terminada: {tool} · {project}",
+        ],
+        "session_end_body" => [
+            "{cost} · {tokens} токенов · {duration} (активно {active})",
+            "{cost} · {tokens} tokens · {duration} ({active} active)",
+            "{cost} · {tokens} Tokens · {duration} ({active} aktiv)",
+            "{cost} · {tokens} tokens · {duration} ({active} activa)",
+        ],
         "achievement_title" => [
             "Новое достижение",
             "Achievement unlocked",
@@ -640,6 +664,10 @@ mod tests {
             "advice_compact",
             "advice_new_session",
             "unknown_project",
+            "session_end_title",
+            "session_end_body",
+            "update_title",
+            "update_body",
         ] {
             let row = table(key).unwrap_or_else(|| panic!("missing {key}"));
             assert!(row.iter().all(|s| !s.trim().is_empty()), "{key}");

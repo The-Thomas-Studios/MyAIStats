@@ -37,12 +37,14 @@ pub mod report;
 pub mod resets;
 pub mod savings;
 pub mod scanner;
+pub mod search;
 pub mod settings;
 pub mod sources;
 pub mod sqlite_ro;
 pub mod statusline;
 pub mod tags;
 pub mod tz;
+pub mod update;
 pub mod util;
 pub mod wrapped;
 

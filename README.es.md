@@ -23,8 +23,8 @@ Linux.
   de API, con un panel «¿y si fuera con el modelo X?».
 - **Herramientas y modelos:** tus favoritos por tokens, coste o sesiones, y cómo cambiaron tus
   preferencias mes a mes.
-- **Tiempo:** un mapa de calor del año, hora × día de la semana, rachas y una insignia de
-  noctámbulo o madrugador.
+- **Tiempo:** un mapa de calor del año, horas activas por día, hora × día de la semana, rachas y
+  una insignia de noctámbulo o madrugador.
 - **Proyectos y sesiones:** gasto por repositorio (los worktrees se agrupan con su repositorio).
   Las sesiones están en una tabla virtualizada con búsqueda, cronología por petición, etiquetas
   y notas. El **enlace con git** opcional relaciona las sesiones con commits, ramas y PRs.
@@ -77,7 +77,9 @@ Todas las capturas proceden del modo demo con datos sintéticos.
   incluida. Las demás funciones de red están desactivadas hasta que las actives y aceptes un
   diálogo de consentimiento:
   - «Consultar mis límites de Claude a Anthropic» (un endpoint no oficial);
-  - el servidor de lenguaje local de Antigravity en `127.0.0.1`.
+  - el servidor de lenguaje local de Antigravity en `127.0.0.1`;
+  - «Buscar versiones nuevas»: una vez al día, la API pública de versiones de GitHub. Solo
+    muestra un enlace a la página de la versión; no descarga ni instala nada.
 - **Solo lectura de tus herramientas.** Los archivos y bases de datos de otras herramientas se
   abren solo para lectura. Las excepciones son el asistente de línea de estado y la instalación
   de MCP, y ambas ocurren solo cuando pulsas «Instalar» después de ver el cambio. Antes se hace

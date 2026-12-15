@@ -31,7 +31,7 @@ const HOUR: i64 = 3_600_000;
 pub struct Notice {
     /// Dedup key, e.g. `limit:claude_code:5h:1765000000000:warn`.
     pub key: String,
-    /// `limit`, `reset`, `budget`, `anomaly` or `context`.
+    /// `limit`, `reset`, `budget`, `anomaly`, `context`, `achievement`, `report` or `session`.
     pub kind: String,
     pub title: String,
     pub body: String,
@@ -574,6 +574,58 @@ fn context_notices(
     Ok(())
 }
 
+/// Sessions that ended (no request for 15 minutes) in the last two hours: cost, tokens and
+/// length, once per session.
+fn session_end_notices(conn: &Connection, c: &Ctx, out: &mut Vec<Notice>) -> Result<()> {
+    let s = c.settings;
+    if !s.notify_session_end {
+        return Ok(());
+    }
+    let lang = c.lang();
+    let idle = query::ACTIVE_GAP_MS;
+    let sql = format!(
+        "SELECT source, session_id, project_name, total_tokens, {}, duration_ms, active_ms
+         FROM session WHERE end_ts <= ?1 AND end_ts > ?2 AND active_ms >= ?3
+         ORDER BY end_ts",
+        s.cost_mode.col()
+    );
+    let mut st = conn.prepare(&sql)?;
+    let mut q = st.query(params![
+        c.now - idle,
+        c.now - idle - 2 * HOUR,
+        i64::from(s.session_end_min_minutes) * 60_000
+    ])?;
+    while let Some(r) = q.next()? {
+        let source: String = r.get(0)?;
+        let id: String = r.get(1)?;
+        let project: Option<String> = r.get(2)?;
+        let project = project.unwrap_or_else(|| t(lang, "unknown_project", &[]));
+        let tokens: i64 = r.get(3)?;
+        let cost: f64 = r.get::<_, Option<f64>>(4)?.unwrap_or(0.0);
+        let (duration, active): (i64, i64) = (r.get(5)?, r.get(6)?);
+        out.push(Notice {
+            key: format!("session_end:{source}:{id}"),
+            kind: "session".into(),
+            title: t(
+                lang,
+                "session_end_title",
+                &[("tool", &i18n::tool_name(&source)), ("project", &project)],
+            ),
+            body: t(
+                lang,
+                "session_end_body",
+                &[
+                    ("cost", &c.money(cost)),
+                    ("tokens", &i18n::compact(lang, tokens as f64)),
+                    ("duration", &i18n::duration(lang, duration)),
+                    ("active", &i18n::duration(lang, active)),
+                ],
+            ),
+        });
+    }
+    Ok(())
+}
+
 /// The newest weekly report built in the last two days.
 fn report_notices(conn: &Connection, c: &Ctx, out: &mut Vec<Notice>) -> Result<()> {
     if !c.settings.weekly_report {
@@ -606,6 +658,7 @@ pub fn evaluate(conn: &Connection, c: &Ctx, flags: &[ContextReport]) -> Result<V
     context_notices(conn, c, flags, &mut all)?;
     achievement_notices(conn, c, &mut all)?;
     report_notices(conn, c, &mut all)?;
+    session_end_notices(conn, c, &mut all)?;
     let mut out = Vec::new();
     for n in all {
         if !was_sent(conn, &n.key)? {
@@ -1112,5 +1165,75 @@ mod tests {
             ..c
         };
         assert_eq!(fallback_reason(&db.conn, &c).unwrap(), None);
+    }
+
+    #[test]
+    fn a_finished_session_is_summed_up_once() {
+        let ev = |key: &str, session: &str, ts: i64| {
+            let mut e = UsageEvent::new("claude_code", key, "claude-sonnet-4-5", ts);
+            e.session_id = Some(session.into());
+            e.project_path = Some("/home/demo/atlas".into());
+            e.cost_reported = Some(0.5);
+            e.tokens = Tokens {
+                input: 30_000,
+                output: 2_000,
+                ..Default::default()
+            };
+            e
+        };
+        let m = 60_000;
+        let events = vec![
+            // Ended 20 minutes ago after 40 minutes of work: reported.
+            ev("a1", "done", NOW - 60 * m),
+            ev("a2", "done", NOW - 50 * m),
+            ev("a3", "done", NOW - 40 * m),
+            ev("a4", "done", NOW - 30 * m),
+            ev("a5", "done", NOW - 20 * m),
+            // Still running (last request 5 minutes ago): not yet.
+            ev("b1", "running", NOW - 30 * m),
+            ev("b2", "running", NOW - 20 * m),
+            ev("b3", "running", NOW - 5 * m),
+            // Too short (2 minutes of work).
+            ev("c1", "short", NOW - 40 * m),
+            ev("c2", "short", NOW - 38 * m),
+            // Ended yesterday: old news.
+            ev("d1", "old", NOW - 30 * HOUR),
+            ev("d2", "old", NOW - 29 * HOUR),
+        ];
+        let db = testutil::db_with(&events, "UTC");
+        let (mut s, p, b) = (settings(), PriceBook::default(), Bucketer::from_name("UTC"));
+        s.cost_mode = query::CostMode::Reported;
+        let c = Ctx {
+            settings: &s,
+            prices: &p,
+            bucketer: &b,
+            now: NOW,
+        };
+        let out = evaluate(&db.conn, &c, &[]).unwrap();
+        let ends: Vec<&Notice> = out.iter().filter(|n| n.kind == "session").collect();
+        assert_eq!(ends.len(), 1, "{out:?}");
+        assert_eq!(ends[0].key, "session_end:claude_code:done");
+        assert_eq!(ends[0].title, "Session finished: Claude · atlas");
+        assert_eq!(ends[0].body, "$2.50 · 160K tokens · 40m (40m active)");
+        // Once only.
+        assert!(evaluate(&db.conn, &c, &[])
+            .unwrap()
+            .iter()
+            .all(|n| n.kind != "session"));
+
+        // Turned off: nothing.
+        let db = testutil::db_with(&events, "UTC");
+        let mut off = s.clone();
+        off.notify_session_end = false;
+        let c = Ctx {
+            settings: &off,
+            prices: &p,
+            bucketer: &b,
+            now: NOW,
+        };
+        assert!(evaluate(&db.conn, &c, &[])
+            .unwrap()
+            .iter()
+            .all(|n| n.kind != "session"));
     }
 }

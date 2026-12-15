@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import i18n, { LANGUAGES, LANGUAGE_NAMES } from "@/i18n";
 import { ALL_NAV } from "@/components/layout/nav";
-import { useTags } from "@/components/Tags";
+import { tagLabel, useTags } from "@/components/Tags";
 import { useAction, useFacets, useFilters, useSaveSettings, useSettings } from "@/hooks/api";
 import { useIncognito } from "@/hooks/incognito";
 import { THEMES } from "@/hooks/theme";
@@ -20,6 +20,8 @@ import { useFilterStore } from "@/store/filters";
 import { useUiStore } from "@/store/ui";
 import type { ExportResult } from "@/bindings/ExportResult";
 import type { SessionRow } from "@/bindings/SessionRow";
+import type { SessionDetail } from "@/bindings/SessionDetail";
+import type { SearchHits } from "@/bindings/SearchHits";
 
 const RECENT_KEY = "myaistats.palette.recent";
 
@@ -99,6 +101,13 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
     enabled: debounced.length >= 2,
     staleTime: 10_000,
   });
+  // Notes, projects (by name or path) and tags from the backend's global search.
+  const found = useQuery({
+    queryKey: ["palette_search", debounced],
+    queryFn: () => call<SearchHits>("search", { text: debounced }),
+    enabled: debounced.length >= 2,
+    staleTime: 10_000,
+  });
 
   const items = useMemo<PaletteItem[]>(() => {
     const out: PaletteItem[] = [];
@@ -126,7 +135,10 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
       out.push({
         id: `tag:${id}`,
         kind: "tag",
-        label: tag.tag.name,
+        label: tagLabel(t, tag.tag),
+        en: tag.tag.builtin ? en(`tags.builtin.${tag.tag.name}`) : undefined,
+        keywords: [tag.tag.name],
+        hint: t("palette.sessions", { count: tag.sessions }),
         run: () => {
           store.clear("tags");
           store.toggleTag(id);
@@ -219,12 +231,45 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
     [sessions.data, t, navigate, setOpenSession],
   );
 
+  const foundItems = useMemo<PaletteItem[]>(() => {
+    const h = found.data;
+    if (!h) return [];
+    const projects = h.projects.map<PaletteItem>((p) => ({
+      id: `project:${p.project}`,
+      kind: "project",
+      label: p.project,
+      keywords: [p.path ?? ""],
+      hint: `${t("palette.sessions", { count: Number(p.sessions) })} · ${fmtMoney(p.cost)}`,
+      run: () => {
+        store.clear("projects");
+        store.toggle("projects", p.project);
+        navigate("/projects");
+      },
+    }));
+    const notes = h.notes.map<PaletteItem>((n) => ({
+      id: `note:${n.source}:${n.sessionId}`,
+      kind: "note",
+      label: n.note,
+      keywords: [n.project ?? ""],
+      hint: [toolName(n.source), n.project ?? t("common.unknown"), n.startTs != null ? fmtDate(n.startTs) : null].filter(Boolean).join(" · "),
+      run: async () => {
+        const d = await call<SessionDetail | null>("session_detail", { source: n.source, sessionId: n.sessionId });
+        if (d) setOpenSession(d.session);
+        navigate("/sessions");
+      },
+    }));
+    return [...notes, ...projects];
+  }, [found.data, t, store, navigate, setOpenSession]);
+
   const results = useMemo(() => {
-    const ranked = rank(query, [...items, ...sessionItems], recent, 40);
+    // A project found by the backend replaces the plain one (it has a hint and its path).
+    const replaced = new Set(foundItems.map((f) => f.id));
+    const base = items.filter((i) => !replaced.has(i.id));
+    const ranked = rank(query, [...base, ...foundItems, ...sessionItems], recent, 40);
     // The backend may match sessions on fields the fuzzy matcher does not see (tags, notes).
     const seen = new Set(ranked.map((r) => r.id));
-    return [...ranked, ...sessionItems.filter((s) => !seen.has(s.id))];
-  }, [query, items, sessionItems, recent]);
+    return [...ranked, ...[...foundItems, ...sessionItems].filter((s) => !seen.has(s.id))];
+  }, [query, items, foundItems, sessionItems, recent]);
 
   useEffect(() => setActive(0), [query]);
   useEffect(() => {
@@ -292,7 +337,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
           <div ref={listRef} id="palette-list" role="listbox" className="max-h-[52vh] overflow-y-auto p-1.5">
             {results.length === 0 && (
               <p className="px-3 py-6 text-center text-[13px] text-fg-3" data-testid="palette-empty">
-                {sessions.isFetching ? t("palette.searching") : t("palette.empty")}
+                {sessions.isFetching || found.isFetching ? t("palette.searching") : t("palette.empty")}
               </p>
             )}
             {!query.trim() && results.length > 0 && recent.length > 0 && (

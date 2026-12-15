@@ -316,7 +316,17 @@
       "subtitle": "Tokens in the selected range, in your time zone"
     },
     "hours": "By hour",
-    "weekdays": "By weekday"
+    "weekdays": "By weekday",
+    "active": {
+      "title": "Active hours",
+      "subtitle": "Time with any tool at work, per day: {{avg}} on an average day, most {{max}} on {{day}}",
+      "subtitleEmpty": "Time with any tool at work, per day",
+      "empty": "No activity in this period.",
+      "total": "Active",
+      "h": "{{v}} h",
+      "hours": "Active hours",
+      "sessions": "Sessions"
+    }
   },
   "projects": {
     "title": "Projects",
@@ -651,6 +661,15 @@
           "Connects to the language server Antigravity runs on this computer; nothing goes to the internet.",
           "Only quota percentages and reset times are stored."
         ]
+      },
+      "updateCheck": {
+        "label": "Check for new versions",
+        "hint": "Looks for a new MyAIStats release on GitHub once a day.",
+        "consent": [
+          "Once a day the app asks GitHub's public API (api.github.com) for the newest MyAIStats release.",
+          "No token, account or usage data is sent; GitHub sees an ordinary request from your IP address.",
+          "A newer version is offered as a link to its release page. Nothing is downloaded or installed by itself."
+        ]
       }
     },
     "consent": {
@@ -747,7 +766,11 @@
     "notifySavedResets": "Saved and unscheduled resets",
     "notifySavedResetsHint": "A day before a saved reset runs out, when a nearly full window could use one, and at once when a window resets early",
     "resetHint": "Suggest a saved reset from",
-    "resetHintHint": "Window use at which to suggest spending a saved reset, when more than 2 hours remain to the scheduled one"
+    "resetHintHint": "Window use at which to suggest spending a saved reset, when more than 2 hours remain to the scheduled one",
+    "notifySessionEnd": "Session summary",
+    "notifySessionEndHint": "When a session ends (15 minutes without a request): its cost, tokens and length",
+    "sessionEndMin": "Shortest session to report (minutes)",
+    "sessionEndMinHint": "Shorter sessions end quietly"
   },
   "soon": {
     "badge": "Coming in a later release"
@@ -1461,7 +1484,7 @@
   },
   "palette": {
     "title": "Command palette",
-    "placeholder": "Go to a screen, session, project, model, setting… or run an action",
+    "placeholder": "Search sessions, notes, projects, tags, models, settings… or run an action",
     "search": "Search…",
     "empty": "Nothing found.",
     "searching": "Searching sessions…",
@@ -1479,8 +1502,11 @@
       "tool": "Tool",
       "tag": "Tag",
       "setting": "Setting",
-      "action": "Action"
-    }
+      "action": "Action",
+      "note": "Note"
+    },
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions"
   },
   "portable": {
     "badge": "portable",
@@ -1689,5 +1715,18 @@
     "allProviders": "All providers",
     "showAll_one": "Show all {{count}}",
     "showAll_other": "Show all {{count}}"
+  },
+  "update": {
+    "title": "Updates",
+    "hint": "Turn on \"Check for new versions\" under Network to look for new releases",
+    "off": "Update check is off",
+    "failed": "The last check failed",
+    "available": "Version {{version}} is available",
+    "upToDate": "You have the latest version",
+    "never": "Not checked yet",
+    "checked": "checked {{when}}",
+    "get": "Download",
+    "checkNow": "Check now",
+    "download": "Open the release page to download it"
   }
 }

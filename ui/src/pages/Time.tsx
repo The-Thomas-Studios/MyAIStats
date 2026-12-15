@@ -12,6 +12,7 @@ import { heatmap, sequentialRamp, stackedColumns } from "@/components/charts/bui
 import { chrome, tipHtml, tooltipBase, axisLabel } from "@/components/charts/theme";
 import { useCall, useDash, useSettings } from "@/hooks/api";
 import { anomalyText } from "@/components/Insights";
+import { ActiveHoursCard } from "@/components/ActiveHours";
 import type { Anomaly } from "@/bindings/Anomaly";
 import { dayToIso } from "@/lib/days";
 import { cssColor } from "@/lib/colors";
@@ -205,6 +206,10 @@ export default function Time() {
           option={calendarOption}
           table={d ? { columns: [t("common.date"), t("common.tokens")], rows: d.calendar.map((v) => [dayToIso(v.day), v.tokens]) } : null}
         />
+      </Grid>
+
+      <Grid className="mt-4">
+        <ActiveHoursCard />
       </Grid>
 
       <Grid className="mt-4 grid-cols-1 xl:grid-cols-5">

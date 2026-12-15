@@ -316,7 +316,17 @@
       "subtitle": "Tokens en el periodo elegido, en tu zona horaria"
     },
     "hours": "Por hora",
-    "weekdays": "Por día de la semana"
+    "weekdays": "Por día de la semana",
+    "active": {
+      "title": "Horas activas",
+      "subtitle": "Tiempo con alguna herramienta trabajando, por día: {{avg}} en un día medio, máximo {{max}} el {{day}}",
+      "subtitleEmpty": "Tiempo con alguna herramienta trabajando, por día",
+      "empty": "Sin actividad en este periodo.",
+      "total": "Activo",
+      "h": "{{v}} h",
+      "hours": "Horas activas",
+      "sessions": "Sesiones"
+    }
   },
   "projects": {
     "title": "Proyectos",
@@ -651,6 +661,15 @@
           "Se conecta al servidor de lenguaje que Antigravity ejecuta en este equipo; nada sale a internet.",
           "Solo se guardan porcentajes de cuota y horas de reinicio."
         ]
+      },
+      "updateCheck": {
+        "label": "Buscar versiones nuevas",
+        "hint": "Busca una versión nueva de MyAIStats en GitHub una vez al día.",
+        "consent": [
+          "Una vez al día la aplicación pregunta a la API pública de GitHub (api.github.com) cuál es la versión más reciente de MyAIStats.",
+          "No se envía ningún token, cuenta ni dato de uso; GitHub ve una solicitud normal desde tu dirección IP.",
+          "Una versión nueva se ofrece como enlace a su página. Nada se descarga ni se instala por sí solo."
+        ]
       }
     },
     "consent": {
@@ -747,7 +766,11 @@
     "notifySavedResets": "Reinicios guardados y no programados",
     "notifySavedResetsHint": "Un día antes de que caduque un reinicio guardado, cuando a una ventana casi llena le vendría bien uno, y al momento si una ventana se reinicia antes de tiempo",
     "resetHint": "Sugerir un reinicio guardado desde",
-    "resetHintHint": "Uso de la ventana a partir del cual sugerir un reinicio guardado, si faltan más de 2 horas para el programado"
+    "resetHintHint": "Uso de la ventana a partir del cual sugerir un reinicio guardado, si faltan más de 2 horas para el programado",
+    "notifySessionEnd": "Resumen de sesión",
+    "notifySessionEndHint": "Cuando una sesión termina (15 minutos sin solicitudes): su coste, tokens y duración",
+    "sessionEndMin": "Sesión más corta que se resume (minutos)",
+    "sessionEndMinHint": "Las sesiones más cortas terminan sin aviso"
   },
   "soon": {
     "badge": "Llegará en una próxima versión"
@@ -1461,7 +1484,7 @@
   },
   "palette": {
     "title": "Paleta de comandos",
-    "placeholder": "Ir a una pantalla, sesión, proyecto, modelo, ajuste… o ejecutar una acción",
+    "placeholder": "Busca sesiones, notas, proyectos, etiquetas, modelos, ajustes… o ejecuta una acción",
     "search": "Buscar…",
     "empty": "No se encontró nada.",
     "searching": "Buscando sesiones…",
@@ -1479,8 +1502,11 @@
       "tool": "Herramienta",
       "tag": "Etiqueta",
       "setting": "Ajuste",
-      "action": "Acción"
-    }
+      "action": "Acción",
+      "note": "Nota"
+    },
+    "sessions_one": "{{count}} sesión",
+    "sessions_other": "{{count}} sesiones"
   },
   "portable": {
     "badge": "portátil",
@@ -1689,5 +1715,18 @@
     "allProviders": "Todos los proveedores",
     "showAll_one": "Mostrar los {{count}}",
     "showAll_other": "Mostrar los {{count}}"
+  },
+  "update": {
+    "title": "Actualizaciones",
+    "hint": "Activa «Buscar versiones nuevas» en Red para buscar versiones nuevas",
+    "off": "La búsqueda de actualizaciones está desactivada",
+    "failed": "La última comprobación falló",
+    "available": "La versión {{version}} está disponible",
+    "upToDate": "Tienes la última versión",
+    "never": "Aún sin comprobar",
+    "checked": "comprobado {{when}}",
+    "get": "Descargar",
+    "checkNow": "Comprobar ahora",
+    "download": "Abre la página de la versión para descargarla"
   }
 }

@@ -316,7 +316,17 @@
       "subtitle": "Tokens im gewählten Zeitraum, in Ihrer Zeitzone"
     },
     "hours": "Nach Stunde",
-    "weekdays": "Nach Wochentag"
+    "weekdays": "Nach Wochentag",
+    "active": {
+      "title": "Aktive Stunden",
+      "subtitle": "Zeit, in der ein Tool arbeitete, pro Tag: {{avg}} an einem durchschnittlichen Tag, höchstens {{max}} am {{day}}",
+      "subtitleEmpty": "Zeit, in der ein Tool arbeitete, pro Tag",
+      "empty": "Keine Aktivität in diesem Zeitraum.",
+      "total": "Aktiv",
+      "h": "{{v}} Std.",
+      "hours": "Aktive Stunden",
+      "sessions": "Sitzungen"
+    }
   },
   "projects": {
     "title": "Projekte",
@@ -651,6 +661,15 @@
           "Verbindet sich mit dem Sprachserver, den Antigravity auf diesem Rechner betreibt; nichts geht ins Internet.",
           "Gespeichert werden nur Kontingent-Prozente und Rücksetzzeiten."
         ]
+      },
+      "updateCheck": {
+        "label": "Nach neuen Versionen suchen",
+        "hint": "Sucht einmal am Tag auf GitHub nach einer neuen MyAIStats-Version.",
+        "consent": [
+          "Einmal am Tag fragt die App die öffentliche GitHub-API (api.github.com) nach der neuesten MyAIStats-Version.",
+          "Es werden kein Token, kein Konto und keine Nutzungsdaten gesendet; GitHub sieht eine gewöhnliche Anfrage von Ihrer IP-Adresse.",
+          "Eine neuere Version wird als Link zu ihrer Release-Seite angeboten. Nichts wird von selbst heruntergeladen oder installiert."
+        ]
       }
     },
     "consent": {
@@ -747,7 +766,11 @@
     "notifySavedResets": "Gespeicherte und außerplanmäßige Resets",
     "notifySavedResetsHint": "Einen Tag bevor ein gespeicherter Reset verfällt, wenn ein fast volles Fenster einen gebrauchen könnte, und sofort bei einem vorzeitigen Reset",
     "resetHint": "Gespeicherten Reset vorschlagen ab",
-    "resetHintHint": "Fensternutzung, ab der ein gespeicherter Reset vorgeschlagen wird, wenn bis zum planmäßigen mehr als 2 Stunden bleiben"
+    "resetHintHint": "Fensternutzung, ab der ein gespeicherter Reset vorgeschlagen wird, wenn bis zum planmäßigen mehr als 2 Stunden bleiben",
+    "notifySessionEnd": "Sitzungsbilanz",
+    "notifySessionEndHint": "Wenn eine Sitzung endet (15 Minuten ohne Anfrage): Kosten, Tokens und Dauer",
+    "sessionEndMin": "Kürzeste gemeldete Sitzung (Minuten)",
+    "sessionEndMinHint": "Kürzere Sitzungen enden ohne Meldung"
   },
   "soon": {
     "badge": "Kommt in einer späteren Version"
@@ -1461,7 +1484,7 @@
   },
   "palette": {
     "title": "Befehlspalette",
-    "placeholder": "Zu Ansicht, Sitzung, Projekt, Modell, Einstellung… oder Aktion ausführen",
+    "placeholder": "Sitzungen, Notizen, Projekte, Tags, Modelle, Einstellungen suchen… oder eine Aktion",
     "search": "Suchen…",
     "empty": "Nichts gefunden.",
     "searching": "Sitzungen werden gesucht…",
@@ -1479,8 +1502,11 @@
       "tool": "Tool",
       "tag": "Tag",
       "setting": "Einstellung",
-      "action": "Aktion"
-    }
+      "action": "Aktion",
+      "note": "Notiz"
+    },
+    "sessions_one": "{{count}} Sitzung",
+    "sessions_other": "{{count}} Sitzungen"
   },
   "portable": {
     "badge": "portabel",
@@ -1689,5 +1715,18 @@
     "allProviders": "Alle Anbieter",
     "showAll_one": "Alle {{count}} zeigen",
     "showAll_other": "Alle {{count}} zeigen"
+  },
+  "update": {
+    "title": "Updates",
+    "hint": "Aktivieren Sie „Nach neuen Versionen suchen“ unter Netzwerk, um nach neuen Versionen zu suchen",
+    "off": "Update-Prüfung ist aus",
+    "failed": "Die letzte Prüfung ist fehlgeschlagen",
+    "available": "Version {{version}} ist verfügbar",
+    "upToDate": "Sie haben die neueste Version",
+    "never": "Noch nicht geprüft",
+    "checked": "geprüft {{when}}",
+    "get": "Herunterladen",
+    "checkNow": "Jetzt prüfen",
+    "download": "Release-Seite zum Herunterladen öffnen"
   }
 }

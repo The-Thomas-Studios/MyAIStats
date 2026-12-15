@@ -313,6 +313,13 @@ pub fn generate(
     let tx = db.transaction()?;
     demo_activity(&tx, &mut rng)?;
     tx.commit()?;
+    // The update check (opt-in) last found this very version.
+    db.set_setting(crate::update::KEY_LATEST, env!("CARGO_PKG_VERSION"))?;
+    db.set_setting(crate::update::KEY_URL, crate::update::RELEASES_PAGE)?;
+    db.set_setting(
+        crate::update::KEY_CHECKED,
+        &(now_ms - 2 * 3_600_000).to_string(),
+    )?;
     Ok(made)
 }
 
@@ -760,6 +767,24 @@ fn demo_code_and_tags(tx: &rusqlite::Transaction, rng: &mut Rng) -> Result<()> {
          VALUES('claude_code', 'demo-spike-session', 'Big refactor of the request router; context kept growing.', 0)",
         [],
     )?;
+    // A few more notes for search.
+    const NOTES: &[&str] = &[
+        "Flaky login test: retried three times, finally pinned the clock.",
+        "Migrated the billing webhooks to the new queue.",
+        "Spike: compare parser speed with and without SIMD.",
+        "Docs pass on the public API; screenshots still to redo.",
+        "Paired on the cache invalidation bug, fixed for real this time.",
+        "Release prep: changelog, version bump, smoke test.",
+    ];
+    let mut note = tx.prepare(
+        "INSERT OR IGNORE INTO session_note(source, session_id, note, updated_at) VALUES(?1, ?2, ?3, ?4)",
+    )?;
+    for (i, text) in NOTES.iter().enumerate() {
+        if let Some((src, sid)) = keys.get(keys.len() * (i + 1) / (NOTES.len() + 2)) {
+            note.execute(rusqlite::params![src, sid, text, i as i64 + 1])?;
+        }
+    }
+    drop(note);
     crate::tags::apply_rules(tx)?;
     Db::refresh_all_search(tx)?;
     Ok(())

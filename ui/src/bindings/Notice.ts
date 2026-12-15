@@ -6,6 +6,6 @@ export type Notice = {
  */
 key: string, 
 /**
- * `limit`, `reset`, `budget`, `anomaly` or `context`.
+ * `limit`, `reset`, `budget`, `anomaly`, `context`, `achievement`, `report` or `session`.
  */
 kind: string, title: string, body: string, };

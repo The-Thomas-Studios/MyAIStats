@@ -478,3 +478,125 @@ pub fn projects(
     }
     Ok(rows)
 }
+
+// ------------------------------------------------------------------------------ active hours
+
+/// A pause longer than this between two requests is not active time (same rule as a session's
+/// active time).
+pub const ACTIVE_GAP_MS: i64 = 15 * 60_000;
+
+/// Active time of one local day.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct ActiveDay {
+    pub day: i64,
+    /// Time with any tool at work: gaps under 15 minutes between consecutive requests of all
+    /// tools together, so parallel sessions are not counted twice.
+    pub active_ms: i64,
+    /// The same per tool (`(tool, ms)`, longest first); these can add up to more than
+    /// `active_ms` when tools ran side by side.
+    pub by_source: Vec<(String, i64)>,
+    pub sessions: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct ActiveHours {
+    /// Days with any activity, oldest first.
+    pub days: Vec<ActiveDay>,
+    pub total_ms: i64,
+    /// Average over the days with any activity.
+    pub avg_ms: i64,
+    pub max_day: Option<i64>,
+    pub max_ms: i64,
+}
+
+/// Active time per day. The gap before a request is counted on that request's day.
+pub fn active_hours(conn: &Connection, f: &Filters) -> Result<ActiveHours> {
+    let mut w = Where::new(f, false, true);
+    if !f.tags.is_empty() {
+        w = w.and(
+            &format!(
+                "EXISTS (SELECT 1 FROM session_tag st WHERE st.source = usage_event.source \
+                 AND st.session_id = usage_event.session_id AND st.tag_id IN ({}))",
+                super::tag_list(&f.tags)
+            ),
+            [],
+        );
+    }
+    // One pass in time order: the gap to the previous request of any tool, and to the
+    // previous request of the same tool.
+    let sql = format!(
+        "SELECT day, source, session_id, ts FROM usage_event {} ORDER BY ts",
+        w.sql
+    );
+    let mut st = conn.prepare(&sql)?;
+    let mut q = st.query(params_from_iter(w.params.iter()))?;
+    let mut days: BTreeMap<i64, ActiveDay> = BTreeMap::new();
+    let mut by_src: BTreeMap<(i64, String), i64> = BTreeMap::new();
+    let mut sessions: BTreeSet<(i64, String, String)> = BTreeSet::new();
+    let mut last_src: std::collections::HashMap<String, i64> = std::collections::HashMap::new();
+    let mut last_all: Option<i64> = None;
+    while let Some(r) = q.next()? {
+        let day: i64 = r.get(0)?;
+        let source: String = r.get(1)?;
+        let ts: i64 = r.get(3)?;
+        let d = days.entry(day).or_insert_with(|| ActiveDay {
+            day,
+            active_ms: 0,
+            by_source: Vec::new(),
+            sessions: 0,
+        });
+        if let Some(prev) = last_all {
+            let g = ts - prev;
+            if g < ACTIVE_GAP_MS {
+                d.active_ms += g;
+            }
+        }
+        last_all = Some(ts);
+        match last_src.get_mut(&source) {
+            Some(prev) => {
+                let g = ts - *prev;
+                *prev = ts;
+                if g > 0 && g < ACTIVE_GAP_MS {
+                    *by_src.entry((day, source.clone())).or_default() += g;
+                }
+            }
+            None => {
+                last_src.insert(source.clone(), ts);
+            }
+        }
+        if let Some(id) = r.get::<_, Option<String>>(2)? {
+            sessions.insert((day, source, id));
+        }
+    }
+    for (day, _, _) in &sessions {
+        if let Some(d) = days.get_mut(day) {
+            d.sessions += 1;
+        }
+    }
+    for ((day, source), ms) in by_src {
+        if let Some(d) = days.get_mut(&day) {
+            d.by_source.push((source, ms));
+        }
+    }
+    let mut out: Vec<ActiveDay> = days.into_values().filter(|d| d.active_ms > 0).collect();
+    for d in &mut out {
+        d.by_source.sort_by_key(|s| std::cmp::Reverse(s.1));
+    }
+    let total_ms: i64 = out.iter().map(|d| d.active_ms).sum();
+    let max = out.iter().max_by_key(|d| d.active_ms);
+    Ok(ActiveHours {
+        avg_ms: if out.is_empty() {
+            0
+        } else {
+            total_ms / out.len() as i64
+        },
+        max_day: max.map(|d| d.day),
+        max_ms: max.map_or(0, |d| d.active_ms),
+        total_ms,
+        days: out,
+    })
+}

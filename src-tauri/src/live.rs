@@ -21,6 +21,8 @@ use crate::{spawn_scan, EV_DATA_CHANGED};
 
 /// Sent when limit windows changed (status line, estimate or network opt-in).
 pub const EV_LIMITS_CHANGED: &str = "limits-changed";
+/// Sent when the update check found a newer release.
+pub const EV_UPDATE: &str = "update-available";
 const TRAY_ID: &str = "main";
 
 /// Quiet time before changed files are parsed.
@@ -178,6 +180,19 @@ fn tick(app: &AppHandle, core: &Core, tray: &mut TrayState, throttle: &mut Throt
         tracing::warn!("claude limits: {e:#}");
         false
     });
+    match core.poll_update(false) {
+        Ok(Some(n)) => {
+            let _ = app
+                .notification()
+                .builder()
+                .title(&n.title)
+                .body(&n.body)
+                .show();
+            let _ = app.emit(EV_UPDATE, ());
+        }
+        Ok(None) => {}
+        Err(e) => tracing::warn!("update check: {e:#}"),
+    }
     match core.tick() {
         Ok(out) => {
             if out.limits_changed || polled {

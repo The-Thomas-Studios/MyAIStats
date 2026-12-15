@@ -12,7 +12,15 @@ use myaistats_core::env::Env;
 use serde_json::{json, Value};
 
 /// Commands whose result is cached; their cold time is reported and not held to 200 ms.
-const CACHED: [&str; 1] = ["savings"];
+const CACHED: [&str; 7] = [
+    "savings",
+    "agent_actions",
+    "agent_loops",
+    "heavy_files",
+    "model_speed",
+    "line_cost",
+    "active_hours",
+];
 
 fn main() -> anyhow::Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -85,6 +93,27 @@ fn main() -> anyhow::Result<()> {
         ("card_svg", json!({})),
         ("reports", Value::Null),
         ("interop_batches", Value::Null),
+        ("agent_actions", json!({})),
+        (
+            "agent_actions 30d",
+            json!({ "filters": { "fromDay": today - 29 } }),
+        ),
+        (
+            "agent_loops 30d",
+            json!({ "filters": { "fromDay": today - 29 } }),
+        ),
+        ("agent_loops", json!({})),
+        ("heavy_files", json!({})),
+        ("api_errors", json!({})),
+        ("model_speed", json!({})),
+        ("line_cost", json!({})),
+        ("plan_advice", Value::Null),
+        ("active_hours", json!({})),
+        (
+            "active_hours 30d",
+            json!({ "filters": { "fromDay": today - 29 } }),
+        ),
+        ("search", json!({ "text": "atlas" })),
         (
             "overview 30d codex",
             json!({ "filters": { "sources": ["codex"], "fromDay": today - 29 } }),

@@ -185,13 +185,29 @@ pub struct ActionSpend {
 
 /// Token and cost of requests by the kind of action they took. A request that made calls of
 /// several kinds is split evenly between them; one with no tool call is a `reply`.
-pub fn by_action(conn: &Connection, f: &Filters, mode: CostMode) -> Result<Vec<ActionSpend>> {
+pub fn by_action(
+    conn: &Connection,
+    f: &Filters,
+    mode: CostMode,
+    b: &crate::tz::Bucketer,
+) -> Result<Vec<ActionSpend>> {
     let w = Where::new(f, false, true);
     let col = mode.col();
+    // Calls are made at most a few minutes before their request is counted: a day of margin
+    // keeps every call of the requests in range while skipping the rest of the history.
+    let sp = span(f, b);
+    let mut range = String::new();
+    if sp.from > i64::MIN {
+        range.push_str(&format!(" AND ts >= {}", sp.from - 86_400_000));
+    }
+    if sp.to < i64::MAX {
+        range.push_str(&format!(" AND ts < {}", sp.to + 86_400_000));
+    }
     let sql = format!(
         "WITH k AS (SELECT event_key, kind, count(*) AS calls,
                            count(*) OVER (PARTITION BY event_key) AS n
-                    FROM tool_call WHERE event_key IS NOT NULL GROUP BY event_key, kind)
+                    FROM tool_call WHERE event_key IS NOT NULL{range}
+                    GROUP BY event_key, kind)
          SELECT coalesce(k.kind, 'reply'), coalesce(sum(k.calls), 0),
                 sum(1.0 / coalesce(k.n, 1)),
                 sum((e.input + e.output + e.reasoning + e.cache_read + e.cache_write_5m + e.cache_write_1h) * 1.0 / coalesce(k.n, 1)),

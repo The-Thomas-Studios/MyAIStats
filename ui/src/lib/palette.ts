@@ -1,7 +1,7 @@
 // Command palette ranking (F19): fuzzy matching on the localised label, the English label and
 // keywords, with recent items first.
 
-export type PaletteKind = "screen" | "session" | "project" | "model" | "tool" | "tag" | "setting" | "action";
+export type PaletteKind = "screen" | "session" | "note" | "project" | "model" | "tool" | "tag" | "setting" | "action";
 
 export interface PaletteItem {
   /** Stable id, used for "recent". */
@@ -14,7 +14,7 @@ export interface PaletteItem {
   /** Extra words that should match (ids, paths, synonyms). */
   keywords?: string[];
   hint?: string;
-  run: () => void;
+  run: () => void | Promise<void>;
 }
 
 const norm = (s: string) =>

@@ -883,3 +883,101 @@ fn fresh_api_limits_win_over_newer_status_line_values() {
     let l = limits(&db.conn, now + 20 * 60_000).unwrap();
     assert_eq!(l[0].origin, "claude_statusline");
 }
+
+#[test]
+fn active_hours_count_parallel_tools_once() {
+    // Day 1: Claude Code 10:00–10:30 every 10 min, Codex 10:05–10:25 side by side, then a
+    // 40-minute pause and one more request at 11:10.
+    let mut e = Vec::new();
+    for (i, m) in [0, 10, 20, 30].iter().enumerate() {
+        e.push(ev(
+            "claude_code",
+            "c1",
+            &format!("c{i}"),
+            "claude-sonnet-4-5",
+            ms(2026, 3, 2, 10, *m),
+            10,
+            1,
+        ));
+    }
+    for (i, m) in [5, 15, 25].iter().enumerate() {
+        e.push(ev(
+            "codex",
+            "x1",
+            &format!("x{i}"),
+            "gpt-5",
+            ms(2026, 3, 2, 10, *m),
+            10,
+            1,
+        ));
+    }
+    e.push(ev(
+        "claude_code",
+        "c2",
+        "c9",
+        "claude-sonnet-4-5",
+        ms(2026, 3, 2, 11, 10),
+        10,
+        1,
+    ));
+    // Day 2: 20 minutes.
+    e.push(ev(
+        "codex",
+        "x2",
+        "y0",
+        "gpt-5",
+        ms(2026, 3, 3, 9, 0),
+        10,
+        1,
+    ));
+    e.push(ev(
+        "codex",
+        "x2",
+        "y1",
+        "gpt-5",
+        ms(2026, 3, 3, 9, 10),
+        10,
+        1,
+    ));
+    e.push(ev(
+        "codex",
+        "x2",
+        "y2",
+        "gpt-5",
+        ms(2026, 3, 3, 9, 20),
+        10,
+        1,
+    ));
+    let db = db_with(&e, "UTC");
+    let a = active_hours(&db.conn, &Filters::default()).unwrap();
+    assert_eq!(a.days.len(), 2);
+    let d1 = &a.days[0];
+    assert_eq!(d1.day, day(2026, 3, 2));
+    // 10:00 → 10:30 is 30 minutes of wall-clock time; the pause to 11:10 is not counted.
+    assert_eq!(d1.active_ms, 30 * 60_000);
+    assert_eq!(
+        d1.by_source,
+        vec![
+            ("claude_code".to_string(), 30 * 60_000),
+            ("codex".to_string(), 20 * 60_000)
+        ]
+    );
+    assert_eq!(d1.sessions, 3);
+    assert_eq!(a.days[1].active_ms, 20 * 60_000);
+    assert_eq!(a.total_ms, 50 * 60_000);
+    assert_eq!(a.avg_ms, 25 * 60_000);
+    assert_eq!(a.max_day, Some(day(2026, 3, 2)));
+
+    // Filters: one tool, one day.
+    let only = Filters {
+        sources: vec!["codex".into()],
+        ..Default::default()
+    };
+    let c = active_hours(&db.conn, &only).unwrap();
+    assert_eq!(c.days[0].active_ms, 20 * 60_000);
+    let d2 = Filters {
+        from_day: Some(day(2026, 3, 3)),
+        ..Default::default()
+    };
+    assert_eq!(active_hours(&db.conn, &d2).unwrap().days.len(), 1);
+}
