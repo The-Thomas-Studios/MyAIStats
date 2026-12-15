@@ -1024,6 +1024,41 @@ impl Core {
             }),
             // ---------------------------------------------------------------- code (git)
             "code_stats" => self.with_read(|db| to_value(git::code_stats(&db.conn, f, mode)?)),
+            // ------------------------------------------------------------- agents and models
+            "agent_actions" => {
+                self.with_read(|db| to_value(crate::agents::by_action(&db.conn, f, mode)?))
+            }
+            "agent_loops" => {
+                let b = self.bucketer();
+                self.with_read(|db| to_value(crate::agents::loops(&db.conn, f, mode, &b, 50)?))
+            }
+            "heavy_files" => {
+                let (b, prices) = (self.bucketer(), self.prices());
+                self.with_read(|db| {
+                    to_value(crate::agents::heavy_files(&db.conn, f, &b, &prices, 50)?)
+                })
+            }
+            "api_errors" => {
+                let b = self.bucketer();
+                self.with_read(|db| to_value(crate::agents::errors(&db.conn, f, &b)?))
+            }
+            "model_speed" => self.with_read(|db| to_value(crate::agents::speed(&db.conn, f)?)),
+            "line_cost" => {
+                self.with_read(|db| to_value(crate::agents::line_cost(&db.conn, f, mode)?))
+            }
+            "session_what_if" => {
+                let (src, id) = (need(a.source, "source")?, need(a.session_id, "sessionId")?);
+                let prices = self.prices();
+                self.with_read(|db| {
+                    to_value(crate::agents::session_what_if(
+                        &db.conn, &src, &id, &prices,
+                    )?)
+                })
+            }
+            "plan_advice" => {
+                let now = self.now();
+                self.with_read(|db| to_value(crate::plans::advice(&db.conn, now)?))
+            }
             "session_commits" => {
                 let (src, id) = (need(a.source, "source")?, need(a.session_id, "sessionId")?);
                 self.with_read(|db| to_value(git::session_commits(&db.conn, &src, &id, mode)?))
@@ -1894,6 +1929,10 @@ mod tests {
                 json!({ "query": { "sort": "cost", "ascending": false, "offset": 0, "limit": 500 } }),
             ),
             ("code_stats", json!({})),
+            ("agent_loops", json!({})),
+            ("heavy_files", json!({})),
+            ("agent_actions", json!({})),
+            ("line_cost", json!({})),
             ("wrapped", json!({ "year": year })),
             ("city", json!({ "year": year })),
             ("anomalies", json!({})),

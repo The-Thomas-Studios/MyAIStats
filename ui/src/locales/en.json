@@ -17,7 +17,8 @@
     "settings": "Settings",
     "savings": "Savings",
     "reports": "Reports",
-    "city": "City"
+    "city": "City",
+    "agents": "Agents"
   },
   "common": {
     "add": "Add",
@@ -397,7 +398,8 @@
       "label": "Session details",
       "overview": "Overview",
       "requests": "Requests",
-      "code": "Code"
+      "code": "Code",
+      "models": "Other models"
     },
     "perMinute": "Spend per minute",
     "perMinuteSub": "Idle stretches longer than 5 minutes are collapsed",
@@ -1572,5 +1574,120 @@
       "empty": "No limit readings to map yet",
       "window": "Limit window"
     }
+  },
+  "agents": {
+    "title": "Agents",
+    "subtitle": "What the agents spend tokens on: actions, loops, re-read files, errors, speed and cost per line.",
+    "none": "Nothing in this period.",
+    "stat": {
+      "calls": "Tool calls",
+      "callsSub": "reads, edits, commands, searches…",
+      "loops": "Spent in loops",
+      "loopsSub_one": "{{count}} loop found",
+      "loopsSub_other": "{{count}} loops found",
+      "rereads": "Re-read files",
+      "rereadsSub": "files read twice or more",
+      "errors": "Errors & retries",
+      "errorsSub": "of requests failed or were retried"
+    },
+    "kind": {
+      "read": "Read",
+      "edit": "Edit",
+      "command": "Command",
+      "search": "Search",
+      "web": "Web",
+      "agent": "Sub-agent",
+      "mcp": "MCP",
+      "other": "Other",
+      "reply": "Plain reply"
+    },
+    "actions": {
+      "title": "Spend by action",
+      "subtitle": "A request's cost is split evenly between the kinds of tools it called",
+      "calls": "{{n}} calls",
+      "results": "{{v}} brought back",
+      "replySub": "{{n}} requests without tools"
+    },
+    "loops": {
+      "title": "Loops",
+      "subtitle": "3+ identical calls in a row, or the same tool on the same file 5+ times in a row",
+      "identical_one": "{{count}}× same call",
+      "identical_other": "{{count}}× same call",
+      "sameFile_one": "{{count}}× same file",
+      "sameFile_other": "{{count}}× same file"
+    },
+    "files": {
+      "title": "Heavy files",
+      "subtitle": "Files read again and again: tokens their contents brought into the context (paths only)",
+      "reads_one": "{{count}} read",
+      "reads_other": "{{count}} reads",
+      "sessions_one": "{{count}} session",
+      "sessions_other": "{{count}} sessions"
+    },
+    "errors": {
+      "title": "Errors and retries by day",
+      "subtitle": "{{pct}} of requests hit an error",
+      "empty": "No errors in this period.",
+      "total": "Errors",
+      "requests": "Requests",
+      "day": "Day",
+      "byTool": "Errors by tool",
+      "byToolSub": "Share of requests that failed",
+      "counts": "{{e}} of {{r}}",
+      "kind": {
+        "overloaded": "Overloaded",
+        "rateLimit": "Rate limit",
+        "apiError": "API error",
+        "limit": "Usage limit"
+      }
+    },
+    "speed": {
+      "title": "Model speed",
+      "subtitle": "Median time to the first part of the answer and to the whole answer; output tokens per second",
+      "model": "Model",
+      "first": "First part",
+      "total": "Whole answer",
+      "tps": "Speed",
+      "tpsValue": "{{v}} tok/s",
+      "requests": "{{n}} req.",
+      "secs": "{{v}} s"
+    },
+    "lines": {
+      "title": "Cost per added line",
+      "subtitle": "Through the git link: session cost given to commits, by model",
+      "lines": "{{n}} lines",
+      "cheapest": "Cheapest",
+      "perLine": "{{v}} / 1K lines"
+    }
+  },
+  "plans": {
+    "title": "Which plan is cheaper",
+    "subtitle": "Last 30 days at API prices against each plan; the busiest week tells which plan fits",
+    "api": "API",
+    "now": "now: {{plan}}",
+    "best": "Best",
+    "tooSmall": "too small",
+    "perMonth": "Per month. Plan capacity: Pro / Plus 1×, Max 5x / Pro 5x 5×, Max 20x / Pro 20x 20×.",
+    "peak": "Busiest week used {{pct}} of the weekly limit",
+    "peakCapped": "The weekly limit was full ({{pct}}): more was needed",
+    "noPeak": "No weekly limit history: fit is not known",
+    "verdict": {
+      "unknown": "Not enough limit history to tell which plan fits.",
+      "api": "Paying API prices would have cost less: {{v}}.",
+      "keep": "Your plan {{plan}} is the cheapest that fits.",
+      "cheaper": "{{plan}} fits and costs {{v}} less per month.",
+      "switch": "{{plan}} is the cheapest plan that fits."
+    }
+  },
+  "sessionModels": {
+    "none": "No prices to compare.",
+    "actual": "At API prices: {{v}} on {{models}}",
+    "save": "{{v}} less on {{model}}",
+    "used": "used",
+    "note": "The same tokens priced on each model. Another model may need a different number of tokens.",
+    "provider": "Provider",
+    "allProviders": "All providers",
+    "showAll_one": "Show all {{count}}",
+    "showAll_other": "Show all {{count}}"
   }
 }

@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import type { CatalogModel } from "@/bindings/CatalogModel";
 
 /** Brand names of the providers in the price catalog; `custom` is translated. */
-const PROVIDERS: Record<string, string> = {
+export const PROVIDERS: Record<string, string> = {
   anthropic: "Anthropic",
   openai: "OpenAI",
   google: "Google",

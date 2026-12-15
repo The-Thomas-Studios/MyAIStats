@@ -82,6 +82,15 @@ distro is never started just to be scanned.
   5-hour window; it is stored as a `limit_snapshot`.
 * **Timestamp.** The assistant line's own `timestamp` (as ccusage). **Δ** Tokscale dates a
   response at the preceding user message; daily totals may differ around midnight.
+* **Agent activity (parser version 4).** `tool_use` blocks in assistant lines give a tool call:
+  its `id`, tool `name`, an action kind (see agents-and-models.md), a SHA-256 hash of its input
+  (to spot identical calls) and, for reads and edits only, the file path from
+  `input.file_path | notebook_path | path`. `tool_result` blocks in user lines give the size of
+  the result (as ≈ 4 bytes per token) and `is_error`. The input and the result text themselves
+  are never stored. `type: "system", subtype: "api_error"` lines and `isApiErrorMessage` lines
+  are API errors, classified as `limit`, `rate_limit` (429), `overloaded` (529) or `api_error`.
+  Response time: from the last user line before a response to the first and the last copy of
+  that response.
 
 ## 2. Codex CLI
 
@@ -117,6 +126,12 @@ distro is never started just to be scanned.
   {used_percent, window_minutes, resets_at}, secondary {...}, plan_type, limit_id, credits }`
   (`resets_at` in Unix seconds). The latest one is stored as a real `limit_snapshot` (5-hour
   primary window, weekly secondary window), "as of" the event time.
+* **Agent activity (parser version 4).** `response_item` payloads `function_call`,
+  `custom_tool_call`, `local_shell_call` and `web_search_call` are tool calls (name, action kind,
+  input hash; for `apply_patch` the first `*** Update/Add/Delete File:` path). They are linked
+  to the next counted response. `function_call_output` / `custom_tool_call_output` give result
+  sizes. `event_msg` `error` and `stream_error` are API errors. Response time: from the last
+  user message or tool output to the first output item and to the `token_count`.
 * **Resets.** Codex writes no saved resets and no reset events: its logs have no counterpart of
   Anthropic's `cedar_ember`. Its resets (scheduled and early) are found the same way as for every
   tool, from the history of its `limit_snapshot` rows (see limits-and-alerts.md); a Codex reset is

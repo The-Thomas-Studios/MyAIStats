@@ -383,6 +383,40 @@ CREATE TABLE limit_reset (
 );
 CREATE INDEX ix_limit_reset_at ON limit_reset(at);
 "#,
+    // Agent actions: tool calls (name, kind, file path of reads and edits, input hash, result
+    // size), API errors and response times. No inputs, outputs or text.
+    r#"
+CREATE TABLE tool_call (
+    source TEXT NOT NULL,
+    call_id TEXT NOT NULL,
+    session_id TEXT,
+    event_key TEXT,
+    ts INTEGER,
+    name TEXT,
+    kind TEXT,
+    file_path TEXT,
+    input_hash TEXT,
+    result_tokens INTEGER,
+    is_error INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (source, call_id)
+);
+CREATE INDEX ix_tool_call_session ON tool_call(source, session_id, ts);
+CREATE INDEX ix_tool_call_ts ON tool_call(ts);
+CREATE INDEX ix_tool_call_event ON tool_call(event_key);
+CREATE TABLE api_error (
+    source TEXT NOT NULL,
+    session_id TEXT,
+    ts INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    UNIQUE (source, session_id, ts, kind)
+);
+CREATE INDEX ix_api_error_ts ON api_error(ts);
+CREATE TABLE request_timing (
+    event_key TEXT PRIMARY KEY,
+    first_ms INTEGER NOT NULL,
+    last_ms INTEGER NOT NULL
+);
+"#,
 ];
 
 pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;

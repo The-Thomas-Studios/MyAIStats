@@ -240,3 +240,49 @@ test("settings have the saved-reset hint threshold and limit exports", async ({ 
   await expect(ds.locator("option[value=limit_windows]")).toHaveText("Limit window history");
   await expect(ds.locator("option[value=resets]")).toHaveText("Resets");
 });
+
+test("the agents page shows spend by action, loops, heavy files, errors, speed and cost per line", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/agents");
+  await expect(page.getByRole("heading", { name: "Agents", level: 1 })).toBeVisible();
+  await expect(page.getByTestId("action-row")).toHaveCount(fixtures.agent_actions.length);
+  await expect(page.getByTestId("action-row").first()).toContainText("Read");
+  await expect(page.getByTestId("loop-row").first()).toContainText(fixtures.agent_loops[0].name);
+  await expect(page.getByTestId("loop-row").first()).toContainText("same call");
+  await expect(page.getByTestId("file-row").first()).toContainText(fixtures.heavy_files[0].path.split("/").pop()!);
+  await expect(page.getByTestId("error-tool")).toHaveCount(fixtures.api_errors.tools.length);
+  await expect(page.getByTestId("speed-row")).toHaveCount(fixtures.model_speed.length);
+  await expect(page.getByTestId("speed-row").first()).toContainText("tok/s");
+  await expect(page.getByTestId("line-cost-row").first()).toContainText("/ 1K lines");
+  await expect(page.getByText("Cheapest")).toHaveCount(1);
+  for (const cmd of ["agent_actions", "agent_loops", "heavy_files", "api_errors", "model_speed", "line_cost"]) {
+    expect(bodiesOf(calls, cmd)[0]).toHaveProperty("filters");
+  }
+});
+
+test("limits tell which plan is cheaper for the last 30 days", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/#/limits");
+  const cards = page.getByTestId("plan-advice");
+  await expect(cards).toHaveCount(fixtures.plan_advice.length);
+  const claude = fixtures.plan_advice[0];
+  await expect(cards.first()).toContainText(`now: ${claude.currentPlan}`);
+  await expect(cards.first()).toContainText("Best");
+  await expect(cards.first()).toContainText("API");
+});
+
+test("a session is priced on other models from its drawer", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/sessions");
+  await page.getByTestId("session-row").first().click();
+  await page.getByRole("radio", { name: "Other models" }).click();
+  const list = page.getByTestId("session-models");
+  await expect(list).toBeVisible();
+  await expect(page.getByTestId("session-model-row")).toHaveCount(Math.min(15, fixtures.session_what_if.alternatives.length));
+  await expect(list).toContainText("less on");
+  const body = bodiesOf(calls, "session_what_if")[0];
+  expect(body.sessionId).toBe(fixtures.sessions.rows[0].sessionId);
+  await page.getByTestId("session-models-provider").selectOption("google");
+  const google = fixtures.session_what_if.alternatives.filter((a) => a.provider === "google").length;
+  await expect(page.getByTestId("session-model-row")).toHaveCount(google);
+});

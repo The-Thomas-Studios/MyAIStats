@@ -10,13 +10,18 @@ use anyhow::Result;
 use serde::Deserialize;
 
 use super::Source;
+use crate::agents;
 use crate::env::Env;
 use crate::merge::dedup_in_place;
-use crate::model::{FileCursor, LimitSnapshot, ParseOutput, SourceId, Tokens, UsageEvent};
+use crate::model::{
+    ApiError, FileCursor, LimitSnapshot, ParseOutput, SourceId, Timing, Tokens, ToolCall,
+    ToolResult, UsageEvent,
+};
 use crate::util;
+use serde_json::value::RawValue;
 
 pub const ID: SourceId = "claude_code";
-const PARSER_VERSION: u32 = 3;
+const PARSER_VERSION: u32 = 4;
 const LIMIT_MARKER: &[u8] = b"Claude AI usage limit reached";
 
 pub struct ClaudeCode;
@@ -94,6 +99,7 @@ struct Line {
     is_sidechain: bool,
     #[serde(rename = "isApiErrorMessage")]
     is_api_error: Option<bool>,
+    subtype: Option<String>,
     message: Option<Message>,
 }
 
@@ -102,6 +108,28 @@ struct Message {
     id: Option<String>,
     model: Option<String>,
     usage: Option<Usage>,
+    /// Kept raw: only tool-call names, ids, file paths and sizes are read from it.
+    content: Option<Box<RawValue>>,
+}
+
+/// A content block: `tool_use` (assistant) or `tool_result` (user). Text blocks are ignored.
+#[derive(Deserialize)]
+struct Block {
+    #[serde(rename = "type")]
+    ty: Option<String>,
+    id: Option<String>,
+    name: Option<String>,
+    input: Option<Box<RawValue>>,
+    tool_use_id: Option<String>,
+    content: Option<Box<RawValue>>,
+    is_error: Option<bool>,
+}
+
+fn blocks(content: Option<&RawValue>) -> Vec<Block> {
+    match content {
+        Some(c) if c.get().starts_with('[') => serde_json::from_str(c.get()).unwrap_or_default(),
+        _ => Vec::new(),
+    }
 }
 
 #[derive(Deserialize, Default, Clone)]
@@ -167,6 +195,18 @@ impl Usage {
 struct State {
     session: Option<String>,
     cwd: Option<String>,
+    /// When the latest user line (prompt or tool results) was written: the request after it
+    /// starts then.
+    #[serde(default)]
+    last_input: Option<i64>,
+}
+
+fn event_key(msg_id: Option<&str>, request_id: Option<&str>, session: &str, ts: i64) -> String {
+    match (msg_id, request_id) {
+        (Some(m), Some(r)) => format!("cc:{m}:{r}"),
+        (Some(m), None) => format!("cc:message:{m}:{session}"),
+        _ => format!("cc:ts:{session}:{ts}"),
+    }
 }
 
 fn is_synthetic(model: &str) -> bool {
@@ -213,11 +253,15 @@ fn parse(path: &Path, prev: Option<&FileCursor>) -> Result<ParseOutput> {
         ..Default::default()
     };
     let mut events = Vec::new();
+    let mut timings: std::collections::HashMap<String, (i64, i64)> = Default::default();
 
     let consumed = util::read_lines_from(path, resume.unwrap_or(0), |raw| {
-        // Cheap prefilter: only assistant lines and limit notices matter.
+        // Cheap prefilter: assistant lines, user lines (tool results, request start), API
+        // errors and limit notices matter.
         let maybe_limit = contains(raw, LIMIT_MARKER);
-        if !contains(raw, b"\"assistant\"") && !maybe_limit {
+        let user = contains(raw, b"\"type\":\"user\"");
+        if !contains(raw, b"\"assistant\"") && !maybe_limit && !user && !contains(raw, b"api_error")
+        {
             return;
         }
         let line: Line = match serde_json::from_slice(raw) {
@@ -234,6 +278,57 @@ fn parse(path: &Path, prev: Option<&FileCursor>) -> Result<ParseOutput> {
             state.cwd = Some(c.to_string());
         }
         let ts = line.timestamp.as_deref().and_then(util::parse_ts);
+        let line_session = || {
+            line.session_id
+                .clone()
+                .or_else(|| state.session.clone())
+                .unwrap_or_else(|| fallback_session.clone())
+        };
+
+        match line.ty.as_deref() {
+            Some("user") => {
+                if ts.is_some() {
+                    state.last_input = ts;
+                }
+                // Sizes of tool results; their content is never kept.
+                let content = line.message.as_ref().and_then(|m| m.content.as_deref());
+                for b in blocks(content) {
+                    if b.ty.as_deref() != Some("tool_result") {
+                        continue;
+                    }
+                    let Some(id) = b.tool_use_id else { continue };
+                    out.activity.results.push(ToolResult {
+                        source: ID.into(),
+                        call_id: id,
+                        tokens: agents::tokens_of_len(b.content.map_or(0, |c| c.get().len())),
+                        is_error: b.is_error == Some(true),
+                    });
+                }
+                return;
+            }
+            Some("system") if line.subtype.as_deref() == Some("api_error") => {
+                if let Some(ts) = ts {
+                    out.activity.errors.push(ApiError {
+                        source: ID.into(),
+                        session_id: Some(line_session()),
+                        ts,
+                        kind: agents::error_kind(raw).into(),
+                    });
+                }
+                return;
+            }
+            _ => {}
+        }
+        if line.is_api_error == Some(true) {
+            if let Some(ts) = ts {
+                out.activity.errors.push(ApiError {
+                    source: ID.into(),
+                    session_id: Some(line_session()),
+                    ts,
+                    kind: agents::error_kind(raw).into(),
+                });
+            }
+        }
 
         if maybe_limit && line.is_api_error == Some(true) {
             if let Some(reset) = limit_reset_from_line(raw) {
@@ -257,6 +352,43 @@ fn parse(path: &Path, prev: Option<&FileCursor>) -> Result<ParseOutput> {
             out.skipped.no_usage += 1;
             return;
         };
+        if let Some(ts) = ts.filter(|_| msg.model.as_deref().is_some_and(|m| !is_synthetic(m))) {
+            let session = line_session();
+            let key = event_key(
+                msg.id.as_deref(),
+                line.request_id.as_deref(),
+                line.session_id.as_deref().unwrap_or(&fallback_session),
+                ts,
+            );
+            for b in blocks(msg.content.as_deref()) {
+                if b.ty.as_deref() != Some("tool_use") {
+                    continue;
+                }
+                let (Some(id), Some(name)) = (b.id, b.name) else {
+                    continue;
+                };
+                let kind = agents::action_kind(&name);
+                let raw_input = b.input.as_ref().map_or("", |i| i.get());
+                let input: serde_json::Value =
+                    serde_json::from_str(raw_input).unwrap_or(serde_json::Value::Null);
+                out.activity.calls.push(ToolCall {
+                    source: ID.into(),
+                    call_id: id,
+                    session_id: Some(session.clone()),
+                    event_key: Some(key.clone()),
+                    ts,
+                    file_path: agents::target_path(kind, &input),
+                    input_hash: Some(agents::input_hash(&name, raw_input.as_bytes())),
+                    kind: kind.into(),
+                    name,
+                });
+            }
+            if let Some(start) = state.last_input.filter(|s| *s <= ts) {
+                let t = timings.entry(key).or_insert((ts - start, ts - start));
+                t.0 = t.0.min(ts - start);
+                t.1 = t.1.max(ts - start);
+            }
+        }
         let Some(model) = msg.model.filter(|m| !is_synthetic(m)) else {
             out.skipped.no_usage += 1;
             return;
@@ -269,17 +401,12 @@ fn parse(path: &Path, prev: Option<&FileCursor>) -> Result<ParseOutput> {
             out.skipped.other += 1;
             return;
         };
-        let key = match (&msg.id, &line.request_id) {
-            (Some(m), Some(r)) => format!("cc:{m}:{r}"),
-            (Some(m), None) => format!(
-                "cc:message:{m}:{}",
-                line.session_id.as_deref().unwrap_or(&fallback_session)
-            ),
-            _ => format!(
-                "cc:ts:{}:{ts}",
-                line.session_id.as_deref().unwrap_or(&fallback_session)
-            ),
-        };
+        let key = event_key(
+            msg.id.as_deref(),
+            line.request_id.as_deref(),
+            line.session_id.as_deref().unwrap_or(&fallback_session),
+            ts,
+        );
         let session = line
             .session_id
             .clone()
@@ -339,6 +466,17 @@ fn parse(path: &Path, prev: Option<&FileCursor>) -> Result<ParseOutput> {
     let (events, dups) = dedup_in_place(events);
     out.skipped.duplicate += dups;
     out.events = events;
+    out.activity.timings = timings
+        .into_iter()
+        .map(|(event_key, (first_ms, last_ms))| Timing {
+            event_key,
+            first_ms,
+            last_ms,
+        })
+        .collect();
+    out.activity
+        .timings
+        .sort_by(|a, b| a.event_key.cmp(&b.event_key));
     out.cursor = util::text_cursor(path, consumed, serde_json::to_value(&state)?);
     Ok(out)
 }
@@ -348,6 +486,77 @@ mod tests {
     use super::*;
     use crate::sources::test_util::{fixture, temp_copy};
     use std::io::Write;
+
+    #[test]
+    fn tool_calls_results_errors_and_timings() {
+        let out = parse(&fixture("claude_code/tools/session-tools.jsonl"), None).unwrap();
+        let a = &out.activity;
+        let names: Vec<(&str, &str)> = a
+            .calls
+            .iter()
+            .map(|c| (c.name.as_str(), c.kind.as_str()))
+            .collect();
+        assert_eq!(
+            names,
+            [
+                ("Read", "read"),
+                ("Read", "read"),
+                ("Read", "read"),
+                ("Bash", "command"),
+                ("mcp__demo__ping", "mcp")
+            ]
+        );
+        let first = &a.calls[0];
+        assert_eq!(first.call_id, "toolu_1");
+        assert_eq!(first.event_key.as_deref(), Some("cc:msg_t1:req_t1"));
+        assert_eq!(
+            first.file_path.as_deref(),
+            Some("/home/demo/app/src/main.rs")
+        );
+        assert_eq!(first.session_id.as_deref(), Some("sess-t"));
+        // The same input hashes the same; a command keeps no path and no text.
+        assert_eq!(a.calls[1].input_hash, first.input_hash);
+        assert_ne!(a.calls[3].input_hash, first.input_hash);
+        assert_eq!(a.calls[3].file_path, None);
+        // Result sizes: 398 characters plus quotes ≈ 100 tokens; the error flag is kept.
+        assert_eq!(a.results.len(), 3);
+        assert_eq!(a.results[0].tokens, 100);
+        assert!(a.results[2].is_error);
+        assert_eq!(a.errors.len(), 1);
+        assert_eq!(a.errors[0].kind, "overloaded");
+        // msg_t1: first part 3 s after the prompt, last part 5 s after it.
+        let t = a
+            .timings
+            .iter()
+            .find(|t| t.event_key == "cc:msg_t1:req_t1")
+            .unwrap();
+        assert_eq!((t.first_ms, t.last_ms), (3000, 5000));
+        let t4 = a
+            .timings
+            .iter()
+            .find(|t| t.event_key == "cc:msg_t4:req_t4")
+            .unwrap();
+        assert_eq!((t4.first_ms, t4.last_ms), (14_000, 15_000));
+        // Nothing of the text is anywhere in the output.
+        assert!(!format!("{a:?}").contains("REDACTED"));
+        assert_eq!(out.events.len(), 4);
+    }
+
+    #[test]
+    fn the_usage_limit_notice_is_an_error_too() {
+        let out = parse(
+            &fixture("claude_code/projects/-home-demo-app/session-a.jsonl"),
+            None,
+        )
+        .unwrap();
+        let kinds: Vec<&str> = out
+            .activity
+            .errors
+            .iter()
+            .map(|e| e.kind.as_str())
+            .collect();
+        assert_eq!(kinds, ["limit"]);
+    }
 
     #[test]
     fn parses_and_dedups_streaming_copies() {

@@ -3,6 +3,7 @@
 //! This crate has no Tauri dependency so it can be unit-tested in isolation.
 
 pub mod achievements;
+pub mod agents;
 pub mod alerts;
 pub mod anomaly;
 pub mod api;
@@ -25,6 +26,7 @@ pub mod mcp;
 pub mod merge;
 pub mod model;
 pub mod net;
+pub mod plans;
 #[cfg(feature = "plugins")]
 pub mod plugins;
 pub mod portable;

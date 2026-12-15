@@ -309,7 +309,185 @@ pub fn generate(
     let tx = db.transaction()?;
     demo_limits(&tx, &mut rng, now_ms)?;
     tx.commit()?;
+    // Tool calls, result sizes, API errors and response times for Claude Code and Codex.
+    let tx = db.transaction()?;
+    demo_activity(&tx, &mut rng)?;
+    tx.commit()?;
     Ok(made)
+}
+
+/// Files the demo agents read and edit, relative to the project.
+const FILES: &[(&str, f64)] = &[
+    ("src/main.rs", 5.0),
+    ("src/lib.rs", 4.0),
+    ("src/api/routes.ts", 3.0),
+    ("src/db/schema.sql", 2.5),
+    ("README.md", 2.0),
+    ("package.json", 2.0),
+    ("src/components/App.tsx", 2.0),
+    ("tests/integration.rs", 1.5),
+    ("Cargo.toml", 1.5),
+    ("docs/architecture.md", 1.0),
+    ("src/util/format.ts", 1.0),
+    ("src/config.yaml", 0.8),
+];
+
+fn demo_activity(tx: &rusqlite::Transaction, rng: &mut Rng) -> Result<()> {
+    use crate::model::{Activity, ApiError, Timing, ToolCall, ToolResult};
+    let claude: &[(&str, f64)] = &[
+        ("Read", 9.0),
+        ("Edit", 5.0),
+        ("Bash", 6.0),
+        ("Grep", 3.0),
+        ("Glob", 1.5),
+        ("Write", 1.0),
+        ("WebFetch", 0.6),
+        ("Task", 0.5),
+        ("mcp__github__get_issue", 0.4),
+        ("TodoWrite", 1.0),
+    ];
+    let codex: &[(&str, f64)] = &[
+        ("shell", 10.0),
+        ("apply_patch", 5.0),
+        ("update_plan", 1.0),
+        ("web_search", 0.5),
+    ];
+    /// key, source, session, ts, model, output tokens, project path
+    type Row = (String, String, String, i64, String, i64, Option<String>);
+    let rows: Vec<Row> = {
+        let mut st = tx.prepare(
+            "SELECT dedup_key, source, session_id, ts, model, output, project_path FROM usage_event
+             WHERE source IN ('claude_code', 'codex') AND session_id IS NOT NULL
+             ORDER BY source, session_id, ts",
+        )?;
+        let v = st
+            .query_map([], |r| {
+                Ok((
+                    r.get(0)?,
+                    r.get(1)?,
+                    r.get(2)?,
+                    r.get(3)?,
+                    r.get(4)?,
+                    r.get(5)?,
+                    r.get(6)?,
+                ))
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        v
+    };
+    let mut a = Activity::default();
+    let mut n = 0u64;
+    let mut looping: Option<(String, String, i64)> = None; // file, hash, calls left
+    for (key, source, session, ts, model, output, project) in rows {
+        let project = project.unwrap_or_default();
+        // Response time: a second or two to the first token, then the model's pace.
+        let tps = if model.contains("opus") {
+            45.0
+        } else if model.contains("haiku") || model.contains("mini") {
+            150.0
+        } else if model.contains("gpt") {
+            70.0
+        } else {
+            85.0
+        };
+        let first = rng.range(600, 4_500);
+        let last = first + ((output as f64 / tps) * 1000.0 * (0.7 + rng.f() * 0.6)) as i64;
+        a.timings.push(Timing {
+            event_key: key.clone(),
+            first_ms: first,
+            last_ms: last,
+        });
+        if rng.f() < 0.018 {
+            let kind = *rng.pick(&[
+                ("overloaded", 4.0),
+                ("rate_limit", 2.0),
+                ("api_error", 1.5),
+                ("limit", 0.6),
+            ]);
+            a.errors.push(ApiError {
+                source: source.clone(),
+                session_id: Some(session.clone()),
+                ts: ts - rng.range(2_000, 30_000),
+                kind: kind.into(),
+            });
+        }
+        // Now and then an agent rereads the same file over and over.
+        if looping.is_none() && source == "claude_code" && rng.f() < 0.004 {
+            let file = format!("{project}/{}", rng.pick(FILES));
+            looping = Some((
+                file.clone(),
+                crate::agents::input_hash("Read", file.as_bytes()),
+                rng.range(3, 9),
+            ));
+        }
+        let calls = if let Some((file, hash, left)) = looping.as_mut() {
+            n += 1;
+            a.calls.push(ToolCall {
+                source: source.clone(),
+                call_id: format!("demo-call-{n}"),
+                session_id: Some(session.clone()),
+                event_key: Some(key.clone()),
+                ts,
+                name: "Read".into(),
+                kind: "read".into(),
+                file_path: Some(file.clone()),
+                input_hash: Some(hash.clone()),
+            });
+            a.results.push(ToolResult {
+                source: source.clone(),
+                call_id: format!("demo-call-{n}"),
+                tokens: rng.range(1_500, 6_000),
+                is_error: false,
+            });
+            *left -= 1;
+            if *left <= 0 {
+                looping = None;
+            }
+            0
+        } else if rng.f() < 0.25 {
+            0
+        } else {
+            rng.range(1, 3)
+        };
+        for _ in 0..calls {
+            let name = *rng.pick(if source == "codex" { codex } else { claude });
+            let kind = crate::agents::action_kind(name);
+            let file = match (kind, name) {
+                ("read" | "edit", "apply_patch") => Some(rng.pick(FILES).to_string()),
+                ("read" | "edit", _) => Some(format!("{project}/{}", rng.pick(FILES))),
+                _ => None,
+            };
+            let tokens = match kind {
+                "read" => rng.range(300, 7_000),
+                "command" => rng.range(40, 2_500),
+                "search" => rng.range(80, 1_800),
+                "edit" => rng.range(30, 400),
+                "web" => rng.range(800, 5_000),
+                "agent" => rng.range(500, 3_000),
+                _ => rng.range(20, 600),
+            };
+            n += 1;
+            let id = format!("demo-call-{n}");
+            a.calls.push(ToolCall {
+                source: source.clone(),
+                call_id: id.clone(),
+                session_id: Some(session.clone()),
+                event_key: Some(key.clone()),
+                ts,
+                name: name.into(),
+                kind: kind.into(),
+                input_hash: Some(crate::agents::input_hash(name, id.as_bytes())),
+                file_path: file,
+            });
+            a.results.push(ToolResult {
+                source: source.clone(),
+                call_id: id,
+                tokens,
+                is_error: rng.f() < 0.03,
+            });
+        }
+    }
+    crate::agents::store(tx, &a)
 }
 
 fn demo_limits(tx: &rusqlite::Transaction, rng: &mut Rng, now_ms: i64) -> Result<()> {

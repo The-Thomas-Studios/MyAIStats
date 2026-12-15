@@ -14124,5 +14124,810 @@
   ],
   "max": 76.6,
   "weeks": 3.994047619047619
+ },
+ "agent_actions": [
+  {
+   "kind": "read",
+   "calls": 53961,
+   "requests": 27818.5,
+   "tokens": 2385651944.833333,
+   "cost": 1969.406284,
+   "resultTokens": 197569658
+  },
+  {
+   "kind": "edit",
+   "calls": 57634,
+   "requests": 29040.0,
+   "tokens": 2507100268.5,
+   "cost": 1729.696085,
+   "resultTokens": 12394689
+  },
+  {
+   "kind": "command",
+   "calls": 80597,
+   "requests": 39760.833333,
+   "tokens": 3411065248.666667,
+   "cost": 2136.066595,
+   "resultTokens": 102126516
+  },
+  {
+   "kind": "search",
+   "calls": 25591,
+   "requests": 12824.5,
+   "tokens": 1097089804.166667,
+   "cost": 902.373814,
+   "resultTokens": 24002933
+  },
+  {
+   "kind": "web",
+   "calls": 5706,
+   "requests": 2993.333333,
+   "tokens": 258542550.666667,
+   "cost": 179.420858,
+   "resultTokens": 16438151
+  },
+  {
+   "kind": "agent",
+   "calls": 2794,
+   "requests": 1434.333333,
+   "tokens": 122703110.666667,
+   "cost": 103.962281,
+   "resultTokens": 4898078
+  },
+  {
+   "kind": "mcp",
+   "calls": 2319,
+   "requests": 1202.5,
+   "tokens": 102810948.666667,
+   "cost": 84.061225,
+   "resultTokens": 711429
+  },
+  {
+   "kind": "other",
+   "calls": 10199,
+   "requests": 5289.0,
+   "tokens": 455145678.833333,
+   "cost": 300.760905,
+   "resultTokens": 3166922
+  },
+  {
+   "kind": "reply",
+   "calls": 0,
+   "requests": 129747.0,
+   "tokens": 9630334735.0,
+   "cost": 7080.453693,
+   "resultTokens": 0
+  }
+ ],
+ "agent_loops": [
+  {
+   "source": "claude_code",
+   "sessionId": "demo-0000021e",
+   "project": "tinyparse",
+   "name": "Read",
+   "kind": "read",
+   "identical": true,
+   "calls": 9,
+   "filePath": "/home/demo/oss/tinyparse/src/api/routes.ts",
+   "from": 1791216609433,
+   "to": 1791217704713,
+   "tokens": 1168102,
+   "cost": 1.373729
+  },
+  {
+   "source": "claude_code",
+   "sessionId": "demo-00000aa0",
+   "project": "atlas-api",
+   "name": "Read",
+   "kind": "read",
+   "identical": true,
+   "calls": 9,
+   "filePath": "/home/demo/work/atlas-api/src/db/schema.sql",
+   "from": 1785925413202,
+   "to": 1785926447583,
+   "tokens": 1066942,
+   "cost": 1.175549
+  },
+  {
+   "source": "claude_code",
+   "sessionId": "demo-00000fb5",
+   "project": "atlas-web",
+   "name": "Read",
+   "kind": "read",
+   "identical": true,
+   "calls": 9,
+   "filePath": "/home/demo/work/atlas-web/src/api/routes.ts",
+   "from": 1770904635849,
+   "to": 1770905470082,
+   "tokens": 920229,
+   "cost": 1.159493
+  },
+  {
+   "source": "claude_code",
+   "sessionId": "demo-000006a0",
+   "project": "infra",
+   "name": "Read",
+   "kind": "read",
+   "identical": true,
+   "calls": 9,
+   "filePath": "/home/demo/work/infra/src/components/App.tsx",
+   "from": 1764031526904,
+   "to": 1764032602389,
+   "tokens": 688615,
+   "cost": 1.01806
+  },
+  {
+   "source": "claude_code",
+   "sessionId": "demo-000006cf",
+   "project": "atlas-api",
+   "name": "Read",
+   "kind": "read",
+   "identical": true,
+   "calls": 9,
+   "filePath": "/home/demo/work/atlas-api/src/main.rs",
+   "from": 1788108066673,
+   "to": 1788109067299,
+   "tokens": 756217,
+   "cost": 1.01106
+  },
+  {
+   "source": "claude_code",
+   "sessionId": "demo-00000194",
+   "project": "atlas-api",
+   "name": "Read",
+   "kind": "read",
+   "identical": true,
+   "calls": 9,
+   "filePath": "/home/demo/work/atlas-api/src/db/schema.sql",
+   "from": 1791421377933,
+   "to": 1791422486471,
+   "tokens": 1143392,
+   "cost": 1.010997
+  }
+ ],
+ "heavy_files": [
+  {
+   "path": "/home/demo/work/atlas-api/src/main.rs",
+   "reads": 2679,
+   "sessions": 656,
+   "tokens": 9736211,
+   "cost": 33.691573,
+   "last": 1797371616320
+  },
+  {
+   "path": "/home/demo/work/atlas-web/src/main.rs",
+   "reads": 2075,
+   "sessions": 541,
+   "tokens": 7473372,
+   "cost": 24.469636,
+   "last": 1797365829385
+  },
+  {
+   "path": "/home/demo/work/atlas-api/src/lib.rs",
+   "reads": 2052,
+   "sessions": 624,
+   "tokens": 7574806,
+   "cost": 26.138064,
+   "last": 1797372156320
+  },
+  {
+   "path": "/home/demo/work/atlas-api/src/api/routes.ts",
+   "reads": 1637,
+   "sessions": 590,
+   "tokens": 5949661,
+   "cost": 20.369009,
+   "last": 1797370086320
+  },
+  {
+   "path": "/home/demo/work/atlas-web/src/lib.rs",
+   "reads": 1621,
+   "sessions": 484,
+   "tokens": 6043907,
+   "cost": 19.571489,
+   "last": 1797366071989
+  },
+  {
+   "path": "/home/demo/work/atlas-api/src/db/schema.sql",
+   "reads": 1357,
+   "sessions": 540,
+   "tokens": 4896484,
+   "cost": 17.24921,
+   "last": 1797369366320
+  }
+ ],
+ "api_errors": {
+  "tools": [
+   {
+    "source": "claude_code",
+    "requests": 108731,
+    "errors": 2002,
+    "share": 0.01808,
+    "byKind": [
+     [
+      "overloaded",
+      1011
+     ],
+     [
+      "rate_limit",
+      478
+     ],
+     [
+      "api_error",
+      375
+     ],
+     [
+      "limit",
+      138
+     ]
+    ]
+   },
+   {
+    "source": "codex",
+    "requests": 50707,
+    "errors": 880,
+    "share": 0.017059,
+    "byKind": [
+     [
+      "overloaded",
+      435
+     ],
+     [
+      "rate_limit",
+      215
+     ],
+     [
+      "api_error",
+      164
+     ],
+     [
+      "limit",
+      66
+     ]
+    ]
+   }
+  ],
+  "days": [
+   {
+    "day": 20773,
+    "requests": 1289,
+    "errors": 21,
+    "limit": 1,
+    "rateLimit": 4,
+    "overloaded": 14,
+    "apiError": 2
+   },
+   {
+    "day": 20774,
+    "requests": 1247,
+    "errors": 16,
+    "limit": 1,
+    "rateLimit": 4,
+    "overloaded": 9,
+    "apiError": 2
+   },
+   {
+    "day": 20775,
+    "requests": 1425,
+    "errors": 14,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 5,
+    "apiError": 6
+   },
+   {
+    "day": 20776,
+    "requests": 1826,
+    "errors": 21,
+    "limit": 1,
+    "rateLimit": 7,
+    "overloaded": 11,
+    "apiError": 2
+   },
+   {
+    "day": 20777,
+    "requests": 1110,
+    "errors": 21,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 15,
+    "apiError": 4
+   },
+   {
+    "day": 20778,
+    "requests": 349,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 3
+   },
+   {
+    "day": 20779,
+    "requests": 485,
+    "errors": 4,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 3,
+    "apiError": 1
+   },
+   {
+    "day": 20780,
+    "requests": 1138,
+    "errors": 8,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 6,
+    "apiError": 0
+   },
+   {
+    "day": 20781,
+    "requests": 1294,
+    "errors": 15,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 7,
+    "apiError": 5
+   },
+   {
+    "day": 20782,
+    "requests": 1059,
+    "errors": 11,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 4,
+    "apiError": 4
+   },
+   {
+    "day": 20783,
+    "requests": 1332,
+    "errors": 8,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 3,
+    "apiError": 2
+   },
+   {
+    "day": 20784,
+    "requests": 1372,
+    "errors": 12,
+    "limit": 0,
+    "rateLimit": 4,
+    "overloaded": 5,
+    "apiError": 3
+   },
+   {
+    "day": 20785,
+    "requests": 246,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20786,
+    "requests": 235,
+    "errors": 4,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 0,
+    "apiError": 2
+   },
+   {
+    "day": 20787,
+    "requests": 1528,
+    "errors": 14,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 8,
+    "apiError": 3
+   },
+   {
+    "day": 20788,
+    "requests": 1348,
+    "errors": 7,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20789,
+    "requests": 1337,
+    "errors": 21,
+    "limit": 4,
+    "rateLimit": 1,
+    "overloaded": 12,
+    "apiError": 4
+   },
+   {
+    "day": 20790,
+    "requests": 1445,
+    "errors": 10,
+    "limit": 1,
+    "rateLimit": 3,
+    "overloaded": 3,
+    "apiError": 3
+   },
+   {
+    "day": 20791,
+    "requests": 1070,
+    "errors": 14,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 7,
+    "apiError": 4
+   },
+   {
+    "day": 20792,
+    "requests": 58,
+    "errors": 4,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20793,
+    "requests": 357,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 5,
+    "apiError": 0
+   },
+   {
+    "day": 20794,
+    "requests": 1314,
+    "errors": 10,
+    "limit": 2,
+    "rateLimit": 5,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20795,
+    "requests": 1054,
+    "errors": 9,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 3,
+    "apiError": 3
+   },
+   {
+    "day": 20796,
+    "requests": 1325,
+    "errors": 12,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 8,
+    "apiError": 3
+   },
+   {
+    "day": 20797,
+    "requests": 1568,
+    "errors": 15,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 10,
+    "apiError": 3
+   },
+   {
+    "day": 20798,
+    "requests": 1240,
+    "errors": 12,
+    "limit": 1,
+    "rateLimit": 3,
+    "overloaded": 6,
+    "apiError": 2
+   },
+   {
+    "day": 20799,
+    "requests": 336,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20800,
+    "requests": 244,
+    "errors": 7,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 2,
+    "apiError": 2
+   },
+   {
+    "day": 20801,
+    "requests": 1461,
+    "errors": 14,
+    "limit": 1,
+    "rateLimit": 5,
+    "overloaded": 6,
+    "apiError": 2
+   },
+   {
+    "day": 20802,
+    "requests": 1051,
+    "errors": 7,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 3,
+    "apiError": 1
+   }
+  ],
+  "share": 0.011392
+ },
+ "model_speed": [
+  {
+   "model": "claude-sonnet-4-5",
+   "source": "claude_code",
+   "requests": 60607,
+   "medianFirstMs": 2552,
+   "medianTotalMs": 22987,
+   "tokensPerSec": 75.851565
+  },
+  {
+   "model": "claude-opus-4-6",
+   "source": "claude_code",
+   "requests": 34764,
+   "medianFirstMs": 2547,
+   "medianTotalMs": 40931,
+   "tokensPerSec": 42.268388
+  },
+  {
+   "model": "gpt-5-codex",
+   "source": "codex",
+   "requests": 34319,
+   "medianFirstMs": 2561,
+   "medianTotalMs": 27381,
+   "tokensPerSec": 99.187575
+  },
+  {
+   "model": "gpt-5",
+   "source": "codex",
+   "requests": 16388,
+   "medianFirstMs": 2533,
+   "medianTotalMs": 27445,
+   "tokensPerSec": 99.16721
+  },
+  {
+   "model": "claude-haiku-4-5",
+   "source": "claude_code",
+   "requests": 13250,
+   "medianFirstMs": 2551,
+   "medianTotalMs": 13851,
+   "tokensPerSec": 123.711198
+  },
+  {
+   "model": "claude-opus-4-1",
+   "source": "claude_code",
+   "requests": 110,
+   "medianFirstMs": 2879,
+   "medianTotalMs": 15487,
+   "tokensPerSec": 37.558476
+  }
+ ],
+ "line_cost": [
+  {
+   "source": "claude_code",
+   "model": "claude-sonnet-4-5",
+   "cost": 1998.2897,
+   "lines": 237834.383343,
+   "perLine": 0.008402
+  },
+  {
+   "source": "claude_code",
+   "model": "claude-opus-4-6",
+   "cost": 1786.273094,
+   "lines": 147352.878838,
+   "perLine": 0.012122
+  },
+  {
+   "source": "codex",
+   "model": "gpt-5-codex",
+   "cost": 717.818491,
+   "lines": 137577.477998,
+   "perLine": 0.005218
+  },
+  {
+   "source": "gemini",
+   "model": "gemini-2.5-pro",
+   "cost": 413.685863,
+   "lines": 58097.728613,
+   "perLine": 0.007121
+  },
+  {
+   "source": "cursor",
+   "model": "claude-sonnet-4-5",
+   "cost": 372.467334,
+   "lines": 46935.18946,
+   "perLine": 0.007936
+  },
+  {
+   "source": "codex",
+   "model": "gpt-5",
+   "cost": 369.697614,
+   "lines": 71395.270811,
+   "perLine": 0.005178
+  }
+ ],
+ "plan_advice": [
+  {
+   "tool": "claude_code",
+   "apiCost": 1068.845563,
+   "currentPlan": "Max 5x",
+   "currentPrice": 100.0,
+   "peakWeekly": 73.0,
+   "capped": false,
+   "needed": 3.65,
+   "options": [
+    {
+     "name": "Pro",
+     "price": 20.0,
+     "capacity": 1.0,
+     "fits": false
+    },
+    {
+     "name": "Max 5x",
+     "price": 100.0,
+     "capacity": 5.0,
+     "fits": true
+    },
+    {
+     "name": "Max 20x",
+     "price": 200.0,
+     "capacity": 20.0,
+     "fits": true
+    }
+   ],
+   "best": "Max 5x",
+   "bestPrice": 100.0
+  },
+  {
+   "tool": "codex",
+   "apiCost": 235.975845,
+   "currentPlan": "Plus",
+   "currentPrice": 20.0,
+   "peakWeekly": 72.0,
+   "capped": false,
+   "needed": 0.72,
+   "options": [
+    {
+     "name": "Plus",
+     "price": 20.0,
+     "capacity": 1.0,
+     "fits": true
+    },
+    {
+     "name": "Pro 5x",
+     "price": 100.0,
+     "capacity": 5.0,
+     "fits": true
+    },
+    {
+     "name": "Pro 20x",
+     "price": 200.0,
+     "capacity": 20.0,
+     "fits": true
+    }
+   ],
+   "best": "Plus",
+   "bestPrice": 20.0
+  }
+ ],
+ "session_what_if": {
+  "actual": 9.336765,
+  "models": [
+   "claude-haiku-4-5",
+   "claude-opus-4-6",
+   "claude-sonnet-4-5"
+  ],
+  "alternatives": [
+   {
+    "model": "gpt-5-nano",
+    "provider": "openai",
+    "cost": 0.12004,
+    "delta": -9.216724
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "cost": 0.195187,
+    "delta": -9.141578
+   },
+   {
+    "model": "gpt-6-luna",
+    "provider": "openai",
+    "cost": 0.350028,
+    "delta": -8.986737
+   },
+   {
+    "model": "gpt-5.4-nano",
+    "provider": "openai",
+    "cost": 0.423678,
+    "delta": -8.913087
+   },
+   {
+    "model": "gemini-3.1-flash-lite",
+    "provider": "google",
+    "cost": 0.519511,
+    "delta": -8.817254
+   },
+   {
+    "model": "gpt-5.1-codex-mini",
+    "provider": "openai",
+    "cost": 0.600202,
+    "delta": -8.736563
+   },
+   {
+    "model": "gpt-5-mini",
+    "provider": "openai",
+    "cost": 0.600202,
+    "delta": -8.736563
+   },
+   {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google",
+    "cost": 0.73638,
+    "delta": -8.600384
+   },
+   {
+    "model": "claude-haiku-4-5",
+    "provider": "anthropic",
+    "cost": 1.951865,
+    "delta": -7.384899
+   },
+   {
+    "model": "claude-sonnet-4-5",
+    "provider": "anthropic",
+    "cost": 5.855596,
+    "delta": -3.481168
+   },
+   {
+    "model": "claude-opus-4-6",
+    "provider": "anthropic",
+    "cost": 9.759327,
+    "delta": 0.422563
+   },
+   {
+    "model": "gpt-6-astra",
+    "provider": "openai",
+    "cost": 35.002759,
+    "delta": 25.665994
+   },
+   {
+    "model": "gpt-6-rosalind",
+    "provider": "openai",
+    "cost": 35.002759,
+    "delta": 25.665994
+   },
+   {
+    "model": "gpt-5-pro",
+    "provider": "openai",
+    "cost": 36.012108,
+    "delta": 26.675343
+   },
+   {
+    "model": "gpt-5.2-pro",
+    "provider": "openai",
+    "cost": 50.416951,
+    "delta": 41.080187
+   },
+   {
+    "model": "gpt-5.5-pro",
+    "provider": "openai",
+    "cost": 110.158212,
+    "delta": 100.821447
+   },
+   {
+    "model": "gpt-5.4-pro",
+    "provider": "openai",
+    "cost": 110.158212,
+    "delta": 100.821447
+   }
+  ]
  }
 }

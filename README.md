@@ -144,6 +144,8 @@ pnpm --dir ui dev
 - [Limits and alerts](docs/limits-and-alerts.md): status-line helper, budgets,
   forecast, anomalies
 - [Code and savings](docs/code-and-savings.md): git link, savings, tags, search, compare
+- [Agents and models](docs/agents-and-models.md): action spend, loops, heavy files, errors,
+  model speed, cost per line, plan advice
 - [Wrapped and data](docs/wrapped-and-data.md): recap, achievements, export, backup
 - [Reports and sharing](docs/reports-and-sharing.md): weekly report, README stats card, 3D city,
   ccusage/Tokscale

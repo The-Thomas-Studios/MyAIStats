@@ -19,8 +19,8 @@ Local desktop dashboard for AI coding tool usage. Tauri 2 + Rust backend, React 
 - `ui` — React app (Vite, Tailwind v4, shadcn-style components, ECharts, TanStack Query, Zustand,
   react-i18next).
 - `docs/` — `data-sources.md`, `pricing.md`, `limits-and-alerts.md`, `code-and-savings.md`,
-  `wrapped-and-data.md`, `reports-and-sharing.md`, `mcp.md`, `plugins.md`, `portable.md`,
-  screenshots (demo mode only: `node scripts/screenshots.mjs`).
+  `agents-and-models.md`, `wrapped-and-data.md`, `reports-and-sharing.md`, `mcp.md`,
+  `plugins.md`, `portable.md`, screenshots (demo mode only: `node scripts/screenshots.mjs`).
 
 ## Hard rules
 
@@ -30,7 +30,8 @@ Local desktop dashboard for AI coding tool usage. Tauri 2 + Rust backend, React 
   see `core::sqlite_ro`). Never write into `~/.claude`, `~/.codex`, `~/.gemini`, VS Code storage etc.
   The status-line installer is the only exception (explicit user action, backup + exact restore).
 - Never store or log prompt/response text. Parsers extract numbers, model ids, timestamps,
-  session ids and project paths only.
+  session ids and project paths only; for agent activity also tool names, action kinds, input
+  hashes and the file paths of reads and edits (never tool inputs or results).
 - Never persist login tokens. The two network opt-ins read them at request time, keep them in
   memory, never refresh them.
 

@@ -17,7 +17,8 @@
     "settings": "Ajustes",
     "savings": "Ahorro",
     "reports": "Informes",
-    "city": "Ciudad"
+    "city": "Ciudad",
+    "agents": "Agentes"
   },
   "common": {
     "add": "Añadir",
@@ -397,7 +398,8 @@
       "label": "Detalles de la sesión",
       "overview": "Resumen",
       "requests": "Solicitudes",
-      "code": "Código"
+      "code": "Código",
+      "models": "Otros modelos"
     },
     "perMinute": "Gasto por minuto",
     "perMinuteSub": "Las pausas de más de 5 minutos se contraen",
@@ -1572,5 +1574,120 @@
       "empty": "Aún no hay lecturas del límite para el mapa",
       "window": "Ventana del límite"
     }
+  },
+  "agents": {
+    "title": "Agentes",
+    "subtitle": "En qué gastan tokens los agentes: acciones, bucles, archivos releídos, errores, velocidad y coste por línea.",
+    "none": "Nada en este periodo.",
+    "stat": {
+      "calls": "Llamadas a herramientas",
+      "callsSub": "lecturas, ediciones, comandos, búsquedas…",
+      "loops": "Gastado en bucles",
+      "loopsSub_one": "{{count}} bucle encontrado",
+      "loopsSub_other": "{{count}} bucles encontrados",
+      "rereads": "Archivos releídos",
+      "rereadsSub": "archivos leídos 2+ veces",
+      "errors": "Errores y reintentos",
+      "errorsSub": "de las solicitudes fallaron o se reintentaron"
+    },
+    "kind": {
+      "read": "Lectura",
+      "edit": "Edición",
+      "command": "Comando",
+      "search": "Búsqueda",
+      "web": "Web",
+      "agent": "Subagente",
+      "mcp": "MCP",
+      "other": "Otro",
+      "reply": "Solo respuesta"
+    },
+    "actions": {
+      "title": "Gasto por acción",
+      "subtitle": "El coste de una solicitud se reparte a partes iguales entre los tipos de herramientas que llamó",
+      "calls": "{{n}} llamadas",
+      "results": "{{v}} devueltos",
+      "replySub": "{{n}} solicitudes sin herramientas"
+    },
+    "loops": {
+      "title": "Bucles",
+      "subtitle": "3+ llamadas idénticas seguidas, o la misma herramienta sobre el mismo archivo 5+ veces seguidas",
+      "identical_one": "{{count}}× misma llamada",
+      "identical_other": "{{count}}× misma llamada",
+      "sameFile_one": "{{count}}× mismo archivo",
+      "sameFile_other": "{{count}}× mismo archivo"
+    },
+    "files": {
+      "title": "Archivos pesados",
+      "subtitle": "Archivos leídos una y otra vez: tokens que su contenido llevó al contexto (solo rutas)",
+      "reads_one": "{{count}} lectura",
+      "reads_other": "{{count}} lecturas",
+      "sessions_one": "{{count}} sesión",
+      "sessions_other": "{{count}} sesiones"
+    },
+    "errors": {
+      "title": "Errores y reintentos por día",
+      "subtitle": "{{pct}} de las solicitudes con error",
+      "empty": "Sin errores en este periodo.",
+      "total": "Errores",
+      "requests": "Solicitudes",
+      "day": "Día",
+      "byTool": "Errores por herramienta",
+      "byToolSub": "Parte de las solicitudes que fallaron",
+      "counts": "{{e}} de {{r}}",
+      "kind": {
+        "overloaded": "Sobrecarga",
+        "rateLimit": "Límite de frecuencia",
+        "apiError": "Error de API",
+        "limit": "Límite de uso"
+      }
+    },
+    "speed": {
+      "title": "Velocidad de los modelos",
+      "subtitle": "Mediana hasta la primera parte de la respuesta y hasta la respuesta completa; tokens de salida por segundo",
+      "model": "Modelo",
+      "first": "Primera parte",
+      "total": "Respuesta completa",
+      "tps": "Velocidad",
+      "tpsValue": "{{v}} tok/s",
+      "requests": "{{n}} sol.",
+      "secs": "{{v}} s"
+    },
+    "lines": {
+      "title": "Coste por línea añadida",
+      "subtitle": "A través del enlace con git: coste de sesiones asignado a commits, por modelo",
+      "lines": "{{n}} líneas",
+      "cheapest": "El más barato",
+      "perLine": "{{v}} / 1000 líneas"
+    }
+  },
+  "plans": {
+    "title": "Qué plan sale más barato",
+    "subtitle": "Últimos 30 días a precios de API frente a cada plan; la semana más intensa indica qué plan basta",
+    "api": "API",
+    "now": "ahora: {{plan}}",
+    "best": "Mejor",
+    "tooSmall": "insuficiente",
+    "perMonth": "Por mes. Capacidad: Pro / Plus 1×, Max 5x / Pro 5x 5×, Max 20x / Pro 20x 20×.",
+    "peak": "La semana más intensa usó el {{pct}} del límite semanal",
+    "peakCapped": "El límite semanal se llenó ({{pct}}): hacía falta más",
+    "noPeak": "Sin historial del límite semanal: no se sabe qué plan basta",
+    "verdict": {
+      "unknown": "No hay bastante historial de límites para saber qué plan basta.",
+      "api": "Pagar a precios de API habría costado menos: {{v}}.",
+      "keep": "Tu plan {{plan}} es el más barato que basta.",
+      "cheaper": "{{plan}} basta y cuesta {{v}} menos al mes.",
+      "switch": "{{plan}} es el plan más barato que basta."
+    }
+  },
+  "sessionModels": {
+    "none": "No hay precios para comparar.",
+    "actual": "A precios de API: {{v}} en {{models}}",
+    "save": "{{v}} menos en {{model}}",
+    "used": "usado",
+    "note": "Los mismos tokens con el precio de cada modelo. Otro modelo puede necesitar otra cantidad de tokens.",
+    "provider": "Proveedor",
+    "allProviders": "Todos los proveedores",
+    "showAll_one": "Mostrar los {{count}}",
+    "showAll_other": "Mostrar los {{count}}"
   }
 }

@@ -20,6 +20,7 @@ import { anomalyText } from "@/components/Insights";
 import { ContextPanel } from "@/components/ContextPanel";
 import { SessionTagsEditor, TagDots, TagMenu, useTagMap, useTagSessions } from "@/components/Tags";
 import { SessionCode } from "@/components/Code";
+import { SessionModels } from "@/components/AgentExtras";
 import type { Anomaly } from "@/bindings/Anomaly";
 import { fmtCompact, fmtDuration, fmtMoney, fmtTs, fmtTokens, shortModel } from "@/lib/format";
 import { seriesColor, cssColor } from "@/lib/colors";
@@ -375,7 +376,7 @@ export default function Sessions() {
   );
 }
 
-type Tab = "overview" | "requests" | "code";
+type Tab = "overview" | "requests" | "code" | "models";
 
 export function SessionDetailPanel({ row }: { row: SessionRow }) {
   const { t } = useTranslation();
@@ -409,11 +410,13 @@ export function SessionDetailPanel({ row }: { row: SessionRow }) {
           { value: "overview", label: t("sessions.tabs.overview") },
           { value: "requests", label: t("sessions.tabs.requests") },
           { value: "code", label: t("sessions.tabs.code") },
+          { value: "models", label: t("sessions.tabs.models") },
         ]}
       />
       {tab === "overview" && <OverviewTab row={row} det={det} />}
       {tab === "requests" && <RequestsTab det={det} />}
       {tab === "code" && <SessionCode source={row.source} sessionId={row.sessionId} />}
+      {tab === "models" && <SessionModels source={row.source} sessionId={row.sessionId} />}
     </div>
   );
 }

@@ -156,6 +156,8 @@ pnpm --dir ui dev
   Budgets, Prognose, Anomalien
 - [Code und Einsparungen](docs/code-and-savings.md): Git-Verknüpfung, Einsparungen, Tags, Suche,
   Vergleich
+- [Agenten und Modelle](docs/agents-and-models.md): Ausgaben nach Aktion, Schleifen, schwere
+  Dateien, Fehler, Modelltempo, Kosten pro Zeile, Tarifwahl
 - [Wrapped und Daten](docs/wrapped-and-data.md): Rückblick, Erfolge, Export, Sicherung
 - [Berichte und Teilen](docs/reports-and-sharing.md): Wochenbericht, README-Karte, 3D-Stadt,
   ccusage/Tokscale

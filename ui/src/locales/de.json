@@ -17,7 +17,8 @@
     "settings": "Einstellungen",
     "savings": "Einsparungen",
     "reports": "Berichte",
-    "city": "Stadt"
+    "city": "Stadt",
+    "agents": "Agenten"
   },
   "common": {
     "add": "Hinzufügen",
@@ -397,7 +398,8 @@
       "label": "Sitzungsdetails",
       "overview": "Übersicht",
       "requests": "Anfragen",
-      "code": "Code"
+      "code": "Code",
+      "models": "Andere Modelle"
     },
     "perMinute": "Ausgaben pro Minute",
     "perMinuteSub": "Pausen über 5 Minuten werden zusammengefasst",
@@ -1572,5 +1574,120 @@
       "empty": "Noch keine Limit-Werte für die Karte",
       "window": "Limit-Fenster"
     }
+  },
+  "agents": {
+    "title": "Agenten",
+    "subtitle": "Wofür die Agenten Tokens ausgeben: Aktionen, Schleifen, mehrfach gelesene Dateien, Fehler, Tempo und Kosten pro Zeile.",
+    "none": "Nichts in diesem Zeitraum.",
+    "stat": {
+      "calls": "Tool-Aufrufe",
+      "callsSub": "Lesen, Bearbeiten, Befehle, Suche…",
+      "loops": "In Schleifen ausgegeben",
+      "loopsSub_one": "{{count}} Schleife gefunden",
+      "loopsSub_other": "{{count}} Schleifen gefunden",
+      "rereads": "Mehrfach gelesene Dateien",
+      "rereadsSub": "Dateien, die 2+ Mal gelesen wurden",
+      "errors": "Fehler & Wiederholungen",
+      "errorsSub": "der Anfragen schlugen fehl oder wurden wiederholt"
+    },
+    "kind": {
+      "read": "Lesen",
+      "edit": "Bearbeiten",
+      "command": "Befehl",
+      "search": "Suche",
+      "web": "Web",
+      "agent": "Sub-Agent",
+      "mcp": "MCP",
+      "other": "Sonstiges",
+      "reply": "Nur Antwort"
+    },
+    "actions": {
+      "title": "Ausgaben nach Aktion",
+      "subtitle": "Die Kosten einer Anfrage werden gleichmäßig auf die Arten der aufgerufenen Tools verteilt",
+      "calls": "{{n}} Aufrufe",
+      "results": "{{v}} zurückgebracht",
+      "replySub": "{{n}} Anfragen ohne Tools"
+    },
+    "loops": {
+      "title": "Schleifen",
+      "subtitle": "3+ gleiche Aufrufe hintereinander oder dasselbe Tool auf derselben Datei 5+ Mal hintereinander",
+      "identical_one": "{{count}}× gleicher Aufruf",
+      "identical_other": "{{count}}× gleicher Aufruf",
+      "sameFile_one": "{{count}}× gleiche Datei",
+      "sameFile_other": "{{count}}× gleiche Datei"
+    },
+    "files": {
+      "title": "Schwere Dateien",
+      "subtitle": "Immer wieder gelesene Dateien: Tokens, die ihr Inhalt in den Kontext brachte (nur Pfade)",
+      "reads_one": "{{count}} Lesevorgang",
+      "reads_other": "{{count}} Lesevorgänge",
+      "sessions_one": "{{count}} Sitzung",
+      "sessions_other": "{{count}} Sitzungen"
+    },
+    "errors": {
+      "title": "Fehler und Wiederholungen pro Tag",
+      "subtitle": "{{pct}} der Anfragen mit Fehler",
+      "empty": "Keine Fehler in diesem Zeitraum.",
+      "total": "Fehler",
+      "requests": "Anfragen",
+      "day": "Tag",
+      "byTool": "Fehler nach Tool",
+      "byToolSub": "Anteil fehlgeschlagener Anfragen",
+      "counts": "{{e}} von {{r}}",
+      "kind": {
+        "overloaded": "Überlastet",
+        "rateLimit": "Ratenlimit",
+        "apiError": "API-Fehler",
+        "limit": "Nutzungslimit"
+      }
+    },
+    "speed": {
+      "title": "Modelltempo",
+      "subtitle": "Median bis zum ersten Teil der Antwort und bis zur ganzen Antwort; Ausgabe-Tokens pro Sekunde",
+      "model": "Modell",
+      "first": "Erster Teil",
+      "total": "Ganze Antwort",
+      "tps": "Tempo",
+      "tpsValue": "{{v}} Tok/s",
+      "requests": "{{n}} Anfr.",
+      "secs": "{{v}} s"
+    },
+    "lines": {
+      "title": "Kosten pro hinzugefügter Zeile",
+      "subtitle": "Über die Git-Verknüpfung: Sitzungskosten, die Commits zugeordnet sind, nach Modell",
+      "lines": "{{n}} Zeilen",
+      "cheapest": "Am günstigsten",
+      "perLine": "{{v}} / 1000 Zeilen"
+    }
+  },
+  "plans": {
+    "title": "Welcher Tarif ist günstiger",
+    "subtitle": "Letzte 30 Tage zu API-Preisen gegen jeden Tarif; die stärkste Woche zeigt, welcher Tarif passt",
+    "api": "API",
+    "now": "jetzt: {{plan}}",
+    "best": "Am besten",
+    "tooSmall": "zu klein",
+    "perMonth": "Pro Monat. Kapazität: Pro / Plus 1×, Max 5x / Pro 5x 5×, Max 20x / Pro 20x 20×.",
+    "peak": "Stärkste Woche: {{pct}} des Wochenlimits",
+    "peakCapped": "Das Wochenlimit war voll ({{pct}}): es wurde mehr gebraucht",
+    "noPeak": "Kein Verlauf des Wochenlimits: Passung unbekannt",
+    "verdict": {
+      "unknown": "Zu wenig Limit-Verlauf, um zu sagen, welcher Tarif passt.",
+      "api": "API-Preise wären günstiger gewesen: {{v}}.",
+      "keep": "Ihr Tarif {{plan}} ist der günstigste, der passt.",
+      "cheaper": "{{plan}} passt und kostet {{v}} weniger pro Monat.",
+      "switch": "{{plan}} ist der günstigste passende Tarif."
+    }
+  },
+  "sessionModels": {
+    "none": "Keine Preise zum Vergleichen.",
+    "actual": "Zu API-Preisen: {{v}} auf {{models}}",
+    "save": "{{v}} weniger auf {{model}}",
+    "used": "genutzt",
+    "note": "Dieselben Tokens zu den Preisen jedes Modells. Ein anderes Modell braucht vielleicht eine andere Tokenzahl.",
+    "provider": "Anbieter",
+    "allProviders": "Alle Anbieter",
+    "showAll_one": "Alle {{count}} zeigen",
+    "showAll_other": "Alle {{count}} zeigen"
   }
 }

@@ -194,4 +194,75 @@ pub struct ParseOutput {
     pub warnings: Vec<String>,
     /// True when the parser re-read the file from the start.
     pub full_reparse: bool,
+    /// What the agent did: tool calls, their results' sizes, API errors and response times.
+    pub activity: Activity,
+}
+
+/// Agent actions seen in a log. Names, kinds, file paths of reads and edits, sizes and hashes
+/// only: never tool inputs, outputs or message text.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Activity {
+    pub calls: Vec<ToolCall>,
+    pub results: Vec<ToolResult>,
+    pub errors: Vec<ApiError>,
+    pub timings: Vec<Timing>,
+}
+
+impl Activity {
+    pub fn is_empty(&self) -> bool {
+        self.calls.is_empty()
+            && self.results.is_empty()
+            && self.errors.is_empty()
+            && self.timings.is_empty()
+    }
+}
+
+/// One tool call made by the model.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct ToolCall {
+    pub source: String,
+    /// The tool's own call id (unique per call).
+    pub call_id: String,
+    pub session_id: Option<String>,
+    /// `dedup_key` of the request (usage event) that made the call.
+    pub event_key: Option<String>,
+    pub ts: i64,
+    /// Tool name as the agent reports it (`Read`, `Bash`, `shell`, `mcp__server__tool`…).
+    pub name: String,
+    /// Action kind: read, command, search, edit, web, agent, mcp, other.
+    pub kind: String,
+    /// The file read or edited, for reads and edits only.
+    pub file_path: Option<String>,
+    /// Hash of the call's input, to spot repeated identical calls; the input is not kept.
+    pub input_hash: Option<String>,
+}
+
+/// Size of a tool call's result (estimated tokens), never its content.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct ToolResult {
+    pub source: String,
+    pub call_id: String,
+    pub tokens: i64,
+    pub is_error: bool,
+}
+
+/// An API error or limit hit the agent recorded.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct ApiError {
+    pub source: String,
+    pub session_id: Option<String>,
+    pub ts: i64,
+    /// limit, rate_limit, overloaded, api_error.
+    pub kind: String,
+}
+
+/// When a request's input was complete and when its answer started and ended.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Timing {
+    /// `dedup_key` of the usage event.
+    pub event_key: String,
+    /// Time to the first part of the answer (ms).
+    pub first_ms: i64,
+    /// Time to the last part of the answer (ms).
+    pub last_ms: i64,
 }

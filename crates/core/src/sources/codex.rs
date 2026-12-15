@@ -13,13 +13,17 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::Source;
+use crate::agents;
 use crate::env::Env;
 use crate::merge::dedup_in_place;
-use crate::model::{FileCursor, LimitSnapshot, ParseOutput, SourceId, Tokens, UsageEvent};
+use crate::model::{
+    ApiError, FileCursor, LimitSnapshot, ParseOutput, SourceId, Timing, Tokens, ToolCall,
+    ToolResult, UsageEvent,
+};
 use crate::util;
 
 pub const ID: SourceId = "codex";
-const PARSER_VERSION: u32 = 3;
+const PARSER_VERSION: u32 = 4;
 
 pub struct Codex;
 
@@ -175,6 +179,12 @@ struct State {
     inherited: Option<Totals>,
     pending: Option<PendingRecord>,
     ordinal: u64,
+    /// When the latest input (a user message or a tool output) was written.
+    #[serde(default)]
+    last_input: Option<i64>,
+    /// First output written after that input.
+    #[serde(default)]
+    first_output: Option<i64>,
 }
 
 fn rollout_thread_id(path: &Path) -> Option<String> {
@@ -264,14 +274,159 @@ struct Ctx<'a> {
     out: &'a mut ParseOutput,
     events: &'a mut Vec<UsageEvent>,
     fallback_session: &'a str,
+    /// Tool calls since the last response was counted: they belong to the next one.
+    calls: Vec<ToolCall>,
 }
 
-fn emit(ctx: &mut Ctx, state: &State, key: String, usage: Totals, ts: i64, model: Option<&str>) {
+/// The file an `apply_patch` input works on: its first `*** Update/Add/Delete File:` line.
+fn patch_path(input: &str) -> Option<String> {
+    input.lines().find_map(|l| {
+        ["*** Update File: ", "*** Add File: ", "*** Delete File: "]
+            .iter()
+            .find_map(|p| l.strip_prefix(p))
+            .map(|p| p.trim().replace('\\', "/"))
+            .filter(|p| !p.is_empty() && p.len() < 1024)
+    })
+}
+
+fn session_of(state: &State, ctx: &Ctx) -> String {
+    state
+        .session
+        .clone()
+        .unwrap_or_else(|| ctx.fallback_session.to_string())
+}
+
+/// Tool calls, tool outputs, errors and inputs, for the agent activity.
+fn activity_line(
+    payload: &Value,
+    ty: &str,
+    ptype: &str,
+    ts: Option<i64>,
+    raw: &[u8],
+    state: &mut State,
+    ctx: &mut Ctx,
+) {
+    match (ty, ptype) {
+        (
+            "response_item",
+            "function_call" | "custom_tool_call" | "local_shell_call" | "web_search_call",
+        ) => {
+            let Some(ts) = ts else { return };
+            state.first_output.get_or_insert(ts);
+            let name = match ptype {
+                "local_shell_call" => "local_shell",
+                "web_search_call" => "web_search",
+                _ => util::json_str(payload.get("name")).unwrap_or("unknown"),
+            }
+            .to_string();
+            let call_id = util::json_str(payload.get("call_id"))
+                .or_else(|| util::json_str(payload.get("id")))
+                .map(str::to_string)
+                .unwrap_or_else(|| format!("{}:{ts}:{}", session_of(state, ctx), ctx.calls.len()));
+            let kind = agents::action_kind(&name);
+            // `arguments` is a JSON string, `input` (custom tools) plain text: neither is kept.
+            let raw_input = util::json_str(payload.get("arguments"))
+                .or_else(|| util::json_str(payload.get("input")))
+                .unwrap_or("");
+            let file_path = if name == "apply_patch" {
+                patch_path(raw_input)
+            } else {
+                let v: Value = serde_json::from_str(raw_input).unwrap_or(Value::Null);
+                agents::target_path(kind, &v)
+            };
+            ctx.calls.push(ToolCall {
+                source: ID.into(),
+                call_id,
+                session_id: Some(session_of(state, ctx)),
+                event_key: None,
+                ts,
+                kind: kind.into(),
+                file_path,
+                input_hash: Some(agents::input_hash(&name, raw_input.as_bytes())),
+                name,
+            });
+        }
+        ("response_item", "function_call_output" | "custom_tool_call_output") => {
+            if let Some(ts) = ts {
+                state.last_input = Some(ts);
+                state.first_output = None;
+            }
+            let Some(id) = util::json_str(payload.get("call_id")) else {
+                return;
+            };
+            let out = payload.get("output");
+            let len = match out {
+                Some(Value::String(s)) => s.len(),
+                Some(v) => v.to_string().len(),
+                None => 0,
+            };
+            ctx.out.activity.results.push(ToolResult {
+                source: ID.into(),
+                call_id: id.to_string(),
+                tokens: agents::tokens_of_len(len),
+                is_error: false,
+            });
+        }
+        ("response_item", "message" | "reasoning") => {
+            if let Some(ts) = ts {
+                if util::json_str(payload.get("role")) == Some("user") {
+                    state.last_input = Some(ts);
+                    state.first_output = None;
+                } else {
+                    state.first_output.get_or_insert(ts);
+                }
+            }
+        }
+        ("event_msg", "user_message") => {
+            if let Some(ts) = ts {
+                state.last_input = Some(ts);
+                state.first_output = None;
+            }
+        }
+        ("event_msg", "error" | "stream_error") => {
+            if let Some(ts) = ts {
+                ctx.out.activity.errors.push(ApiError {
+                    source: ID.into(),
+                    session_id: Some(session_of(state, ctx)),
+                    ts,
+                    kind: agents::error_kind(raw).into(),
+                });
+            }
+        }
+        _ => {}
+    }
+}
+
+fn emit(
+    ctx: &mut Ctx,
+    state: &mut State,
+    key: String,
+    usage: Totals,
+    ts: i64,
+    model: Option<&str>,
+) {
     let tokens = usage.into_tokens();
     if tokens.is_zero() {
         ctx.out.skipped.zero_tokens += 1;
         return;
     }
+    for mut c in ctx.calls.drain(..) {
+        c.event_key = Some(key.clone());
+        ctx.out.activity.calls.push(c);
+    }
+    if let Some(start) = state.last_input.filter(|s| *s <= ts) {
+        let first = state
+            .first_output
+            .filter(|f| *f >= start && *f <= ts)
+            .unwrap_or(ts);
+        ctx.out.activity.timings.push(Timing {
+            event_key: key.clone(),
+            first_ms: first - start,
+            last_ms: ts - start,
+        });
+    }
+    state.last_input = None;
+    state.first_output = None;
     let model = model.or(state.model.as_deref()).unwrap_or("unknown");
     let mut ev = UsageEvent::new(ID, key, model, ts);
     ev.tokens = tokens;
@@ -357,6 +512,7 @@ fn handle_line(raw: &[u8], state: &mut State, ctx: &mut Ctx) {
         }
     }
 
+    activity_line(payload, ty, ptype, ts, raw, state, ctx);
     match ty {
         "session_meta" => {
             if let Some(id) = util::json_str(payload.get("id")) {
@@ -534,6 +690,7 @@ fn parse(path: &Path, prev: Option<&FileCursor>) -> Result<ParseOutput> {
             out: &mut out,
             events: &mut events,
             fallback_session: &fallback,
+            calls: Vec::new(),
         };
         if is_zst {
             util::read_zst_lines(path, |l| handle_line(l, &mut state, &mut ctx))?;
@@ -543,6 +700,9 @@ fn parse(path: &Path, prev: Option<&FileCursor>) -> Result<ParseOutput> {
                 handle_line(l, &mut state, &mut ctx)
             })?;
         }
+        // Calls whose response was not counted (yet): kept without a request.
+        let rest = std::mem::take(&mut ctx.calls);
+        ctx.out.activity.calls.extend(rest);
     }
     // Keep only the most recent snapshot per window from this batch.
     let mut latest: std::collections::HashMap<String, LimitSnapshot> =
@@ -579,6 +739,65 @@ mod tests {
             t.add(&e.tokens);
         }
         t
+    }
+
+    #[test]
+    fn tool_calls_outputs_errors_and_timings() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir
+            .path()
+            .join("rollout-2025-01-10T10-00-00-0194a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a77.jsonl");
+        let tc = |ts: &str, total: i64| {
+            format!(
+                r#"{{"timestamp":"{ts}","type":"event_msg","payload":{{"type":"token_count","info":{{"total_token_usage":{{"input_tokens":{total},"cached_input_tokens":0,"output_tokens":10,"reasoning_output_tokens":0,"total_tokens":{t2}}},"last_token_usage":{{"input_tokens":100,"cached_input_tokens":0,"output_tokens":10,"reasoning_output_tokens":0,"total_tokens":110}}}}}}}}"#,
+                t2 = total + 10
+            )
+        };
+        let lines = [
+            r#"{"timestamp":"2025-01-10T10:00:00.000Z","type":"session_meta","payload":{"id":"0194a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a77","cwd":"/home/demo/api"}}"#.to_string(),
+            r#"{"timestamp":"2025-01-10T10:00:00.000Z","type":"turn_context","payload":{"model":"gpt-5-codex","cwd":"/home/demo/api"}}"#.to_string(),
+            r#"{"timestamp":"2025-01-10T10:00:01.000Z","type":"event_msg","payload":{"type":"user_message","message":"REDACTED"}}"#.to_string(),
+            r#"{"timestamp":"2025-01-10T10:00:03.000Z","type":"response_item","payload":{"type":"reasoning","summary":[]}}"#.to_string(),
+            r#"{"timestamp":"2025-01-10T10:00:04.000Z","type":"response_item","payload":{"type":"function_call","name":"shell","arguments":"{\"command\":[\"bash\",\"-lc\",\"REDACTED\"]}","call_id":"call_1"}}"#.to_string(),
+            tc("2025-01-10T10:00:05.000Z", 100),
+            r#"{"timestamp":"2025-01-10T10:00:06.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call_1","output":"REDACTEDREDACTED"}}"#.to_string(),
+            r#"{"timestamp":"2025-01-10T10:00:08.000Z","type":"response_item","payload":{"type":"custom_tool_call","name":"apply_patch","input":"*** Begin Patch\n*** Update File: src/lib.rs\n@@\n-REDACTED\n+REDACTED\n*** End Patch","call_id":"call_2"}}"#.to_string(),
+            tc("2025-01-10T10:00:09.000Z", 200),
+            r#"{"timestamp":"2025-01-10T10:00:10.000Z","type":"event_msg","payload":{"type":"stream_error","message":"stream disconnected: 429 Too Many Requests"}}"#.to_string(),
+        ];
+        std::fs::write(&path, lines.join("\n") + "\n").unwrap();
+        let out = parse(&path, None).unwrap();
+        let a = &out.activity;
+        assert_eq!(out.events.len(), 2);
+        let calls: Vec<(&str, &str, Option<&str>)> = a
+            .calls
+            .iter()
+            .map(|c| (c.name.as_str(), c.kind.as_str(), c.file_path.as_deref()))
+            .collect();
+        assert_eq!(
+            calls,
+            [
+                ("shell", "command", None),
+                ("apply_patch", "edit", Some("src/lib.rs"))
+            ]
+        );
+        assert_eq!(
+            a.calls[0].event_key.as_deref(),
+            Some(out.events[0].dedup_key.as_str())
+        );
+        assert_eq!(
+            a.calls[1].event_key.as_deref(),
+            Some(out.events[1].dedup_key.as_str())
+        );
+        assert_eq!(a.results.len(), 1);
+        assert_eq!(a.results[0].tokens, 4);
+        assert_eq!(a.errors.len(), 1);
+        assert_eq!(a.errors[0].kind, "rate_limit");
+        // First response: input at :01, first output at :03, counted at :05.
+        assert_eq!((a.timings[0].first_ms, a.timings[0].last_ms), (2000, 4000));
+        // Second: the tool output at :06 is the input, the call at :08, counted at :09.
+        assert_eq!((a.timings[1].first_ms, a.timings[1].last_ms), (2000, 3000));
+        assert!(!format!("{a:?}").contains("REDACTED"));
     }
 
     #[test]

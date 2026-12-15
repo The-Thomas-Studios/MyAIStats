@@ -155,6 +155,8 @@ pnpm --dir ui dev
   presupuestos, previsión, anomalías
 - [Código y ahorro](docs/code-and-savings.md): enlace con git, ahorro, etiquetas, búsqueda,
   comparación
+- [Agentes y modelos](docs/agents-and-models.md): gasto por acción, bucles, archivos pesados,
+  errores, velocidad de modelos, coste por línea, elección de plan
 - [Wrapped y datos](docs/wrapped-and-data.md): resumen, logros, exportación, copias de seguridad
 - [Informes y compartir](docs/reports-and-sharing.md): informe semanal, tarjeta para el README,
   ciudad 3D, ccusage/Tokscale

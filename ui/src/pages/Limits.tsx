@@ -12,6 +12,7 @@ import { Dialog } from "@/components/ui/overlay";
 import { Sparkline } from "@/components/Sparkline";
 import { paceText, type ForecastData } from "@/components/Insights";
 import { StatuslineHelpers } from "@/components/StatuslineSettings";
+import { PlanAdviceCard } from "@/components/AgentExtras";
 import {
   BonusCard,
   ExtraUsageCard,
@@ -145,6 +146,7 @@ export default function Limits() {
       )}
       <Grid className="mt-4 grid-cols-1">
         <Subscriptions />
+        <PlanAdviceCard />
         <Budgets />
       </Grid>
     </>

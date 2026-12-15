@@ -390,6 +390,7 @@ fn scan_files(
                     dirty.merge(dd);
                     Db::insert_limits(&tx, &out.limits)?;
                     report.limits += out.limits.len() as u64;
+                    crate::agents::store(&tx, &out.activity)?;
                     let diag = &mut diags[si];
                     diag.files_parsed += 1;
                     diag.events += n_events;

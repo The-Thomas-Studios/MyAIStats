@@ -12,6 +12,7 @@ import Overview from "@/pages/Overview";
 const Tokens = lazy(() => import("@/pages/Tokens"));
 const Tools = lazy(() => import("@/pages/Tools"));
 const Savings = lazy(() => import("@/pages/Savings"));
+const Agents = lazy(() => import("@/pages/Agents"));
 const Time = lazy(() => import("@/pages/Time"));
 const Projects = lazy(() => import("@/pages/Projects"));
 const Sessions = lazy(() => import("@/pages/Sessions"));
@@ -53,6 +54,7 @@ const router = createHashRouter([
       { path: "/tokens", element: page(<Tokens />) },
       { path: "/tools", element: page(<Tools />) },
       { path: "/savings", element: page(<Savings />) },
+      { path: "/agents", element: page(<Agents />) },
       { path: "/time", element: page(<Time />) },
       { path: "/projects", element: page(<Projects />) },
       { path: "/sessions", element: page(<Sessions />) },
