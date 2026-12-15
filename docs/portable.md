@@ -85,7 +85,7 @@ Some writes belong to the operating system and are outside the app's control:
 The portable ZIP uses the **WebView2 runtime that is already installed**. It is part of
 Windows 11, and Windows 10 gets it through Windows Update (Microsoft Edge brings it too). The
 ZIP does not ship a fixed-version runtime, because that would add about 150 MB to a download
-that is now about 10 MB. On a machine without WebView2 the app shows Windows' standard error.
+that is now about 21 MB. On a machine without WebView2 the app shows Windows' standard error.
 Install the "Evergreen Standalone Installer" from Microsoft in that case.
 
 ## Status-line helper and MCP server
