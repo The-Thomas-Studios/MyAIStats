@@ -1,5 +1,5 @@
-import { Gauge, Pencil, Plus, Trash2, Wallet } from "lucide-react";
-import { motion } from "motion/react";
+import { ChevronRight, Gauge, Pencil, Plus, Trash2, Wallet } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -18,6 +18,8 @@ import type { BudgetStatus } from "@/bindings/BudgetStatus";
 import type { Budget } from "@/bindings/Budget";
 import type { Subscription } from "@/bindings/Subscription";
 import type { SubscriptionValue } from "@/bindings/SubscriptionValue";
+import type { PlanStatus } from "@/bindings/PlanStatus";
+import { cn } from "@/lib/cn";
 
 function Ring({ fraction, size = 64 }: { fraction: number; size?: number }) {
   const f = Math.max(0, Math.min(1, fraction));
@@ -116,9 +118,9 @@ export default function Limits() {
           })
         )}
       </Grid>
-      <Grid className="mt-4 grid-cols-1 xl:grid-cols-2">
-        <Budgets />
+      <Grid className="mt-4 grid-cols-1">
         <Subscriptions />
+        <Budgets />
       </Grid>
     </>
   );
@@ -242,66 +244,54 @@ function BudgetDialog({ budget, onClose }: { budget: Budget; onClose: () => void
   );
 }
 
+const PERIODS = [1, 3, 6, 12, 24] as const;
+const isoToday = () => new Date().toISOString().slice(0, 10);
+
+function multipleText(m: number) {
+  return `${m >= 10 ? fmtCompact(m) : m.toFixed(1)}×`;
+}
+
+function PlanStatusBadge({ status }: { status: PlanStatus }) {
+  const { t } = useTranslation();
+  const tone = status === "active" ? "good" : status === "upcoming" ? "accent" : "neutral";
+  return <Badge tone={tone}>{t(`subs.status.${status}`)}</Badge>;
+}
+
 function Subscriptions() {
   const { t } = useTranslation();
   const s = useDash<{ plans: Subscription[]; value: SubscriptionValue[] }>("subscriptions");
-  const del = useAction<{ id: number }>("subscription_delete", ["subscriptions"]);
   const [edit, setEdit] = useState<Subscription | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const fresh = (tool = "claude_code"): Subscription => ({ tool, plan: "Pro", price: 20, periodMonths: 1, currency: "USD", startDate: isoToday() });
   return (
     <Card>
       <CardHeader
         title={t("subs.title")}
         subtitle={t("subs.subtitle")}
         right={
-          <Button size="sm" onClick={() => setEdit({ tool: "claude_code", plan: "Pro", monthlyPrice: 20, currency: "USD" })}>
+          <Button size="sm" onClick={() => setEdit(fresh())}>
             <Plus size={13} />
             {t("subs.add")}
           </Button>
         }
       />
-      <div className="space-y-3 p-5 pt-4">
+      <div className="space-y-2 p-5 pt-4">
         {!s.data ? (
           <Skeleton className="h-24" />
         ) : s.data.plans.length === 0 ? (
           <Empty icon={<Wallet size={18} />} title={t("subs.empty.title")} body={t("subs.empty.body")} />
         ) : (
-          <>
-            {s.data.value.map((v) => (
-              <div key={v.tool} className="rounded-xl border border-line bg-bg-elev p-3.5">
-                <div className="flex items-center gap-2 text-[13px] font-medium">
-                  <Dot color={toolColor(v.tool)} />
-                  {toolName(v.tool)}
-                  {v.multiple != null && (
-                    <motion.span initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="ml-auto text-lg font-semibold tracking-tight text-accent">
-                      {v.multiple >= 10 ? fmtCompact(v.multiple) : v.multiple.toFixed(1)}×
-                    </motion.span>
-                  )}
-                </div>
-                <div className="mt-1 text-xs text-fg-3">
-                  {t("subs.value", { api: fmtMoney(v.apiCost), paid: fmtMoney(v.monthlyPrice * v.months), months: v.months.toFixed(1) })}
-                </div>
-              </div>
-            ))}
-            <div className="divide-y divide-line rounded-xl border border-line">
-              {s.data.plans.map((p) => (
-                <div key={p.id} className="group flex items-center gap-2 px-3 py-2 text-xs">
-                  <Dot color={toolColor(p.tool)} />
-                  <span className="font-medium">{toolName(p.tool)}</span>
-                  <span className="text-fg-3">{p.plan}</span>
-                  <span className="tabular ml-auto">
-                    {p.monthlyPrice} {p.currency}
-                    {t("subs.perMonth")}
-                  </span>
-                  <Button variant="ghost" size="iconSm" aria-label={t("common.edit")} onClick={() => setEdit(p)}>
-                    <Pencil size={12} />
-                  </Button>
-                  <Button variant="ghost" size="iconSm" aria-label={t("common.delete")} onClick={() => p.id != null && del.mutate({ id: p.id })}>
-                    <Trash2 size={12} />
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </>
+          s.data.value.map((v) => (
+            <ToolSubscriptions
+              key={v.tool}
+              value={v}
+              plans={s.data!.plans.filter((p) => p.tool === v.tool)}
+              open={open === v.tool}
+              onToggle={() => setOpen(open === v.tool ? null : v.tool)}
+              onEdit={setEdit}
+              onAdd={() => setEdit(fresh(v.tool))}
+            />
+          ))
         )}
       </div>
       {edit && <SubDialog sub={edit} onClose={() => setEdit(null)} />}
@@ -309,9 +299,127 @@ function Subscriptions() {
   );
 }
 
+function ToolSubscriptions({
+  value: v,
+  plans,
+  open,
+  onToggle,
+  onEdit,
+  onAdd,
+}: {
+  value: SubscriptionValue;
+  plans: Subscription[];
+  open: boolean;
+  onToggle: () => void;
+  onEdit: (s: Subscription) => void;
+  onAdd: () => void;
+}) {
+  const { t } = useTranslation();
+  const del = useAction<{ id: number }>("subscription_delete", ["subscriptions"]);
+  // The plan shown on the collapsed row: the running one, else the latest.
+  const lead = v.plans.find((p) => p.status === "active") ?? v.plans[v.plans.length - 1];
+  const leadPlan = plans.find((p) => p.id === lead?.id);
+  return (
+    <div className="overflow-hidden rounded-xl border border-line bg-bg-elev">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 p-3.5 text-left transition-colors hover:bg-surface-2">
+        <ChevronRight size={14} className={cn("shrink-0 text-fg-3 transition-transform", open && "rotate-90")} />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium">
+            <Dot color={toolColor(v.tool)} />
+            {toolName(v.tool)}
+            {leadPlan && <span className="font-normal text-fg-3">{leadPlan.plan}</span>}
+            <Badge tone={v.active ? "good" : "neutral"}>{t(v.active ? "subs.status.active" : "subs.status.expired")}</Badge>
+            {plans.length > 1 && <span className="text-[11px] font-normal text-fg-3">{t("subs.plans", { count: plans.length })}</span>}
+          </div>
+          <div className="mt-1 text-xs text-fg-3">
+            {v.paid > 0 ? t("subs.summary", { api: fmtMoney(v.apiCost), paid: fmtMoney(v.paid) }) : t("subs.summaryFree", { api: fmtMoney(v.apiCost) })}
+            {v.nextChargeDay != null && ` · ${t("subs.nextCharge", { date: fmtDay(v.nextChargeDay!) })}`}
+          </div>
+        </div>
+        {v.multiple != null ? (
+          <span className="text-lg font-semibold tracking-tight text-accent">{multipleText(v.multiple)}</span>
+        ) : (
+          <Badge tone="accent">{t("subs.free")}</Badge>
+        )}
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }}>
+            <div className="space-y-3 border-t border-line p-3.5">
+              {[...v.plans].reverse().map((pv) => {
+                const p = plans.find((x) => x.id === pv.id);
+                if (!p) return null;
+                const per = PERIODS.includes(p.periodMonths as (typeof PERIODS)[number]) ? t(`subs.per.${p.periodMonths}`) : `/${p.periodMonths}`;
+                return (
+                  <div key={pv.id} className="rounded-lg border border-line">
+                    <div className="group flex flex-wrap items-center gap-2 px-3 py-2 text-xs">
+                      <span className="font-medium">{p.plan || toolName(p.tool)}</span>
+                      <PlanStatusBadge status={pv.status} />
+                      <span className="text-fg-3">
+                        {pv.fromDay != null && `${fmtDay(pv.fromDay, { day: "numeric", month: "short", year: "numeric" })} – ${p.endDate ? fmtDay(pv.toDay!, { day: "numeric", month: "short", year: "numeric" }) : "…"}`}
+                      </span>
+                      <span className="tabular ml-auto">
+                        {p.price > 0 ? `${p.price} ${p.currency}${per}` : t("subs.free")}
+                      </span>
+                      <Button variant="ghost" size="iconSm" aria-label={t("common.edit")} onClick={() => onEdit(p)}>
+                        <Pencil size={12} />
+                      </Button>
+                      <Button variant="ghost" size="iconSm" aria-label={t("common.delete")} onClick={() => p.id != null && del.mutate({ id: p.id })}>
+                        <Trash2 size={12} />
+                      </Button>
+                    </div>
+                    {pv.cycles.length === 0 ? (
+                      <div className="border-t border-line px-3 py-2 text-[11px] text-fg-3">{t("subs.noCharges")}</div>
+                    ) : (
+                      <div className="max-h-56 overflow-auto border-t border-line">
+                        <table className="w-full text-[11.5px]">
+                          <thead className="sticky top-0 bg-surface-2 text-fg-3">
+                            <tr>
+                              <th className="px-3 py-1.5 text-left font-normal">{t("subs.cols.period")}</th>
+                              <th className="px-3 py-1.5 text-left font-normal">{t("subs.cols.charged")}</th>
+                              <th className="px-3 py-1.5 text-right font-normal">{t("subs.cols.price")}</th>
+                              <th className="px-3 py-1.5 text-right font-normal">{t("subs.cols.tokens")}</th>
+                              <th className="px-3 py-1.5 text-right font-normal">{t("subs.cols.api")}</th>
+                              <th className="px-3 py-1.5 text-right font-normal">{t("subs.cols.multiple")}</th>
+                            </tr>
+                          </thead>
+                          <tbody className="tabular">
+                            {pv.cycles.map((c) => (
+                              <tr key={c.chargeDay} className="border-t border-line">
+                                <td className="px-3 py-1.5">
+                                  {fmtDay(c.fromDay)} – {fmtDay(c.current ? c.periodEndDay : c.toDay, { day: "numeric", month: "short", year: "numeric" })}
+                                  {c.current && <span className="ml-1.5 text-accent">· {t("subs.current")}</span>}
+                                </td>
+                                <td className="px-3 py-1.5 text-fg-2">{fmtDay(c.chargeDay, { day: "numeric", month: "short", year: "numeric" })}</td>
+                                <td className="px-3 py-1.5 text-right">{c.price > 0 ? `${c.price} ${p.currency}` : t("subs.free")}</td>
+                                <td className="px-3 py-1.5 text-right text-fg-2">{fmtTokens(c.tokens)}</td>
+                                <td className="px-3 py-1.5 text-right">{fmtMoney(c.apiCost)}</td>
+                                <td className="px-3 py-1.5 text-right font-medium text-accent">{c.multiple != null ? multipleText(c.multiple) : "—"}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+              <Button size="sm" variant="ghost" onClick={onAdd}>
+                <Plus size={13} />
+                {t("subs.add")}
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 function SubDialog({ sub, onClose }: { sub: Subscription; onClose: () => void }) {
   const { t } = useTranslation();
   const [s, setS] = useState(sub);
+  const active = !s.endDate;
   const save = useAction<{ subscription: Subscription }>("subscription_save", ["subscriptions"]);
   return (
     <Dialog
@@ -346,11 +454,21 @@ function SubDialog({ sub, onClose }: { sub: Subscription; onClose: () => void })
         </label>
         <label className="text-xs text-fg-3">
           {t("subs.price")}
-          <Input className="mt-1" type="number" min={0} step="any" value={s.monthlyPrice} onChange={(e) => setS({ ...s, monthlyPrice: Number(e.target.value) })} />
+          <Input className="mt-1" type="number" min={0} step="any" value={s.price} onChange={(e) => setS({ ...s, price: Number(e.target.value) })} />
         </label>
         <label className="text-xs text-fg-3">
           {t("subs.currency")}
           <Input className="mt-1" value={s.currency} maxLength={3} onChange={(e) => setS({ ...s, currency: e.target.value.toUpperCase() })} />
+        </label>
+        <label className="col-span-2 text-xs text-fg-3">
+          {t("subs.periodLabel")}
+          <Select className="mt-1 w-full" value={s.periodMonths} onChange={(e) => setS({ ...s, periodMonths: Number(e.target.value) })} data-testid="sub-period">
+            {PERIODS.map((n) => (
+              <option key={n} value={n}>
+                {t(`subs.every.${n}`)}
+              </option>
+            ))}
+          </Select>
         </label>
         <label className="text-xs text-fg-3">
           {t("subs.start")}
@@ -358,8 +476,27 @@ function SubDialog({ sub, onClose }: { sub: Subscription; onClose: () => void })
         </label>
         <label className="text-xs text-fg-3">
           {t("subs.end")}
-          <Input className="mt-1" type="date" value={s.endDate ?? ""} onChange={(e) => setS({ ...s, endDate: e.target.value || undefined })} />
+          <Input
+            type="date"
+            disabled={active}
+            min={s.startDate}
+            value={s.endDate ?? ""}
+            onChange={(e) => setS({ ...s, endDate: e.target.value || undefined })}
+            className="mt-1 disabled:opacity-40"
+            data-testid="sub-end"
+          />
         </label>
+        <label className="col-span-2 flex items-center gap-2 text-xs text-fg-2">
+          <input
+            type="checkbox"
+            className="accent-[var(--accent)]"
+            checked={active}
+            onChange={(e) => setS({ ...s, endDate: e.target.checked ? undefined : (s.endDate ?? isoToday()) })}
+            data-testid="sub-active"
+          />
+          {t("subs.status.active")}
+        </label>
+        {active && <p className="col-span-2 -mt-1 text-[11px] text-fg-3">{t("subs.activeHint")}</p>}
       </div>
     </Dialog>
   );

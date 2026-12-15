@@ -865,6 +865,8 @@ pub struct WhatIfRow {
 #[ts(export)]
 pub struct WhatIf {
     pub target: String,
+    /// Only this model was re-priced (the others keep their actual cost); `None` re-prices all.
+    pub source: Option<String>,
     /// False when the target model has no price.
     pub priced: bool,
     pub actual: f64,
@@ -872,13 +874,15 @@ pub struct WhatIf {
     pub rows: Vec<WhatIfRow>,
 }
 
-/// Re-cost a selection as if every request had run on `target`. Uses token sums per model, so
+/// Re-cost a selection as if every request had run on `target`, or with `source` only the
+/// requests of that one model (the rest keep their actual cost). Uses token sums per model, so
 /// long-context tiers are not applied.
 pub fn what_if(
     conn: &Connection,
     f: &Filters,
     prices: &crate::pricing::PriceBook,
     target: &str,
+    source: Option<&str>,
 ) -> Result<WhatIf> {
     let w = Where::new(f, false, true);
     let sql = format!(
@@ -902,12 +906,18 @@ pub fn what_if(
                 cache_write_5m: r.get(5)?,
                 cache_write_1h: r.get(6)?,
             };
-            let what_if = price
-                .as_ref()
-                .map(|p| crate::pricing::cost(p, &key, &t, None))
-                .unwrap_or(0.0);
+            let model: String = r.get(0)?;
+            let actual: f64 = r.get(7)?;
+            let what_if = if source.is_some_and(|s| s != model) {
+                actual
+            } else {
+                price
+                    .as_ref()
+                    .map(|p| crate::pricing::cost(p, &key, &t, None))
+                    .unwrap_or(0.0)
+            };
             Ok(WhatIfRow {
-                model: r.get(0)?,
+                model,
                 tokens: TokenSums {
                     input: t.input,
                     output: t.output,
@@ -916,13 +926,14 @@ pub fn what_if(
                     cache_write: t.cache_write_5m + t.cache_write_1h,
                     total: t.total(),
                 },
-                actual: r.get(7)?,
+                actual,
                 what_if,
             })
         })?
         .collect::<rusqlite::Result<_>>()?;
     Ok(WhatIf {
         target: target.to_string(),
+        source: source.map(str::to_string),
         priced: price.is_some(),
         actual: rows.iter().map(|r| r.actual).sum(),
         what_if: rows.iter().map(|r| r.what_if).sum(),

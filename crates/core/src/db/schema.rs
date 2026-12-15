@@ -338,6 +338,10 @@ CREATE TABLE imported_aggregate (
 );
 CREATE INDEX imported_aggregate_batch ON imported_aggregate(batch);
 "#,
+    // Subscriptions billed every N months; `monthly_price` now holds the price per period.
+    r#"
+ALTER TABLE subscription ADD COLUMN period_months INTEGER NOT NULL DEFAULT 1;
+"#,
 ];
 
 pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;

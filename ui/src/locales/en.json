@@ -433,20 +433,56 @@
   },
   "subs": {
     "title": "Subscriptions",
-    "subtitle": "What your plans would have cost at API prices",
+    "subtitle": "What your usage in each billing period would have cost at API prices",
     "add": "Add plan",
     "edit": "Edit plan",
     "plan": "Plan",
-    "price": "Monthly price",
+    "price": "Price per period",
     "currency": "Currency",
-    "start": "Started",
+    "start": "First charge",
     "end": "Ended",
-    "perMonth": "/mo",
-    "value": "{{api}} of API-equivalent usage for {{paid}} paid over {{months}} months",
     "empty": {
       "title": "No plans added",
       "body": "Add your Claude, ChatGPT or Cursor plan to see how much usage it bought you."
-    }
+    },
+    "free": "Free",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "upcoming": "Not started"
+    },
+    "active": "Active, no end date yet",
+    "periodLabel": "Billing period",
+    "every": {
+      "1": "Monthly",
+      "3": "Every 3 months",
+      "6": "Every 6 months",
+      "12": "Yearly",
+      "24": "Every 2 years"
+    },
+    "per": {
+      "1": "/mo",
+      "3": "/3 mo",
+      "6": "/6 mo",
+      "12": "/yr",
+      "24": "/2 yr"
+    },
+    "summary": "{{api}} at API prices for {{paid}} paid",
+    "summaryFree": "{{api}} at API prices on free plans",
+    "nextCharge": "next charge {{date}}",
+    "noCharges": "No charges yet",
+    "plans_one": "{{count}} plan",
+    "plans_other": "{{count}} plans",
+    "cols": {
+      "period": "Billing period",
+      "charged": "Charged",
+      "price": "Price",
+      "api": "API value",
+      "tokens": "Tokens",
+      "multiple": "Value"
+    },
+    "current": "current",
+    "activeHint": "An active plan is charged again every period until you set an end date."
   },
   "sources": {
     "title": "Sources",

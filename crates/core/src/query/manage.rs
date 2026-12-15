@@ -5,8 +5,8 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use super::{bucket_start, next_bucket, totals, CostMode, Filters, Granularity};
-use crate::tz::date_from_day;
+use super::{bucket_start, next_bucket, totals, CostMode, Filters, Granularity, Totals};
+use chrono::NaiveDate;
 
 // ------------------------------------------------------------------------------- limits
 
@@ -277,28 +277,38 @@ pub struct Subscription {
     /// Source id, e.g. `claude_code`.
     pub tool: String,
     pub plan: String,
-    pub monthly_price: f64,
+    /// Price charged once per billing period. `0` is a free plan.
+    #[serde(alias = "monthlyPrice")]
+    pub price: f64,
+    /// Billing period in months (1 monthly, 12 yearly, …).
+    #[serde(default = "one")]
+    pub period_months: u32,
     pub currency: String,
-    /// ISO dates (YYYY-MM-DD); `None` = open-ended.
+    /// ISO dates (YYYY-MM-DD). The start is the first charge; no end date = still active.
     #[ts(optional)]
     pub start_date: Option<String>,
     #[ts(optional)]
     pub end_date: Option<String>,
 }
 
+fn one() -> u32 {
+    1
+}
+
 pub fn subscriptions(conn: &Connection) -> Result<Vec<Subscription>> {
     let mut st = conn.prepare(
-        "SELECT id, tool, plan, monthly_price, currency, start_date, end_date FROM subscription ORDER BY tool, id",
+        "SELECT id, tool, plan, monthly_price, period_months, currency, start_date, end_date FROM subscription ORDER BY tool, start_date, id",
     )?;
     let rows = st.query_map([], |r| {
         Ok(Subscription {
             id: r.get(0)?,
             tool: r.get(1)?,
             plan: r.get(2)?,
-            monthly_price: r.get(3)?,
-            currency: r.get(4)?,
-            start_date: r.get(5)?,
-            end_date: r.get(6)?,
+            price: r.get(3)?,
+            period_months: r.get::<_, i64>(4)?.clamp(1, 120) as u32,
+            currency: r.get(5)?,
+            start_date: r.get(6)?,
+            end_date: r.get(7)?,
         })
     })?;
     Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -314,11 +324,19 @@ fn valid_date(d: &Option<String>) -> Result<()> {
 }
 
 pub fn save_subscription(conn: &Connection, s: &Subscription) -> Result<i64> {
-    if s.tool.trim().is_empty() || !(s.monthly_price.is_finite() && s.monthly_price >= 0.0) {
+    if s.tool.trim().is_empty() || !(s.price.is_finite() && s.price >= 0.0) {
         bail!("subscription needs a tool and a non-negative price");
+    }
+    if !(1..=120).contains(&s.period_months) {
+        bail!("billing period must be 1 to 120 months");
     }
     valid_date(&s.start_date)?;
     valid_date(&s.end_date)?;
+    if let (Some(a), Some(b)) = (&s.start_date, &s.end_date) {
+        if b < a {
+            bail!("the end date is before the start date");
+        }
+    }
     let cur = if s.currency.is_empty() {
         "USD"
     } else {
@@ -327,15 +345,15 @@ pub fn save_subscription(conn: &Connection, s: &Subscription) -> Result<i64> {
     match s.id {
         Some(id) => {
             conn.execute(
-                "UPDATE subscription SET tool=?2, plan=?3, monthly_price=?4, currency=?5, start_date=?6, end_date=?7 WHERE id=?1",
-                params![id, s.tool, s.plan, s.monthly_price, cur, s.start_date, s.end_date],
+                "UPDATE subscription SET tool=?2, plan=?3, monthly_price=?4, currency=?5, start_date=?6, end_date=?7, period_months=?8 WHERE id=?1",
+                params![id, s.tool, s.plan, s.price, cur, s.start_date, s.end_date, s.period_months],
             )?;
             Ok(id)
         }
         None => {
             conn.execute(
-                "INSERT INTO subscription (tool, plan, monthly_price, currency, start_date, end_date) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-                params![s.tool, s.plan, s.monthly_price, cur, s.start_date, s.end_date],
+                "INSERT INTO subscription (tool, plan, monthly_price, currency, start_date, end_date, period_months) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                params![s.tool, s.plan, s.price, cur, s.start_date, s.end_date, s.period_months],
             )?;
             Ok(conn.last_insert_rowid())
         }
@@ -347,72 +365,215 @@ pub fn delete_subscription(conn: &Connection, id: i64) -> Result<()> {
     Ok(())
 }
 
+/// Whether a plan runs today.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum PlanStatus {
+    Active,
+    Expired,
+    Upcoming,
+}
+
+/// One billing period of a plan: charged on `charge_day`, covering `from_day..=to_day`
+/// (cut at the plan's end and at today for the running period).
+#[derive(Debug, Clone, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct BillingCycle {
+    pub charge_day: i64,
+    pub from_day: i64,
+    pub to_day: i64,
+    /// Last day the period would cover in full.
+    pub period_end_day: i64,
+    /// The period that contains today.
+    pub current: bool,
+    pub price: f64,
+    pub api_cost: f64,
+    pub tokens: i64,
+    pub requests: i64,
+    /// api_cost / price; `None` for a free plan.
+    pub multiple: Option<f64>,
+}
+
+/// What one plan was worth over its own billing periods.
+#[derive(Debug, Clone, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct PlanValue {
+    pub id: i64,
+    pub status: PlanStatus,
+    /// First and last local day counted (none for a plan that has not started).
+    pub from_day: Option<i64>,
+    pub to_day: Option<i64>,
+    /// Next charge while the plan runs.
+    pub next_charge_day: Option<i64>,
+    /// Sum of the charges so far. Zero for a free plan.
+    pub paid: f64,
+    /// API-equivalent cost of the tool's usage in the plan's periods.
+    pub api_cost: f64,
+    /// api_cost / paid; `None` for a free plan or one with nothing paid yet.
+    pub multiple: Option<f64>,
+    /// Newest first.
+    pub cycles: Vec<BillingCycle>,
+}
+
 #[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct SubscriptionValue {
     pub tool: String,
-    /// Sum of active plans' monthly prices (in their currencies, assumed USD-equivalent).
-    pub monthly_price: f64,
-    /// API-equivalent cost of usage in the selected range.
+    /// At least one plan of this tool runs today.
+    pub active: bool,
+    /// Sum of all charges so far (currencies assumed USD-equivalent).
+    pub paid: f64,
+    /// API-equivalent cost of usage inside the plans' periods (overlaps counted once).
     pub api_cost: f64,
-    /// Months covered by the range (for the price comparison).
-    pub months: f64,
-    /// api_cost / (monthly_price × months).
+    /// api_cost / paid; `None` when nothing was paid (free plans only).
     pub multiple: Option<f64>,
+    pub next_charge_day: Option<i64>,
+    pub plans: Vec<PlanValue>,
 }
 
-/// "Your plan was worth N× its price": API-equivalent value per subscribed tool.
-pub fn subscription_value(
-    conn: &Connection,
-    f: &Filters,
-    today: i64,
-) -> Result<Vec<SubscriptionValue>> {
+fn day_of(iso: &str) -> Option<i64> {
+    chrono::NaiveDate::parse_from_str(iso, "%Y-%m-%d")
+        .ok()
+        .map(crate::tz::day_number)
+}
+
+/// Day number `k` billing periods after `anchor` (day of month clamped to the month's end).
+fn add_periods(anchor: NaiveDate, months: u32, k: u32) -> i64 {
+    let d = anchor
+        .checked_add_months(chrono::Months::new(months.saturating_mul(k)))
+        .unwrap_or(NaiveDate::MAX);
+    crate::tz::day_number(d)
+}
+
+/// "Your plan was worth N× its price", per billing period of each plan, whatever date range the
+/// dashboard shows. A plan without a start date starts at the tool's first request; one
+/// without an end date runs on and is charged again every period.
+pub fn subscription_value(conn: &Connection, today: i64) -> Result<Vec<SubscriptionValue>> {
     let subs = subscriptions(conn)?;
     let mut tools: Vec<String> = subs.iter().map(|s| s.tool.clone()).collect();
     tools.sort();
     tools.dedup();
-    let from = match f.from_day {
-        Some(d) => d,
-        None => conn
-            .query_row("SELECT min(day) FROM daily_rollup", [], |r| {
-                r.get::<_, Option<i64>>(0)
-            })
-            .optional()?
-            .flatten()
-            .unwrap_or(today),
+    let usage = |tool: &str, from: i64, to: i64| -> Result<Totals> {
+        let f = Filters {
+            sources: vec![tool.to_string()],
+            from_day: Some(from),
+            to_day: Some(to),
+            ..Default::default()
+        };
+        totals(conn, &f, CostMode::Api)
     };
-    let to = f.to_day.unwrap_or(today);
-    let months = ((to - from + 1) as f64 / 30.4375).max(1.0 / 30.4375);
-    let iso = |d: i64| date_from_day(d).format("%Y-%m-%d").to_string();
-    let today_iso = iso(today);
     let mut out = Vec::new();
     for tool in tools {
-        let monthly_price: f64 = subs
-            .iter()
-            .filter(|s| s.tool == tool)
-            .filter(|s| {
-                s.start_date
-                    .as_deref()
-                    .is_none_or(|d| d <= today_iso.as_str())
-            })
-            .filter(|s| {
-                s.end_date
-                    .as_deref()
-                    .is_none_or(|d| d >= today_iso.as_str())
-            })
-            .map(|s| s.monthly_price)
-            .sum();
-        let mut tf = f.clone();
-        tf.sources = vec![tool.clone()];
-        let api_cost = totals(conn, &tf, CostMode::Api)?.cost;
-        let paid = monthly_price * months;
+        let first: Option<i64> = conn
+            .query_row(
+                "SELECT min(day) FROM daily_rollup WHERE source = ?1",
+                [&tool],
+                |r| r.get(0),
+            )
+            .optional()?
+            .flatten();
+        let mut plans = Vec::new();
+        let mut spans: Vec<(i64, i64)> = Vec::new();
+        for s in subs.iter().filter(|s| s.tool == tool) {
+            let start = s
+                .start_date
+                .as_deref()
+                .and_then(day_of)
+                .or(first)
+                .unwrap_or(today);
+            let end = s.end_date.as_deref().and_then(day_of);
+            let status = if start > today {
+                PlanStatus::Upcoming
+            } else if end.is_some_and(|e| e < today) {
+                PlanStatus::Expired
+            } else {
+                PlanStatus::Active
+            };
+            let last = end.map_or(today, |e| e.min(today));
+            let anchor = crate::tz::date_from_day(start);
+            let mut cycles = Vec::new();
+            let mut next_charge_day = (status == PlanStatus::Upcoming).then_some(start);
+            if status != PlanStatus::Upcoming {
+                for k in 0.. {
+                    let charge = add_periods(anchor, s.period_months, k);
+                    // The end date is the last day of service: no new charge on or after it.
+                    let renews = k == 0 || end.is_none_or(|e| charge < e);
+                    if charge > last || !renews {
+                        if status == PlanStatus::Active && renews {
+                            next_charge_day = Some(charge);
+                        }
+                        break;
+                    }
+                    let next = add_periods(anchor, s.period_months, k + 1);
+                    let period_end = next - 1;
+                    // The last paid period runs to the end date even when that is a charge day.
+                    let to = if end.is_some_and(|e| next >= e) {
+                        last
+                    } else {
+                        period_end.min(last)
+                    };
+                    let u = usage(&tool, charge, to)?;
+                    cycles.push(BillingCycle {
+                        charge_day: charge,
+                        from_day: charge,
+                        to_day: to,
+                        period_end_day: period_end,
+                        current: (charge..=period_end).contains(&today),
+                        price: s.price,
+                        api_cost: u.cost,
+                        tokens: u.tokens.total,
+                        requests: u.events,
+                        multiple: (s.price > 0.0).then(|| u.cost / s.price),
+                    });
+                }
+                spans.push((start, last));
+            }
+            let paid: f64 = cycles.iter().map(|c| c.price).sum();
+            let api_cost: f64 = cycles.iter().map(|c| c.api_cost).sum();
+            cycles.reverse();
+            plans.push(PlanValue {
+                id: s.id.unwrap_or_default(),
+                status,
+                from_day: (status != PlanStatus::Upcoming).then_some(start),
+                to_day: (status != PlanStatus::Upcoming).then_some(last),
+                next_charge_day,
+                paid,
+                api_cost,
+                multiple: (paid > 0.0).then(|| api_cost / paid),
+                cycles,
+            });
+        }
+        // Union of the plans' periods, so overlapping plans do not count usage twice.
+        spans.sort();
+        let mut merged: Vec<(i64, i64)> = Vec::new();
+        for (a, b) in spans {
+            match merged.last_mut() {
+                Some(m) if a <= m.1 + 1 => m.1 = m.1.max(b),
+                _ => merged.push((a, b)),
+            }
+        }
+        let mut api_cost = 0.0;
+        for (a, b) in &merged {
+            api_cost += usage(&tool, *a, *b)?.cost;
+        }
+        let paid: f64 = plans.iter().map(|p| p.paid).sum();
         out.push(SubscriptionValue {
-            tool,
-            monthly_price,
+            active: plans.iter().any(|p| p.status == PlanStatus::Active),
+            paid,
             api_cost,
-            months,
             multiple: (paid > 0.0).then(|| api_cost / paid),
+            next_charge_day: plans
+                .iter()
+                .zip(subs.iter().filter(|s| s.tool == tool))
+                .filter(|(_, s)| s.price > 0.0)
+                .filter_map(|(p, _)| p.next_charge_day)
+                .min(),
+            plans,
+            tool,
         });
     }
     Ok(out)

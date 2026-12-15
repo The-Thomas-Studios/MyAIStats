@@ -433,20 +433,56 @@
   },
   "subs": {
     "title": "Suscripciones",
-    "subtitle": "Lo que habrían costado tus planes a precios de API",
+    "subtitle": "Lo que habría costado tu uso en cada periodo de facturación a precios de API",
     "add": "Añadir plan",
     "edit": "Editar plan",
     "plan": "Plan",
-    "price": "Precio mensual",
+    "price": "Precio por periodo",
     "currency": "Moneda",
-    "start": "Inicio",
+    "start": "Primer cobro",
     "end": "Fin",
-    "perMonth": "/mes",
-    "value": "{{api}} de uso a precio de API por {{paid}} pagados en {{months}} meses",
     "empty": {
       "title": "No hay planes",
       "body": "Añade tu plan de Claude, ChatGPT o Cursor para ver cuánto uso te ha dado."
-    }
+    },
+    "free": "Gratis",
+    "status": {
+      "active": "Activa",
+      "expired": "Caducada",
+      "upcoming": "Aún no empieza"
+    },
+    "active": "Activa, todavía sin fecha de fin",
+    "periodLabel": "Periodo de facturación",
+    "every": {
+      "1": "Mensual",
+      "3": "Cada 3 meses",
+      "6": "Cada 6 meses",
+      "12": "Anual",
+      "24": "Cada 2 años"
+    },
+    "per": {
+      "1": "/mes",
+      "3": "/3 meses",
+      "6": "/6 meses",
+      "12": "/año",
+      "24": "/2 años"
+    },
+    "summary": "{{api}} a precios de API por {{paid}} pagados",
+    "summaryFree": "{{api}} a precios de API en planes gratuitos",
+    "nextCharge": "próximo cobro {{date}}",
+    "noCharges": "Aún no hay cobros",
+    "plans_one": "{{count}} plan",
+    "plans_other": "{{count}} planes",
+    "cols": {
+      "period": "Periodo",
+      "charged": "Cobro",
+      "price": "Precio",
+      "api": "Valor API",
+      "tokens": "Tokens",
+      "multiple": "Valor"
+    },
+    "current": "actual",
+    "activeHint": "Un plan activo se cobra de nuevo cada periodo hasta que pongas una fecha de fin."
   },
   "sources": {
     "title": "Fuentes",

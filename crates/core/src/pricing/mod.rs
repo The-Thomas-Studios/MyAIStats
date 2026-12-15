@@ -425,6 +425,158 @@ impl PriceBook {
     }
 }
 
+/// A model that can be picked as a "what if" target: first-party chat models of the main
+/// providers plus the user's own price overrides.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct CatalogModel {
+    /// Id to pass back (resolves to this price).
+    pub id: String,
+    /// Display group: anthropic, openai, google, deepseek, xai, mistral, … or `custom`.
+    pub provider: String,
+    /// USD per million input tokens.
+    pub input: f64,
+    /// USD per million output tokens.
+    pub output: f64,
+}
+
+/// LiteLLM provider → display group, for providers that sell their own models.
+const FIRST_PARTY: &[(&str, &str)] = &[
+    ("anthropic", "anthropic"),
+    ("openai", "openai"),
+    ("gemini", "google"),
+    ("vertex_ai-language-models", "google"),
+    ("deepseek", "deepseek"),
+    ("xai", "xai"),
+    ("mistral", "mistral"),
+    ("moonshot", "moonshot"),
+    ("zai", "zai"),
+    ("dashscope", "qwen"),
+    ("cursor", "cursor"),
+];
+
+/// Variants that are not general chat models (audio, search, realtime, fine-tunes, …).
+const NOT_TARGETS: &[&str] = &[
+    "ft:",
+    "audio",
+    "realtime",
+    "search",
+    "tts",
+    "transcribe",
+    "computer-use",
+    "image",
+    "embedding",
+    "moderation",
+    "-exp",
+    "preview",
+    "latest",
+    "vision",
+    "instruct",
+    "live",
+];
+
+impl PriceBook {
+    /// Models offered as "what if" targets, grouped by provider and sorted by id. Dated
+    /// snapshots are dropped when the undated id is listed too.
+    pub fn catalog_models(&self) -> Vec<CatalogModel> {
+        let mut out: HashMap<String, CatalogModel> = HashMap::new();
+        for (key, e) in &self.entries {
+            let Some(group) = e
+                .price
+                .provider
+                .as_deref()
+                .and_then(|p| FIRST_PARTY.iter().find(|(lp, _)| *lp == p).map(|(_, g)| *g))
+            else {
+                continue;
+            };
+            // `gemini/gemini-2.5-pro` → `gemini-2.5-pro`; other hosts' paths are skipped.
+            let id = match key.split_once('/') {
+                None => key.clone(),
+                Some((prefix, rest))
+                    if !rest.contains('/') && e.price.provider.as_deref() == Some(prefix) =>
+                {
+                    rest.to_string()
+                }
+                Some(_) => continue,
+            };
+            if id.contains(':')
+                || NOT_TARGETS.iter().any(|n| id.contains(n))
+                || e.price.input <= 0.0
+                || e.price.output <= 0.0
+            {
+                continue;
+            }
+            if matching::strip_date(&id) != id {
+                continue;
+            }
+            out.entry(id.clone()).or_insert(CatalogModel {
+                id,
+                provider: group.to_string(),
+                input: e.price.input * 1e6,
+                output: e.price.output * 1e6,
+            });
+        }
+        // Dated-only models: keep the newest snapshot when no undated id exists.
+        for (key, e) in &self.entries {
+            if key.contains('/') || key.contains(':') {
+                continue;
+            }
+            let Some(group) = e
+                .price
+                .provider
+                .as_deref()
+                .and_then(|p| FIRST_PARTY.iter().find(|(lp, _)| *lp == p).map(|(_, g)| *g))
+            else {
+                continue;
+            };
+            let undated = matching::strip_date(key);
+            if undated == *key
+                || out.contains_key(&undated)
+                || NOT_TARGETS.iter().any(|n| key.contains(n))
+                || e.price.input <= 0.0
+                || e.price.output <= 0.0
+            {
+                continue;
+            }
+            match out.get(key) {
+                Some(_) => {}
+                None => {
+                    let newer = out.values().any(|m| {
+                        matching::strip_date(&m.id) == undated && m.id.as_str() > key.as_str()
+                    });
+                    if !newer {
+                        out.retain(|_, m| matching::strip_date(&m.id) != undated);
+                        out.insert(
+                            key.clone(),
+                            CatalogModel {
+                                id: key.clone(),
+                                provider: group.to_string(),
+                                input: e.price.input * 1e6,
+                                output: e.price.output * 1e6,
+                            },
+                        );
+                    }
+                }
+            }
+        }
+        for (key, p) in &self.overrides {
+            out.insert(
+                key.clone(),
+                CatalogModel {
+                    id: key.clone(),
+                    provider: "custom".to_string(),
+                    input: p.input * 1e6,
+                    output: p.output * 1e6,
+                },
+            );
+        }
+        let mut v: Vec<CatalogModel> = out.into_values().collect();
+        v.sort_by(|a, b| a.provider.cmp(&b.provider).then(a.id.cmp(&b.id)));
+        v
+    }
+}
+
 /// Cost of one event at `price`. `fast` is the fast-mode multiplier when the event ran fast.
 ///
 /// Fast mode multiplies every rate and is billed flat (no long-context tier), as in ccusage.

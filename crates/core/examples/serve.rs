@@ -67,11 +67,26 @@ fn main() -> anyhow::Result<()> {
         s.claude_ceiling_5h = Some(400.0);
         s.claude_ceiling_weekly = Some(4000.0);
         core.call("settings_set", json!({ "settings": s }))?;
-        // Two plans so "what you paid" comparisons have something to show.
-        for (tool, plan, price) in [("claude_code", "Max 5x", 100.0), ("cursor", "Pro", 20.0)] {
+        // Plans so "what you paid" comparisons have something to show: a running monthly plan,
+        // a yearly one, an expired monthly plan followed by a free one.
+        let today = chrono::Utc::now().date_naive();
+        let ago = |m: u32| {
+            today
+                .checked_sub_months(chrono::Months::new(m))
+                .unwrap_or(today)
+                .format("%Y-%m-%d")
+                .to_string()
+        };
+        for (tool, plan, price, months, start, end) in [
+            ("claude_code", "Max 5x", 100.0, 1, Some(ago(11)), None),
+            ("cursor", "Pro", 192.0, 12, Some(ago(8)), None),
+            ("codex", "Plus", 20.0, 1, Some(ago(6)), Some(ago(2))),
+            ("codex", "Free", 0.0, 1, Some(ago(2)), None),
+        ] {
             core.call(
                 "subscription_save",
-                json!({ "subscription": { "tool": tool, "plan": plan, "monthlyPrice": price, "currency": "USD" } }),
+                json!({ "subscription": { "tool": tool, "plan": plan, "price": price, "periodMonths": months,
+                    "currency": "USD", "startDate": start, "endDate": end } }),
             )?;
         }
         // The status-line helper from the same build, so its install flow can be tried against

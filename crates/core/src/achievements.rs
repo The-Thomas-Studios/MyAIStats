@@ -111,13 +111,13 @@ fn target_of(id: &str) -> f64 {
     DEFS.iter().find(|d| d.0 == id).map_or(1.0, |d| d.2)
 }
 
-/// A subscription: tool, first and last covered day, monthly price in USD.
+/// A subscription: tool, first and last covered day, monthly-equivalent price in USD.
 pub(crate) type PaidPlan = (String, NaiveDate, Option<NaiveDate>, f64);
 
 /// Monthly subscription price in USD for `ym`, per tool.
 pub(crate) fn paid_by_month(conn: &Connection, s: &AppSettings) -> Result<Vec<PaidPlan>> {
     let mut st = conn
-        .prepare("SELECT tool, monthly_price, currency, start_date, end_date FROM subscription")?;
+        .prepare("SELECT tool, monthly_price / max(period_months, 1), currency, start_date, end_date FROM subscription")?;
     let rows = st.query_map([], |r| {
         Ok((
             r.get::<_, String>(0)?,

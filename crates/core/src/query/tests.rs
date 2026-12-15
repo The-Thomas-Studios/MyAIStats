@@ -441,3 +441,285 @@ fn search_over_100k_sessions_is_fast() {
         assert!(ms < 200.0, "search {text:?} took {ms:.1} ms");
     }
 }
+
+#[test]
+fn what_if_reprices_everything_or_only_one_model() {
+    use crate::pricing::{Price, ORIGIN_BUNDLED};
+    let p = |input: f64, output: f64| Price {
+        provider: Some("anthropic".into()),
+        input: input / 1e6,
+        output: output / 1e6,
+        ..Default::default()
+    };
+    let prices = PriceBook::new(
+        vec![
+            ("model-a".into(), p(1.0, 2.0), ORIGIN_BUNDLED),
+            ("model-b".into(), p(3.0, 6.0), ORIGIN_BUNDLED),
+            ("model-c".into(), p(10.0, 20.0), ORIGIN_BUNDLED),
+        ],
+        Vec::new(),
+    );
+    let mut db = Db::open_in_memory().unwrap();
+    let b = Bucketer::from_name("UTC");
+    let tx = db.transaction().unwrap();
+    let ctx = RowCtx {
+        bucketer: &b,
+        prices: &prices,
+        machine: "",
+        file_id: None,
+    };
+    let events = [
+        ev(
+            "claude_code",
+            "s1",
+            "k1",
+            "model-a",
+            ms(2026, 3, 1, 10, 0),
+            1_000_000,
+            1_000_000,
+        ),
+        ev(
+            "claude_code",
+            "s1",
+            "k2",
+            "model-b",
+            ms(2026, 3, 1, 11, 0),
+            1_000_000,
+            0,
+        ),
+    ];
+    Db::upsert_events(&tx, &events, &ctx).unwrap();
+    Db::rebuild_all_sessions(&tx).unwrap();
+    Db::rebuild_all_rollups(&tx).unwrap();
+    tx.commit().unwrap();
+    let f = Filters::default();
+    // Actual: a = 1 + 2 = 3, b = 3. Everything on c: a = 10 + 20 = 30, b = 10.
+    let all = what_if(&db.conn, &f, &prices, "model-c", None).unwrap();
+    assert!(all.priced);
+    assert!((all.actual - 6.0).abs() < 1e-9, "{}", all.actual);
+    assert!((all.what_if - 40.0).abs() < 1e-9, "{}", all.what_if);
+    // Only b moves to c: a keeps 3, b becomes 10.
+    let one = what_if(&db.conn, &f, &prices, "model-c", Some("model-b")).unwrap();
+    assert_eq!(one.source.as_deref(), Some("model-b"));
+    assert!((one.what_if - 13.0).abs() < 1e-9, "{}", one.what_if);
+    let a = one.rows.iter().find(|r| r.model == "model-a").unwrap();
+    assert!((a.what_if - a.actual).abs() < 1e-9);
+    // Unknown target.
+    assert!(
+        !what_if(&db.conn, &f, &prices, "no-such-model-xyz", None)
+            .unwrap()
+            .priced
+    );
+}
+
+#[test]
+fn project_sessions_count_sessions_that_started_before_the_range() {
+    // One long session from March 1 to March 20, one short session on March 20.
+    let events = [
+        ev(
+            "claude_code",
+            "long",
+            "k1",
+            "m",
+            ms(2026, 3, 1, 10, 0),
+            100,
+            0,
+        ),
+        ev(
+            "claude_code",
+            "long",
+            "k2",
+            "m",
+            ms(2026, 3, 20, 10, 0),
+            100,
+            0,
+        ),
+        ev(
+            "claude_code",
+            "short",
+            "k3",
+            "m",
+            ms(2026, 3, 20, 11, 0),
+            100,
+            0,
+        ),
+    ];
+    let db = db_with(&events, "UTC");
+    let cal = Calendar {
+        today: day(2026, 3, 21),
+        week_starts_monday: true,
+    };
+    let f = Filters {
+        from_day: Some(day(2026, 3, 15)),
+        ..Default::default()
+    };
+    let p = projects(&db.conn, &f, CostMode::Api, cal).unwrap();
+    assert_eq!(p.len(), 1);
+    assert_eq!(p[0].tokens.total, 200);
+    assert_eq!(p[0].sessions, 2);
+    assert_eq!(p[0].paths, vec!["/home/demo/proj-a".to_string()]);
+    // With no range both sessions count once.
+    let all = projects(&db.conn, &Filters::default(), CostMode::Api, cal).unwrap();
+    assert_eq!(all[0].sessions, 2);
+}
+
+#[test]
+fn subscription_value_per_billing_period() {
+    use crate::pricing::{Price, ORIGIN_BUNDLED};
+    let prices = PriceBook::new(
+        vec![(
+            "m".into(),
+            Price {
+                input: 1.0 / 1e6,
+                output: 0.0,
+                ..Default::default()
+            },
+            ORIGIN_BUNDLED,
+        )],
+        Vec::new(),
+    );
+    let mut db = Db::open_in_memory().unwrap();
+    let b = Bucketer::from_name("UTC");
+    let tx = db.transaction().unwrap();
+    let ctx = RowCtx {
+        bucketer: &b,
+        prices: &prices,
+        machine: "",
+        file_id: None,
+    };
+    // Codex: $10 on Jan 10, $4 on Feb 20, $5 on Mar 5. Claude Code: $3 on Apr 1.
+    let events = [
+        ev(
+            "codex",
+            "c1",
+            "k1",
+            "m",
+            ms(2026, 1, 10, 10, 0),
+            10_000_000,
+            0,
+        ),
+        ev(
+            "codex",
+            "c2",
+            "k2",
+            "m",
+            ms(2026, 2, 20, 10, 0),
+            4_000_000,
+            0,
+        ),
+        ev(
+            "codex",
+            "c3",
+            "k3",
+            "m",
+            ms(2026, 3, 5, 10, 0),
+            5_000_000,
+            0,
+        ),
+        ev(
+            "claude_code",
+            "a1",
+            "k4",
+            "m",
+            ms(2026, 4, 1, 10, 0),
+            3_000_000,
+            0,
+        ),
+    ];
+    Db::upsert_events(&tx, &events, &ctx).unwrap();
+    Db::rebuild_all_sessions(&tx).unwrap();
+    Db::rebuild_all_rollups(&tx).unwrap();
+    tx.commit().unwrap();
+    let sub = |tool: &str, price: f64, months: u32, start: Option<&str>, end: Option<&str>| {
+        Subscription {
+            id: None,
+            tool: tool.into(),
+            plan: "Plus".into(),
+            price,
+            period_months: months,
+            currency: "USD".into(),
+            start_date: start.map(Into::into),
+            end_date: end.map(Into::into),
+        }
+    };
+    // Monthly $20 from Jan 1 to Feb 28: charged Jan 1 and Feb 1.
+    let paid = save_subscription(
+        &db.conn,
+        &sub("codex", 20.0, 1, Some("2026-01-01"), Some("2026-02-28")),
+    )
+    .unwrap();
+    // Free plan in March.
+    let free = save_subscription(
+        &db.conn,
+        &sub("codex", 0.0, 1, Some("2026-03-01"), Some("2026-03-31")),
+    )
+    .unwrap();
+    // Yearly $200 from Jan 31, still running; one planned for later.
+    save_subscription(
+        &db.conn,
+        &sub("claude_code", 200.0, 12, Some("2026-01-31"), None),
+    )
+    .unwrap();
+    save_subscription(
+        &db.conn,
+        &sub("claude_code", 20.0, 1, Some("2026-05-01"), None),
+    )
+    .unwrap();
+    assert!(save_subscription(&db.conn, &sub("codex", 1.0, 0, None, None)).is_err());
+    assert!(save_subscription(
+        &db.conn,
+        &sub("codex", 1.0, 1, Some("2026-02-01"), Some("2026-01-01"))
+    )
+    .is_err());
+    let today = day(2026, 4, 1);
+    let v = subscription_value(&db.conn, today).unwrap();
+
+    let codex = v.iter().find(|v| v.tool == "codex").unwrap();
+    assert!(!codex.active);
+    assert_eq!(codex.next_charge_day, None);
+    let p = codex.plans.iter().find(|p| p.id == paid).unwrap();
+    assert_eq!(p.status, PlanStatus::Expired);
+    assert_eq!(p.cycles.len(), 2);
+    // Newest first: February, then January.
+    assert_eq!(p.cycles[0].charge_day, day(2026, 2, 1));
+    assert_eq!(p.cycles[0].to_day, day(2026, 2, 28));
+    assert!((p.cycles[0].api_cost - 4.0).abs() < 1e-9);
+    assert_eq!(p.cycles[0].requests, 1);
+    assert!((p.cycles[1].api_cost - 10.0).abs() < 1e-9);
+    assert!((p.cycles[1].multiple.unwrap() - 0.5).abs() < 1e-9);
+    assert!((p.paid - 40.0).abs() < 1e-9);
+    assert!((p.multiple.unwrap() - 14.0 / 40.0).abs() < 1e-9);
+    let f = codex.plans.iter().find(|p| p.id == free).unwrap();
+    assert_eq!(f.paid, 0.0);
+    assert_eq!(f.multiple, None);
+    assert!((f.api_cost - 5.0).abs() < 1e-9);
+    assert!((codex.api_cost - 19.0).abs() < 1e-9, "{}", codex.api_cost);
+    assert!((codex.paid - 40.0).abs() < 1e-9);
+
+    let cc = v.iter().find(|v| v.tool == "claude_code").unwrap();
+    assert!(cc.active);
+    let yearly = &cc.plans[0];
+    assert_eq!(yearly.status, PlanStatus::Active);
+    assert_eq!(yearly.cycles.len(), 1);
+    assert!(yearly.cycles[0].current);
+    assert_eq!(yearly.cycles[0].period_end_day, day(2027, 1, 30));
+    assert_eq!(yearly.cycles[0].to_day, today);
+    assert!((yearly.paid - 200.0).abs() < 1e-9);
+    assert_eq!(yearly.next_charge_day, Some(day(2027, 1, 31)));
+    assert_eq!(cc.plans[1].status, PlanStatus::Upcoming);
+    assert!(cc.plans[1].cycles.is_empty());
+    // The plan starting in May is the next charge.
+    assert_eq!(cc.next_charge_day, Some(day(2026, 5, 1)));
+
+    // A plan that ends on a charge day is not charged again that day.
+    let edge = save_subscription(
+        &db.conn,
+        &sub("cursor", 20.0, 1, Some("2026-01-01"), Some("2026-03-01")),
+    )
+    .unwrap();
+    let v = subscription_value(&db.conn, today).unwrap();
+    let c = v.iter().find(|v| v.tool == "cursor").unwrap();
+    let p = c.plans.iter().find(|p| p.id == edge).unwrap();
+    assert_eq!(p.cycles.len(), 2);
+    assert_eq!(p.cycles[0].to_day, day(2026, 3, 1));
+}

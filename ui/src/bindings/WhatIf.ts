@@ -3,6 +3,10 @@ import type { WhatIfRow } from "./WhatIfRow";
 
 export type WhatIf = { target: string, 
 /**
+ * Only this model was re-priced (the others keep their actual cost); `None` re-prices all.
+ */
+source: string | null, 
+/**
  * False when the target model has no price.
  */
 priced: boolean, actual: number, whatIf: number, rows: Array<WhatIfRow>, };

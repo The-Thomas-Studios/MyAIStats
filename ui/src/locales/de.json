@@ -433,20 +433,56 @@
   },
   "subs": {
     "title": "Abonnements",
-    "subtitle": "Was Ihre Abos zu API-Preisen gekostet hätten",
+    "subtitle": "Was Ihre Nutzung in jedem Abrechnungszeitraum zu API-Preisen gekostet hätte",
     "add": "Abo hinzufügen",
     "edit": "Abo bearbeiten",
     "plan": "Tarif",
-    "price": "Monatspreis",
+    "price": "Preis pro Zeitraum",
     "currency": "Währung",
-    "start": "Beginn",
+    "start": "Erste Abbuchung",
     "end": "Ende",
-    "perMonth": "/Monat",
-    "value": "{{api}} Nutzung zum API-Preis für {{paid}} bezahlt über {{months}} Monate",
     "empty": {
       "title": "Keine Abos hinterlegt",
       "body": "Tragen Sie Ihren Claude-, ChatGPT- oder Cursor-Tarif ein, um zu sehen, wie viel Nutzung er Ihnen eingebracht hat."
-    }
+    },
+    "free": "Kostenlos",
+    "status": {
+      "active": "Aktiv",
+      "expired": "Abgelaufen",
+      "upcoming": "Noch nicht begonnen"
+    },
+    "active": "Aktiv, noch kein Enddatum",
+    "periodLabel": "Abrechnungszeitraum",
+    "every": {
+      "1": "Monatlich",
+      "3": "Alle 3 Monate",
+      "6": "Alle 6 Monate",
+      "12": "Jährlich",
+      "24": "Alle 2 Jahre"
+    },
+    "per": {
+      "1": "/Monat",
+      "3": "/3 Monate",
+      "6": "/6 Monate",
+      "12": "/Jahr",
+      "24": "/2 Jahre"
+    },
+    "summary": "{{api}} zu API-Preisen für {{paid}} bezahlt",
+    "summaryFree": "{{api}} zu API-Preisen mit kostenlosen Tarifen",
+    "nextCharge": "nächste Abbuchung {{date}}",
+    "noCharges": "Noch keine Abbuchungen",
+    "plans_one": "{{count}} Tarif",
+    "plans_other": "{{count}} Tarife",
+    "cols": {
+      "period": "Zeitraum",
+      "charged": "Abgebucht",
+      "price": "Preis",
+      "api": "API-Wert",
+      "tokens": "Tokens",
+      "multiple": "Wert"
+    },
+    "current": "aktuell",
+    "activeHint": "Ein aktives Abo wird in jedem Zeitraum erneut abgebucht, bis Sie ein Enddatum setzen."
   },
   "sources": {
     "title": "Datenquellen",

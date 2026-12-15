@@ -104,6 +104,8 @@ struct Args {
     metric_city: Option<city::CityMetric>,
     scale: Option<city::CityScale>,
     target: Option<String>,
+    /// `what_if`: re-price only this model (others keep their actual cost).
+    from_model: Option<String>,
     query: Option<SessionQuery>,
     source: Option<String>,
     session_id: Option<String>,
@@ -960,9 +962,19 @@ impl Core {
             }),
             "what_if" => {
                 let target = need(a.target, "target")?;
+                let source = a.from_model.filter(|s| !s.trim().is_empty());
                 let prices = self.prices();
-                self.with_read(|db| to_value(query::what_if(&db.conn, f, &prices, &target)?))
+                self.with_read(|db| {
+                    to_value(query::what_if(
+                        &db.conn,
+                        f,
+                        &prices,
+                        &target,
+                        source.as_deref(),
+                    )?)
+                })
             }
+            "what_if_models" => to_value(self.prices().catalog_models()),
             "unpriced" => self.with_read(|db| to_value(query::unpriced(&db.conn)?)),
             "time_patterns" => {
                 self.with_read(|db| to_value(query::time_patterns(&db.conn, f, mode, a.year, cal)?))
@@ -1404,7 +1416,7 @@ impl Core {
             "subscriptions" => self.with_read(|db| {
                 Ok(json!({
                     "plans": query::subscriptions(&db.conn)?,
-                    "value": query::subscription_value(&db.conn, f, cal.today)?,
+                    "value": query::subscription_value(&db.conn, cal.today)?,
                 }))
             }),
             "subscription_save" => {

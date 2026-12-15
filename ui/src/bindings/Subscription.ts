@@ -4,8 +4,16 @@ export type Subscription = { id?: number,
 /**
  * Source id, e.g. `claude_code`.
  */
-tool: string, plan: string, monthlyPrice: number, currency: string, 
+tool: string, plan: string, 
 /**
- * ISO dates (YYYY-MM-DD); `None` = open-ended.
+ * Price charged once per billing period. `0` is a free plan.
+ */
+price: number, 
+/**
+ * Billing period in months (1 monthly, 12 yearly, …).
+ */
+periodMonths: number, currency: string, 
+/**
+ * ISO dates (YYYY-MM-DD). The start is the first charge; no end date = still active.
  */
 startDate?: string, endDate?: string, };

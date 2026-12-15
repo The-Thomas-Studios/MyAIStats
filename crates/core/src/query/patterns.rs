@@ -425,14 +425,33 @@ pub fn projects(
         let (n, s) = r?;
         top.entry(n).or_insert(s);
     }
-    let ws = Where::new(f, true, true).and("project_name IS NOT NULL", []);
-    let mut st = conn.prepare(&format!(
-        "SELECT project_name, count(*), group_concat(DISTINCT project_path) FROM session {} GROUP BY project_name",
-        ws.sql
-    ))?;
+    // Sessions with any request in the range (a session that started before the range but went
+    // on inside it counts too), and the folders those requests ran in. Tag filters work on
+    // whole sessions, so they keep using the session table.
+    let (sql, sp) = if f.tags.is_empty() {
+        let we = Where::new(f, false, true).and("project_name <> ''", []);
+        (
+            format!(
+                "SELECT project_name, count(DISTINCT source || char(0) || session_id), group_concat(DISTINCT project_path) \
+                 FROM usage_event {} GROUP BY project_name",
+                we.sql
+            ),
+            we.params,
+        )
+    } else {
+        let ws = Where::new(f, true, true).and("project_name IS NOT NULL", []);
+        (
+            format!(
+                "SELECT project_name, count(*), group_concat(DISTINCT project_path) FROM session {} GROUP BY project_name",
+                ws.sql
+            ),
+            ws.params,
+        )
+    };
+    let mut st = conn.prepare(&sql)?;
     let mut sess: std::collections::HashMap<String, (i64, Vec<String>)> =
         std::collections::HashMap::new();
-    for r in st.query_map(params_from_iter(ws.params), |r| {
+    for r in st.query_map(params_from_iter(sp), |r| {
         Ok((
             r.get::<_, String>(0)?,
             r.get::<_, i64>(1)?,

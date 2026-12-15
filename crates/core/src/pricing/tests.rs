@@ -231,3 +231,56 @@ fn refresh_keeps_previous_on_failure_and_respects_toggle() {
         ORIGIN_LITELLM
     );
 }
+
+#[test]
+fn catalog_models_lists_first_party_chat_models() {
+    let b = PriceBook::load_default();
+    let models = b.catalog_models();
+    let ids: Vec<&str> = models.iter().map(|m| m.id.as_str()).collect();
+    for m in [
+        "claude-sonnet-4-5",
+        "claude-opus-4-6",
+        "claude-haiku-4-5",
+        "gpt-5",
+        "gpt-5-mini",
+        "deepseek-chat",
+    ] {
+        assert!(ids.contains(&m), "{m} missing");
+    }
+    assert!(models.len() > 30, "{}", models.len());
+    // No dated duplicates, fine-tunes, host paths or audio/search variants.
+    assert!(!ids.contains(&"claude-sonnet-4-5-20250929"));
+    assert!(ids
+        .iter()
+        .all(|i| !i.starts_with("ft:") && !i.contains('/')));
+    assert!(ids
+        .iter()
+        .all(|i| !i.contains("audio") && !i.contains("search")));
+    // Every listed id resolves back to a price, and the list is grouped and sorted.
+    for m in &models {
+        assert!(b.resolve(&m.id).is_some(), "{} does not resolve", m.id);
+        assert!(m.input > 0.0 && m.output > 0.0);
+    }
+    let mut sorted = models.clone();
+    sorted.sort_by(|a, b| a.provider.cmp(&b.provider).then(a.id.cmp(&b.id)));
+    assert_eq!(sorted, models);
+    // Overrides are listed under `custom`.
+    let o = PriceBook::new(
+        PriceBook::bundled_catalog(),
+        vec![(
+            "my-model".into(),
+            Price {
+                input: 1e-6,
+                output: 2e-6,
+                ..Default::default()
+            },
+        )],
+    );
+    let m = o
+        .catalog_models()
+        .into_iter()
+        .find(|m| m.id == "my-model")
+        .unwrap();
+    assert_eq!(m.provider, "custom");
+    assert!((m.output - 2.0).abs() < 1e-9);
+}

@@ -3049,191 +3049,192 @@
  },
  "what_if": {
   "target": "claude-sonnet-4-5",
+  "source": null,
   "priced": true,
-  "actual": 1938.2890644595002,
-  "whatIf": 2328.9626317499997,
+  "actual": 1931.648676127,
+  "whatIf": 2317.4231230500004,
   "rows": [
    {
     "model": "claude-sonnet-4-5",
     "tokens": {
-     "input": 27925342,
-     "output": 18907334,
+     "input": 34479883,
+     "output": 19587964,
      "reasoning": 0,
-     "cacheRead": 818843909,
-     "cacheWrite": 16593670,
-     "total": 882270255
+     "cacheRead": 825839074,
+     "cacheWrite": 16670260,
+     "total": 896577181
     },
-    "actual": 675.2654712,
-    "whatIf": 675.2654712
-   },
-   {
-    "model": "gpt-5-codex",
-    "tokens": {
-     "input": 5932110,
-     "output": 8602266,
-     "reasoning": 4704513,
-     "cacheRead": 375812996,
-     "cacheWrite": 7886530,
-     "total": 402938415
-    },
-    "actual": 197.31771450000002,
-    "whatIf": 359.71640130000003
+    "actual": 707.5243062,
+    "whatIf": 707.5243062
    },
    {
     "model": "claude-opus-4-6",
     "tokens": {
-     "input": 5506502,
-     "output": 7853652,
+     "input": 5478541,
+     "output": 7715764,
      "reasoning": 0,
-     "cacheRead": 351844783,
-     "cacheWrite": 7455706,
-     "total": 372660643
+     "cacheRead": 353073930,
+     "cacheWrite": 7441304,
+     "total": 373709539
     },
-    "actual": 446.394364,
-    "whatIf": 267.83661839999996
+    "actual": 443.33192,
+    "whatIf": 265.99915200000004
+   },
+   {
+    "model": "gpt-5-codex",
+    "tokens": {
+     "input": 4684494,
+     "output": 6908957,
+     "reasoning": 3770253,
+     "cacheRead": 293972873,
+     "cacheWrite": 6266777,
+     "total": 315603354
+    },
+    "actual": 157.22779787500002,
+    "whatIf": 285.93390765000004
    },
    {
     "model": "gpt-5",
     "tokens": {
-     "input": 2596630,
-     "output": 3679454,
-     "reasoning": 2078810,
-     "cacheRead": 167535587,
-     "cacheWrite": 3576231,
-     "total": 179466712
+     "input": 3323852,
+     "output": 4745171,
+     "reasoning": 2718898,
+     "cacheRead": 214046828,
+     "cacheWrite": 4615919,
+     "total": 229450668
     },
-    "actual": 86.24066462500001,
-    "whatIf": 157.83539234999998
+    "actual": 111.32125725,
+    "whatIf": 203.45633565
    },
    {
     "model": "claude-haiku-4-5",
     "tokens": {
-     "input": 1817868,
-     "output": 2546222,
+     "input": 1930722,
+     "output": 2684641,
      "reasoning": 0,
-     "cacheRead": 112499224,
-     "cacheWrite": 2404364,
-     "total": 119267678
+     "cacheRead": 120821294,
+     "cacheWrite": 2588485,
+     "total": 128025142
     },
-    "actual": 28.804355400000002,
-    "whatIf": 86.4130662
-   },
-   {
-    "model": "composer-1",
-    "tokens": {
-     "input": 1671140,
-     "output": 2431260,
-     "reasoning": 0,
-     "cacheRead": 107635474,
-     "cacheWrite": 2323737,
-     "total": 114061611
-    },
-    "actual": 43.4867983125,
-    "whatIf": 82.48697594999999
+    "actual": 30.671662650000002,
+    "whatIf": 92.01498795
    },
    {
     "model": "gemini-3-pro-preview",
     "tokens": {
-     "input": 1160110,
-     "output": 1569770,
-     "reasoning": 937446,
-     "cacheRead": 71878422,
-     "cacheWrite": 1576607,
-     "total": 77122355
+     "input": 1759694,
+     "output": 2475030,
+     "reasoning": 1399396,
+     "cacheRead": 111955316,
+     "cacheWrite": 2322300,
+     "total": 119911736
     },
-    "actual": 49.9357104,
-    "whatIf": 68.56437285
+    "actual": 77.0481632,
+    "whatIf": 105.69069180000001
    },
    {
-    "model": "gemini-2.5-pro",
+    "model": "composer-1",
     "tokens": {
-     "input": 47926065,
-     "output": 3232068,
-     "reasoning": 1851850,
-     "cacheRead": 23962589,
-     "cacheWrite": 0,
-     "total": 76972572
+     "input": 1743915,
+     "output": 2466397,
+     "reasoning": 0,
+     "cacheRead": 104629306,
+     "cacheWrite": 2275974,
+     "total": 111115592
     },
-    "actual": 113.742084875,
-    "whatIf": 227.22574170000001
+    "actual": 43.478736375000004,
+    "whatIf": 82.1513943
    },
    {
     "model": "gemini-2.5-flash",
     "tokens": {
-     "input": 32007695,
-     "output": 2088225,
-     "reasoning": 1162750,
-     "cacheRead": 16003551,
+     "input": 40535565,
+     "output": 2582110,
+     "reasoning": 1459415,
+     "cacheRead": 20267410,
      "cacheWrite": 0,
-     "total": 51262221
+     "total": 64844500
     },
-    "actual": 18.20985253,
-    "whatIf": 149.5887753
+    "actual": 22.8725043,
+    "whatIf": 188.30979299999998
+   },
+   {
+    "model": "gemini-2.5-pro",
+    "tokens": {
+     "input": 39679125,
+     "output": 2576907,
+     "reasoning": 1456458,
+     "cacheRead": 19839204,
+     "cacheWrite": 0,
+     "total": 63551694
+    },
+    "actual": 92.41245675,
+    "whatIf": 185.48961119999998
    },
    {
     "model": "gpt-5-mini",
     "tokens": {
-     "input": 632509,
-     "output": 907555,
-     "reasoning": 512574,
-     "cacheRead": 40964255,
-     "cacheWrite": 980174,
-     "total": 43997067
+     "input": 374825,
+     "output": 530884,
+     "reasoning": 290685,
+     "cacheRead": 23516805,
+     "cacheWrite": 611602,
+     "total": 25324801
     },
-    "actual": 4.267535125,
-    "whatIf": 39.164390999999995
-   },
-   {
-    "model": "gpt-4.1",
-    "tokens": {
-     "input": 18096545,
-     "output": 1251273,
-     "reasoning": 0,
-     "cacheRead": 9048084,
-     "cacheWrite": 0,
-     "total": 28395902
-    },
-    "actual": 50.727315999999995,
-    "whatIf": 75.77315519999999
+    "actual": 2.477664875,
+    "whatIf": 22.796559
    },
    {
     "model": "deepseek-chat",
     "tokens": {
-     "input": 14211873,
-     "output": 895790,
+     "input": 14486845,
+     "output": 944058,
      "reasoning": 0,
-     "cacheRead": 7105809,
+     "cacheRead": 7243289,
      "cacheWrite": 0,
-     "total": 22213472
+     "total": 22674192
     },
-    "actual": 4.554518892,
-    "whatIf": 58.204211699999995
+    "actual": 4.655633052000001,
+    "whatIf": 59.794391700000006
    },
    {
-    "model": "claude-sonnet-4",
+    "model": "gpt-4.1",
     "tokens": {
-     "input": 10918283,
-     "output": 792123,
+     "input": 13473172,
+     "output": 884311,
      "reasoning": 0,
-     "cacheRead": 5459032,
+     "cacheRead": 6736450,
      "cacheWrite": 0,
-     "total": 17169438
+     "total": 21093933
     },
-    "actual": 46.2744036,
-    "whatIf": 46.2744036
+    "actual": 37.389057,
+    "whatIf": 55.705116000000004
    },
    {
     "model": "claude-opus-4-1",
     "tokens": {
      "input": 11244950,
-     "output": 58587,
+     "output": 62354,
      "reasoning": 0,
      "cacheRead": 0,
      "cacheWrite": 0,
-     "total": 11303537
+     "total": 11307304
     },
-    "actual": 173.068275,
-    "whatIf": 34.613655
+    "actual": 173.3508,
+    "whatIf": 34.67016
+   },
+   {
+    "model": "claude-sonnet-4",
+    "tokens": {
+     "input": 6622632,
+     "output": 468363,
+     "reasoning": 0,
+     "cacheRead": 3311252,
+     "cacheWrite": 0,
+     "total": 10402247
+    },
+    "actual": 27.8867166,
+    "whatIf": 27.886716600000003
    }
   ]
  },
@@ -7091,35 +7092,361 @@
     "id": 1,
     "tool": "claude_code",
     "plan": "Max 5x",
-    "monthlyPrice": 100,
+    "price": 100,
+    "periodMonths": 1,
     "currency": "USD",
-    "startDate": null,
+    "startDate": "2026-01-15",
+    "endDate": null
+   },
+   {
+    "id": 3,
+    "tool": "codex",
+    "plan": "Plus",
+    "price": 20,
+    "periodMonths": 1,
+    "currency": "USD",
+    "startDate": "2026-06-15",
+    "endDate": "2026-10-15"
+   },
+   {
+    "id": 4,
+    "tool": "codex",
+    "plan": "Free",
+    "price": 0,
+    "periodMonths": 1,
+    "currency": "USD",
+    "startDate": "2026-10-15",
     "endDate": null
    },
    {
     "id": 2,
     "tool": "cursor",
     "plan": "Pro",
-    "monthlyPrice": 20,
+    "price": 192,
+    "periodMonths": 12,
     "currency": "USD",
-    "startDate": null,
+    "startDate": "2026-04-15",
     "endDate": null
    }
   ],
   "value": [
    {
     "tool": "claude_code",
-    "monthlyPrice": 100,
-    "apiCost": 1085.69844775,
-    "months": 0.9856262833675564,
-    "multiple": 11.01531550113021
+    "active": true,
+    "paid": 1200,
+    "apiCost": 7269.6514347,
+    "multiple": 6.05804286225,
+    "nextChargeDay": 20833,
+    "plans": [
+     {
+      "id": 1,
+      "status": "active",
+      "fromDay": 20468,
+      "toDay": 20802,
+      "nextChargeDay": 20833,
+      "paid": 1200,
+      "apiCost": 7269.651434699999,
+      "multiple": 6.05804286225,
+      "cycles": [
+       {
+        "chargeDay": 20802,
+        "fromDay": 20802,
+        "toDay": 20802,
+        "periodEndDay": 20832,
+        "current": true,
+        "price": 100,
+        "apiCost": 197.53946735,
+        "tokens": 37267778,
+        "requests": 429,
+        "multiple": 1.9753946734999999
+       },
+       {
+        "chargeDay": 20772,
+        "fromDay": 20772,
+        "toDay": 20801,
+        "periodEndDay": 20801,
+        "current": false,
+        "price": 100,
+        "apiCost": 923.9166208,
+        "tokens": 1129826097,
+        "requests": 13203,
+        "multiple": 9.239166208
+       },
+       {
+        "chargeDay": 20741,
+        "fromDay": 20741,
+        "toDay": 20771,
+        "periodEndDay": 20771,
+        "current": false,
+        "price": 100,
+        "apiCost": 936.37182735,
+        "tokens": 1155341825,
+        "requests": 13497,
+        "multiple": 9.3637182735
+       },
+       {
+        "chargeDay": 20711,
+        "fromDay": 20711,
+        "toDay": 20740,
+        "periodEndDay": 20740,
+        "current": false,
+        "price": 100,
+        "apiCost": 991.56388305,
+        "tokens": 1211964808,
+        "requests": 14148,
+        "multiple": 9.915638830499999
+       },
+       {
+        "chargeDay": 20680,
+        "fromDay": 20680,
+        "toDay": 20710,
+        "periodEndDay": 20710,
+        "current": false,
+        "price": 100,
+        "apiCost": 699.2402965,
+        "tokens": 881343913,
+        "requests": 10359,
+        "multiple": 6.992402965
+       },
+       {
+        "chargeDay": 20649,
+        "fromDay": 20649,
+        "toDay": 20679,
+        "periodEndDay": 20679,
+        "current": false,
+        "price": 100,
+        "apiCost": 771.08459695,
+        "tokens": 932343155,
+        "requests": 10791,
+        "multiple": 7.7108459695
+       },
+       {
+        "chargeDay": 20619,
+        "fromDay": 20619,
+        "toDay": 20648,
+        "periodEndDay": 20648,
+        "current": false,
+        "price": 100,
+        "apiCost": 584.09238385,
+        "tokens": 699975181,
+        "requests": 8369,
+        "multiple": 5.8409238385
+       },
+       {
+        "chargeDay": 20588,
+        "fromDay": 20588,
+        "toDay": 20618,
+        "periodEndDay": 20618,
+        "current": false,
+        "price": 100,
+        "apiCost": 618.07858775,
+        "tokens": 758106250,
+        "requests": 8805,
+        "multiple": 6.1807858775
+       },
+       {
+        "chargeDay": 20558,
+        "fromDay": 20558,
+        "toDay": 20587,
+        "periodEndDay": 20587,
+        "current": false,
+        "price": 100,
+        "apiCost": 456.1911593,
+        "tokens": 556272722,
+        "requests": 6583,
+        "multiple": 4.561911593
+       },
+       {
+        "chargeDay": 20527,
+        "fromDay": 20527,
+        "toDay": 20557,
+        "periodEndDay": 20557,
+        "current": false,
+        "price": 100,
+        "apiCost": 451.1123797,
+        "tokens": 569196161,
+        "requests": 6734,
+        "multiple": 4.511123797
+       },
+       {
+        "chargeDay": 20499,
+        "fromDay": 20499,
+        "toDay": 20526,
+        "periodEndDay": 20526,
+        "current": false,
+        "price": 100,
+        "apiCost": 296.70199335,
+        "tokens": 363778120,
+        "requests": 4170,
+        "multiple": 2.9670199335
+       },
+       {
+        "chargeDay": 20468,
+        "fromDay": 20468,
+        "toDay": 20498,
+        "periodEndDay": 20498,
+        "current": false,
+        "price": 100,
+        "apiCost": 343.75823875,
+        "tokens": 425050273,
+        "requests": 4885,
+        "multiple": 3.4375823874999996
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "tool": "codex",
+    "active": true,
+    "paid": 80,
+    "apiCost": 1335.91206425,
+    "multiple": 16.698900803125,
+    "nextChargeDay": null,
+    "plans": [
+     {
+      "id": 3,
+      "status": "expired",
+      "fromDay": 20619,
+      "toDay": 20741,
+      "nextChargeDay": null,
+      "paid": 80,
+      "apiCost": 827.41130925,
+      "multiple": 10.342641365625001,
+      "cycles": [
+       {
+        "chargeDay": 20711,
+        "fromDay": 20711,
+        "toDay": 20741,
+        "periodEndDay": 20740,
+        "current": false,
+        "price": 20,
+        "apiCost": 255.73853325000002,
+        "tokens": 530787599,
+        "requests": 6143,
+        "multiple": 12.7869266625
+       },
+       {
+        "chargeDay": 20680,
+        "fromDay": 20680,
+        "toDay": 20710,
+        "periodEndDay": 20710,
+        "current": false,
+        "price": 20,
+        "apiCost": 207.48540712500002,
+        "tokens": 424726740,
+        "requests": 4985,
+        "multiple": 10.374270356250001
+       },
+       {
+        "chargeDay": 20649,
+        "fromDay": 20649,
+        "toDay": 20679,
+        "periodEndDay": 20679,
+        "current": false,
+        "price": 20,
+        "apiCost": 184.162803,
+        "tokens": 380023519,
+        "requests": 4461,
+        "multiple": 9.20814015
+       },
+       {
+        "chargeDay": 20619,
+        "fromDay": 20619,
+        "toDay": 20648,
+        "periodEndDay": 20648,
+        "current": false,
+        "price": 20,
+        "apiCost": 180.024565875,
+        "tokens": 372066080,
+        "requests": 4318,
+        "multiple": 9.00122829375
+       }
+      ]
+     },
+     {
+      "id": 4,
+      "status": "active",
+      "fromDay": 20741,
+      "toDay": 20802,
+      "nextChargeDay": 20833,
+      "paid": 0,
+      "apiCost": 516.037279375,
+      "multiple": null,
+      "cycles": [
+       {
+        "chargeDay": 20802,
+        "fromDay": 20802,
+        "toDay": 20802,
+        "periodEndDay": 20832,
+        "current": true,
+        "price": 0,
+        "apiCost": 6.135246625000001,
+        "tokens": 11192830,
+        "requests": 149,
+        "multiple": null
+       },
+       {
+        "chargeDay": 20772,
+        "fromDay": 20772,
+        "toDay": 20801,
+        "periodEndDay": 20801,
+        "current": false,
+        "price": 0,
+        "apiCost": 241.778155875,
+        "tokens": 490911771,
+        "requests": 5803,
+        "multiple": null
+       },
+       {
+        "chargeDay": 20741,
+        "fromDay": 20741,
+        "toDay": 20771,
+        "periodEndDay": 20771,
+        "current": false,
+        "price": 0,
+        "apiCost": 268.123876875,
+        "tokens": 553681386,
+        "requests": 6448,
+        "multiple": null
+       }
+      ]
+     }
+    ]
    },
    {
     "tool": "cursor",
-    "monthlyPrice": 20,
-    "apiCost": 129.0201623375,
-    "months": 0.9856262833675564,
-    "multiple": 6.545085318579427
+    "active": true,
+    "paid": 192,
+    "apiCost": 1048.684805425,
+    "multiple": 5.461900028255208,
+    "nextChargeDay": 20923,
+    "plans": [
+     {
+      "id": 2,
+      "status": "active",
+      "fromDay": 20558,
+      "toDay": 20802,
+      "nextChargeDay": 20923,
+      "paid": 192,
+      "apiCost": 1048.684805425,
+      "multiple": 5.461900028255208,
+      "cycles": [
+       {
+        "chargeDay": 20558,
+        "fromDay": 20558,
+        "toDay": 20802,
+        "periodEndDay": 20922,
+        "current": true,
+        "price": 192,
+        "apiCost": 1048.684805425,
+        "tokens": 1945329741,
+        "requests": 22707,
+        "multiple": 5.461900028255208
+       }
+      ]
+     }
+    ]
    }
   ]
  },
