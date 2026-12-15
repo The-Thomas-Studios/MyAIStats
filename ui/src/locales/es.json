@@ -151,7 +151,7 @@
     "priciestSession": "Sesión más cara",
     "topTools": "Herramientas principales",
     "topModels": "Modelos principales",
-    "inRange": "En el periodo elegido · haz clic para filtrar",
+    "inRange": "En el rango elegido · clic para ver detalles",
     "empty": {
       "title": "Todavía no hay uso",
       "body": "MyAIStats busca registros de Claude Code, Codex, Gemini CLI, Cursor y otras herramientas. Si las usas, revisa en Fuentes dónde ha buscado.",
@@ -1472,5 +1472,20 @@
     "badge": "portátil",
     "noAutostart": "No disponible en la versión portátil.",
     "pathsWarning": "Versión portátil: la ruta que se escribe en los ajustes de la herramienta apunta a esta unidad. Deja de funcionar si quitas la unidad o cambia su letra; en ese caso vuelve a instalar."
+  },
+  "detail": {
+    "cost": "Coste",
+    "requests": "Peticiones",
+    "perDay": "Tokens por día",
+    "mix": "Tipos de tokens",
+    "by": {
+      "source": "Por herramienta",
+      "model": "Por modelo",
+      "project": "Por proyecto",
+      "machine": "Por equipo"
+    },
+    "showPeriod": "Mostrar este periodo en todas las páginas",
+    "filterBy": "Filtrar el panel por él",
+    "openTools": "Herramientas y modelos"
   }
 }

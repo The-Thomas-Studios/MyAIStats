@@ -33,6 +33,7 @@ export function StatTile({
   loading,
   icon,
   className,
+  onClick,
 }: {
   label: string;
   value: number;
@@ -44,9 +45,18 @@ export function StatTile({
   loading?: boolean;
   icon?: ReactNode;
   className?: string;
+  /** Makes the tile a button (opens more detail). */
+  onClick?: () => void;
 }) {
   return (
-    <Card className={cn("overflow-hidden p-4", className)}>
+    <Card
+      className={cn("overflow-hidden p-4", onClick && "cursor-pointer transition-colors hover:border-line-strong", className)}
+      onClick={onClick}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onClick()) : undefined}
+      whileHover={onClick ? { y: -2 } : undefined}
+    >
       <div className="flex items-center gap-1.5 text-xs text-fg-3">
         {icon}
         {label}

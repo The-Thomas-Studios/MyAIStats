@@ -150,3 +150,19 @@ test("clicking a project card filters the dashboard but keeps every card listed"
   await page.getByText("1 project in the filter").click();
   await expect(cards.first()).toHaveAttribute("aria-pressed", "false");
 });
+
+test("overview blocks open a detail drawer", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/");
+  await page.getByText("This month", { exact: true }).click();
+  const drawer = page.getByRole("dialog");
+  await expect(drawer.getByText("By tool")).toBeVisible();
+  await expect(drawer.getByText("Token types")).toBeVisible();
+  const month = fixtures.overview.month;
+  await expect
+    .poll(() => bodiesOf(calls, "breakdown").some((b) => (b.filters as { fromDay: number }).fromDay === month.fromDay && b.dimension === "model"))
+    .toBe(true);
+  await page.keyboard.press("Escape");
+  await page.getByText("Priciest session").click();
+  await expect(page.getByRole("dialog").getByText("Context window")).toBeVisible();
+});

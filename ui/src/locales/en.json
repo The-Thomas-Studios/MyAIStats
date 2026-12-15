@@ -151,7 +151,7 @@
     "priciestSession": "Priciest session",
     "topTools": "Top tools",
     "topModels": "Top models",
-    "inRange": "In the selected range · click to filter",
+    "inRange": "In the selected range · click for details",
     "empty": {
       "title": "No usage found yet",
       "body": "MyAIStats looks for logs of Claude Code, Codex, Gemini CLI, Cursor and other tools. If you use them, check Sources for where it looked.",
@@ -1472,5 +1472,20 @@
     "badge": "portable",
     "noAutostart": "Not available in the portable version.",
     "pathsWarning": "Portable version: the path written into the tool's settings points to this drive. It stops working when the drive is removed or gets a different drive letter; install again after that."
+  },
+  "detail": {
+    "cost": "Cost",
+    "requests": "Requests",
+    "perDay": "Tokens per day",
+    "mix": "Token types",
+    "by": {
+      "source": "By tool",
+      "model": "By model",
+      "project": "By project",
+      "machine": "By machine"
+    },
+    "showPeriod": "Show this period on every page",
+    "filterBy": "Filter the dashboard by it",
+    "openTools": "Tools & models"
   }
 }

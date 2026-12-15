@@ -22,6 +22,7 @@ import type { WhatIf } from "@/bindings/WhatIf";
 import type { UnpricedModel } from "@/bindings/UnpricedModel";
 import type { CatalogModel } from "@/bindings/CatalogModel";
 import { ModelPicker } from "@/components/ModelPicker";
+import { TokenMix } from "@/components/TokenMix";
 
 const BUCKETS = ["input", "output", "reasoning", "cacheRead", "cacheWrite"] as const;
 
@@ -141,7 +142,7 @@ export default function Tokens() {
       <Grid className="mt-4 grid-cols-1 xl:grid-cols-5">
         <Card className="xl:col-span-2">
           <CardHeader title={t("tokens.mix.title")} subtitle={t("tokens.mix.subtitle")} />
-          <div className="p-5 pt-4">{tot ? <Mix tot={tot} /> : <Skeleton className="h-32" />}</div>
+          <div className="p-5 pt-4">{tot ? <TokenMix tot={tot} /> : <Skeleton className="h-32" />}</div>
         </Card>
         <WhatIfCard className="xl:col-span-3" />
       </Grid>
@@ -173,31 +174,6 @@ export default function Tokens() {
   );
 }
 
-function Mix({ tot }: { tot: Totals }) {
-  const { t } = useTranslation();
-  const total = Math.max(tot.tokens.total, 1);
-  return (
-    <div>
-      <div className="flex h-3 w-full gap-[2px] overflow-hidden rounded-full">
-        {BUCKETS.map((b) =>
-          tot.tokens[b] > 0 ? (
-            <div key={b} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${(tot.tokens[b] / total) * 100}%`, background: BUCKET_COLORS[b] }} />
-          ) : null,
-        )}
-      </div>
-      <div className="mt-4 space-y-2">
-        {BUCKETS.map((b) => (
-          <div key={b} className="flex items-center gap-2 text-xs">
-            <span className="h-2 w-2 rounded-[3px]" style={{ background: BUCKET_COLORS[b] }} />
-            <span className="flex-1 text-fg-2">{t(`tokens.buckets.${b}`)}</span>
-            <span className="tabular text-fg-3">{fmtPercent(tot.tokens[b] / total, 1)}</span>
-            <span className="tabular w-16 text-right font-medium">{fmtTokens(tot.tokens[b])}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 type WhatIfMode = "all" | "swap";
 
@@ -207,7 +183,9 @@ function WhatIfCard({ className }: { className?: string }) {
   const catalog = useCall<CatalogModel[]>("what_if_models").data;
   const yours = useMemo(() => facets?.models.map((m) => m.id) ?? [], [facets]);
   const [mode, setMode] = useState<WhatIfMode>("all");
-  const [target, setTarget] = useState("claude-sonnet-4-5");
+  const [chosen, setTarget] = useState<string | null>(null);
+  // Until one is picked: the newest Sonnet in the catalog (it is sorted newest first).
+  const target = chosen ?? catalog?.find((m) => m.id.includes("sonnet"))?.id ?? catalog?.[0]?.id ?? "claude-sonnet-4-5";
   const [picked, setPicked] = useState<string | null>(null);
   const from = picked ?? yours[0] ?? "";
   const swap = mode === "swap" && !!from;
@@ -239,12 +217,12 @@ function WhatIfCard({ className }: { className?: string }) {
         />
         <div className="mt-3 grid gap-2">
           {mode === "swap" && (
-            <label className="grid grid-cols-[5rem_1fr] items-center gap-2 text-xs text-fg-3">
+            <label className="grid grid-cols-[7.5rem_1fr] items-center gap-2 whitespace-nowrap text-xs text-fg-3">
               {t("tokens.whatIf.from")}
               <ModelPicker value={from} onChange={setPicked} yours={yours} catalog={catalog} allowTyped={false} testId="whatif-from" />
             </label>
           )}
-          <label className="grid grid-cols-[5rem_1fr] items-center gap-2 text-xs text-fg-3">
+          <label className="grid grid-cols-[7.5rem_1fr] items-center gap-2 whitespace-nowrap text-xs text-fg-3">
             {t(mode === "swap" ? "tokens.whatIf.to" : "tokens.whatIf.as")}
             <ModelPicker value={target} onChange={setTarget} yours={yours} catalog={catalog} testId="whatif-target" />
           </label>

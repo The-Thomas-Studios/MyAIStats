@@ -151,7 +151,7 @@
     "priciestSession": "Teuerste Sitzung",
     "topTools": "Top-Tools",
     "topModels": "Top-Modelle",
-    "inRange": "Im gewählten Zeitraum · Klick filtert",
+    "inRange": "Im gewählten Zeitraum · klicken für Details",
     "empty": {
       "title": "Noch keine Nutzung gefunden",
       "body": "MyAIStats sucht nach Protokollen von Claude Code, Codex, Gemini CLI, Cursor und weiteren Tools. Falls Sie diese nutzen, sehen Sie unter „Datenquellen“ nach, wo gesucht wurde.",
@@ -1472,5 +1472,20 @@
     "badge": "portabel",
     "noAutostart": "In der portablen Version nicht verfügbar.",
     "pathsWarning": "Portable Version: Der in die Einstellungen des Tools geschriebene Pfad zeigt auf dieses Laufwerk. Er funktioniert nicht mehr, wenn das Laufwerk entfernt wird oder einen anderen Laufwerksbuchstaben bekommt; installieren Sie dann erneut."
+  },
+  "detail": {
+    "cost": "Kosten",
+    "requests": "Anfragen",
+    "perDay": "Tokens pro Tag",
+    "mix": "Token-Arten",
+    "by": {
+      "source": "Nach Werkzeug",
+      "model": "Nach Modell",
+      "project": "Nach Projekt",
+      "machine": "Nach Rechner"
+    },
+    "showPeriod": "Diesen Zeitraum überall zeigen",
+    "filterBy": "Dashboard danach filtern",
+    "openTools": "Werkzeuge & Modelle"
   }
 }

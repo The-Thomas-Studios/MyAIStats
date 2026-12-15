@@ -369,7 +369,7 @@ export default function Sessions() {
       </Card>
       <AnimatePresence>{selected.size > 0 && !open && <BulkBar selected={selected} rows={rows} onClear={() => setSelected(new Set())} />}</AnimatePresence>
       <Drawer open={!!open} onOpenChange={(o) => !o && setOpen(null)} title={open ? `${toolName(open.source)} · ${open.project ?? t("common.unknown")}` : ""}>
-        {open && <Detail key={keyOf(open)} row={open} />}
+        {open && <SessionDetailPanel key={keyOf(open)} row={open} />}
       </Drawer>
     </>
   );
@@ -377,7 +377,7 @@ export default function Sessions() {
 
 type Tab = "overview" | "requests" | "code";
 
-function Detail({ row }: { row: SessionRow }) {
+export function SessionDetailPanel({ row }: { row: SessionRow }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>("overview");
   const d = useCall<SessionDetail | null>("session_detail", { source: row.source, sessionId: row.sessionId });

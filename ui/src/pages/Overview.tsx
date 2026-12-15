@@ -1,5 +1,5 @@
 import { Flame, CalendarCheck, Crown, Layers } from "lucide-react";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { PageHeader } from "@/components/layout/AppShell";
@@ -14,7 +14,7 @@ import { SavingsCard } from "@/pages/Savings";
 import { ChartCard, Legend } from "@/components/charts/ChartCard";
 import { stackedColumns } from "@/components/charts/builders";
 import { useAppInfo, useDash } from "@/hooks/api";
-import { useFilterStore } from "@/store/filters";
+import { DetailDrawer, type Focus } from "@/components/DetailDrawer";
 import { fmtCompact, fmtDay, fmtDayLong, fmtDuration, fmtMoney, fmtTokens, shortModel } from "@/lib/format";
 import { bucketLabel, toSeries } from "@/lib/series";
 import { seriesColor } from "@/lib/colors";
@@ -31,7 +31,7 @@ export default function Overview() {
   const split = useDash<SplitSeries>("split_series", { granularity: "day", dimension: "source", metric: "tokens", top: 8 });
   const tools = useDash<BreakdownRow[]>("breakdown", { dimension: "source" });
   const models = useDash<BreakdownRow[]>("breakdown", { dimension: "model" });
-  const toggle = useFilterStore((s) => s.toggle);
+  const [focus, setFocus] = useState<Focus | null>(null);
   const o = ov.data;
   const loading = !o;
 
@@ -79,6 +79,7 @@ export default function Overview() {
             sub={<span className="tabular">{fmtMoney(o?.[k].cost ?? 0)}</span>}
             delta={o && <Delta now={o[k].tokens} prev={o[k].prevTokens} label={t(`overview.vs.${k}`)} />}
             spark={k === "month" ? o?.month.spark : o?.last30.slice(k === "today" ? -14 : -7).map((d) => d.tokens)}
+            onClick={o ? () => setFocus({ kind: "period", title: t(`overview.cards.${k}`), from: o[k].fromDay, to: o[k].toDay }) : undefined}
           />
         ))}
         <StatTile
@@ -93,6 +94,7 @@ export default function Overview() {
             </>
           }
           spark={o?.last30.map((d) => d.tokens)}
+          onClick={o?.firstDay != null ? () => setFocus({ kind: "period", title: t("overview.cards.all"), from: o.firstDay!, to: o.today.toDay }) : undefined}
         />
       </Grid>
 
@@ -123,18 +125,20 @@ export default function Overview() {
               <Skeleton className="col-span-2 row-span-2 h-full min-h-40" />
             ) : (
               <>
-                <Highlight icon={<Flame size={14} />} label={t("overview.streak")} value={t("units.days", { count: Number(o.streaks.current) })} sub={t("overview.longest", { n: o.streaks.longest })} />
+                <Highlight icon={<Flame size={14} />} label={t("overview.streak")} value={t("units.days", { count: Number(o.streaks.current) })} sub={t("overview.longest", { n: o.streaks.longest })} onClick={() => nav("/time")} />
                 <Highlight
                   icon={<CalendarCheck size={14} />}
                   label={t("overview.activeDays")}
                   value={fmtCompact(Number(o.streaks.activeDays))}
                   sub={o.firstDay != null ? t("overview.since", { date: fmtDay(o.firstDay, { month: "short", year: "numeric" }) }) : ""}
+                  onClick={() => nav("/time")}
                 />
                 <Highlight
                   icon={<Crown size={14} />}
                   label={t("overview.busiestDay")}
                   value={o.mostActiveDay ? fmtTokens(o.mostActiveDay.tokens) : "—"}
                   sub={o.mostActiveDay ? fmtDayLong(o.mostActiveDay.day) : ""}
+                  onClick={o.mostActiveDay ? () => setFocus({ kind: "period", title: fmtDayLong(o.mostActiveDay!.day), from: o.mostActiveDay!.day, to: o.mostActiveDay!.day }) : undefined}
                 />
                 <Highlight
                   icon={<Layers size={14} />}
@@ -145,7 +149,7 @@ export default function Overview() {
                       ? `${toolName(o.mostExpensiveSession.source)} · ${fmtDuration(o.mostExpensiveSession.durationMs)}`
                       : ""
                   }
-                  onClick={o.mostExpensiveSession ? () => nav("/sessions") : undefined}
+                  onClick={o.mostExpensiveSession ? () => setFocus({ kind: "session", row: o.mostExpensiveSession! }) : undefined}
                 />
               </>
             )}
@@ -164,7 +168,7 @@ export default function Overview() {
               <p className="py-8 text-center text-xs text-fg-3">{t("common.noData")}</p>
             ) : (
               <RankList
-                onSelect={(k) => toggle("sources", k)}
+                onSelect={(k) => setFocus({ kind: "source", key: k })}
                 items={tools.data.slice(0, 6).map((r) => ({
                   key: r.key,
                   label: toolName(r.key),
@@ -186,7 +190,7 @@ export default function Overview() {
               <p className="py-8 text-center text-xs text-fg-3">{t("common.noData")}</p>
             ) : (
               <RankList
-                onSelect={(k) => toggle("models", k)}
+                onSelect={(k) => setFocus({ kind: "model", key: k })}
                 items={models.data.slice(0, 6).map((r) => ({
                   key: r.key,
                   label: shortModel(r.key),
@@ -205,6 +209,7 @@ export default function Overview() {
         <SavingsCard />
         <YearOverYearCard />
       </Grid>
+      <DetailDrawer focus={focus} onClose={() => setFocus(null)} />
     </>
   );
 }
