@@ -75,7 +75,10 @@ Some writes belong to the operating system and are outside the app's control:
   notification settings (`HKCU\…\Notifications\Settings`). Windows also keeps its usual
   Prefetch and jump-list records. MyAIStats itself writes no registry keys and nothing under
   `%APPDATA%` or `%LOCALAPPDATA%`.
-- **Linux:** the AppImage runtime may create an empty `~/.cache` folder.
+- **Linux:** the AppImage's bundled GTK start-up script reads the desktop colour scheme with
+  `gsettings` before MyAIStats starts, and dconf creates its cache file
+  `~/.cache/dconf/user` if it is not there yet. That file belongs to dconf, holds no MyAIStats
+  data and exists on almost every desktop already.
 
 ## WebView2 on Windows
 

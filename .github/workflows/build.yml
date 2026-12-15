@@ -74,9 +74,12 @@ jobs:
           cd "$RUNNER_TEMP/usb"
           HOME="$RUNNER_TEMP/home" APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a timeout 30 ./MyAIStats.AppImage --portable || test $? -eq 124
           test -f "$RUNNER_TEMP/usb/MyAIStats.data/myaistats.db"
-          left=$(find "$RUNNER_TEMP/home" -type f)
+          # The AppImage's GTK hook runs `gsettings get` before the app starts, and dconf
+          # creates its cache file: that one file is the AppImage runtime's, not ours.
+          left=$(find "$RUNNER_TEMP/home" -type f ! -path '*/.cache/dconf/user')
           echo "files in home: $left"
           test -z "$left"
+          ! find "$RUNNER_TEMP/home" -iname '*myaistats*' | grep .
       - uses: actions/upload-artifact@v4
         with:
           name: MyAIStats-linux

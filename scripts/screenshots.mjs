@@ -81,7 +81,7 @@ try {
   for (const [name, route, overrides, action] of SHOTS) {
     if (only.length && !only.includes(name)) continue;
     await api("settings_set", {
-      settings: { ...original, language: "en", incognito: false, accent: "", ...overrides },
+      settings: { ...original, onboarded: true, language: "en", incognito: false, accent: "", ...overrides },
     });
     const ctx = await browser.newContext({
       viewport: { width: 1440, height: 900 },

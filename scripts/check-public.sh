@@ -53,7 +53,12 @@ check_blob() {
     cat >/dev/null
     return
   fi
-  content="$(LC_ALL=C tr -d '\000' | head -c 4000000)"
+  if [[ "$path" == *.png ]]; then
+    # Only a PNG's text chunks can hold text; its compressed pixels are random bytes.
+    content="$(node "$(dirname "$0")/png-text.mjs" | LC_ALL=C tr -d '\000' | head -c 4000000)"
+  else
+    content="$(LC_ALL=C tr -d '\000' | head -c 4000000)"
+  fi
   [[ -z "$content" ]] && return
   local hit
   hit="$(grep -oE "$secret_re" <<<"$content" | head -1 || true)"
