@@ -9,7 +9,7 @@ Google Antigravity, GitHub Copilot, Cline, Roo Code, Kilo Code, OpenCode и др
 Всё локально: без аккаунта и телеметрии, ничего не отправляется. Работает на Windows 10/11,
 macOS и Linux.
 
-[English version](README.md)
+[English](README.md) · Русский · [Deutsch](README.de.md) · [Español](README.es.md)
 
 ![Обзор, тёмная тема](docs/screenshots/overview-ru.png)
 

@@ -1,0 +1,168 @@
+# MyAIStats
+
+Un panel de escritorio local para tu uso de herramientas de IA para programar. MyAIStats lee los
+registros que Claude Code, Codex CLI, Gemini CLI, Google Antigravity, GitHub Copilot, Cline,
+Roo Code, Kilo Code, OpenCode y otras herramientas ya dejan en tu ordenador. Te muestra cuántos
+tokens has usado, cuánto costaría eso a precios de API, qué herramientas y modelos prefieres,
+cuándo trabajas y lo cerca que estás de los límites de tu suscripción.
+
+Totalmente local: sin cuenta, sin telemetría, no se sube nada. Funciona en Windows 10/11, macOS y
+Linux.
+
+[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · Español
+
+![Resumen, tema oscuro](docs/screenshots/overview-dark.png)
+
+## Funciones
+
+- **Resumen:** hoy, semana, mes y todo el tiempo en tokens y dólares. Rentabilidad de la
+  suscripción («Claude Max cuesta $100, has usado $640 a precios de API»), rachas, la sesión más
+  cara, una previsión del mes y avisos de gasto inusual.
+- **Tokens y coste:** entrada, salida, razonamiento, lectura y escritura de caché a lo largo del
+  tiempo, coste por herramienta o modelo. El coste informado aparece junto al coste equivalente
+  de API, con un panel «¿y si fuera con el modelo X?».
+- **Herramientas y modelos:** tus favoritos por tokens, coste o sesiones, y cómo cambiaron tus
+  preferencias mes a mes.
+- **Tiempo:** un mapa de calor del año, hora × día de la semana, rachas y una insignia de
+  noctámbulo o madrugador.
+- **Proyectos y sesiones:** gasto por repositorio (los worktrees se agrupan con su repositorio).
+  Las sesiones están en una tabla virtualizada con búsqueda, cronología por petición, etiquetas
+  y notas. El **enlace con git** opcional relaciona las sesiones con commits, ramas y PRs.
+- **Ahorro:** dónde un modelo más barato, una mejor caché o un contexto más pequeño te habrían
+  ahorrado dinero.
+- **Límites:**
+  - ventanas de 5 horas y semanales de Claude Code: a partir de los datos oficiales de la línea
+    de estado (asistente de línea de estado), de una consulta a Anthropic (solo con tu
+    consentimiento) o de una estimación, siempre etiquetadas;
+  - límites de Codex desde sus propios registros y cuotas de Antigravity;
+  - presupuestos con avisos en la bandeja y notificaciones.
+- **Wrapped:** resumen mensual y anual en tarjetas, exportable como PNG, ZIP o vídeo.
+- **Logros:** más de 20 insignias, calculadas de forma retroactiva.
+- **Ciudad 3D** de tu actividad, exportable como STL para impresión 3D.
+- **Informe semanal** en Markdown o HTML y una **tarjeta** SVG de estadísticas para tu README de
+  GitHub.
+- **Servidor MCP:** pregunta a tu herramienta de IA por tu propio uso (solo lectura). Consulta
+  [docs/mcp.md](docs/mcp.md).
+- **Plugins de fuentes:** añade una herramienta nueva como plugin WebAssembly en un entorno
+  aislado. Consulta [docs/plugins.md](docs/plugins.md).
+- **Paleta de comandos** (`Ctrl/Cmd+K`) para pantallas, ajustes, sesiones y acciones.
+- **Modo incógnito** (`Ctrl+Mayús+H` o la bandeja): los nombres de proyectos, repositorios y
+  equipos se convierten en «Project A» y «Machine 1» en todas partes, también en exportaciones y
+  notificaciones. Pensado para compartir pantalla.
+- **Temas:** oscuro, claro, neón, terminal y pastel, además de tu propio color de acento (el
+  contraste se ajusta automáticamente).
+- **Versión portátil** para una memoria USB. Consulta [docs/portable.md](docs/portable.md).
+- Importación desde **ccusage** y **Tokscale** y exportación a ellos. Exportación a CSV y JSON,
+  copia de seguridad y restauración.
+- Inglés, ruso, alemán y español.
+
+| | | |
+| --- | --- | --- |
+| ![Tokens](docs/screenshots/tokens.png) | ![Tiempo](docs/screenshots/time.png) | ![Sesiones](docs/screenshots/sessions.png) |
+| ![Límites](docs/screenshots/limits.png) | ![Ciudad](docs/screenshots/city.png) | ![Paleta de comandos](docs/screenshots/palette.png) |
+
+### Temas
+
+| Oscuro | Claro | Neón | Terminal | Pastel |
+| --- | --- | --- | --- | --- |
+| ![Oscuro](docs/screenshots/theme-dark.png) | ![Claro](docs/screenshots/theme-light.png) | ![Neón](docs/screenshots/theme-neon.png) | ![Terminal](docs/screenshots/theme-terminal.png) | ![Pastel](docs/screenshots/theme-pastel.png) |
+
+Todas las capturas proceden del modo demo con datos sintéticos.
+
+## Privacidad
+
+- **Solo local.** Por defecto, la aplicación hace una única petición de red: descarga la lista
+  pública de precios de modelos de LiteLLM. Puedes desactivarla; entonces se usa una copia
+  incluida. Las demás funciones de red están desactivadas hasta que las actives y aceptes un
+  diálogo de consentimiento:
+  - «Consultar mis límites de Claude a Anthropic» (un endpoint no oficial);
+  - el servidor de lenguaje local de Antigravity en `127.0.0.1`.
+- **Solo lectura de tus herramientas.** Los archivos y bases de datos de otras herramientas se
+  abren solo para lectura. Las excepciones son el asistente de línea de estado y la instalación
+  de MCP, y ambas ocurren solo cuando pulsas «Instalar» después de ver el cambio. Antes se hace
+  una copia de seguridad, y «Desinstalar» la restaura exactamente.
+- **Ningún texto de peticiones ni respuestas.** Los analizadores guardan solo números, ids de
+  modelos, marcas de tiempo, ids de sesión y rutas de proyectos.
+- **No se guardan tokens de inicio de sesión.** La opción de límites de Claude lee el token de
+  Claude Code en el momento de la petición, lo mantiene solo en memoria y nunca lo renueva ni lo
+  escribe.
+
+## Herramientas compatibles
+
+| Herramienta | Estado | De dónde vienen los datos |
+| --- | --- | --- |
+| Claude Code | estable | `~/.claude/projects/**/*.jsonl` (`CLAUDE_CONFIG_DIR`) |
+| Codex CLI | estable | `~/.codex/sessions/**/rollout-*.jsonl` (`CODEX_HOME`) |
+| Gemini CLI | estable | `~/.gemini/tmp/*/chats/*.json` |
+| Google Antigravity | beta | `~/.gemini/antigravity*/conversations/**/*.db` |
+| Cursor | estable | exportación CSV desde cursor.com (Settings → Usage) |
+| GitHub Copilot | estable | `~/.copilot/session-store.db`, exportación OTEL |
+| Cline / Roo Code / Kilo Code | estable | VS Code `globalStorage/<extensión>/tasks/` |
+| Cline CLI, Kilo CLI | estable | `~/.cline/data/sessions/`, `~/.local/share/kilo/kilo.db` |
+| OpenCode | estable | `~/.local/share/opencode/` |
+| Zed Agent, Qwen CLI, Droid, Goose, Kimi | estable | consulta [docs/data-sources.md](docs/data-sources.md) |
+| Grok Build, Amp | beta | consulta [docs/data-sources.md](docs/data-sources.md) |
+| Cualquier otra | | importación CSV / JSON, archivos de ccusage y Tokscale o un [plugin](docs/plugins.md) |
+
+En Windows también se analizan las distribuciones de WSL que estén en ejecución.
+
+## Instalación
+
+Descarga el archivo para tu sistema desde la página de
+[Releases](https://github.com/the-thomas-studios/myaistats/releases):
+
+- **Windows:** `…-windows-x64-setup.exe` (instalador) o `…-windows-x64-portable.zip`.
+  Descomprímelo donde quieras; todos los datos se quedan en `.\data`.
+- **Linux:** `…-linux-x86_64.AppImage` (`chmod +x` y ejecútalo; con `--portable` los datos se
+  guardan junto al archivo) o `…-linux-amd64.deb`.
+- **macOS:** `…-macos.dmg`. La compilación aún no está firmada: la primera vez, haz clic derecho
+  → «Abrir».
+
+### Compilar desde el código fuente
+
+Necesitas Rust (stable), Node.js 22, pnpm y los
+[requisitos de Tauri](https://tauri.app/start/prerequisites/) para tu sistema operativo.
+
+```bash
+pnpm install
+```
+
+```bash
+node scripts/build-sidecar.mjs
+```
+
+```bash
+pnpm tauri build
+```
+
+Para desarrollar: `pnpm tauri dev`. Para trabajar en la interfaz en un navegador normal con datos
+sintéticos, inicia primero el puente de demostración:
+
+```bash
+cargo run -p myaistats-core --example serve -- --demo
+```
+
+```bash
+pnpm --dir ui dev
+```
+
+## Documentación (en inglés)
+
+- [Fuentes de datos](docs/data-sources.md): todas las rutas y formatos
+- [Precios](docs/pricing.md): lista de precios, asignación de modelos, ajustes manuales, tramos
+- [Límites y avisos](docs/limits-and-alerts.md): asistente de línea de estado, estimaciones,
+  presupuestos, previsión, anomalías
+- [Código y ahorro](docs/code-and-savings.md): enlace con git, ahorro, etiquetas, búsqueda,
+  comparación
+- [Wrapped y datos](docs/wrapped-and-data.md): resumen, logros, exportación, copias de seguridad
+- [Informes y compartir](docs/reports-and-sharing.md): informe semanal, tarjeta para el README,
+  ciudad 3D, ccusage/Tokscale
+- [Servidor MCP](docs/mcp.md)
+- [Plugins de fuentes](docs/plugins.md)
+- [Modo portátil y paquetes](docs/portable.md)
+
+## Licencia
+
+MIT, consulta [LICENSE](LICENSE). Partes del código proceden de
+[ccusage](https://github.com/ryoppippi/ccusage) y [Tokscale](https://github.com/junhoyeo/tokscale)
+(ambos MIT); consulta [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

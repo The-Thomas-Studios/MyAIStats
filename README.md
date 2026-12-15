@@ -8,7 +8,7 @@ are to your subscription limits.
 
 Fully local: no account, no telemetry, nothing uploaded. Runs on Windows 10/11, macOS and Linux.
 
-[Русская версия](README.ru.md)
+English · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Español](README.es.md)
 
 ![Overview, dark theme](docs/screenshots/overview-dark.png)
 
