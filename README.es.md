@@ -38,7 +38,8 @@ Linux.
   - presupuestos con avisos en la bandeja y notificaciones.
 - **Wrapped:** resumen mensual y anual en tarjetas, exportable como PNG, ZIP o vídeo.
 - **Logros:** más de 20 insignias, calculadas de forma retroactiva.
-- **Ciudad 3D** de tu actividad, exportable como STL para impresión 3D.
+- **Ciudad 3D** de tu año de noche: un barrio por mes, un edificio por día, calidad ajustada a tu
+  dispositivo; exportable como STL para impresión 3D.
 - **Informe semanal** en Markdown o HTML y una **tarjeta** SVG de estadísticas para tu README de
   GitHub.
 - **Servidor MCP:** pregunta a tu herramienta de IA por tu propio uso (solo lectura). Consulta

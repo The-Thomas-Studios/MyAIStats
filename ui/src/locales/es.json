@@ -1307,7 +1307,7 @@
   },
   "city": {
     "title": "Ciudad",
-    "subtitle": "Tu año como un horizonte: un edificio por día",
+    "subtitle": "Tu año como una ciudad de noche: un barrio por mes, un edificio por día",
     "year": "Año",
     "metric": "Altura de los edificios",
     "tokens": "Tokens",
@@ -1316,11 +1316,18 @@
     "linear": "Lineal",
     "log": "Log",
     "empty": "Sin uso en este año",
-    "hint": "Arrastra para girar, rueda para hacer zoom, pasa sobre un edificio para ver su día",
+    "hint": "Arrastra para girar, rueda para hacer zoom, pasa sobre un edificio para ver su día. Más ventanas encendidas significan más de la otra métrica.",
     "stlHint": "STL para impresión 3D: {{mm}} mm de largo, con base.",
     "stlSettings": "Cambiar",
     "stlSaved": "Guardado {{name}} ({{size}} mm)",
-    "pngSaved": "PNG guardado"
+    "pngSaved": "PNG guardado",
+    "quality": "Calidad",
+    "qualities": {
+      "auto": "Auto ({{quality}})",
+      "low": "Baja",
+      "medium": "Media",
+      "high": "Alta"
+    }
   },
   "interop": {
     "title": "ccusage y Tokscale",

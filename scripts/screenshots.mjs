@@ -54,7 +54,16 @@ const SHOTS = [
   ["savings", "/savings", { theme: "dark" }],
   ["limits", "/limits", { theme: "dark" }],
   ["achievements", "/achievements", { theme: "dark" }],
-  ["city", "/city", { theme: "dark" }, async (p) => p.waitForTimeout(2500)],
+  [
+    "city",
+    "/city",
+    { theme: "dark" },
+    async (p) => {
+      // Headless Chromium renders in software, so Auto would pick the lowest quality.
+      await p.getByTestId("city-quality").selectOption("high");
+      await p.waitForTimeout(3500);
+    },
+  ],
   ["wrapped", "/wrapped", { theme: "dark" }],
   ["sources", "/sources", { theme: "dark" }],
   ["settings", "/settings", { theme: "dark" }],

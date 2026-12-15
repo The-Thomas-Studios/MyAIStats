@@ -1307,7 +1307,7 @@
   },
   "city": {
     "title": "City",
-    "subtitle": "Your year as a skyline: one building per day",
+    "subtitle": "Your year as a night city: a district per month, a building per day",
     "year": "Year",
     "metric": "Building height",
     "tokens": "Tokens",
@@ -1316,11 +1316,18 @@
     "linear": "Linear",
     "log": "Log",
     "empty": "No usage in this year",
-    "hint": "Drag to orbit, scroll to zoom, hover a building for its day",
+    "hint": "Drag to orbit, scroll to zoom, hover a building for its day. Brighter windows mean more of the other metric.",
     "stlHint": "STL for 3D printing: {{mm}} mm long, with a base plate.",
     "stlSettings": "Change",
     "stlSaved": "Saved {{name}} ({{size}} mm)",
-    "pngSaved": "PNG saved"
+    "pngSaved": "PNG saved",
+    "quality": "Quality",
+    "qualities": {
+      "auto": "Auto ({{quality}})",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    }
   },
   "interop": {
     "title": "ccusage and Tokscale",

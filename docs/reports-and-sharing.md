@@ -106,18 +106,33 @@ Settings shows the Markdown to paste next to the file:
 
 ## City (3D year)
 
-The *City* screen shows a year as a skyline:
+The *City* screen shows a year as a city at night:
 
-- **Layout:** 53 weeks from left to right and 7 weekdays from back to front.
+- **Layout:** 12 districts, one per month, 4 across and 3 deep, with avenues and a ring road
+  between them. Inside a district the days stand like a wall-calendar page: columns are weekdays
+  (following your week start), rows are the weeks of the month, and a narrow street separates the
+  weekend.
 - **Buildings:** one per active day. The height is that day's tokens or cost (cost uses your cost
-  mode), on a linear or logarithmic scale.
-- **Colour:** the day's dominant tool, the one with the most tokens that day.
+  mode), on a linear or logarithmic scale. Past days without usage are parks; days still to come
+  are empty lots.
+- **Windows:** the share of lit windows follows the other metric (cost when the height is tokens,
+  and the other way round), so a tall but cheap day has darker facades.
+- **Colour:** the day's dominant tool, the one with the most tokens that day, tints the facade and
+  the roof.
+- **Details:** month names on the pavement, antennas with blinking beacons on the tallest
+  buildings, and on medium or high quality street lamps, trees, traffic and stars.
 - **Controls:**
   - Drag to orbit and scroll to zoom.
   - Hovering a building shows the date, the tool, exact tokens and cost.
-  - Switch the year, metric and scale above the view.
+  - Switch the year, metric, scale and quality above the view.
+- **Quality:** *Auto* picks low, medium or high from what the device reports (WebGL renderer,
+  CPU cores, memory, touch screen): software rendering and weak machines get low, integrated and
+  mobile graphics medium. If the frame rate then stays under about 28 fps, Auto steps down once
+  more. A manual choice is remembered on this device. Low draws only when something changes;
+  *prefers-reduced-motion* turns off traffic, blinking and the growth animation.
 - **Rendering:** three.js through `@react-three/fiber` and `@react-three/drei`, with one instanced
-  mesh for all buildings.
+  mesh for all buildings. The lit windows are drawn by a shader, not geometry, and month names
+  use a canvas texture, so no fonts are downloaded.
 
 ### PNG
 
@@ -125,7 +140,9 @@ The *City* screen shows a year as a skyline:
 
 ### STL for 3D printing
 
-*STL* writes a binary STL that is built and tested in Rust (`crates/core/src/city.rs`).
+*STL* writes a binary STL that is built and tested in Rust (`crates/core/src/city.rs`). The
+print keeps the compact strip layout (53 weeks by 7 weekdays) rather than the districts, so it fits
+a print bed.
 
 - **Size:** the plate is 180 mm long by default. You can change it under *Settings → City and 3D
   print*. Depth, plate thickness (3 %) and maximum building height (22 %) scale with the length.

@@ -40,7 +40,8 @@ Windows 10/11, macOS und Linux.
   - Budgets mit Hinweisen im Infobereich und Benachrichtigungen.
 - **Wrapped:** Monats- und Jahresrückblick als Karten, Export als PNG, ZIP oder Video.
 - **Erfolge:** über 20 Abzeichen, rückwirkend berechnet.
-- **3D-Stadt** Ihrer Aktivität, als STL für den 3D-Druck exportierbar.
+- **3D-Stadt** Ihres Jahres bei Nacht: ein Viertel pro Monat, ein Gebäude pro Tag, Qualität passend
+  zum Gerät; als STL für den 3D-Druck exportierbar.
 - **Wochenbericht** als Markdown oder HTML und eine SVG-**Statistikkarte** für Ihr GitHub-README.
 - **MCP-Server:** Fragen Sie Ihr KI-Werkzeug nach Ihrer eigenen Nutzung (nur lesend). Siehe
   [docs/mcp.md](docs/mcp.md).

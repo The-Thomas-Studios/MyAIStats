@@ -34,7 +34,8 @@ English · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Españo
   - budgets with tray alerts and notifications.
 - **Wrapped:** monthly and yearly recap cards, exported as PNG, ZIP or video.
 - **Achievements:** more than 20 badges, all retroactive.
-- **3D city** of your activity, exportable as STL for 3D printing.
+- **3D city** of your year at night: a district per month, a building per day, quality tuned to
+  your device; exportable as STL for 3D printing.
 - **Weekly report** as Markdown or HTML, plus an SVG **stats card** for your GitHub README.
 - **MCP server:** ask your AI tool about your own usage, read-only. See [docs/mcp.md](docs/mcp.md).
 - **Source plugins:** add a new tool as a sandboxed WebAssembly plugin. See

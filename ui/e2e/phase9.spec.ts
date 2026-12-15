@@ -137,7 +137,7 @@ test("README card settings preview the card and download it in the browser", asy
   expect(download.suggestedFilename()).toBe("myaistats.svg");
 });
 
-test("city shows the year in 3D with a tooltip and exports STL and PNG", async ({ page }) => {
+test("city shows the year in 3D with a tooltip, exports STL and PNG and remembers the quality", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const stl = { name: "myaistats-city-2026.stl", triangles: 12, size: [180, 22, 45], base64: btoa("MyAIStats city 2026") };
@@ -166,6 +166,11 @@ test("city shows the year in 3D with a tooltip and exports STL and PNG", async (
   expect(bodiesOf(calls, "city_stl").at(-1)).toMatchObject({ year: 2026, cityMetric: "tokens", scale: "log" });
   const [pngFile] = await Promise.all([page.waitForEvent("download"), page.getByTestId("city-png").click()]);
   expect(pngFile.suggestedFilename()).toBe("myaistats-city-2026.png");
+  // Quality: detected by default, a manual choice is remembered.
+  await expect(page.getByTestId("city-quality")).toHaveValue("auto");
+  await page.getByTestId("city-quality").selectOption("high");
+  await expect(area).toHaveAttribute("data-quality", "high");
+  expect(await page.evaluate(() => localStorage.getItem("myaistats.cityQuality"))).toBe("high");
   expect(errors).toEqual([]);
 });
 

@@ -1307,7 +1307,7 @@
   },
   "city": {
     "title": "Stadt",
-    "subtitle": "Ihr Jahr als Skyline: ein Gebäude pro Tag",
+    "subtitle": "Ihr Jahr als Stadt bei Nacht: ein Viertel pro Monat, ein Gebäude pro Tag",
     "year": "Jahr",
     "metric": "Gebäudehöhe",
     "tokens": "Tokens",
@@ -1316,11 +1316,18 @@
     "linear": "Linear",
     "log": "Log",
     "empty": "In diesem Jahr keine Nutzung",
-    "hint": "Ziehen zum Drehen, scrollen zum Zoomen, Gebäude überfahren für den Tag",
+    "hint": "Ziehen zum Drehen, scrollen zum Zoomen, Gebäude überfahren für den Tag. Mehr helle Fenster bedeuten mehr von der anderen Kennzahl.",
     "stlHint": "STL für den 3D-Druck: {{mm}} mm lang, mit Grundplatte.",
     "stlSettings": "Ändern",
     "stlSaved": "{{name}} gespeichert ({{size}} mm)",
-    "pngSaved": "PNG gespeichert"
+    "pngSaved": "PNG gespeichert",
+    "quality": "Qualität",
+    "qualities": {
+      "auto": "Auto ({{quality}})",
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch"
+    }
   },
   "interop": {
     "title": "ccusage und Tokscale",
