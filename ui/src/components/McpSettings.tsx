@@ -8,6 +8,7 @@ import { Badge, Field, Skeleton } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/overlay";
 import { useAction, useCall } from "@/hooks/api";
+import { PortableNote } from "@/components/PortableNote";
 import { call } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import type { McpInstallPlan } from "@/bindings/McpInstallPlan";
@@ -47,6 +48,7 @@ export function McpSettings() {
 
   return (
     <>
+      <PortableNote />
       <div className="py-2">
         <div className="mb-1 text-xs text-fg-2">{t("mcp.command")}</div>
         <div className="flex items-start gap-2">

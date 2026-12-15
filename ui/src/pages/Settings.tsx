@@ -187,8 +187,13 @@ export default function Settings() {
               <Switch checked={s.quietHours} onChange={(v) => set({ quietHours: v })} label={t("settings.quietHours")} />
             </div>
           </Field>
-          <Field label={t("settings.launchAtLogin")}>
-            <Switch checked={s.launchAtLogin} onChange={(v) => set({ launchAtLogin: v })} label={t("settings.launchAtLogin")} />
+          <Field label={t("settings.launchAtLogin")} hint={info?.portable ? t("portable.noAutostart") : undefined}>
+            <Switch
+              checked={s.launchAtLogin && !info?.portable}
+              disabled={!!info?.portable}
+              onChange={(v) => set({ launchAtLogin: v })}
+              label={t("settings.launchAtLogin")}
+            />
           </Field>
           <Field label={t("settings.closeToTray")}>
             <Switch checked={s.closeToTray} onChange={(v) => set({ closeToTray: v })} label={t("settings.closeToTray")} />

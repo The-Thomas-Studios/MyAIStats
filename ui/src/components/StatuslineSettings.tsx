@@ -7,6 +7,7 @@ import { Badge, Field, Skeleton } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/overlay";
 import { useAction, useAppInfo, useCall } from "@/hooks/api";
+import { PortableNote } from "@/components/PortableNote";
 import { call } from "@/lib/api";
 import { fmtRelative } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -41,6 +42,7 @@ export function StatuslineHelpers() {
 
   return (
     <>
+      <PortableNote />
       {q.data.helpers.map((h) => (
         <Field
           key={`${h.tool}:${h.path}`}

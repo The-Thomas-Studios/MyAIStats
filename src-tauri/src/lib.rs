@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use myaistats_core::api::Core;
-use myaistats_core::env::Env;
+use myaistats_core::env::{Env, Os};
 use serde_json::Value;
 use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
 use tauri_plugin_autostart::ManagerExt;
@@ -81,8 +81,11 @@ async fn api(
     result
 }
 
-/// Match the OS login item to the "launch at login" setting.
+/// Match the OS login item to the "launch at login" setting (never in portable mode).
 fn sync_autostart(app: &AppHandle, core: &Core) {
+    if core.portable {
+        return;
+    }
     let want = core.settings().launch_at_login;
     let auto = app.autolaunch();
     if auto.is_enabled().unwrap_or(false) != want {
@@ -107,7 +110,16 @@ async fn save_bytes(path: String, bytes: Vec<u8>) -> Result<(), String> {
     std::fs::write(&path, bytes).map_err(|e| e.to_string())
 }
 
-fn open_core(app: &AppHandle) -> anyhow::Result<Core> {
+/// Portable data folder (F24), from the marker, the folder next to the AppImage / app, or
+/// `--portable`.
+fn portable_dir() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let appimage = std::env::var_os("APPIMAGE").map(PathBuf::from);
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    myaistats_core::portable::data_dir(&exe, appimage.as_deref(), &args, Os::current())
+}
+
+fn open_core(app: &AppHandle, portable: Option<&PathBuf>) -> anyhow::Result<Core> {
     if std::env::var("MYAISTATS_DEMO").is_ok_and(|v| v == "1") {
         // Synthetic data only: nothing on this machine is read.
         let dir = std::env::temp_dir().join("myaistats-demo");
@@ -131,6 +143,12 @@ fn open_core(app: &AppHandle) -> anyhow::Result<Core> {
         )?;
         return Ok(core);
     }
+    if let Some(dir) = portable {
+        std::fs::create_dir_all(dir)?;
+        let mut core = Core::open(&dir.join("myaistats.db"), Env::from_system())?;
+        core.portable = true;
+        return Ok(core);
+    }
     let dir = app.path().app_local_data_dir()?;
     Core::open(&dir.join("myaistats.db"), Env::from_system())
 }
@@ -142,21 +160,42 @@ pub fn run() {
             tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
         )
         .init();
-    tauri::Builder::default()
+    let portable = portable_dir();
+    if let (Some(dir), true) = (&portable, cfg!(target_os = "linux")) {
+        // GTK would keep its settings cache in ~/.cache/dconf and Mesa its shader cache in
+        // ~/.cache: keep both off the user's home. Set before any thread starts.
+        std::env::set_var("GSETTINGS_BACKEND", "memory");
+        std::env::set_var("MESA_SHADER_CACHE_DIR", dir.join("cache"));
+    }
+    let mut builder = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             live::show_main(app);
         }))
         .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_autostart::init(
-            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
-            None,
-        ))
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_window_state::Builder::default().build())
-        .setup(|app| {
+        .plugin(tauri_plugin_dialog::init());
+    // Both keep state in the user's app data folders / login items: not in portable mode.
+    if portable.is_none() {
+        builder = builder
+            .plugin(tauri_plugin_autostart::init(
+                tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+                None,
+            ))
+            .plugin(tauri_plugin_window_state::Builder::default().build());
+    }
+    builder
+        .setup(move |app| {
             let handle = app.handle().clone();
-            let core = Arc::new(open_core(&handle)?);
+            // The main window is created here so portable mode can keep the webview's own data
+            // (WebView2 / WebKit cache and storage) in the portable folder.
+            if let Some(cfg) = app.config().app.windows.iter().find(|w| w.label == "main") {
+                let mut w = tauri::WebviewWindowBuilder::from_config(&handle, cfg)?;
+                if let Some(dir) = &portable {
+                    w = w.data_directory(myaistats_core::portable::webview_dir(dir));
+                }
+                w.build()?;
+            }
+            let core = Arc::new(open_core(&handle, portable.as_ref())?);
             app.manage(core.clone());
             if let Some(exe) = sidecar_exe("myaistats-statusline") {
                 core.set_helper_exe(exe);

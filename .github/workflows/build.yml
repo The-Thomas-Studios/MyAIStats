@@ -1,0 +1,85 @@
+name: Build
+
+# Test builds of the desktop app for every push: the Windows installer and portable ZIP, and the
+# Linux AppImage and .deb. Releases are built by release.yml from a version tag.
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    name: Windows (installer + portable ZIP)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the sidecars
+        run: node scripts/build-sidecar.mjs
+      - name: Build app and NSIS installer
+        run: pnpm tauri build --bundles nsis
+      - name: Package (installer + portable ZIP)
+        run: node scripts/package.mjs windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyAIStats-windows
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+  linux:
+    name: Linux (AppImage + deb)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the sidecars
+        run: node scripts/build-sidecar.mjs
+      - name: Build app, AppImage and deb
+        run: pnpm tauri build --bundles appimage,deb
+      - name: Package
+        run: node scripts/package.mjs linux
+      - name: Portable smoke test (nothing written to the home folder)
+        run: |
+          sudo apt-get install -y xvfb
+          mkdir -p "$RUNNER_TEMP/usb" "$RUNNER_TEMP/home"
+          cp dist/*.AppImage "$RUNNER_TEMP/usb/MyAIStats.AppImage"
+          chmod +x "$RUNNER_TEMP/usb/MyAIStats.AppImage"
+          cd "$RUNNER_TEMP/usb"
+          HOME="$RUNNER_TEMP/home" APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a timeout 30 ./MyAIStats.AppImage --portable || test $? -eq 124
+          test -f "$RUNNER_TEMP/usb/MyAIStats.data/myaistats.db"
+          left=$(find "$RUNNER_TEMP/home" -type f)
+          echo "files in home: $left"
+          test -z "$left"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyAIStats-linux
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30

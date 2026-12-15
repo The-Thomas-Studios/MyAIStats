@@ -1389,5 +1389,10 @@
       "setting": "Setting",
       "action": "Action"
     }
+  },
+  "portable": {
+    "badge": "portable",
+    "noAutostart": "Not available in the portable version.",
+    "pathsWarning": "Portable version: the path written into the tool's settings points to this drive. It stops working when the drive is removed or gets a different drive letter; install again after that."
   }
 }

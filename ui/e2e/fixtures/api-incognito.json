@@ -8,6 +8,7 @@
   "now": 1797317348002,
   "scanning": false,
   "demo": true,
+  "portable": false,
   "priceModels": 4729,
   "pricesFetchedAt": null,
   "pricesError": null

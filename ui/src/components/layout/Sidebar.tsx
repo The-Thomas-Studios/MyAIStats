@@ -111,6 +111,11 @@ export function Sidebar() {
           <div className="mt-1 px-2 text-[10.5px] text-fg-3">
             {t("scan.events", { count: info.data.events, n: fmtCompact(info.data.events) })}
             {info.data.demo && <span className="ml-1.5 rounded bg-accent/15 px-1 py-px text-accent">{t("app.demo")}</span>}
+            {info.data.portable && (
+              <span className="ml-1.5 rounded bg-warn/15 px-1 py-px text-warn" data-testid="portable-badge">
+                {t("portable.badge")}
+              </span>
+            )}
           </div>
         )}
       </div>

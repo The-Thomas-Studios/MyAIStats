@@ -28,6 +28,7 @@ pub mod model;
 pub mod net;
 #[cfg(feature = "plugins")]
 pub mod plugins;
+pub mod portable;
 pub mod pricing;
 pub mod project;
 pub mod query;

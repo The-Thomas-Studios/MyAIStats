@@ -1389,5 +1389,10 @@
       "setting": "Ajuste",
       "action": "Acción"
     }
+  },
+  "portable": {
+    "badge": "portátil",
+    "noAutostart": "No disponible en la versión portátil.",
+    "pathsWarning": "Versión portátil: la ruta que se escribe en los ajustes de la herramienta apunta a esta unidad. Deja de funcionar si quitas la unidad o cambia su letra; en ese caso vuelve a instalar."
   }
 }

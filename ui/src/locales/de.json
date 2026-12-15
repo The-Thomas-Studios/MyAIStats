@@ -1389,5 +1389,10 @@
       "setting": "Einstellung",
       "action": "Aktion"
     }
+  },
+  "portable": {
+    "badge": "portabel",
+    "noAutostart": "In der portablen Version nicht verfügbar.",
+    "pathsWarning": "Portable Version: Der in die Einstellungen des Tools geschriebene Pfad zeigt auf dieses Laufwerk. Er funktioniert nicht mehr, wenn das Laufwerk entfernt wird oder einen anderen Laufwerksbuchstaben bekommt; installieren Sie dann erneut."
   }
 }

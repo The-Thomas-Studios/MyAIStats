@@ -164,6 +164,9 @@ pub struct AppInfo {
     pub now: i64,
     pub scanning: bool,
     pub demo: bool,
+    /// Portable mode (F24): data lives next to the program; autostart is unavailable and the
+    /// status line / MCP paths point to that folder.
+    pub portable: bool,
     pub price_models: usize,
     pub prices_fetched_at: Option<i64>,
     pub prices_error: Option<String>,
@@ -183,6 +186,8 @@ pub struct Core {
     pub db_path: PathBuf,
     /// Fixed "now" (demo / screenshots).
     pub now_override: Option<i64>,
+    /// Portable mode (set by the shell).
+    pub portable: bool,
     /// Path of the `myaistats-statusline` sidecar (set by the shell).
     helper_exe: RwLock<Option<PathBuf>>,
     /// Path of the `myaistats-mcp` sidecar (set by the shell).
@@ -238,6 +243,7 @@ impl Core {
             env,
             db_path: db_path.to_path_buf(),
             now_override: None,
+            portable: false,
             helper_exe: RwLock::new(None),
             mcp_exe: RwLock::new(None),
             #[cfg(feature = "plugins")]
@@ -277,6 +283,7 @@ impl Core {
             env,
             db_path: db_path.to_path_buf(),
             now_override: None,
+            portable: false,
             helper_exe: RwLock::new(None),
             mcp_exe: RwLock::new(None),
             #[cfg(feature = "plugins")]
@@ -832,6 +839,7 @@ impl Core {
             now: self.now(),
             scanning: self.is_scanning(),
             demo,
+            portable: self.portable,
             price_models: self.prices().len(),
             prices_fetched_at: fetched_at,
             prices_error: err,
