@@ -51,6 +51,8 @@ pub struct AppSettings {
     pub notify_anomalies: bool,
     /// Notify when a session's context grows too large (once per session).
     pub notify_context: bool,
+    /// Notify when an achievement is unlocked.
+    pub notify_achievements: bool,
     /// No notifications between `quiet_start` and `quiet_end` (local hours, 0–23).
     pub quiet_hours: bool,
     pub quiet_start: u8,
@@ -78,6 +80,9 @@ pub struct AppSettings {
     pub git_link: bool,
     /// Do not store commit subjects (only hash, time and line counts).
     pub git_hide_subjects: bool,
+    /// Replace project names with "Project A", "Project B"… in every export (Wrapped cards,
+    /// reports, data files).
+    pub export_hide_projects: bool,
     /// First-run onboarding finished.
     pub onboarded: bool,
 }
@@ -104,6 +109,7 @@ impl Default for AppSettings {
             notify_resets: false,
             notify_anomalies: true,
             notify_context: true,
+            notify_achievements: true,
             quiet_hours: false,
             quiet_start: 22,
             quiet_end: 8,
@@ -119,6 +125,7 @@ impl Default for AppSettings {
             savings_simple_prompt: 30_000,
             git_link: true,
             git_hide_subjects: false,
+            export_hide_projects: false,
             onboarded: false,
         }
     }

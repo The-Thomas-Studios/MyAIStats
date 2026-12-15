@@ -317,6 +317,23 @@ pub fn cause_text(c: &Ctx, cause: &anomaly::Cause) -> String {
     }
 }
 
+/// Achievements unlocked in the last two days (older ones are history, not news).
+fn achievement_notices(conn: &Connection, c: &Ctx, out: &mut Vec<Notice>) -> Result<()> {
+    if !c.settings.notify_achievements {
+        return Ok(());
+    }
+    let lang = c.lang();
+    for (id, _) in crate::achievements::unlocked_between(conn, c.now - 2 * 86_400_000, c.now + 1)? {
+        out.push(Notice {
+            key: format!("achievement:{id}"),
+            kind: "achievement".into(),
+            title: t(lang, "achievement_title", &[]),
+            body: i18n::achievement_name(lang, &id),
+        });
+    }
+    Ok(())
+}
+
 fn anomaly_notices(conn: &Connection, c: &Ctx, out: &mut Vec<Notice>) -> Result<()> {
     if !c.settings.notify_anomalies {
         return Ok(());
@@ -433,6 +450,7 @@ pub fn evaluate(conn: &Connection, c: &Ctx, flags: &[ContextReport]) -> Result<V
     budget_notices(conn, c, &mut all)?;
     anomaly_notices(conn, c, &mut all)?;
     context_notices(conn, c, flags, &mut all)?;
+    achievement_notices(conn, c, &mut all)?;
     let mut out = Vec::new();
     for n in all {
         if !was_sent(conn, &n.key)? {

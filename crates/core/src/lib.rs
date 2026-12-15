@@ -2,16 +2,19 @@
 //!
 //! This crate has no Tauri dependency so it can be unit-tested in isolation.
 
+pub mod achievements;
 pub mod alerts;
 pub mod anomaly;
 pub mod api;
 pub mod compare;
 pub mod context;
+pub mod data;
 pub mod db;
 pub mod demo;
 pub mod env;
 pub mod estimate;
 pub mod forecast;
+pub mod gifenc;
 pub mod git;
 pub mod i18n;
 pub mod import;
@@ -30,6 +33,7 @@ pub mod statusline;
 pub mod tags;
 pub mod tz;
 pub mod util;
+pub mod wrapped;
 
 #[cfg(test)]
 mod testutil;

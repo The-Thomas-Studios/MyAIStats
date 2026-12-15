@@ -70,6 +70,11 @@ export function fmtTs(ms: number, withDate = true): string {
   }).format(new Date(ms));
 }
 
+/** Date of a timestamp in the viewer's local time, e.g. "14 December 2026". */
+export function fmtDate(ms: number): string {
+  return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "long", year: "numeric" }).format(new Date(ms));
+}
+
 export function fmtDuration(ms: number): string {
   const t = i18n.t.bind(i18n);
   const min = Math.round(ms / 60_000);

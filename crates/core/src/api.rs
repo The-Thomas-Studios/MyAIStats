@@ -11,9 +11,12 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use ts_rs::TS;
 
+use crate::achievements;
 use crate::alerts::{self, Notice, TrayInfo};
+use crate::data::{self, DataFormat, Dataset};
 use crate::db::Db;
 use crate::env::Env;
+use crate::gifenc;
 use crate::import::{self, Mapping};
 use crate::pricing::{fetch, Price, PriceBook};
 use crate::query::{
@@ -24,6 +27,7 @@ use crate::scanner::{self, Progress, ScanCtx, ScanReport};
 use crate::settings::{self, AppSettings};
 use crate::statusline::{self, HelperConfig, HelperTool, InstallPlan};
 use crate::tz::Bucketer;
+use crate::wrapped;
 use crate::{anomaly, compare, context, estimate, forecast, git, savings, tags};
 
 /// Arguments of every command; each command reads the fields it needs.
@@ -37,6 +41,12 @@ struct Args {
     metric: Option<Metric>,
     top: Option<usize>,
     year: Option<i32>,
+    month: Option<u32>,
+    frames: Option<Vec<String>>,
+    delays: Option<Vec<u16>>,
+    dataset: Option<Dataset>,
+    format: Option<DataFormat>,
+    all: Option<bool>,
     target: Option<String>,
     query: Option<SessionQuery>,
     source: Option<String>,
@@ -112,6 +122,8 @@ pub struct Core {
     helper_exe: RwLock<Option<PathBuf>>,
     /// When estimated limits were last stored.
     last_estimate: Mutex<i64>,
+    /// Last time achievements were synced (UTC ms).
+    last_achievements: Mutex<i64>,
     /// Last savings result: (filters JSON, database version) → result.
     savings_cache: Mutex<Option<(String, i64, Value)>>,
     /// Last git sync (UTC ms).
@@ -148,6 +160,7 @@ impl Core {
             now_override: None,
             helper_exe: RwLock::new(None),
             last_estimate: Mutex::new(0),
+            last_achievements: Mutex::new(0),
             git_synced_at: Mutex::new(0),
             savings_cache: Mutex::new(None),
         })
@@ -256,6 +269,19 @@ impl Core {
                 tx.commit()?;
                 limits_changed = true;
             }
+        }
+        let ach_due = {
+            let mut last = self.last_achievements.lock().unwrap();
+            let due = now - *last >= 60_000;
+            if due {
+                *last = now;
+            }
+            due
+        };
+        if ach_due {
+            let tx = db.transaction()?;
+            achievements::sync(&tx, &s, &bucketer)?;
+            tx.commit()?;
         }
         let c = alerts::Ctx {
             settings: &s,
@@ -451,6 +477,83 @@ impl Core {
         }
         *self.prices.write().unwrap() = book;
         Ok(())
+    }
+
+    /// Backups in the app data folder, newest first.
+    pub fn backup_list(&self) -> Vec<Value> {
+        let dir = data::backups_dir(&self.data_dir());
+        let mut out: Vec<(i64, Value)> = std::fs::read_dir(&dir)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter(|e| e.path().extension().is_some_and(|x| x == "db"))
+            .filter_map(|e| {
+                let m = e.metadata().ok()?;
+                let mtime = m
+                    .modified()
+                    .ok()?
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .ok()?
+                    .as_millis() as i64;
+                Some((
+                    mtime,
+                    json!({ "path": e.path().to_string_lossy(), "name": e.file_name().to_string_lossy(), "bytes": m.len(), "modified": mtime }),
+                ))
+            })
+            .collect();
+        out.sort_by_key(|x| std::cmp::Reverse(x.0));
+        out.into_iter().map(|x| x.1).collect()
+    }
+
+    /// Reload what is cached from the database after it was replaced or emptied.
+    fn reload_after_replace(&self, db: &mut Db) -> Result<()> {
+        *self.settings.write().unwrap() = AppSettings::load(db);
+        *self.prices.write().unwrap() = Arc::new(fetch::load_book(db)?);
+        *self.savings_cache.lock().unwrap() = None;
+        *self.last_achievements.lock().unwrap() = 0;
+        *self.last_estimate.lock().unwrap() = 0;
+        *self.git_synced_at.lock().unwrap() = 0;
+        Ok(())
+    }
+
+    /// Replace the database with a backup. The current database is backed up first.
+    pub fn restore_from(&self, src: &Path) -> Result<()> {
+        if self.is_scanning() {
+            bail!("wait for the scan to finish");
+        }
+        data::validate_backup(src)?;
+        let safety = data::backups_dir(&self.data_dir())
+            .join(format!("before-restore-{}", data::backup_name(self.now())));
+        let _read = self.read.lock().unwrap();
+        let mut db = self.write.lock().unwrap();
+        data::backup(&db.conn, &safety)?;
+        data::restore(&mut db.conn, src)?;
+        self.reload_after_replace(&mut db)
+    }
+
+    /// "Delete all MyAIStats data": restore any status line we installed, empty the database
+    /// and remove MyAIStats' own folders in its data directory. Other tools' files are not
+    /// touched (except the status-line restore, which puts their settings back as they were).
+    pub fn wipe_all(&self) -> Result<()> {
+        if self.is_scanning() {
+            bail!("wait for the scan to finish");
+        }
+        let dir = self.data_dir();
+        for h in statusline::status(&self.env, &dir) {
+            if h.installed {
+                statusline::uninstall(&dir, h.tool, Path::new(&h.path))?;
+            }
+        }
+        let _read = self.read.lock().unwrap();
+        let mut db = self.write.lock().unwrap();
+        data::wipe_database(&db.conn)?;
+        for d in data::OWN_DIRS {
+            let p = dir.join(d);
+            if p.is_dir() {
+                std::fs::remove_dir_all(&p).with_context(|| format!("remove {}", p.display()))?;
+            }
+        }
+        self.reload_after_replace(&mut db)
     }
 
     fn with_read<T>(&self, f: impl FnOnce(&Db) -> Result<T>) -> Result<T> {
@@ -685,6 +788,65 @@ impl Core {
                     }))
                 })
             }
+            "achievements" => {
+                let s = self.settings();
+                let b = self.bucketer();
+                self.with_read(|db| to_value(achievements::list(&db.conn, &s, &b)?))
+            }
+            "wrapped" => {
+                let year = a.year.ok_or_else(|| anyhow!("missing year"))?;
+                let b = self.bucketer();
+                self.with_read(|db| {
+                    to_value(wrapped::build(&db.conn, &s, &b, cal.today, year, a.month)?)
+                })
+            }
+            "gif_encode" => {
+                let frames = a.frames.unwrap_or_default();
+                let delays = a.delays.unwrap_or_default();
+                Ok(json!({ "gif": gifenc::encode_base64(&frames, &delays)? }))
+            }
+            // ---------------------------------------------------------------- data files
+            "data_export" => {
+                let d = a.dataset.ok_or_else(|| anyhow!("missing dataset"))?;
+                let fmt = a.format.unwrap_or(DataFormat::Csv);
+                let all = Filters::default();
+                let ff = if a.all.unwrap_or(false) { &all } else { f };
+                let path = a
+                    .path
+                    .as_deref()
+                    .filter(|p| !p.is_empty())
+                    .map(PathBuf::from);
+                self.with_read(|db| {
+                    to_value(data::export_to(
+                        &db.conn,
+                        d,
+                        fmt,
+                        ff,
+                        s.export_hide_projects,
+                        path.as_deref(),
+                    )?)
+                })
+            }
+            "backup_create" => {
+                let dest = match a.path.as_deref().filter(|p| !p.is_empty()) {
+                    Some(p) => PathBuf::from(p),
+                    None => data::backups_dir(&self.data_dir()).join(data::backup_name(self.now())),
+                };
+                self.with_read(|db| data::backup(&db.conn, &dest))?;
+                let bytes = std::fs::metadata(&dest).map(|m| m.len()).unwrap_or(0);
+                Ok(json!({ "path": dest.to_string_lossy(), "bytes": bytes }))
+            }
+            "backup_list" => to_value(self.backup_list()),
+            "backup_restore" => {
+                let src = need(a.path.clone(), "path")?;
+                self.restore_from(Path::new(&src))?;
+                Ok(Value::Null)
+            }
+            "wipe_all" => {
+                self.wipe_all()?;
+                Ok(Value::Null)
+            }
+            "wrapped_periods" => self.with_read(|db| to_value(wrapped::periods(&db.conn)?)),
             "anomalies" => {
                 let to = f.to_day.unwrap_or(cal.today).min(cal.today);
                 let from = f.from_day.unwrap_or(to - 90).max(to - 400);

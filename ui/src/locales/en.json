@@ -631,18 +631,13 @@
       "outputHint": "Default 600",
       "prompt": "Max prompt tokens",
       "promptHint": "Default 30,000, cache reads included"
-    }
+    },
+    "notifyAchievements": "Notify about new achievements",
+    "exportHideProjects": "Hide project names in exports",
+    "exportHideProjectsHint": "Wrapped cards, weekly reports and data files show “Project A”, “Project B”… instead of folder names."
   },
   "soon": {
-    "badge": "Coming in a later release",
-    "wrapped": {
-      "title": "Your year in AI coding",
-      "body": "A shareable recap: top tools and models, busiest days, longest streak and your coding rhythm."
-    },
-    "achievements": {
-      "title": "Achievements",
-      "body": "Milestones for streaks, token counts, tools tried and night-time sessions, unlocked from your own history."
-    }
+    "badge": "Coming in a later release"
   },
   "anomaly": {
     "title": "Unusual spend",
@@ -896,6 +891,295 @@
         "title": "{{target}} costs less than {{model}}",
         "body": "The same {{tool}} usage on the newer {{target}} would cost about {{pct}} as much at current prices. This is an estimate; quality is not taken into account."
       }
+    }
+  },
+  "achievements": {
+    "title": "Achievements",
+    "subtitle": "Computed from your whole history, so they unlock retroactively",
+    "progress": "Unlocked",
+    "latest": "Latest: {{name}}, {{date}}",
+    "unlocked": "Unlocked {{date}}",
+    "locked": "Not yet",
+    "toast": "Achievement unlocked",
+    "groups": {
+      "milestones": "Milestones",
+      "spend": "Spend",
+      "habits": "Habits",
+      "variety": "Variety",
+      "skill": "Skill"
+    },
+    "items": {
+      "first_session": {
+        "title": "First session",
+        "body": "Your first recorded AI coding session"
+      },
+      "sessions_100": {
+        "title": "100 sessions",
+        "body": "{{target}} sessions in total"
+      },
+      "sessions_1000": {
+        "title": "1,000 sessions",
+        "body": "{{target}} sessions in total"
+      },
+      "tokens_1m": {
+        "title": "A million tokens",
+        "body": "{{target}} tokens all time"
+      },
+      "tokens_10m": {
+        "title": "10M tokens",
+        "body": "{{target}} tokens all time"
+      },
+      "tokens_100m": {
+        "title": "100M tokens",
+        "body": "{{target}} tokens all time"
+      },
+      "tokens_1b": {
+        "title": "A billion tokens",
+        "body": "{{target}} tokens all time"
+      },
+      "cost_100": {
+        "title": "$100 at API prices",
+        "body": "{{target}} at API prices all time"
+      },
+      "cost_1k": {
+        "title": "$1,000 at API prices",
+        "body": "{{target}} at API prices all time"
+      },
+      "cost_10k": {
+        "title": "$10,000 at API prices",
+        "body": "{{target}} at API prices all time"
+      },
+      "big_day": {
+        "title": "Big day",
+        "body": "{{target}} at API prices in a single day"
+      },
+      "subscription_crusher": {
+        "title": "Subscription crusher",
+        "body": "A tool used {{target}} its subscription price at API prices in one month"
+      },
+      "streak_7": {
+        "title": "7-day streak",
+        "body": "{{target}} days in a row with AI"
+      },
+      "streak_30": {
+        "title": "30-day streak",
+        "body": "{{target}} days in a row with AI"
+      },
+      "streak_100": {
+        "title": "100-day streak",
+        "body": "{{target}} days in a row with AI"
+      },
+      "night_coder": {
+        "title": "Night coder",
+        "body": "{{target}} days with most work between 00:00 and 05:00"
+      },
+      "early_bird": {
+        "title": "Early bird",
+        "body": "{{target}} days started between 05:00 and 08:00"
+      },
+      "weekend_warrior": {
+        "title": "Weekend warrior",
+        "body": "{{target}} active weekend days"
+      },
+      "comeback": {
+        "title": "Comeback",
+        "body": "Come back after a break of more than 30 days"
+      },
+      "polyglot": {
+        "title": "Polyglot",
+        "body": "{{target}} different AI tools"
+      },
+      "model_collector": {
+        "title": "Model collector",
+        "body": "{{target}} different models"
+      },
+      "explorer": {
+        "title": "Explorer",
+        "body": "{{target}} different projects"
+      },
+      "marathon": {
+        "title": "Marathon",
+        "body": "A session longer than 4 hours"
+      },
+      "cache_master": {
+        "title": "Cache master",
+        "body": "{{target}} of prompt tokens from the cache (after 1M tokens)"
+      }
+    }
+  },
+  "wrapped": {
+    "title": "Wrapped",
+    "subtitle": "Your month or year in AI coding as shareable cards",
+    "brand": "MyAIStats Wrapped",
+    "period": "Period",
+    "year": "Year",
+    "month": "Month",
+    "format": "Format",
+    "story": "Story 9:16",
+    "square": "Square 1:1",
+    "hideProjects": "Hide project names",
+    "play": "Play",
+    "pause": "Pause",
+    "restart": "Start over",
+    "prev": "Previous card",
+    "next": "Next card",
+    "goTo": "Go to card {{n}}",
+    "noProject": "no project",
+    "projectMask": "Project {{letter}}",
+    "share": "{{share}} of all your tokens",
+    "empty": {
+      "title": "Nothing to wrap yet",
+      "body": "Once MyAIStats has found some usage, your monthly and yearly recaps appear here."
+    },
+    "intro": {
+      "titleYear": "Your {{year}} in AI coding",
+      "titleMonth": "Your AI coding in {{period}}",
+      "text": "Tokens, tools, habits and highlights. Let's look back."
+    },
+    "tokens": {
+      "kicker": "Tokens processed",
+      "novels_one": "About {{n}} novel's worth of text",
+      "novels_other": "About {{n}} novels' worth of text",
+      "pages_one": "About {{n}} page of text",
+      "pages_other": "About {{n}} pages of text",
+      "vsPrev": "{{pct}} compared with the period before"
+    },
+    "money": {
+      "kicker": "At API prices",
+      "text": "is what this usage would have cost at pay-as-you-go API prices.",
+      "paid": "Your subscriptions cost {{paid}}, so you got {{x}}× their price in value.",
+      "noPaid": "Add your subscriptions in Settings to compare this with what you paid."
+    },
+    "tool": {
+      "kicker": "Top tool"
+    },
+    "model": {
+      "kicker": "Top model"
+    },
+    "project": {
+      "kicker": "Top project"
+    },
+    "busiest": {
+      "kicker": "Busiest day",
+      "text": "tokens in one day, worth {{cost}} at API prices"
+    },
+    "hours": {
+      "kicker": "Your coding rhythm",
+      "persona": {
+        "night": "Night owl",
+        "morning": "Early bird",
+        "day": "Daytime builder",
+        "evening": "Evening hacker"
+      },
+      "body": {
+        "night": "Most of your tokens flow after midnight.",
+        "morning": "You do your best work before lunch.",
+        "day": "You keep to working hours, mostly in the afternoon.",
+        "evening": "Your sessions heat up after 6 pm."
+      },
+      "peak": "Peak hour: {{hour}}"
+    },
+    "streak": {
+      "kicker": "Longest streak",
+      "unit_one": "day in a row",
+      "unit_other": "days in a row",
+      "active_one": "{{n}} active day in total",
+      "active_other": "{{n}} active days in total"
+    },
+    "session": {
+      "kicker": "Biggest session",
+      "tokens": "tokens in one session",
+      "duration": "Duration",
+      "cost": "API price",
+      "tool": "Tool",
+      "model": "Model"
+    },
+    "shift": {
+      "kicker": "Preference shift",
+      "text": "{{model}} went from {{before}} to {{after}} of your tokens between the first and the second half.",
+      "loyalKicker": "Loyal to one model",
+      "loyalText": "Your favourite model stayed on top from start to finish."
+    },
+    "ach": {
+      "kicker": "Achievements earned",
+      "unit_one": "achievement unlocked",
+      "unit_other": "achievements unlocked",
+      "more_one": "+{{count}} more",
+      "more_other": "+{{count}} more"
+    },
+    "outro": {
+      "kicker": "That's a wrap",
+      "tokens": "Tokens",
+      "cost": "At API prices",
+      "sessions": "Sessions",
+      "days": "Active days",
+      "footer": "Made with MyAIStats: local, private stats for AI coding"
+    },
+    "export": {
+      "title": "Export",
+      "png": "This card as PNG ({{size}})",
+      "zip": "All cards as ZIP (story and square)",
+      "video": "Whole sequence as video ({{format}})",
+      "gif": "Whole sequence as animated GIF",
+      "path": {
+        "mp4": "Video is recorded from the animated cards in real time as MP4 (about {{seconds}} s).",
+        "webm": "Video is recorded from the animated cards in real time as WebM (about {{seconds}} s).",
+        "gif": "This window can't record video, so the cards are rendered frame by frame and assembled into a GIF."
+      },
+      "working": "Exporting…",
+      "progress": "Exporting… {{pct}}%",
+      "encoding": "Assembling the GIF…",
+      "failed": "Export failed: {{error}}"
+    }
+  },
+  "data": {
+    "title": "Data",
+    "failed": "Failed: {{error}}",
+    "exported_one": "Exported {{n}} row ({{size}}).",
+    "exported_other": "Exported {{n}} rows ({{size}}).",
+    "backupDone": "Backup saved ({{size}}).",
+    "restored": "Backup restored.",
+    "wiped": "All MyAIStats data was deleted.",
+    "export": {
+      "title": "Export data",
+      "hint": "CSV or JSON of requests, sessions or daily totals; the current view uses the filters at the top.",
+      "dataset": "What to export",
+      "format": "File format",
+      "scope": "Which data",
+      "datasets": {
+        "events": "Requests",
+        "sessions": "Sessions",
+        "daily": "Daily totals"
+      },
+      "view": "Current view",
+      "all": "All data",
+      "button": "Export…"
+    },
+    "backup": {
+      "title": "Backup",
+      "hint": "A copy of the MyAIStats database in its data folder. Restoring replaces the current data; a backup of it is made first.",
+      "now": "Back up now",
+      "fromFile": "Restore from file…",
+      "list": "Backups",
+      "restore": "Restore"
+    },
+    "restoreDialog": {
+      "title": "Restore this backup?",
+      "body": "The current data is replaced by the backup. MyAIStats backs up the current data first, so this can be undone."
+    },
+    "wipe": {
+      "title": "Delete all MyAIStats data",
+      "hint": "Empties the MyAIStats database and removes its own folders. Your tools' logs are not touched.",
+      "button": "Delete all data",
+      "dialogTitle": "Delete all MyAIStats data?",
+      "dialogBody": "This cannot be undone. Make a backup first if you may want the data back.",
+      "points": [
+        "Every number, session, tag, note, budget, subscription and setting stored by MyAIStats is deleted.",
+        "MyAIStats' backups and status-line files in its data folder are removed; an installed status line is restored to what you had before.",
+        "Logs of Claude Code, Codex and other tools are not touched, so the next scan reads them again."
+      ],
+      "word": "delete",
+      "type": "Type “{{word}}” to confirm"
     }
   }
 }

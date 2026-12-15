@@ -67,6 +67,13 @@ fn main() -> anyhow::Result<()> {
         s.claude_ceiling_5h = Some(400.0);
         s.claude_ceiling_weekly = Some(4000.0);
         core.call("settings_set", json!({ "settings": s }))?;
+        // Two plans so "what you paid" comparisons have something to show.
+        for (tool, plan, price) in [("claude_code", "Max 5x", 100.0), ("cursor", "Pro", 20.0)] {
+            core.call(
+                "subscription_save",
+                json!({ "subscription": { "tool": tool, "plan": plan, "monthlyPrice": price, "currency": "USD" } }),
+            )?;
+        }
         // The status-line helper from the same build, so its install flow can be tried against
         // the demo's temporary home folder.
         let helper = std::env::current_exe()?

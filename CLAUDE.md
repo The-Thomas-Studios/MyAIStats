@@ -13,7 +13,7 @@ Local desktop dashboard for AI coding tool usage. Tauri 2 + Rust backend, React 
 - `ui` — React app (Vite, Tailwind v4, shadcn-style components, ECharts, TanStack Query, Zustand,
   react-i18next).
 - `docs/` — `data-sources.md`, `pricing.md`, `limits-and-alerts.md`, `code-and-savings.md`,
-  screenshots.
+  `wrapped-and-data.md`, screenshots.
 
 ## Hard rules
 

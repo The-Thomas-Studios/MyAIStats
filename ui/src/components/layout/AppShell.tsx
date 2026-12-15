@@ -7,6 +7,7 @@ import { Sidebar } from "./Sidebar";
 import { FilterBar } from "./FilterBar";
 import { ALL_NAV } from "./nav";
 import { Welcome } from "./Welcome";
+import { AchievementToasts } from "@/components/Achievements";
 import { CompareStrip } from "@/components/Compare";
 import { onEvent } from "@/lib/api";
 import { useUiStore } from "@/store/ui";
@@ -118,6 +119,7 @@ export function AppShell() {
           </div>
         </main>
       </div>
+      <AchievementToasts />
       {settings && !settings.onboarded && <Welcome settings={settings} />}
     </MotionConfig>
   );

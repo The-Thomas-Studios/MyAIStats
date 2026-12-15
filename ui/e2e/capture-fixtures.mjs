@@ -25,7 +25,7 @@ const settle = async () => {
 await page.goto(`${base}/#/`);
 await settle();
 const welcome = page.getByRole("button", { name: "Got it" });
-if (await welcome.isVisible()) await welcome.click();
+await welcome.click({ timeout: 6000 }).catch(() => {});
 for (const r of routes) {
   await page.goto(`${base}/#/${r}`);
   await settle();

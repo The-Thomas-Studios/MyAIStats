@@ -631,18 +631,13 @@
       "outputHint": "Por defecto 600",
       "prompt": "Máx. tokens de prompt",
       "promptHint": "Por defecto 30.000, lecturas de caché incluidas"
-    }
+    },
+    "notifyAchievements": "Avisar de nuevos logros",
+    "exportHideProjects": "Ocultar nombres de proyectos al exportar",
+    "exportHideProjectsHint": "Las tarjetas de resumen, los informes semanales y los archivos de datos muestran «Proyecto A», «Proyecto B»… en lugar de los nombres de carpeta."
   },
   "soon": {
-    "badge": "Llegará en una próxima versión",
-    "wrapped": {
-      "title": "Tu año programando con IA",
-      "body": "Un resumen para compartir: herramientas y modelos principales, días más intensos, racha más larga y tu ritmo."
-    },
-    "achievements": {
-      "title": "Logros",
-      "body": "Hitos por rachas, tokens, herramientas probadas y sesiones nocturnas, desbloqueados con tu propio historial."
-    }
+    "badge": "Llegará en una próxima versión"
   },
   "anomaly": {
     "title": "Gasto inusual",
@@ -896,6 +891,295 @@
         "title": "{{target}} cuesta menos que {{model}}",
         "body": "El mismo uso de {{tool}} en el más reciente {{target}} costaría alrededor del {{pct}} a los precios actuales. Es una estimación; no tiene en cuenta la calidad."
       }
+    }
+  },
+  "achievements": {
+    "title": "Logros",
+    "subtitle": "Se calculan con todo tu historial, así que se desbloquean de forma retroactiva",
+    "progress": "Desbloqueados",
+    "latest": "Último: {{name}}, {{date}}",
+    "unlocked": "Desbloqueado el {{date}}",
+    "locked": "Todavía no",
+    "toast": "Logro desbloqueado",
+    "groups": {
+      "milestones": "Hitos",
+      "spend": "Gasto",
+      "habits": "Hábitos",
+      "variety": "Variedad",
+      "skill": "Destreza"
+    },
+    "items": {
+      "first_session": {
+        "title": "Primera sesión",
+        "body": "Tu primera sesión de programación con IA registrada"
+      },
+      "sessions_100": {
+        "title": "100 sesiones",
+        "body": "{{target}} sesiones en total"
+      },
+      "sessions_1000": {
+        "title": "1000 sesiones",
+        "body": "{{target}} sesiones en total"
+      },
+      "tokens_1m": {
+        "title": "Un millón de tokens",
+        "body": "{{target}} tokens en total"
+      },
+      "tokens_10m": {
+        "title": "10 M de tokens",
+        "body": "{{target}} tokens en total"
+      },
+      "tokens_100m": {
+        "title": "100 M de tokens",
+        "body": "{{target}} tokens en total"
+      },
+      "tokens_1b": {
+        "title": "Mil millones de tokens",
+        "body": "{{target}} tokens en total"
+      },
+      "cost_100": {
+        "title": "100 $ a precios de API",
+        "body": "{{target}} a precios de API en total"
+      },
+      "cost_1k": {
+        "title": "1000 $ a precios de API",
+        "body": "{{target}} a precios de API en total"
+      },
+      "cost_10k": {
+        "title": "10 000 $ a precios de API",
+        "body": "{{target}} a precios de API en total"
+      },
+      "big_day": {
+        "title": "Gran día",
+        "body": "{{target}} a precios de API en un solo día"
+      },
+      "subscription_crusher": {
+        "title": "Suscripción exprimida",
+        "body": "Una herramienta usó {{target}} el precio de su suscripción a precios de API en un mes"
+      },
+      "streak_7": {
+        "title": "Racha de 7 días",
+        "body": "{{target}} días seguidos con IA"
+      },
+      "streak_30": {
+        "title": "Racha de 30 días",
+        "body": "{{target}} días seguidos con IA"
+      },
+      "streak_100": {
+        "title": "Racha de 100 días",
+        "body": "{{target}} días seguidos con IA"
+      },
+      "night_coder": {
+        "title": "Programador nocturno",
+        "body": "{{target}} días con la mayor parte del trabajo entre las 00:00 y las 05:00"
+      },
+      "early_bird": {
+        "title": "Madrugador",
+        "body": "{{target}} días empezados entre las 05:00 y las 08:00"
+      },
+      "weekend_warrior": {
+        "title": "Guerrero de fin de semana",
+        "body": "{{target}} días de fin de semana activos"
+      },
+      "comeback": {
+        "title": "Regreso",
+        "body": "Volver tras una pausa de más de 30 días"
+      },
+      "polyglot": {
+        "title": "Políglota",
+        "body": "{{target}} herramientas de IA distintas"
+      },
+      "model_collector": {
+        "title": "Coleccionista de modelos",
+        "body": "{{target}} modelos distintos"
+      },
+      "explorer": {
+        "title": "Explorador",
+        "body": "{{target}} proyectos distintos"
+      },
+      "marathon": {
+        "title": "Maratón",
+        "body": "Una sesión de más de 4 horas"
+      },
+      "cache_master": {
+        "title": "Maestro de la caché",
+        "body": "{{target}} de los tokens del prompt desde la caché (a partir de 1 M de tokens)"
+      }
+    }
+  },
+  "wrapped": {
+    "title": "Resumen",
+    "subtitle": "Tu mes o tu año de programación con IA en tarjetas para compartir",
+    "brand": "Resumen MyAIStats",
+    "period": "Periodo",
+    "year": "Año",
+    "month": "Mes",
+    "format": "Formato",
+    "story": "Historia 9:16",
+    "square": "Cuadrado 1:1",
+    "hideProjects": "Ocultar nombres de proyectos",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "restart": "Empezar de nuevo",
+    "prev": "Tarjeta anterior",
+    "next": "Tarjeta siguiente",
+    "goTo": "Ir a la tarjeta {{n}}",
+    "noProject": "sin proyecto",
+    "projectMask": "Proyecto {{letter}}",
+    "share": "{{share}} de todos tus tokens",
+    "empty": {
+      "title": "Aún no hay nada que resumir",
+      "body": "Cuando MyAIStats encuentre uso, aquí aparecerán tus resúmenes mensuales y anuales."
+    },
+    "intro": {
+      "titleYear": "Tu {{year}} programando con IA",
+      "titleMonth": "Tu programación con IA en {{period}}",
+      "text": "Tokens, herramientas, hábitos y momentos destacados. Echemos la vista atrás."
+    },
+    "tokens": {
+      "kicker": "Tokens procesados",
+      "novels_one": "Unas {{n}} novela de texto",
+      "novels_other": "Unas {{n}} novelas de texto",
+      "pages_one": "Unas {{n}} página de texto",
+      "pages_other": "Unas {{n}} páginas de texto",
+      "vsPrev": "{{pct}} respecto al periodo anterior"
+    },
+    "money": {
+      "kicker": "A precios de API",
+      "text": "habría costado este uso a precios de API de pago por uso.",
+      "paid": "Tus suscripciones costaron {{paid}}: obtuviste {{x}}× su precio en valor.",
+      "noPaid": "Añade tus suscripciones en Ajustes para compararlo con lo que pagaste."
+    },
+    "tool": {
+      "kicker": "Herramienta principal"
+    },
+    "model": {
+      "kicker": "Modelo principal"
+    },
+    "project": {
+      "kicker": "Proyecto principal"
+    },
+    "busiest": {
+      "kicker": "Día con más actividad",
+      "text": "tokens en un día, {{cost}} a precios de API"
+    },
+    "hours": {
+      "kicker": "Tu ritmo",
+      "persona": {
+        "night": "Búho nocturno",
+        "morning": "Madrugador",
+        "day": "Constructor diurno",
+        "evening": "Hacker vespertino"
+      },
+      "body": {
+        "night": "La mayoría de tus tokens llegan después de medianoche.",
+        "morning": "Haces tu mejor trabajo antes de comer.",
+        "day": "Te ciñes al horario laboral, sobre todo por la tarde.",
+        "evening": "Tus sesiones se animan a partir de las 18:00."
+      },
+      "peak": "Hora punta: {{hour}}"
+    },
+    "streak": {
+      "kicker": "Racha más larga",
+      "unit_one": "día seguido",
+      "unit_other": "días seguidos",
+      "active_one": "{{n}} día activo en total",
+      "active_other": "{{n}} días activos en total"
+    },
+    "session": {
+      "kicker": "Sesión más grande",
+      "tokens": "tokens en una sola sesión",
+      "duration": "Duración",
+      "cost": "Precio de API",
+      "tool": "Herramienta",
+      "model": "Modelo"
+    },
+    "shift": {
+      "kicker": "Cambio de preferencia",
+      "text": "{{model}} pasó del {{before}} al {{after}} de tus tokens entre la primera y la segunda mitad.",
+      "loyalKicker": "Fiel a un modelo",
+      "loyalText": "Tu modelo favorito se mantuvo en cabeza de principio a fin."
+    },
+    "ach": {
+      "kicker": "Logros conseguidos",
+      "unit_one": "logro desbloqueado",
+      "unit_other": "logros desbloqueados",
+      "more_one": "+{{count}} más",
+      "more_other": "+{{count}} más"
+    },
+    "outro": {
+      "kicker": "Y hasta aquí",
+      "tokens": "Tokens",
+      "cost": "A precios de API",
+      "sessions": "Sesiones",
+      "days": "Días activos",
+      "footer": "Hecho con MyAIStats: estadísticas locales y privadas de programación con IA"
+    },
+    "export": {
+      "title": "Exportar",
+      "png": "Esta tarjeta en PNG ({{size}})",
+      "zip": "Todas las tarjetas en ZIP (historia y cuadrado)",
+      "video": "Secuencia completa en vídeo ({{format}})",
+      "gif": "Secuencia completa en GIF animado",
+      "path": {
+        "mp4": "El vídeo se graba en tiempo real a partir de las tarjetas animadas, en MP4 (unos {{seconds}} s).",
+        "webm": "El vídeo se graba en tiempo real a partir de las tarjetas animadas, en WebM (unos {{seconds}} s).",
+        "gif": "Esta ventana no puede grabar vídeo, así que las tarjetas se dibujan fotograma a fotograma y se unen en un GIF."
+      },
+      "working": "Exportando…",
+      "progress": "Exportando… {{pct}} %",
+      "encoding": "Montando el GIF…",
+      "failed": "No se pudo exportar: {{error}}"
+    }
+  },
+  "data": {
+    "title": "Datos",
+    "failed": "Error: {{error}}",
+    "exported_one": "{{n}} fila exportada ({{size}}).",
+    "exported_other": "{{n}} filas exportadas ({{size}}).",
+    "backupDone": "Copia de seguridad guardada ({{size}}).",
+    "restored": "Copia de seguridad restaurada.",
+    "wiped": "Se han eliminado todos los datos de MyAIStats.",
+    "export": {
+      "title": "Exportar datos",
+      "hint": "CSV o JSON de solicitudes, sesiones o totales diarios; la vista actual usa los filtros de arriba.",
+      "dataset": "Qué exportar",
+      "format": "Formato de archivo",
+      "scope": "Qué datos",
+      "datasets": {
+        "events": "Solicitudes",
+        "sessions": "Sesiones",
+        "daily": "Totales diarios"
+      },
+      "view": "Vista actual",
+      "all": "Todos los datos",
+      "button": "Exportar…"
+    },
+    "backup": {
+      "title": "Copia de seguridad",
+      "hint": "Una copia de la base de datos de MyAIStats en su carpeta de datos. Al restaurar se reemplazan los datos actuales; antes se guarda una copia de ellos.",
+      "now": "Hacer copia ahora",
+      "fromFile": "Restaurar desde archivo…",
+      "list": "Copias",
+      "restore": "Restaurar"
+    },
+    "restoreDialog": {
+      "title": "¿Restaurar esta copia?",
+      "body": "Los datos actuales se reemplazan por la copia. MyAIStats guarda antes los datos actuales, así que se puede deshacer."
+    },
+    "wipe": {
+      "title": "Eliminar todos los datos de MyAIStats",
+      "hint": "Vacía la base de datos de MyAIStats y elimina sus propias carpetas. Los registros de tus herramientas no se tocan.",
+      "button": "Eliminar todos los datos",
+      "dialogTitle": "¿Eliminar todos los datos de MyAIStats?",
+      "dialogBody": "No se puede deshacer. Haz antes una copia de seguridad si quizá quieras recuperar los datos.",
+      "points": [
+        "Se eliminan todos los números, sesiones, etiquetas, notas, presupuestos, suscripciones y ajustes que guarda MyAIStats.",
+        "Se eliminan las copias de seguridad y los archivos de la línea de estado en la carpeta de datos de MyAIStats; una línea de estado instalada vuelve a como la tenías.",
+        "Los registros de Claude Code, Codex y otras herramientas no se tocan, así que el próximo escaneo los vuelve a leer."
+      ],
+      "word": "eliminar",
+      "type": "Escribe «{{word}}» para confirmar"
     }
   }
 }

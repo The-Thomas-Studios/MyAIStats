@@ -13,6 +13,7 @@ import type { SyncReport } from "@/bindings/SyncReport";
 import { useAction, useAppInfo, useCall, useSaveSettings, useSettings } from "@/hooks/api";
 import { fmtCompact, fmtRelative } from "@/lib/format";
 import { StatuslineHelpers } from "@/components/StatuslineSettings";
+import { DataSettings } from "@/components/DataSettings";
 import type { AppSettings } from "@/bindings/AppSettings";
 import type { CostMode } from "@/bindings/CostMode";
 import type { PriceOverride } from "@/bindings/PriceOverride";
@@ -150,6 +151,9 @@ export default function Settings() {
           <Field label={t("settings.notifyContext")} hint={t("settings.notifyContextHint")}>
             <Switch checked={s.notifyContext} onChange={(v) => set({ notifyContext: v })} label={t("settings.notifyContext")} />
           </Field>
+          <Field label={t("settings.notifyAchievements")}>
+            <Switch checked={s.notifyAchievements} onChange={(v) => set({ notifyAchievements: v })} label={t("settings.notifyAchievements")} />
+          </Field>
           <Field label={t("settings.contextPct")}>
             <div className="flex items-center gap-2">
               <input
@@ -277,6 +281,10 @@ export default function Settings() {
 
       <Grid className="mt-4">
         <Prices />
+      </Grid>
+
+      <Grid className="mt-4">
+        <DataSettings />
       </Grid>
 
       <Grid className="mt-4">

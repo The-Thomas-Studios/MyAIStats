@@ -73,6 +73,7 @@ fn main() -> anyhow::Result<()> {
         ("compare", json!({ "compareMode": "year" })),
         ("code_stats", json!({})),
         ("work_types", json!({ "granularity": "week" })),
+        ("achievements", Value::Null),
         ("overview tag", json!({ "filters": { "tags": [1, 2] } })),
         ("limits", Value::Null),
         ("budgets", Value::Null),

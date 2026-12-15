@@ -212,3 +212,13 @@ body {
     transform: none;
   }
 }
+
+/* Wrapped story progress: the active segment fills over one card's duration. */
+@keyframes wrapped-fill {
+  from { width: 0; }
+  to { width: 100%; }
+}
+.wrapped-progress {
+  width: 0;
+  animation: wrapped-fill linear forwards;
+}

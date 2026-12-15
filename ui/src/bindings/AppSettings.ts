@@ -51,6 +51,10 @@ notifyAnomalies: boolean,
  */
 notifyContext: boolean, 
 /**
+ * Notify when an achievement is unlocked.
+ */
+notifyAchievements: boolean, 
+/**
  * No notifications between `quiet_start` and `quiet_end` (local hours, 0–23).
  */
 quietHours: boolean, quietStart: number, quietEnd: number, 
@@ -98,6 +102,11 @@ gitLink: boolean,
  * Do not store commit subjects (only hash, time and line counts).
  */
 gitHideSubjects: boolean, 
+/**
+ * Replace project names with "Project A", "Project B"… in every export (Wrapped cards,
+ * reports, data files).
+ */
+exportHideProjects: boolean, 
 /**
  * First-run onboarding finished.
  */

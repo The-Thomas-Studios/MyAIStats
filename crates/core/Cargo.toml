@@ -30,6 +30,9 @@ reqwest.workspace = true
 ts-rs.workspace = true
 globset = "0.4"
 memchr = "2"
+gif = "0.13"
+png = "0.17"
+base64 = "0.22"
 sys-locale = "0.3"
 
 [dev-dependencies]

@@ -20,9 +20,7 @@ fn pr_numbers_from_subjects() {
 
 #[test]
 fn ai_trailers() {
-    assert!(is_ai_trailer(
-        "Co-Authored-By: Claude <claude@example.com>"
-    ));
+    assert!(is_ai_trailer("Co-Authored-By: Claude <claude@example.com>"));
     assert!(is_ai_trailer(
         "Signed-off-by: A <a@example.com>\nAssisted-by: GitHub Copilot"
     ));

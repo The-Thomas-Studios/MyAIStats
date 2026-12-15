@@ -175,8 +175,209 @@ fn table(key: &str) -> Option<[&'static str; 4]> {
             "Empieza una sesión nueva.",
         ],
         "unknown_project" => ["без проекта", "no project", "ohne Projekt", "sin proyecto"],
+        "achievement_title" => [
+            "Новое достижение",
+            "Achievement unlocked",
+            "Erfolg freigeschaltet",
+            "Logro desbloqueado",
+        ],
         _ => return None,
     })
+}
+
+/// Achievement names `[ru, en, de, es]`; the UI has the same names in its locale files.
+const ACHIEVEMENTS: [(&str, [&str; 4]); 24] = [
+    (
+        "first_session",
+        [
+            "Первая сессия",
+            "First session",
+            "Erste Sitzung",
+            "Primera sesión",
+        ],
+    ),
+    (
+        "sessions_100",
+        [
+            "100 сессий",
+            "100 sessions",
+            "100 Sitzungen",
+            "100 sesiones",
+        ],
+    ),
+    (
+        "sessions_1000",
+        [
+            "1000 сессий",
+            "1,000 sessions",
+            "1.000 Sitzungen",
+            "1000 sesiones",
+        ],
+    ),
+    (
+        "tokens_1m",
+        [
+            "Миллион токенов",
+            "A million tokens",
+            "Eine Million Tokens",
+            "Un millón de tokens",
+        ],
+    ),
+    (
+        "tokens_10m",
+        [
+            "10 млн токенов",
+            "10M tokens",
+            "10 Mio. Tokens",
+            "10 M de tokens",
+        ],
+    ),
+    (
+        "tokens_100m",
+        [
+            "100 млн токенов",
+            "100M tokens",
+            "100 Mio. Tokens",
+            "100 M de tokens",
+        ],
+    ),
+    (
+        "tokens_1b",
+        [
+            "Миллиард токенов",
+            "A billion tokens",
+            "Eine Milliarde Tokens",
+            "Mil millones de tokens",
+        ],
+    ),
+    (
+        "cost_100",
+        [
+            "$100 по ценам API",
+            "$100 at API prices",
+            "100 $ zu API-Preisen",
+            "100 $ a precios de API",
+        ],
+    ),
+    (
+        "cost_1k",
+        [
+            "$1000 по ценам API",
+            "$1,000 at API prices",
+            "1.000 $ zu API-Preisen",
+            "1000 $ a precios de API",
+        ],
+    ),
+    (
+        "cost_10k",
+        [
+            "$10 000 по ценам API",
+            "$10,000 at API prices",
+            "10.000 $ zu API-Preisen",
+            "10 000 $ a precios de API",
+        ],
+    ),
+    (
+        "big_day",
+        ["Большой день", "Big day", "Großer Tag", "Gran día"],
+    ),
+    (
+        "subscription_crusher",
+        [
+            "Подписка окупилась ×10",
+            "Subscription crusher",
+            "Abo-Bezwinger",
+            "Suscripción exprimida",
+        ],
+    ),
+    (
+        "streak_7",
+        [
+            "Неделя подряд",
+            "7-day streak",
+            "7 Tage am Stück",
+            "Racha de 7 días",
+        ],
+    ),
+    (
+        "streak_30",
+        [
+            "Месяц подряд",
+            "30-day streak",
+            "30 Tage am Stück",
+            "Racha de 30 días",
+        ],
+    ),
+    (
+        "streak_100",
+        [
+            "100 дней подряд",
+            "100-day streak",
+            "100 Tage am Stück",
+            "Racha de 100 días",
+        ],
+    ),
+    (
+        "night_coder",
+        [
+            "Ночной кодер",
+            "Night coder",
+            "Nachtprogrammierer",
+            "Programador nocturno",
+        ],
+    ),
+    (
+        "early_bird",
+        ["Ранняя пташка", "Early bird", "Frühaufsteher", "Madrugador"],
+    ),
+    (
+        "weekend_warrior",
+        [
+            "Воин выходных",
+            "Weekend warrior",
+            "Wochenendkrieger",
+            "Guerrero de fin de semana",
+        ],
+    ),
+    (
+        "comeback",
+        ["Возвращение", "Comeback", "Comeback", "Regreso"],
+    ),
+    (
+        "polyglot",
+        ["Полиглот", "Polyglot", "Polyglott", "Políglota"],
+    ),
+    (
+        "model_collector",
+        [
+            "Коллекционер моделей",
+            "Model collector",
+            "Modellsammler",
+            "Coleccionista de modelos",
+        ],
+    ),
+    (
+        "explorer",
+        ["Исследователь", "Explorer", "Entdecker", "Explorador"],
+    ),
+    ("marathon", ["Марафон", "Marathon", "Marathon", "Maratón"]),
+    (
+        "cache_master",
+        [
+            "Мастер кэша",
+            "Cache master",
+            "Cache-Meister",
+            "Maestro de la caché",
+        ],
+    ),
+];
+
+pub fn achievement_name(lang: &str, id: &str) -> String {
+    ACHIEVEMENTS
+        .iter()
+        .find(|a| a.0 == id)
+        .map_or(id, |a| a.1[idx(lang)])
+        .to_string()
 }
 
 /// Translate `key` and fill `{name}` placeholders.
@@ -301,6 +502,15 @@ pub fn window_name(lang: &str, w: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn every_achievement_has_a_name_in_every_language() {
+        for (id, _, _) in crate::achievements::DEFS {
+            for lang in LANGS {
+                assert_ne!(super::achievement_name(lang, id), id, "{lang}: {id}");
+            }
+        }
+    }
+
     use super::*;
 
     #[test]

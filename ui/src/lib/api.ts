@@ -78,3 +78,10 @@ export async function pickFolder(): Promise<string | null> {
   const p = await open({ directory: true, multiple: false });
   return typeof p === "string" ? p : null;
 }
+
+/** Ask where to save a file (app only); `null` when cancelled or in the browser. */
+export async function pickSavePath(name: string): Promise<string | null> {
+  if (!isTauri) return null;
+  const { save } = await import("@tauri-apps/plugin-dialog");
+  return (await save({ defaultPath: name })) ?? null;
+}
