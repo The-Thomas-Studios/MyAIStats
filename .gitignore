@@ -53,3 +53,4 @@ scripts/check-public.local.txt
 !.vscode/extensions.json
 .idea/
 *.local
+ui/e2e/.tmp-*
