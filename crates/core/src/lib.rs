@@ -21,6 +21,7 @@ pub mod git;
 pub mod i18n;
 pub mod import;
 pub mod interop;
+pub mod mcp;
 pub mod merge;
 pub mod model;
 pub mod net;

@@ -16,6 +16,13 @@ pub struct RoDb {
     pub used_copy: bool,
 }
 
+impl RoDb {
+    /// The connection and the private copy it reads (dropped = deleted), if one was made.
+    pub fn into_parts(self) -> (Connection, Option<tempfile::TempDir>) {
+        (self.conn, self._tmp)
+    }
+}
+
 impl std::ops::Deref for RoDb {
     type Target = Connection;
     fn deref(&self) -> &Connection {

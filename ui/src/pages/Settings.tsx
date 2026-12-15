@@ -14,6 +14,7 @@ import { isTauri, pickFolder } from "@/lib/api";
 import { useAction, useAppInfo, useCall, useSaveSettings, useSettings } from "@/hooks/api";
 import { fmtCompact, fmtRelative, weekdayName } from "@/lib/format";
 import { StatuslineHelpers } from "@/components/StatuslineSettings";
+import { McpSettings } from "@/components/McpSettings";
 import { DataSettings } from "@/components/DataSettings";
 import { CardSettings } from "@/components/CardSettings";
 import type { AppSettings } from "@/bindings/AppSettings";
@@ -215,6 +216,13 @@ export default function Settings() {
           </Field>
           <Field label={t("statusline.warnCost")} hint={t("statusline.warnCostHint")}>
             <NumInput value={s.statuslineWarnUsd} min={0} onChange={(v) => set({ statuslineWarnUsd: v })} label={t("statusline.warnCost")} />
+          </Field>
+        </Section>
+        <Section title={t("settings.mcp")}>
+          <p className="pb-2 pt-1 text-xs leading-relaxed text-fg-3">{t("mcp.intro")}</p>
+          <McpSettings />
+          <Field label={t("mcp.dayWarn")} hint={t("mcp.dayWarnHint")}>
+            <NumInput value={s.dayWarnUsd} min={0} onChange={(v) => set({ dayWarnUsd: v })} label={t("mcp.dayWarn")} />
           </Field>
         </Section>
         <Section title={t("settings.estimate")}>

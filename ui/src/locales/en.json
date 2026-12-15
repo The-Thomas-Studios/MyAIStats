@@ -655,7 +655,8 @@
       "length": "Plate length (mm)",
       "lengthHint": "Along the 53 weeks. Depth and height scale with it.",
       "yearText": "Raised year on the plate's front"
-    }
+    },
+    "mcp": "Add to Claude Code (MCP)"
   },
   "soon": {
     "badge": "Coming in a later release"
@@ -1302,5 +1303,30 @@
       "tokscale_monthly": "Tokscale monthly",
       "tokscale_graph": "Tokscale graph"
     }
+  },
+  "mcp": {
+    "intro": "MyAIStats ships a small MCP server, so Claude Code can answer questions like “what did this session cost?” or “how close am I to the 5-hour limit?”. It reads MyAIStats' database read-only and never uses the network.",
+    "command": "Run this in a terminal to add it",
+    "copy": "Copy command",
+    "commandHint": "Or press Install below to let MyAIStats add the same entry to Claude Code's config for you.",
+    "unavailable": "The MCP server binary is not part of this build; the command shows its name only.",
+    "target": "Claude Code config",
+    "install": "Install",
+    "uninstall": "Uninstall",
+    "installed": "Added",
+    "addedElsewhere": "added outside MyAIStats; remove it with “claude mcp remove myaistats”",
+    "previewTitle": "Review the change",
+    "previewIntro": "MyAIStats will add a “myaistats” MCP server to {{path}} as shown. Only that entry changes; every other line stays exactly as it is.",
+    "replacesOther": "There is already a different “myaistats” entry. It will be replaced, and Uninstall puts it back.",
+    "backupNote": "Other values in the file are hidden here. MyAIStats keeps only what it needs to undo this change, never a copy of the file.",
+    "confirm": "Install",
+    "done": "Added. Restart Claude Code (or run /mcp) to use it.",
+    "outcome": {
+      "restored": "Restored the original file.",
+      "merged": "The file was edited since; only the myaistats entry was removed.",
+      "not_installed": "Nothing to undo."
+    },
+    "dayWarn": "Daily spend warning (USD)",
+    "dayWarnHint": "The MCP tools warn Claude Code when today's spend reaches this. Sessions use the status-line threshold. 0 turns it off."
   }
 }

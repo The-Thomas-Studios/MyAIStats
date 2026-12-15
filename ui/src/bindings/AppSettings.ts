@@ -82,6 +82,11 @@ statuslineWarnUsd: number,
  */
 statuslineWarnings: boolean, 
 /**
+ * MCP server: warn when today's spend passes this (USD, 0 = never). Sessions use
+ * `statusline_warn_usd`.
+ */
+dayWarnUsd: number, 
+/**
  * Claude plan for estimated limits: `pro`, `max5`, `max20`, `custom` or empty.
  */
 claudePlan: string, 

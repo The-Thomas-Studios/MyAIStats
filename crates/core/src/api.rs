@@ -85,6 +85,7 @@ struct Args {
     day: Option<i64>,
     tool: Option<String>,
     plan: Option<InstallPlan>,
+    mcp_plan: Option<crate::mcp::install::InstallPlan>,
     tag: Option<tags::Tag>,
     rule: Option<tags::TagRule>,
     keys: Option<Vec<tags::SessionKey>>,
@@ -100,7 +101,7 @@ struct Args {
 }
 
 /// Result of one background tick.
-#[derive(Debug, Clone, Serialize, TS)]
+#[derive(Debug, Clone, Default, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct TickOutput {
@@ -130,7 +131,7 @@ pub struct AppInfo {
 
 pub struct Core {
     /// Writer connection: scans, imports, settings.
-    write: Mutex<Db>,
+    pub(crate) write: Mutex<Db>,
     /// Reader connection (WAL), so dashboards stay responsive during a scan.
     read: Mutex<Db>,
     prices: RwLock<Arc<PriceBook>>,
@@ -144,6 +145,8 @@ pub struct Core {
     pub now_override: Option<i64>,
     /// Path of the `myaistats-statusline` sidecar (set by the shell).
     helper_exe: RwLock<Option<PathBuf>>,
+    /// Path of the `myaistats-mcp` sidecar (set by the shell).
+    mcp_exe: RwLock<Option<PathBuf>>,
     /// When estimated limits were last stored.
     last_estimate: Mutex<i64>,
     /// Last time achievements were synced (UTC ms).
@@ -154,6 +157,10 @@ pub struct Core {
     savings_cache: Mutex<Option<(String, i64, Value)>>,
     /// Last git sync (UTC ms).
     git_synced_at: Mutex<i64>,
+    /// Opened with [`Core::open_read_only`]: every write fails, `tick` does nothing.
+    read_only: bool,
+    /// Private copy of the database when it could only be read that way.
+    _ro_copy: Option<tempfile::TempDir>,
 }
 
 /// Last error of the Claude limits opt-in (empty when the last request worked).
@@ -185,12 +192,54 @@ impl Core {
             db_path: db_path.to_path_buf(),
             now_override: None,
             helper_exe: RwLock::new(None),
+            mcp_exe: RwLock::new(None),
             last_estimate: Mutex::new(0),
             last_achievements: Mutex::new(0),
             last_card: Mutex::new(i64::MIN),
             git_synced_at: Mutex::new(0),
             savings_cache: Mutex::new(None),
+            read_only: false,
+            _ro_copy: None,
         })
+    }
+
+    /// Open MyAIStats' own database read-only (MCP server): no migration, no price seeding,
+    /// no network, and SQLite refuses every write (`query_only`).
+    pub fn open_read_only(db_path: &Path, env: Env) -> Result<Self> {
+        let (read, copy) = Db::open_read_only(db_path)?;
+        let write = read.reopen_read_only()?;
+        let overrides = read
+            .price_overrides()?
+            .into_iter()
+            .map(|o| (o.model_key, o.price))
+            .collect();
+        let book = PriceBook::new(read.load_prices()?, overrides);
+        let settings = AppSettings::load(&read);
+        Ok(Self {
+            write: Mutex::new(write),
+            read: Mutex::new(read),
+            prices: RwLock::new(Arc::new(book)),
+            settings: RwLock::new(settings),
+            report: Mutex::new(None),
+            scanning: AtomicBool::new(false),
+            cancel: AtomicBool::new(false),
+            env,
+            db_path: db_path.to_path_buf(),
+            now_override: None,
+            helper_exe: RwLock::new(None),
+            mcp_exe: RwLock::new(None),
+            last_estimate: Mutex::new(0),
+            last_achievements: Mutex::new(0),
+            last_card: Mutex::new(i64::MIN),
+            git_synced_at: Mutex::new(0),
+            savings_cache: Mutex::new(None),
+            read_only: true,
+            _ro_copy: copy,
+        })
+    }
+
+    pub fn is_read_only(&self) -> bool {
+        self.read_only
     }
 
     /// Folder of the database: status-line config, snapshots and backups live here too.
@@ -259,6 +308,40 @@ impl Core {
         *self.helper_exe.write().unwrap() = Some(path);
     }
 
+    pub fn set_mcp_exe(&self, path: PathBuf) {
+        *self.mcp_exe.write().unwrap() = Some(path);
+    }
+
+    /// The MCP server binary, or its bare name when this build has none (dev, demo).
+    fn mcp_exe(&self) -> (PathBuf, bool) {
+        match self.mcp_exe.read().unwrap().clone() {
+            Some(p) => (p, true),
+            None => (
+                PathBuf::from(format!(
+                    "{}{}",
+                    crate::mcp::install::MCP_BIN,
+                    std::env::consts::EXE_SUFFIX
+                )),
+                false,
+            ),
+        }
+    }
+
+    /// One of the Claude Code config files we offer to edit.
+    fn mcp_target(&self, path: &Option<String>) -> Result<PathBuf> {
+        let targets = crate::mcp::install::targets(&self.env);
+        match path {
+            Some(p) => targets
+                .into_iter()
+                .find(|t| t.to_string_lossy() == p.as_str())
+                .ok_or_else(|| anyhow!("not a Claude Code config file: {p}")),
+            None => targets
+                .into_iter()
+                .next()
+                .ok_or_else(|| anyhow!("no Claude Code config file")),
+        }
+    }
+
     fn day_fraction(&self) -> f64 {
         let start = self.bucketer().day_start_ms(self.calendar().today);
         ((self.now() - start) as f64 / 86_400_000.0).clamp(0.0, 1.0)
@@ -268,6 +351,9 @@ impl Core {
     /// estimated Claude limits (at most every 5 minutes), update the context flags the
     /// status-line helper reads, and work out notifications and tray lines.
     pub fn tick(&self) -> Result<TickOutput> {
+        if self.read_only {
+            return Ok(TickOutput::default());
+        }
         let now = self.now();
         let s = self.settings();
         let data = self.data_dir();
@@ -600,7 +686,7 @@ impl Core {
         self.reload_after_replace(&mut db)
     }
 
-    fn with_read<T>(&self, f: impl FnOnce(&Db) -> Result<T>) -> Result<T> {
+    pub(crate) fn with_read<T>(&self, f: impl FnOnce(&Db) -> Result<T>) -> Result<T> {
         let db = self.read.lock().unwrap();
         f(&db)
     }
@@ -1079,6 +1165,38 @@ impl Core {
             "statusline_uninstall" => {
                 let (tool, path) = self.helper_target(&a.tool, &a.path)?;
                 to_value(statusline::uninstall(&self.data_dir(), tool, &path)?)
+            }
+            // ---------------------------------------------------------------- MCP server (F7)
+            "mcp_status" => {
+                let (exe, available) = self.mcp_exe();
+                Ok(json!({
+                    "available": available,
+                    "command": crate::mcp::install::add_command(&exe, &self.db_path, cfg!(windows)),
+                    "targets": crate::mcp::install::status(&self.env, &self.data_dir()),
+                }))
+            }
+            "mcp_plan" => {
+                let (exe, available) = self.mcp_exe();
+                if !available {
+                    bail!("the MCP server is not available in this build");
+                }
+                let path = self.mcp_target(&a.path)?;
+                to_value(crate::mcp::install::plan(&path, &exe, &self.db_path)?)
+            }
+            "mcp_install" => {
+                let p = a.mcp_plan.ok_or_else(|| anyhow!("missing plan"))?;
+                let (exe, available) = self.mcp_exe();
+                if !available {
+                    bail!("the MCP server is not available in this build");
+                }
+                let path = self.mcp_target(&Some(p.path.clone()))?;
+                debug_assert_eq!(path.to_string_lossy(), p.path);
+                crate::mcp::install::install(&self.data_dir(), &p, &exe, &self.db_path)?;
+                Ok(Value::Null)
+            }
+            "mcp_uninstall" => {
+                let path = self.mcp_target(&a.path)?;
+                to_value(crate::mcp::install::uninstall(&self.data_dir(), &path)?)
             }
             "budgets" => self.with_read(|db| {
                 let start = self.bucketer().day_start_ms(cal.today);
@@ -1604,5 +1722,41 @@ mod tests {
         core.call("interop_delete", json!({ "id": id })).unwrap();
         let ov = core.call("overview", json!({ "filters": {} })).unwrap();
         assert_eq!(ov["allTime"]["tokens"]["total"].as_i64().unwrap(), 0);
+    }
+    #[test]
+    fn mcp_install_round_trip_through_the_api() {
+        let dir = tempfile::tempdir().unwrap();
+        let env = Env::with_home(dir.path(), crate::env::Os::Linux);
+        let core = Core::open(&dir.path().join("data").join("t.db"), env).unwrap();
+        let st = core.call("mcp_status", Value::Null).unwrap();
+        assert_eq!(st["available"], false);
+        assert!(st["command"]
+            .as_str()
+            .unwrap()
+            .starts_with("claude mcp add --scope user myaistats -- "));
+        // Without the sidecar nothing can be installed.
+        assert!(core.call("mcp_plan", Value::Null).is_err());
+        core.set_mcp_exe(dir.path().join("bin").join("myaistats-mcp"));
+        let cfg = dir.path().join(".claude.json");
+        std::fs::write(&cfg, "{\n  \"numStartups\": 3\n}\n").unwrap();
+        let plan = core.call("mcp_plan", Value::Null).unwrap();
+        assert_eq!(plan["path"], cfg.to_string_lossy().as_ref());
+        // Only the offered files.
+        let mut other = plan.clone();
+        other["path"] = dir.path().join("elsewhere.json").to_string_lossy().into();
+        assert!(core
+            .call("mcp_install", json!({ "mcpPlan": other }))
+            .is_err());
+        core.call("mcp_install", json!({ "mcpPlan": plan }))
+            .unwrap();
+        let st = core.call("mcp_status", Value::Null).unwrap();
+        assert_eq!(st["targets"][0]["installed"], true);
+        assert_eq!(st["targets"][0]["hasBackup"], true);
+        let out = core.call("mcp_uninstall", Value::Null).unwrap();
+        assert_eq!(out, "restored");
+        assert_eq!(
+            std::fs::read_to_string(&cfg).unwrap(),
+            "{\n  \"numStartups\": 3\n}\n"
+        );
     }
 }

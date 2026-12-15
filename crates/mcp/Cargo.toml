@@ -1,0 +1,23 @@
+[package]
+name = "myaistats-mcp"
+description = "Read-only MCP server (stdio) that answers spend, limit and session questions from the MyAIStats database"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "myaistats-mcp"
+path = "src/main.rs"
+
+[dependencies]
+myaistats-core = { path = "../core" }
+anyhow.workspace = true
+serde_json.workspace = true
+dirs.workspace = true
+rmcp = { version = "3.14", features = ["server", "transport-io"] }
+tokio = { version = "1", features = ["rt", "macros", "io-std"] }
+
+[dev-dependencies]
+tempfile.workspace = true

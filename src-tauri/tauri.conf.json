@@ -40,7 +40,8 @@
       "icons/icon.ico"
     ],
     "externalBin": [
-      "binaries/myaistats-statusline"
+      "binaries/myaistats-statusline",
+      "binaries/myaistats-mcp"
     ]
   }
 }

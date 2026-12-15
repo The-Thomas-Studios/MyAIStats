@@ -9,11 +9,13 @@ Local desktop dashboard for AI coding tool usage. Tauri 2 + Rust backend, React 
 - `crates/core/tests/fixtures/<source>/` — tiny anonymised sample logs. Never commit real user data.
 - `crates/statusline` — the `myaistats-statusline` sidecar (Tauri `externalBin`). Must stay tiny
   and fast (< 50 ms), must never fail loudly.
+- `crates/mcp` — the `myaistats-mcp` sidecar: stdio MCP server (rmcp) over the database opened
+  read-only. Tools and answers live in `core::mcp`; see `docs/mcp.md`.
 - `src-tauri` — Tauri shell: commands, tray, notifications, file watcher wiring.
 - `ui` — React app (Vite, Tailwind v4, shadcn-style components, ECharts, TanStack Query, Zustand,
   react-i18next).
 - `docs/` — `data-sources.md`, `pricing.md`, `limits-and-alerts.md`, `code-and-savings.md`,
-  `wrapped-and-data.md`, `reports-and-sharing.md`, screenshots.
+  `wrapped-and-data.md`, `reports-and-sharing.md`, `mcp.md`, screenshots.
 
 ## Hard rules
 

@@ -655,7 +655,8 @@
       "length": "Plattenlänge (mm)",
       "lengthHint": "Entlang der 53 Wochen. Tiefe und Höhe skalieren mit.",
       "yearText": "Erhabene Jahreszahl vorn auf der Platte"
-    }
+    },
+    "mcp": "Zu Claude Code hinzufügen (MCP)"
   },
   "soon": {
     "badge": "Kommt in einer späteren Version"
@@ -1302,5 +1303,30 @@
       "tokscale_monthly": "Tokscale monthly",
       "tokscale_graph": "Tokscale graph"
     }
+  },
+  "mcp": {
+    "intro": "MyAIStats bringt einen kleinen MCP-Server mit, damit Claude Code Fragen wie „Was hat diese Sitzung gekostet?“ oder „Wie nah bin ich am 5-Stunden-Limit?“ beantworten kann. Er liest die Datenbank von MyAIStats nur lesend und nutzt nie das Netzwerk.",
+    "command": "Führen Sie diesen Befehl im Terminal aus",
+    "copy": "Befehl kopieren",
+    "commandHint": "Oder klicken Sie unten auf „Installieren“, dann trägt MyAIStats denselben Eintrag in die Konfiguration von Claude Code ein.",
+    "unavailable": "Der MCP-Server ist nicht Teil dieses Builds; der Befehl zeigt nur seinen Namen.",
+    "target": "Claude-Code-Konfiguration",
+    "install": "Installieren",
+    "uninstall": "Deinstallieren",
+    "installed": "Hinzugefügt",
+    "addedElsewhere": "außerhalb von MyAIStats hinzugefügt; entfernen mit „claude mcp remove myaistats“",
+    "previewTitle": "Änderung prüfen",
+    "previewIntro": "MyAIStats fügt {{path}} wie gezeigt einen MCP-Server „myaistats“ hinzu. Nur dieser Eintrag ändert sich, alle anderen Zeilen bleiben genau so.",
+    "replacesOther": "Es gibt bereits einen anderen Eintrag „myaistats“. Er wird ersetzt, und „Deinstallieren“ stellt ihn wieder her.",
+    "backupNote": "Andere Werte der Datei sind hier ausgeblendet. MyAIStats speichert nur, was zum Rückgängigmachen nötig ist, nie eine Kopie der Datei.",
+    "confirm": "Installieren",
+    "done": "Hinzugefügt. Starten Sie Claude Code neu (oder führen Sie /mcp aus).",
+    "outcome": {
+      "restored": "Die ursprüngliche Datei wurde wiederhergestellt.",
+      "merged": "Die Datei wurde seitdem geändert; nur der Eintrag myaistats wurde entfernt.",
+      "not_installed": "Nichts rückgängig zu machen."
+    },
+    "dayWarn": "Warnung bei Tagesausgaben (USD)",
+    "dayWarnHint": "Die MCP-Tools warnen Claude Code, wenn die heutigen Ausgaben diesen Betrag erreichen. Für Sitzungen gilt die Schwelle der Statuszeile. 0 schaltet sie aus."
   }
 }

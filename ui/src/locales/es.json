@@ -655,7 +655,8 @@
       "length": "Largo de la base (mm)",
       "lengthHint": "A lo largo de las 53 semanas. El fondo y la altura se ajustan en proporción.",
       "yearText": "Año en relieve en el frente de la base"
-    }
+    },
+    "mcp": "Añadir a Claude Code (MCP)"
   },
   "soon": {
     "badge": "Llegará en una próxima versión"
@@ -1302,5 +1303,30 @@
       "tokscale_monthly": "Tokscale monthly",
       "tokscale_graph": "Tokscale graph"
     }
+  },
+  "mcp": {
+    "intro": "MyAIStats incluye un pequeño servidor MCP para que Claude Code pueda responder preguntas como «¿cuánto ha costado esta sesión?» o «¿cuánto me falta para el límite de 5 horas?». Lee la base de datos de MyAIStats en solo lectura y nunca usa la red.",
+    "command": "Ejecuta esto en una terminal para añadirlo",
+    "copy": "Copiar comando",
+    "commandHint": "O pulsa «Instalar» abajo y MyAIStats añadirá la misma entrada a la configuración de Claude Code por ti.",
+    "unavailable": "El servidor MCP no forma parte de esta compilación; el comando solo muestra su nombre.",
+    "target": "Configuración de Claude Code",
+    "install": "Instalar",
+    "uninstall": "Desinstalar",
+    "installed": "Añadido",
+    "addedElsewhere": "añadido fuera de MyAIStats; quítalo con «claude mcp remove myaistats»",
+    "previewTitle": "Revisa el cambio",
+    "previewIntro": "MyAIStats añadirá un servidor MCP «myaistats» a {{path}} como se muestra. Solo cambia esa entrada; el resto de líneas queda exactamente igual.",
+    "replacesOther": "Ya hay otra entrada «myaistats». Se reemplazará, y «Desinstalar» la restaurará.",
+    "backupNote": "Los demás valores del archivo están ocultos aquí. MyAIStats solo guarda lo necesario para deshacer el cambio, nunca una copia del archivo.",
+    "confirm": "Instalar",
+    "done": "Añadido. Reinicia Claude Code (o ejecuta /mcp) para usarlo.",
+    "outcome": {
+      "restored": "Se ha restaurado el archivo original.",
+      "merged": "El archivo cambió desde entonces; solo se ha quitado la entrada myaistats.",
+      "not_installed": "No hay nada que deshacer."
+    },
+    "dayWarn": "Aviso de gasto diario (USD)",
+    "dayWarnHint": "Las herramientas MCP avisan a Claude Code cuando el gasto de hoy llega a esta cantidad. Las sesiones usan el umbral de la línea de estado. 0 lo desactiva."
   }
 }

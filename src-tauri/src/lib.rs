@@ -93,10 +93,10 @@ fn sync_autostart(app: &AppHandle, core: &Core) {
     }
 }
 
-/// The bundled status-line helper (Tauri `externalBin` puts it next to the app binary).
-fn helper_exe() -> Option<PathBuf> {
+/// A bundled sidecar (Tauri `externalBin` puts it next to the app binary).
+fn sidecar_exe(bin: &str) -> Option<PathBuf> {
     let dir = std::env::current_exe().ok()?.parent()?.to_path_buf();
-    let name = format!("myaistats-statusline{}", std::env::consts::EXE_SUFFIX);
+    let name = format!("{bin}{}", std::env::consts::EXE_SUFFIX);
     let p = dir.join(name);
     p.exists().then_some(p)
 }
@@ -158,8 +158,11 @@ pub fn run() {
             let handle = app.handle().clone();
             let core = Arc::new(open_core(&handle)?);
             app.manage(core.clone());
-            if let Some(exe) = helper_exe() {
+            if let Some(exe) = sidecar_exe("myaistats-statusline") {
                 core.set_helper_exe(exe);
+            }
+            if let Some(exe) = sidecar_exe("myaistats-mcp") {
+                core.set_mcp_exe(exe);
             }
             live::create_tray(&handle, &core)?;
             let demo = core.now_override.is_some();

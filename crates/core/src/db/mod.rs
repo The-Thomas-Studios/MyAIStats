@@ -73,6 +73,45 @@ impl Db {
         Self::init(conn)
     }
 
+    /// Our own database, read-only (MCP server): opened with `SQLITE_OPEN_READ_ONLY` and
+    /// `query_only`, never migrated. A database from another app version is refused.
+    /// Returns the private copy guard when the file had to be copied (see [`crate::sqlite_ro`]).
+    pub fn open_read_only(path: &Path) -> Result<(Self, Option<tempfile::TempDir>)> {
+        if !path.exists() {
+            anyhow::bail!("no MyAIStats database at {}", path.display());
+        }
+        let (conn, guard) = crate::sqlite_ro::open(path)?.into_parts();
+        Ok((Self::init_read_only(conn)?, guard))
+    }
+
+    /// A second read-only connection to the same file (or to the private copy).
+    pub fn reopen_read_only(&self) -> Result<Self> {
+        let path = self
+            .conn
+            .path()
+            .filter(|p| !p.is_empty())
+            .ok_or_else(|| anyhow::anyhow!("in-memory database"))?
+            .to_string();
+        let conn = Connection::open_with_flags(
+            path,
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX,
+        )?;
+        Self::init_read_only(conn)
+    }
+
+    fn init_read_only(conn: Connection) -> Result<Self> {
+        conn.execute_batch("PRAGMA query_only=ON; PRAGMA temp_store=MEMORY;")?;
+        conn.busy_timeout(std::time::Duration::from_secs(5))?;
+        let v: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+        if v != schema::SCHEMA_VERSION {
+            anyhow::bail!(
+                "the database is from another MyAIStats version (schema {v}, expected {}); open the app once",
+                schema::SCHEMA_VERSION
+            );
+        }
+        Ok(Self { conn })
+    }
+
     pub fn open_in_memory() -> Result<Self> {
         Self::init(Connection::open_in_memory()?)
     }

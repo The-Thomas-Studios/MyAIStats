@@ -67,6 +67,9 @@ pub struct AppSettings {
     pub statusline_warn_usd: f64,
     /// Status-line helper: print warnings at all.
     pub statusline_warnings: bool,
+    /// MCP server: warn when today's spend passes this (USD, 0 = never). Sessions use
+    /// `statusline_warn_usd`.
+    pub day_warn_usd: f64,
     /// Claude plan for estimated limits: `pro`, `max5`, `max20`, `custom` or empty.
     pub claude_plan: String,
     /// Manual calibration: API-equivalent USD a 5-hour / weekly window holds.
@@ -137,6 +140,7 @@ impl Default for AppSettings {
             context_overrides: HashMap::new(),
             statusline_warn_usd: 5.0,
             statusline_warnings: true,
+            day_warn_usd: 0.0,
             claude_plan: String::new(),
             claude_ceiling_5h: None,
             claude_ceiling_weekly: None,
@@ -197,6 +201,9 @@ impl AppSettings {
         }
         if !(s.statusline_warn_usd.is_finite() && s.statusline_warn_usd >= 0.0) {
             s.statusline_warn_usd = 5.0;
+        }
+        if !(s.day_warn_usd.is_finite() && s.day_warn_usd >= 0.0) {
+            s.day_warn_usd = 0.0;
         }
         db.set_setting(SETTINGS_KEY, &serde_json::to_string(&s)?)?;
         db.set_setting(
