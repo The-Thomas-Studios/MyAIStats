@@ -15631,5 +15631,61 @@
   "planSource": "settings",
   "statusline": false,
   "network": false
- }
+ },
+ "what_if_models": [
+  {
+   "id": "claude-haiku-4-5",
+   "provider": "anthropic",
+   "input": 1.0,
+   "output": 5.0
+  },
+  {
+   "id": "claude-opus-4-6",
+   "provider": "anthropic",
+   "input": 5.0,
+   "output": 25.0
+  },
+  {
+   "id": "claude-sonnet-4-5",
+   "provider": "anthropic",
+   "input": 3.0,
+   "output": 15.0
+  },
+  {
+   "id": "deepseek-chat",
+   "provider": "deepseek",
+   "input": 0.28,
+   "output": 0.42
+  },
+  {
+   "id": "gemini-2.5-flash",
+   "provider": "google",
+   "input": 0.3,
+   "output": 2.5
+  },
+  {
+   "id": "gemini-2.5-pro",
+   "provider": "google",
+   "input": 1.25,
+   "output": 10.0
+  },
+  {
+   "id": "gpt-5",
+   "provider": "openai",
+   "input": 1.25,
+   "output": 10.0
+  },
+  {
+   "id": "gpt-5-codex",
+   "provider": "openai",
+   "input": 1.25,
+   "output": 10.0
+  },
+  {
+   "id": "gpt-5-mini",
+   "provider": "openai",
+   "input": 0.25,
+   "output": 2.0
+  }
+ ]
 }

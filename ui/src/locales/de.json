@@ -204,14 +204,27 @@
     },
     "whatIf": {
       "title": "Was wäre, wenn",
-      "subtitle": "Die Auswahl so bepreisen, als liefe jede Anfrage auf einem Modell",
-      "placeholder": "Modell-ID, z. B. claude-sonnet-4-5",
-      "run": "Vergleichen",
+      "subtitle": "Die Auswahl neu bepreisen, als liefe jede Anfrage auf einem Modell",
       "actual": "Tatsächlich",
       "onModel": "Mit {{model}}",
       "difference": "Differenz",
       "unknown": "Für „{{model}}“ ist kein Preis bekannt.",
-      "note": "Rechnet mit Token-Summen pro Modell, daher entfallen Aufschläge für lange Kontexte."
+      "note": "Rechnet mit Token-Summen pro Modell, daher entfallen Aufschläge für lange Kontexte.",
+      "subtitleSwap": "Die Anfragen eines Modells neu bepreisen, als liefen sie auf einem anderen; der Rest bleibt",
+      "modeLabel": "Was neu bepreisen",
+      "mode": {
+        "all": "Alle Anfragen",
+        "swap": "Ein Modell ersetzen"
+      },
+      "from": "Ersetzen",
+      "to": "durch",
+      "as": "Als ob auf",
+      "search": "Modelle suchen…",
+      "yours": "Deine Modelle",
+      "custom": "Eigene Preise",
+      "useTyped": "„{{model}}“ verwenden",
+      "nothing": "Kein Modell gefunden",
+      "perM": "USD pro 1 Mio. Tokens: Eingabe / Ausgabe"
     },
     "unpriced": {
       "title": "Modelle ohne Preis",

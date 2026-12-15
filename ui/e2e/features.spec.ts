@@ -119,3 +119,18 @@ test("settings manage tags, git link and savings thresholds", async ({ page }) =
   await page.getByRole("button", { name: "Sync now" }).click();
   await expect.poll(() => calls.includes("git_sync")).toBe(true);
 });
+
+test("what if picks a target from the catalog and can replace one model", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/tokens");
+  await page.getByTestId("whatif-target").click();
+  await page.getByPlaceholder("Search models…").fill("gemini-2.5-f");
+  await page.getByRole("option", { name: /gemini-2\.5-flash/ }).first().click();
+  await expect.poll(() => bodiesOf(calls, "what_if").some((b) => b.target === "gemini-2.5-flash" && !b.fromModel)).toBe(true);
+  await page.getByRole("radio", { name: "Replace one model" }).click();
+  await page.getByTestId("whatif-from").click();
+  await page.getByRole("option", { name: /gpt-5-codex/ }).first().click();
+  await expect
+    .poll(() => bodiesOf(calls, "what_if").some((b) => b.target === "gemini-2.5-flash" && b.fromModel === "gpt-5-codex"))
+    .toBe(true);
+});

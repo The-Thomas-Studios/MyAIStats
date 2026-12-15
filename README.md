@@ -18,8 +18,8 @@ English · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Españo
   ("Claude Max costs $100, you used $640 at API prices"), streaks, most expensive session,
   forecast for the month and anomaly hints.
 - **Tokens & cost:** input, output, reasoning, cache read and cache write over time, and cost by
-  tool or model. Shows reported cost next to the API-equivalent cost, with a "what if on model X"
-  panel.
+  tool or model. Shows reported cost next to the API-equivalent cost, with a "what if" panel: re-price
+  everything on one model, or replace one model with another.
 - **Tools & models:** favourites by tokens, cost or sessions, and how your preferences shifted
   month by month.
 - **Time:** a year heatmap, hour × weekday, streaks, and a night-owl or early-bird badge.

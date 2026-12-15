@@ -123,14 +123,18 @@ export function Popover({
   children,
   align = "start",
   className,
+  open,
+  onOpenChange,
 }: {
   trigger: ReactNode;
   children: ReactNode;
   align?: "start" | "center" | "end";
   className?: string;
+  open?: boolean;
+  onOpenChange?: (v: boolean) => void;
 }) {
   return (
-    <RP.Root>
+    <RP.Root open={open} onOpenChange={onOpenChange}>
       <RP.Trigger asChild>{trigger}</RP.Trigger>
       <RP.Portal>
         <RP.Content

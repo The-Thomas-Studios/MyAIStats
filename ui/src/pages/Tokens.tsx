@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/layout/AppShell";
 import { Card, CardHeader, Grid } from "@/components/ui/card";
 import { Segmented } from "@/components/ui/segmented";
 import { Button } from "@/components/ui/button";
-import { Badge, Input, Skeleton } from "@/components/ui/misc";
+import { Badge, Skeleton } from "@/components/ui/misc";
 import { StatTile } from "@/components/StatTile";
 import { ChartCard, DataTable, Legend } from "@/components/charts/ChartCard";
 import { stackedColumns } from "@/components/charts/builders";
@@ -20,9 +20,10 @@ import type { TokenSeries } from "@/bindings/TokenSeries";
 import type { Totals } from "@/bindings/Totals";
 import type { WhatIf } from "@/bindings/WhatIf";
 import type { UnpricedModel } from "@/bindings/UnpricedModel";
+import type { CatalogModel } from "@/bindings/CatalogModel";
+import { ModelPicker } from "@/components/ModelPicker";
 
 const BUCKETS = ["input", "output", "reasoning", "cacheRead", "cacheWrite"] as const;
-const TARGETS = ["claude-sonnet-4-5", "claude-opus-4-6", "claude-haiku-4-5", "gpt-5", "gpt-5-mini", "gemini-2.5-pro", "gemini-2.5-flash", "deepseek-chat"];
 
 export default function Tokens() {
   const { t } = useTranslation();
@@ -198,36 +199,56 @@ function Mix({ tot }: { tot: Totals }) {
   );
 }
 
+type WhatIfMode = "all" | "swap";
+
 function WhatIfCard({ className }: { className?: string }) {
   const { t } = useTranslation();
   const facets = useFacets().data;
+  const catalog = useCall<CatalogModel[]>("what_if_models").data;
+  const yours = useMemo(() => facets?.models.map((m) => m.id) ?? [], [facets]);
+  const [mode, setMode] = useState<WhatIfMode>("all");
   const [target, setTarget] = useState("claude-sonnet-4-5");
-  const [draft, setDraft] = useState(target);
-  const wi = useDash<WhatIf>("what_if", { target });
+  const [picked, setPicked] = useState<string | null>(null);
+  const from = picked ?? yours[0] ?? "";
+  const swap = mode === "swap" && !!from;
+  const wi = useDash<WhatIf>("what_if", swap ? { target, fromModel: from } : { target });
   const w = wi.data;
-  const suggestions = useMemo(() => Array.from(new Set([...TARGETS, ...(facets?.models.slice(0, 20).map((m) => m.id) ?? [])])), [facets]);
   const diff = w ? w.whatIf - w.actual : 0;
+  const rows = w ? (swap ? w.rows.filter((r) => r.model === from) : w.rows) : [];
   return (
     <Card className={className}>
-      <CardHeader title={t("tokens.whatIf.title")} subtitle={t("tokens.whatIf.subtitle")} right={<Sparkles size={14} className="text-accent" />} />
+      <CardHeader
+        title={t("tokens.whatIf.title")}
+        subtitle={t(mode === "swap" ? "tokens.whatIf.subtitleSwap" : "tokens.whatIf.subtitle")}
+        right={<Sparkles size={14} className="text-accent" />}
+      />
       <div className="p-5 pt-4">
-        <form
-          className="flex gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (draft.trim()) setTarget(draft.trim());
+        <Segmented<WhatIfMode>
+          size="sm"
+          value={mode}
+          onChange={(m) => {
+            setMode(m);
+            // Replacing a model with itself shows nothing: start from a different target.
+            if (m === "swap" && target === from) setTarget(yours.find((id) => id !== from) ?? target);
           }}
-        >
-          <Input list="whatif-models" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={t("tokens.whatIf.placeholder")} />
-          <datalist id="whatif-models">
-            {suggestions.map((m) => (
-              <option key={m} value={m} />
-            ))}
-          </datalist>
-          <Button type="submit" variant="primary">
-            {t("tokens.whatIf.run")}
-          </Button>
-        </form>
+          ariaLabel={t("tokens.whatIf.modeLabel")}
+          options={[
+            { value: "all", label: t("tokens.whatIf.mode.all") },
+            { value: "swap", label: t("tokens.whatIf.mode.swap") },
+          ]}
+        />
+        <div className="mt-3 grid gap-2">
+          {mode === "swap" && (
+            <label className="grid grid-cols-[5rem_1fr] items-center gap-2 text-xs text-fg-3">
+              {t("tokens.whatIf.from")}
+              <ModelPicker value={from} onChange={setPicked} yours={yours} catalog={catalog} allowTyped={false} testId="whatif-from" />
+            </label>
+          )}
+          <label className="grid grid-cols-[5rem_1fr] items-center gap-2 text-xs text-fg-3">
+            {t(mode === "swap" ? "tokens.whatIf.to" : "tokens.whatIf.as")}
+            <ModelPicker value={target} onChange={setTarget} yours={yours} catalog={catalog} testId="whatif-target" />
+          </label>
+        </div>
         {!w ? (
           <Skeleton className="mt-4 h-24" />
         ) : !w.priced ? (
@@ -243,14 +264,16 @@ function WhatIfCard({ className }: { className?: string }) {
                 sub={w.actual > 0 ? fmtPercent(Math.abs(diff) / w.actual) : undefined}
               />
             </div>
-            <div className="mt-4 max-h-48 overflow-auto">
-              <DataTable
-                table={{
-                  columns: [t("common.model"), t("common.tokens"), t("tokens.whatIf.actual"), shortModel(w.target)],
-                  rows: w.rows.slice(0, 20).map((r) => [shortModel(r.model), fmtTokens(r.tokens.total), fmtMoney(r.actual), fmtMoney(r.whatIf)]),
-                }}
-              />
-            </div>
+            {rows.length > 0 && (
+              <div className="mt-4 max-h-48 overflow-auto">
+                <DataTable
+                  table={{
+                    columns: [t("common.model"), t("common.tokens"), t("tokens.whatIf.actual"), shortModel(w.target)],
+                    rows: rows.slice(0, 20).map((r) => [shortModel(r.model), fmtTokens(r.tokens.total), fmtMoney(r.actual), fmtMoney(r.whatIf)]),
+                  }}
+                />
+              </div>
+            )}
             <p className="mt-3 text-[11px] leading-relaxed text-fg-3">{t("tokens.whatIf.note")}</p>
           </>
         )}

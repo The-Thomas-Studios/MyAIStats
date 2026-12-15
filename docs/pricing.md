@@ -88,6 +88,15 @@ OpenCode, Cline / Roo / Kilo, Amp, Copilot CLI and the Cursor CSV report their o
 (`cost_reported`). Every event also gets `cost_api` (the formula above). Totals use a
 user-selectable mode; the default is API equivalent everywhere so tools are comparable.
 
+## What if
+
+The Tokens page re-prices the selection with token totals per model (so long-context surcharges
+are not applied). Two modes: every request on one target model, or only one of your models
+replaced by the target while the rest keep their cost. The target list holds the first-party
+chat models of the main providers from the price list (Anthropic, OpenAI, Google, DeepSeek, xAI,
+Mistral, Moonshot, Z.ai, Qwen, Cursor), without fine-tunes, audio, image, embedding, preview or
+dated duplicates, plus your own price overrides. Any other id can still be typed.
+
 ## Check against ccusage
 
 ```

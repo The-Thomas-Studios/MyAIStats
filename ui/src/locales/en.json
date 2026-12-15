@@ -205,13 +205,26 @@
     "whatIf": {
       "title": "What if",
       "subtitle": "Re-price the selection as if every request ran on one model",
-      "placeholder": "Model id, e.g. claude-sonnet-4-5",
-      "run": "Compare",
       "actual": "Actual",
       "onModel": "On {{model}}",
       "difference": "Difference",
       "unknown": "No price is known for “{{model}}”.",
-      "note": "Uses token totals per model, so long-context surcharges are not applied."
+      "note": "Uses token totals per model, so long-context surcharges are not applied.",
+      "subtitleSwap": "Re-price one model's requests as if they ran on another; the rest keep their cost",
+      "modeLabel": "What to re-price",
+      "mode": {
+        "all": "All requests",
+        "swap": "Replace one model"
+      },
+      "from": "Replace",
+      "to": "with",
+      "as": "As if on",
+      "search": "Search models…",
+      "yours": "Your models",
+      "custom": "Your prices",
+      "useTyped": "Use “{{model}}”",
+      "nothing": "No model matches",
+      "perM": "USD per 1M tokens: input / output"
     },
     "unpriced": {
       "title": "Models without a price",
