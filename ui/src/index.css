@@ -250,6 +250,13 @@ body {
   border-radius: 6px;
 }
 
+/* Text fields show focus with their border colour, not a ring around them. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
 /* Slow drifting light behind the content. */
 .aurora::before,
 .aurora::after {

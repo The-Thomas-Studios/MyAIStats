@@ -100,7 +100,6 @@ export function ModelPicker({
           }}
           placeholder={t("tokens.whatIf.search")}
           className="h-9 w-full bg-transparent text-[13px] text-fg outline-none placeholder:text-fg-3"
-          style={{ outline: "none" }}
         />
       </div>
       <div className="max-h-80 overflow-auto p-1" role="listbox">
