@@ -304,7 +304,9 @@
   "cityScale": "linear",
   "cityLengthMm": 180,
   "cityYearText": true,
-  "onboarded": true
+  "onboarded": true,
+  "notifySavedResets": true,
+  "resetHintPct": 85
  },
  "achievements": [
   {
@@ -7096,7 +7098,8 @@
         "apiCost": 197.53946735,
         "tokens": 37267778,
         "requests": 429,
-        "multiple": 1.9753946734999999
+        "multiple": 1.9753946734999999,
+        "bonusUsd": 91.11
        },
        {
         "chargeDay": 20772,
@@ -7108,7 +7111,8 @@
         "apiCost": 923.9166208,
         "tokens": 1129826097,
         "requests": 13203,
-        "multiple": 9.239166208
+        "multiple": 9.239166208,
+        "bonusUsd": 0.0
        },
        {
         "chargeDay": 20741,
@@ -7120,7 +7124,8 @@
         "apiCost": 936.37182735,
         "tokens": 1155341825,
         "requests": 13497,
-        "multiple": 9.3637182735
+        "multiple": 9.3637182735,
+        "bonusUsd": 0.0
        },
        {
         "chargeDay": 20711,
@@ -7132,7 +7137,8 @@
         "apiCost": 991.56388305,
         "tokens": 1211964808,
         "requests": 14148,
-        "multiple": 9.915638830499999
+        "multiple": 9.915638830499999,
+        "bonusUsd": 0.0
        },
        {
         "chargeDay": 20680,
@@ -7144,7 +7150,8 @@
         "apiCost": 699.2402965,
         "tokens": 881343913,
         "requests": 10359,
-        "multiple": 6.992402965
+        "multiple": 6.992402965,
+        "bonusUsd": 0.0
        },
        {
         "chargeDay": 20649,
@@ -7156,7 +7163,8 @@
         "apiCost": 771.08459695,
         "tokens": 932343155,
         "requests": 10791,
-        "multiple": 7.7108459695
+        "multiple": 7.7108459695,
+        "bonusUsd": 0.0
        },
        {
         "chargeDay": 20619,
@@ -7168,7 +7176,8 @@
         "apiCost": 584.09238385,
         "tokens": 699975181,
         "requests": 8369,
-        "multiple": 5.8409238385
+        "multiple": 5.8409238385,
+        "bonusUsd": 0.0
        },
        {
         "chargeDay": 20588,
@@ -7180,7 +7189,8 @@
         "apiCost": 618.07858775,
         "tokens": 758106250,
         "requests": 8805,
-        "multiple": 6.1807858775
+        "multiple": 6.1807858775,
+        "bonusUsd": 0.0
        },
        {
         "chargeDay": 20558,
@@ -7192,7 +7202,8 @@
         "apiCost": 456.1911593,
         "tokens": 556272722,
         "requests": 6583,
-        "multiple": 4.561911593
+        "multiple": 4.561911593,
+        "bonusUsd": 0.0
        },
        {
         "chargeDay": 20527,
@@ -7204,7 +7215,8 @@
         "apiCost": 451.1123797,
         "tokens": 569196161,
         "requests": 6734,
-        "multiple": 4.511123797
+        "multiple": 4.511123797,
+        "bonusUsd": 0.0
        },
        {
         "chargeDay": 20499,
@@ -7216,7 +7228,8 @@
         "apiCost": 296.70199335,
         "tokens": 363778120,
         "requests": 4170,
-        "multiple": 2.9670199335
+        "multiple": 2.9670199335,
+        "bonusUsd": 0.0
        },
        {
         "chargeDay": 20468,
@@ -7228,11 +7241,15 @@
         "apiCost": 343.75823875,
         "tokens": 425050273,
         "requests": 4885,
-        "multiple": 3.4375823874999996
+        "multiple": 3.4375823874999996,
+        "bonusUsd": 0.0
        }
-      ]
+      ],
+      "bonusUsd": 91.11
      }
-    ]
+    ],
+    "bonusUsd": 91.11,
+    "multipleWithBonus": 6.13396786225
    },
    {
     "tool": "codex",
@@ -7262,7 +7279,8 @@
         "apiCost": 255.73853325000002,
         "tokens": 530787599,
         "requests": 6143,
-        "multiple": 12.7869266625
+        "multiple": 12.7869266625,
+        "bonusUsd": 0.0
        },
        {
         "chargeDay": 20680,
@@ -7274,7 +7292,8 @@
         "apiCost": 207.48540712500002,
         "tokens": 424726740,
         "requests": 4985,
-        "multiple": 10.374270356250001
+        "multiple": 10.374270356250001,
+        "bonusUsd": 0.0
        },
        {
         "chargeDay": 20649,
@@ -7286,7 +7305,8 @@
         "apiCost": 184.162803,
         "tokens": 380023519,
         "requests": 4461,
-        "multiple": 9.20814015
+        "multiple": 9.20814015,
+        "bonusUsd": 0.0
        },
        {
         "chargeDay": 20619,
@@ -7298,9 +7318,11 @@
         "apiCost": 180.024565875,
         "tokens": 372066080,
         "requests": 4318,
-        "multiple": 9.00122829375
+        "multiple": 9.00122829375,
+        "bonusUsd": 0.0
        }
-      ]
+      ],
+      "bonusUsd": 0.0
      },
      {
       "id": 4,
@@ -7322,7 +7344,8 @@
         "apiCost": 6.135246625000001,
         "tokens": 11192830,
         "requests": 149,
-        "multiple": null
+        "multiple": null,
+        "bonusUsd": 0.0
        },
        {
         "chargeDay": 20772,
@@ -7334,7 +7357,8 @@
         "apiCost": 241.778155875,
         "tokens": 490911771,
         "requests": 5803,
-        "multiple": null
+        "multiple": null,
+        "bonusUsd": 0.0
        },
        {
         "chargeDay": 20741,
@@ -7346,11 +7370,15 @@
         "apiCost": 268.123876875,
         "tokens": 553681386,
         "requests": 6448,
-        "multiple": null
+        "multiple": null,
+        "bonusUsd": 0.0
        }
-      ]
+      ],
+      "bonusUsd": 0.0
      }
-    ]
+    ],
+    "bonusUsd": 0.0,
+    "multipleWithBonus": 16.698900803125
    },
    {
     "tool": "cursor",
@@ -7380,11 +7408,15 @@
         "apiCost": 1048.684805425,
         "tokens": 1945329741,
         "requests": 22707,
-        "multiple": 5.461900028255208
+        "multiple": 5.461900028255208,
+        "bonusUsd": 0.0
        }
-      ]
+      ],
+      "bonusUsd": 0.0
      }
-    ]
+    ],
+    "bonusUsd": 0.0,
+    "multipleWithBonus": 5.461900028255208
    }
   ]
  },
@@ -13641,6 +13673,14 @@
     "spend": []
    }
   },
+  "extraForecast": {
+   "used": 18.4,
+   "monthlyLimit": 50.0,
+   "utilization": 36.8,
+   "projected": 40.20335466718107,
+   "projectedPct": 80.40670933436213,
+   "monthEnd": 1798761600000
+  },
   "bonus": {
    "week": {
     "resets": 2,
@@ -13648,15 +13688,17 @@
     "unscheduled": 1,
     "percent": [
      [
+      "claude_code",
       "5h",
       80.0
      ],
      [
+      "codex",
       "weekly",
-      73.0
+      87.0
      ]
     ],
-    "valueUsd": 28.171465125
+    "valueUsd": 41.69119637014454
    },
    "month": {
     "resets": 3,
@@ -13664,15 +13706,22 @@
     "unscheduled": 2,
     "percent": [
      [
+      "claude_code",
       "5h",
       80.0
      ],
      [
+      "claude_code",
       "weekly",
-      154.0
+      88.0
+     ],
+     [
+      "codex",
+      "weekly",
+      87.0
      ]
     ],
-    "valueUsd": 119.37178577499999
+    "valueUsd": 129.65107822014454
    },
    "all": {
     "resets": 3,
@@ -13680,16 +13729,400 @@
     "unscheduled": 2,
     "percent": [
      [
+      "claude_code",
       "5h",
       80.0
      ],
      [
+      "claude_code",
       "weekly",
-      154.0
+      88.0
+     ],
+     [
+      "codex",
+      "weekly",
+      87.0
      ]
     ],
-    "valueUsd": 119.37178577499999
+    "valueUsd": 129.65107822014454
    }
+  },
+  "unused": {
+   "week": [
+    {
+     "tool": "claude_code",
+     "window": "5h",
+     "closed": 34,
+     "avgUnusedPct": 52.65882352941177,
+     "windowsLost": 17.904
+    },
+    {
+     "tool": "claude_code",
+     "window": "weekly",
+     "closed": 2,
+     "avgUnusedPct": 24.9,
+     "windowsLost": 0.498
+    },
+    {
+     "tool": "codex",
+     "window": "5h",
+     "closed": 33,
+     "avgUnusedPct": 60.60303030303031,
+     "windowsLost": 19.999000000000002
+    },
+    {
+     "tool": "codex",
+     "window": "weekly",
+     "closed": 1,
+     "avgUnusedPct": 13.0,
+     "windowsLost": 0.13
+    }
+   ],
+   "month": [
+    {
+     "tool": "claude_code",
+     "window": "5h",
+     "closed": 145,
+     "avgUnusedPct": 50.519999999999996,
+     "windowsLost": 73.25399999999999
+    },
+    {
+     "tool": "claude_code",
+     "window": "weekly",
+     "closed": 5,
+     "avgUnusedPct": 39.54,
+     "windowsLost": 1.9769999999999999
+    },
+    {
+     "tool": "codex",
+     "window": "5h",
+     "closed": 144,
+     "avgUnusedPct": 60.71458333333333,
+     "windowsLost": 87.429
+    },
+    {
+     "tool": "codex",
+     "window": "weekly",
+     "closed": 4,
+     "avgUnusedPct": 44.2,
+     "windowsLost": 1.768
+    }
+   ]
+  },
+  "spendHints": [],
+  "fallbackReason": null
+ },
+ "reset_timeline": [
+  {
+   "tool": "claude_code",
+   "window": "5h",
+   "kind": "scheduled",
+   "at": 1797357600000,
+   "usedBefore": 62.3,
+   "usedAfter": 23.9,
+   "expectedAt": 1797357600000,
+   "valueUsd": null,
+   "label": null
+  },
+  {
+   "tool": "codex",
+   "window": "5h",
+   "kind": "scheduled",
+   "at": 1797354000000,
+   "usedBefore": 61.7,
+   "usedAfter": 17.0,
+   "expectedAt": 1797354000000,
+   "valueUsd": null,
+   "label": null
+  },
+  {
+   "tool": "claude_code",
+   "window": "5h",
+   "kind": "scheduled",
+   "at": 1797339600000,
+   "usedBefore": 75.9,
+   "usedAfter": 16.5,
+   "expectedAt": 1797339600000,
+   "valueUsd": null,
+   "label": null
+  },
+  {
+   "tool": "codex",
+   "window": "5h",
+   "kind": "scheduled",
+   "at": 1797336000000,
+   "usedBefore": 81.7,
+   "usedAfter": 18.2,
+   "expectedAt": 1797336000000,
+   "valueUsd": null,
+   "label": null
+  },
+  {
+   "tool": "claude_code",
+   "window": "5h",
+   "kind": "scheduled",
+   "at": 1797321600000,
+   "usedBefore": 16.2,
+   "usedAfter": 5.0,
+   "expectedAt": 1797321600000,
+   "valueUsd": null,
+   "label": null
+  },
+  {
+   "tool": "codex",
+   "window": "5h",
+   "kind": "scheduled",
+   "at": 1797318000000,
+   "usedBefore": 0.0,
+   "usedAfter": 16.6,
+   "expectedAt": 1797318000000,
+   "valueUsd": null,
+   "label": null
+  },
+  {
+   "tool": "claude_code",
+   "window": "5h",
+   "kind": "scheduled",
+   "at": 1797303600000,
+   "usedBefore": 8.7,
+   "usedAfter": 0.0,
+   "expectedAt": 1797303600000,
+   "valueUsd": null,
+   "label": null
+  },
+  {
+   "tool": "codex",
+   "window": "5h",
+   "kind": "scheduled",
+   "at": 1797300000000,
+   "usedBefore": 37.3,
+   "usedAfter": 0.0,
+   "expectedAt": 1797300000000,
+   "valueUsd": null,
+   "label": null
+  },
+  {
+   "tool": "claude_code",
+   "window": "5h",
+   "kind": "banked",
+   "at": 1797087600000,
+   "usedBefore": 80.0,
+   "usedAfter": 10.8,
+   "expectedAt": 1797102000000,
+   "valueUsd": 10.120617120144535,
+   "label": "Holiday reset"
+  },
+  {
+   "tool": "codex",
+   "window": "weekly",
+   "kind": "unscheduled",
+   "at": 1796814000000,
+   "usedBefore": 87.0,
+   "usedAfter": 0.7,
+   "expectedAt": 1796860800000,
+   "valueUsd": 31.57057925,
+   "label": null
+  },
+  {
+   "tool": "claude_code",
+   "window": "weekly",
+   "kind": "unscheduled",
+   "at": 1796565600000,
+   "usedBefore": 88.0,
+   "usedAfter": 0.7,
+   "expectedAt": 1796860800000,
+   "valueUsd": 87.95988185,
+   "label": null
   }
+ ],
+ "limit_heatmap": {
+  "tool": "claude_code",
+  "window": "5h",
+  "cells": [
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    33.0,
+    36.400000000000006,
+    36.5,
+    52.39999999999999,
+    51.099999999999994,
+    39.4,
+    61.49999999999999,
+    55.80000000000001,
+    47.3,
+    53.5,
+    24.600000000000012,
+    55.5,
+    22.5,
+    21.400000000000002,
+    61.7,
+    30.499999999999993,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    69.7,
+    24.700000000000003,
+    59.3,
+    48.9,
+    55.4,
+    43.80000000000002,
+    33.5,
+    49.49999999999999,
+    39.60000000000001,
+    40.800000000000004,
+    56.19999999999999,
+    19.799999999999994,
+    67.6,
+    41.80000000000001,
+    40.400000000000006,
+    33.800000000000004,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    45.300000000000004,
+    68.89999999999999,
+    48.30000000000001,
+    40.0,
+    47.5,
+    48.2,
+    75.6,
+    53.8,
+    43.39999999999999,
+    50.0,
+    30.900000000000006,
+    71.99999999999999,
+    61.70000000000001,
+    68.60000000000001,
+    55.69999999999999,
+    34.5,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    62.900000000000006,
+    33.7,
+    57.0,
+    66.19999999999999,
+    32.900000000000006,
+    40.4,
+    19.3,
+    54.5,
+    40.99999999999999,
+    37.60000000000001,
+    41.70000000000001,
+    23.999999999999996,
+    59.3,
+    36.6,
+    48.10000000000001,
+    56.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    36.6,
+    44.7,
+    35.6,
+    69.4,
+    48.4,
+    38.699999999999996,
+    63.199999999999996,
+    70.3,
+    60.2,
+    46.40000000000001,
+    47.7,
+    45.099999999999994,
+    36.7,
+    68.9,
+    36.80000000000001,
+    52.2,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    51.5,
+    70.0,
+    64.5,
+    27.700000000000006,
+    42.099999999999994,
+    48.099999999999994,
+    43.7,
+    46.699999999999996,
+    34.0,
+    53.39999999999999,
+    21.800000000000008,
+    33.99999999999999,
+    58.900000000000006,
+    28.899999999999995,
+    66.69999999999999,
+    53.400000000000006,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    67.2,
+    49.800000000000004,
+    51.699999999999996,
+    35.30000000000001,
+    32.7,
+    76.6,
+    43.9,
+    45.3,
+    64.90000000000002,
+    42.199999999999996,
+    73.50000000000001,
+    30.39999999999999,
+    36.4,
+    56.39999999999999,
+    24.8,
+    57.1,
+    0.0
+   ]
+  ],
+  "max": 76.6,
+  "weeks": 3.994047619047619
  }
 }

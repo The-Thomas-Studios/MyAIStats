@@ -333,7 +333,13 @@ pub struct LimitForecast {
     /// `snapshots` (slope of recent observations) or `usage` (share of the window's spend made
     /// in the last hour).
     pub basis: String,
+    /// Less than an hour to the reset and little of the window used: what is left is lost at
+    /// the reset, so now is a good time for a heavy task.
+    pub use_now: bool,
 }
+
+/// "Little used": below this percent an hour before the reset, the rest of the window is lost.
+pub const USE_NOW_BELOW: f64 = 50.0;
 
 /// Least-squares slope (per ms) of `(t, y)` points.
 pub fn slope(points: &[(i64, f64)]) -> Option<f64> {
@@ -420,6 +426,9 @@ pub fn limit_forecasts(
             hits_at: hits,
             resets_at: w.resets_at,
             basis: basis.into(),
+            use_now: w
+                .resets_at
+                .is_some_and(|r| r > now && r - now <= HOUR && used < USE_NOW_BELOW),
         });
     }
     Ok(out)

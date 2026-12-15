@@ -52,6 +52,11 @@ pub struct AppSettings {
     pub antigravity_rpc: bool,
     /// Notify when a limit window resets.
     pub notify_resets: bool,
+    /// Notify about saved resets (one about to run out, a good moment to spend one) and about
+    /// unscheduled resets.
+    pub notify_saved_resets: bool,
+    /// Window percent from which spending a saved reset is suggested.
+    pub reset_hint_pct: f64,
     /// Notify about unusual spend (at most once a day per tool).
     pub notify_anomalies: bool,
     /// Notify when a session's context grows too large (once per session).
@@ -131,6 +136,8 @@ impl Default for AppSettings {
             claude_oauth_limits: false,
             antigravity_rpc: false,
             notify_resets: false,
+            notify_saved_resets: true,
+            reset_hint_pct: 85.0,
             notify_anomalies: true,
             notify_context: true,
             notify_achievements: true,
@@ -183,6 +190,11 @@ impl AppSettings {
             s.currency_rate = 1.0;
         }
         s.limit_threshold = s.limit_threshold.clamp(1.0, 100.0);
+        s.reset_hint_pct = if s.reset_hint_pct.is_finite() {
+            s.reset_hint_pct.clamp(50.0, 100.0)
+        } else {
+            85.0
+        };
         s.context_warn_pct = s.context_warn_pct.clamp(10.0, 100.0);
         s.city_length_mm = if s.city_length_mm.is_finite() {
             s.city_length_mm.clamp(40.0, 500.0)

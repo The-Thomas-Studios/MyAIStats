@@ -17,4 +17,12 @@ apiCost: number,
 /**
  * api_cost / paid; `None` when nothing was paid (free plans only).
  */
-multiple: number | null, nextChargeDay: number | null, plans: Array<PlanValue>, };
+multiple: number | null, 
+/**
+ * Value of the capacity early (saved and unscheduled) resets gave back while a plan ran.
+ */
+bonusUsd: number, 
+/**
+ * (api_cost + bonus_usd) / paid.
+ */
+multipleWithBonus: number | null, nextChargeDay: number | null, plans: Array<PlanValue>, };

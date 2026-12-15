@@ -235,8 +235,10 @@ fn tools_over_stdio() {
     assert_eq!(
         names,
         [
+            "get_extra_usage",
             "get_forecast",
             "get_limits",
+            "get_resets",
             "get_savings",
             "get_session_cost",
             "get_spend",

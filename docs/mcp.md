@@ -69,6 +69,8 @@ tools' reported cost, following the cost mode in Settings.
 |---|---|---|
 | `get_spend` | `period`: `today` (default), `week`, `month`, `range`, `all`; `from`/`to` (`YYYY-MM-DD`) for `range`; `group_by`: `tool`, `model`, `project` | cost, tokens by bucket, request count; `groups` when grouped |
 | `get_limits` | none | each limit window as the tool reported it: percent used, `resetsAt`, `observedAt`, plan |
+| `get_resets` | `kind` (`scheduled`, `unscheduled`, `banked`; optional), `days` 1–365 (default 30) | saved resets that can be spent now (label, left, end, windows they clear), bonus from early resets (7 days, 30 days, all time), reset history and hints to spend a saved reset |
+| `get_extra_usage` | none | extra usage this month: spent, monthly cap, percent and the month-end projection; `enabled: false` without data |
 | `get_forecast` | `tool` (optional tool id) | month-end spend (low/expected/high) and when each limit window runs out at the current pace (F6) |
 | `get_session_cost` | `session_id` (full or prefix), or `cwd`; neither: the server's working directory | the session's cost, tokens, model, project, start/end, `active` (activity in the last 30 minutes) |
 | `top_sessions` | `period` (default `week`), `from`/`to`, `limit` 1–50 (default 5) | most expensive sessions |

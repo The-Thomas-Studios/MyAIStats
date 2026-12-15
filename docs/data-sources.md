@@ -117,6 +117,10 @@ distro is never started just to be scanned.
   {used_percent, window_minutes, resets_at}, secondary {...}, plan_type, limit_id, credits }`
   (`resets_at` in Unix seconds). The latest one is stored as a real `limit_snapshot` (5-hour
   primary window, weekly secondary window), "as of" the event time.
+* **Resets.** Codex writes no saved resets and no reset events: its logs have no counterpart of
+  Anthropic's `cedar_ember`. Its resets (scheduled and early) are found the same way as for every
+  tool, from the history of its `limit_snapshot` rows (see limits-and-alerts.md); a Codex reset is
+  never `banked`.
 
 ## 3. Gemini CLI
 

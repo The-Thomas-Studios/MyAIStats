@@ -12,9 +12,19 @@ import { Dialog } from "@/components/ui/overlay";
 import { Sparkline } from "@/components/Sparkline";
 import { paceText, type ForecastData } from "@/components/Insights";
 import { StatuslineHelpers } from "@/components/StatuslineSettings";
-import { BonusCard, ExtraUsageCard, SavedResets, type ResetsData } from "@/components/LimitExtras";
+import {
+  BonusCard,
+  ExtraUsageCard,
+  FallbackBanner,
+  LimitHeatmapCard,
+  ResetTimeline,
+  SavedResets,
+  SpendHints,
+  UnusedCard,
+  type ResetsData,
+} from "@/components/LimitExtras";
 import { useAction, useAppInfo, useCall, useDash } from "@/hooks/api";
-import { fmtCompact, fmtDay, fmtMoney, fmtPercent, fmtRelative, fmtTokens } from "@/lib/format";
+import { fmtCompact, fmtDay, fmtDuration, fmtMoney, fmtPercent, fmtRelative, fmtTokens } from "@/lib/format";
 import { TOOLS, toolColor, toolName } from "@/lib/tools";
 import type { LimitWindow } from "@/bindings/LimitWindow";
 import type { BudgetStatus } from "@/bindings/BudgetStatus";
@@ -98,11 +108,8 @@ export default function Limits() {
     <>
       <PageHeader title={t("limits.title")} subtitle={t("limits.subtitle")} />
       {needHelper && <ClaudeHelperRequired network={claude!.network} />}
-      {netError.data && (
-        <p role="status" className="mb-3 rounded-xl border border-warn/40 bg-warn/10 px-4 py-2 text-xs text-fg-2">
-          {t("limits.netError", { error: netError.data })}
-        </p>
-      )}
+      <FallbackBanner reason={resets?.fallbackReason} error={netError.data} />
+      <SpendHints data={resets} />
       <Grid className="grid-cols-1 lg:grid-cols-2">
         {!limits.data ? (
           Array.from({ length: 2 }, (_, i) => <Skeleton key={i} className="h-48 rounded-2xl" />)
@@ -124,6 +131,15 @@ export default function Limits() {
           <div className="space-y-4 lg:col-span-2">
             <BonusCard data={resets} />
             <ExtraUsageCard data={resets} />
+          </div>
+        </Grid>
+      )}
+      {(limits.data?.length ?? 0) > 0 && (
+        <Grid className="mt-4 grid-cols-1 lg:grid-cols-2">
+          <ResetTimeline />
+          <div className="space-y-4">
+            <UnusedCard data={resets} />
+            <LimitHeatmapCard windows={limits.data ?? []} />
           </div>
         </Grid>
       )}
@@ -199,6 +215,11 @@ function ToolLimits({ tool, windows, source }: { tool: string; windows: LimitWin
                   <div className={`mt-1 text-xs ${f?.hitsBeforeReset ? "text-serious" : "text-fg-2"}`}>
                     {pace}
                     {f?.basis === "usage" && <span className="text-fg-3"> · {t("forecast.basisUsage")}</span>}
+                  </div>
+                )}
+                {f?.useNow && w.resetsAt != null && (
+                  <div className="mt-1 text-xs text-accent" data-testid="use-now">
+                    {t("limits.useNow", { dur: fmtDuration(w.resetsAt - now), pct: Math.round(w.usedPercent ?? 0) })}
                   </div>
                 )}
                 <div className="mt-1 space-y-0.5 text-[11px] text-fg-3">
@@ -428,6 +449,12 @@ function ToolSubscriptions({
             {v.paid > 0 ? t("subs.summary", { api: fmtMoney(v.apiCost), paid: fmtMoney(v.paid) }) : t("subs.summaryFree", { api: fmtMoney(v.apiCost) })}
             {v.nextChargeDay != null && ` · ${t("subs.nextCharge", { date: fmtDay(v.nextChargeDay!) })}`}
           </div>
+          {v.bonusUsd > 0 && (
+            <div className="mt-0.5 text-[11px] text-good" data-testid="sub-bonus">
+              {t("subs.bonus", { v: fmtMoney(v.bonusUsd) })}
+              {v.multipleWithBonus != null && ` · ${t("subs.withBonus", { m: multipleText(v.multipleWithBonus) })}`}
+            </div>
+          )}
         </div>
         {v.multiple != null ? (
           <span className="text-lg font-semibold tracking-tight text-accent">{multipleText(v.multiple)}</span>
@@ -473,6 +500,7 @@ function ToolSubscriptions({
                               <th className="px-3 py-1.5 text-right font-normal">{t("subs.cols.price")}</th>
                               <th className="px-3 py-1.5 text-right font-normal">{t("subs.cols.tokens")}</th>
                               <th className="px-3 py-1.5 text-right font-normal">{t("subs.cols.api")}</th>
+                              {pv.bonusUsd > 0 && <th className="px-3 py-1.5 text-right font-normal">{t("subs.cols.bonus")}</th>}
                               <th className="px-3 py-1.5 text-right font-normal">{t("subs.cols.multiple")}</th>
                             </tr>
                           </thead>
@@ -487,6 +515,7 @@ function ToolSubscriptions({
                                 <td className="px-3 py-1.5 text-right">{c.price > 0 ? `${c.price} ${p.currency}` : t("subs.free")}</td>
                                 <td className="px-3 py-1.5 text-right text-fg-2">{fmtTokens(c.tokens)}</td>
                                 <td className="px-3 py-1.5 text-right">{fmtMoney(c.apiCost)}</td>
+                                {pv.bonusUsd > 0 && <td className="px-3 py-1.5 text-right text-good">{c.bonusUsd > 0 ? `+${fmtMoney(c.bonusUsd)}` : "—"}</td>}
                                 <td className="px-3 py-1.5 text-right font-medium text-accent">{c.multiple != null ? multipleText(c.multiple) : "—"}</td>
                               </tr>
                             ))}

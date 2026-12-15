@@ -63,6 +63,24 @@ pub fn tools() -> Vec<ToolDef> {
             schema: json!({ "type": "object", "properties": {} }),
         },
         ToolDef {
+            name: "get_resets",
+            title: "Resets",
+            description: "Saved (banked) Claude resets that can be spent now, what early resets gave back (percent of the window and value at API prices) over 7 days, 30 days and all time, and the history of resets: scheduled, unscheduled and saved.",
+            schema: json!({
+                "type": "object",
+                "properties": {
+                    "kind": { "type": "string", "enum": ["scheduled", "unscheduled", "banked"], "description": "Only resets of this kind" },
+                    "days": { "type": "integer", "minimum": 1, "maximum": 365, "default": 30, "description": "History length" }
+                }
+            }),
+        },
+        ToolDef {
+            name: "get_extra_usage",
+            title: "Extra usage",
+            description: "Claude extra usage (pay-as-you-go beyond the plan) this month: spent, monthly cap, percent, and the month-end amount at the current pace.",
+            schema: json!({ "type": "object", "properties": {} }),
+        },
+        ToolDef {
             name: "get_forecast",
             title: "Forecast",
             description: "Forecast of this month's spend (low, expected, high) and of when each limit window runs out at the current pace.",
@@ -471,6 +489,64 @@ pub fn call(core: &Core, name: &str, args: &Value, cwd: Option<&Path>) -> Result
                 })).collect::<Vec<_>>(),
                 "warnAtPercent": s.limit_threshold,
             })
+        }
+        "get_resets" => {
+            let days = args
+                .get("days")
+                .and_then(Value::as_i64)
+                .unwrap_or(30)
+                .clamp(1, 365);
+            let kind = str_arg(args, "kind");
+            let r = core.call("resets", json!({}))?;
+            let history = core.call("reset_timeline", json!({ "days": days, "kind": kind }))?;
+            let banked = &r["banked"];
+            json!({
+                "saved": {
+                    "availableNow": banked["available"].as_i64().unwrap_or(0),
+                    "eligible": banked["eligible"],
+                    "grants": banked["grants"].as_array().into_iter().flatten().map(|g| {
+                        let x = &g["grant"];
+                        json!({
+                            "label": x["label"],
+                            "resetsLeft": x["resetsLeft"],
+                            "resetsTotal": x["resetsTotal"],
+                            "endsAt": x["endsAt"].as_i64().map(iso_ts),
+                            "clears": x["clears"],
+                            "usableNow": g["available"],
+                        })
+                    }).collect::<Vec<_>>(),
+                },
+                "bonus": r["bonus"],
+                "history": history.as_array().into_iter().flatten().map(|h| json!({
+                    "tool": h["tool"],
+                    "window": h["window"],
+                    "kind": h["kind"],
+                    "at": h["at"].as_i64().map(iso_ts),
+                    "usedBefore": h["usedBefore"],
+                    "usedAfter": h["usedAfter"],
+                    "expectedAt": h["expectedAt"].as_i64().map(iso_ts),
+                    "valueUsd": h["valueUsd"],
+                    "savedReset": h["label"],
+                })).collect::<Vec<_>>(),
+                "spendHints": r["spendHints"],
+            })
+        }
+        "get_extra_usage" => {
+            let r = core.call("resets", json!({}))?;
+            let f = &r["extraForecast"];
+            if f.is_null() {
+                json!({ "enabled": false, "note": "No extra usage reported (needs the Anthropic limits opt-in, or extra usage is off)." })
+            } else {
+                json!({
+                    "enabled": true,
+                    "usedUsd": f["used"],
+                    "monthlyLimitUsd": f["monthlyLimit"],
+                    "utilizationPercent": f["utilization"],
+                    "projectedMonthEndUsd": f["projected"],
+                    "projectedPercent": f["projectedPct"],
+                    "monthEndsAt": f["monthEnd"].as_i64().map(iso_ts),
+                })
+            }
         }
         "get_forecast" => {
             let tool = str_arg(args, "tool");

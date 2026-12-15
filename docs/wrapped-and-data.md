@@ -66,6 +66,11 @@ projects, machines, tags); "All data" ignores them. Times are ISO 8601 UTC, days
 (`YYYY-MM-DD`), costs are USD at API prices plus the tool-reported cost where there is one. No
 prompt or response text exists in the database, so none can be exported.
 
+Two more datasets cover limits: "Limit window history" (every limit reading: time, tool, window,
+percent used, window length, reset time, origin, plan) and "Resets" (time, tool, window, kind,
+percent before and after, expected reset time, value at API prices, saved reset label). Their
+date range and tool filter follow the same scope.
+
 ## Backup and restore
 
 "Back up now" writes `backups/myaistats-YYYYMMDD-HHMMSS.db` in the app data folder with

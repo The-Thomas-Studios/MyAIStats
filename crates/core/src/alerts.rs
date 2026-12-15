@@ -19,6 +19,7 @@ use crate::forecast::{self, LimitForecast};
 use crate::i18n::{self, t};
 use crate::pricing::PriceBook;
 use crate::query::{self, BudgetKind, BudgetPeriod, LimitWindow};
+use crate::resets;
 use crate::settings::AppSettings;
 use crate::tz::Bucketer;
 
@@ -209,6 +210,146 @@ fn limit_notices(conn: &Connection, c: &Ctx, out: &mut Vec<Notice>) -> Result<()
         }
     }
     Ok(())
+}
+
+/// Saved resets about to run out, a good moment to spend one, and unscheduled resets.
+fn saved_reset_notices(conn: &Connection, c: &Ctx, out: &mut Vec<Notice>) -> Result<()> {
+    let s = c.settings;
+    if !s.notify_saved_resets {
+        return Ok(());
+    }
+    let lang = c.lang();
+    let claude = crate::sources::claude_code::ID;
+    let banked = resets::banked_at(conn, claude, i64::MAX)?.map(|(_, b)| b);
+    if let Some(b) = &banked {
+        // A grant that still has resets and runs out within a day.
+        for g in b
+            .grants
+            .iter()
+            .filter(|g| b.eligible && !g.paused && g.resets_left > 0)
+        {
+            let Some(end) = g.ends_at.filter(|e| *e > c.now && *e - c.now <= 24 * HOUR) else {
+                continue;
+            };
+            out.push(Notice {
+                key: format!("banked_expiring:{}:{end}", g.label),
+                kind: "saved_reset".into(),
+                title: t(
+                    lang,
+                    "banked_expiring_title",
+                    &[("dur", &i18n::duration(lang, end - c.now))],
+                ),
+                body: t(
+                    lang,
+                    "banked_expiring_body",
+                    &[
+                        ("label", &g.label),
+                        ("left", &g.resets_left.to_string()),
+                        ("time", &c.clock(end)),
+                    ],
+                ),
+            });
+        }
+        // A window nearly full with hours to go, while a saved reset could be spent.
+        let available = b.available();
+        if available > 0 {
+            for h in spend_hints(conn, c, b)? {
+                let w = &h.window;
+                out.push(Notice {
+                    key: format!(
+                        "spend_hint:{}:{}:{}",
+                        w.tool,
+                        w.window,
+                        w.resets_at.unwrap_or(0)
+                    ),
+                    kind: "saved_reset".into(),
+                    title: t(
+                        lang,
+                        "spend_hint_title",
+                        &[
+                            ("tool", &i18n::tool_name(&w.tool)),
+                            ("window", &i18n::window_name(lang, &w.window)),
+                            ("pct", &pct(lang, w.used_percent.unwrap_or(0.0))),
+                        ],
+                    ),
+                    body: t(
+                        lang,
+                        "spend_hint_body",
+                        &[
+                            ("dur", &i18n::duration(lang, h.resets_in)),
+                            ("count", &available.to_string()),
+                        ],
+                    ),
+                });
+            }
+        }
+    }
+    // Resets before their time that no saved reset explains, from the last six hours.
+    for r in resets::list(
+        conn,
+        c.now - 6 * HOUR,
+        c.now,
+        Some(resets::ResetKind::Unscheduled),
+    )? {
+        out.push(Notice {
+            key: format!("unscheduled:{}:{}:{}", r.tool, r.window, r.at),
+            kind: "reset".into(),
+            title: t(
+                lang,
+                "unscheduled_title",
+                &[
+                    ("tool", &i18n::tool_name(&r.tool)),
+                    ("window", &i18n::window_name(lang, &r.window)),
+                ],
+            ),
+            body: t(
+                lang,
+                "unscheduled_body",
+                &[
+                    ("before", &pct(lang, r.used_before.unwrap_or(0.0))),
+                    ("after", &pct(lang, r.used_after.unwrap_or(0.0))),
+                ],
+            ),
+        });
+    }
+    Ok(())
+}
+
+/// A window at or above the hint threshold that resets on its own only in more than two hours,
+/// and that a saved reset clears.
+#[derive(Debug, Clone)]
+pub struct SpendHint {
+    pub window: LimitWindow,
+    pub resets_in: i64,
+}
+
+pub fn spend_hints(conn: &Connection, c: &Ctx, b: &resets::Banked) -> Result<Vec<SpendHint>> {
+    if b.available() == 0 {
+        return Ok(Vec::new());
+    }
+    let clears: Vec<&str> = b
+        .grants
+        .iter()
+        .filter(|g| g.available(b.eligible))
+        .flat_map(|g| g.clears.iter().map(String::as_str))
+        .collect();
+    let mut out = Vec::new();
+    for w in query::limits(conn, c.now)? {
+        if w.tool != crate::sources::claude_code::ID {
+            continue;
+        }
+        let (Some(used), Some(reset)) = (w.used_percent, w.resets_at) else {
+            continue;
+        };
+        let clearable = clears.is_empty() || clears.contains(&w.window.as_str());
+        if used >= c.settings.reset_hint_pct && reset - c.now > 2 * HOUR && clearable {
+            out.push(SpendHint {
+                resets_in: reset - c.now,
+                window: w,
+            });
+        }
+    }
+    Ok(out)
 }
 
 fn budget_notices(conn: &Connection, c: &Ctx, out: &mut Vec<Notice>) -> Result<()> {
@@ -459,6 +600,7 @@ pub fn evaluate(conn: &Connection, c: &Ctx, flags: &[ContextReport]) -> Result<V
     }
     let mut all = Vec::new();
     limit_notices(conn, c, &mut all)?;
+    saved_reset_notices(conn, c, &mut all)?;
     budget_notices(conn, c, &mut all)?;
     anomaly_notices(conn, c, &mut all)?;
     context_notices(conn, c, flags, &mut all)?;
@@ -513,10 +655,75 @@ pub fn tray(conn: &Connection, c: &Ctx) -> Result<TrayInfo> {
             by_key.get(&(w.tool.as_str(), w.window.as_str())),
         ));
     }
+    if let Some(line) = fallback_line(conn, c)? {
+        limits.push(line);
+    }
+    if let Some(line) = saved_line(conn, c)? {
+        limits.push(line);
+    }
     Ok(TrayInfo {
         today: today_line,
         limits,
     })
+}
+
+/// "Saved resets: 2 · next runs out 17:00" when any can be spent.
+fn saved_line(conn: &Connection, c: &Ctx) -> Result<Option<String>> {
+    let lang = c.lang();
+    let Some((_, b)) = resets::banked_at(conn, crate::sources::claude_code::ID, i64::MAX)? else {
+        return Ok(None);
+    };
+    let count = b.available();
+    if count == 0 {
+        return Ok(None);
+    }
+    let next = b
+        .grants
+        .iter()
+        .filter(|g| g.available(b.eligible))
+        .filter_map(|g| g.ends_at)
+        .filter(|e| *e > c.now)
+        .min();
+    Ok(Some(match next {
+        Some(e) => t(
+            lang,
+            "tray_saved_expiring",
+            &[("count", &count.to_string()), ("time", &c.clock(e))],
+        ),
+        None => t(lang, "tray_saved", &[("count", &count.to_string())]),
+    }))
+}
+
+/// Why Claude limits come from the status line although the Anthropic opt-in is on.
+pub fn fallback_reason(conn: &Connection, c: &Ctx) -> Result<Option<String>> {
+    if !c.settings.claude_oauth_limits {
+        return Ok(None);
+    }
+    let kind: Option<String> = conn
+        .query_row(
+            "SELECT value FROM setting WHERE key = ?1",
+            [crate::api::CLAUDE_LIMITS_ERROR_KIND],
+            |r| r.get(0),
+        )
+        .optional()?
+        .filter(|k: &String| !k.is_empty());
+    let Some(kind) = kind else { return Ok(None) };
+    // Only while the windows shown are not Anthropic's.
+    let api_shown = query::limits(conn, c.now)?
+        .iter()
+        .any(|w| w.tool == crate::sources::claude_code::ID && w.origin == query::API_ORIGIN);
+    Ok((!api_shown).then_some(kind))
+}
+
+fn fallback_line(conn: &Connection, c: &Ctx) -> Result<Option<String>> {
+    let lang = c.lang();
+    Ok(fallback_reason(conn, c)?.map(|k| {
+        t(
+            lang,
+            "fallback_line",
+            &[("reason", &t(lang, &format!("fallback_{k}"), &[]))],
+        )
+    }))
 }
 
 fn limit_line(c: &Ctx, w: &LimitWindow, f: Option<&&LimitForecast>) -> String {
@@ -529,6 +736,16 @@ fn limit_line(c: &Ctx, w: &LimitWindow, f: Option<&&LimitForecast>) -> String {
         pct(lang, used)
     );
     let extra = match f {
+        Some(f) if f.use_now => w.resets_at.map(|r| {
+            t(
+                lang,
+                "burn_hint",
+                &[
+                    ("dur", &i18n::duration(lang, r - c.now)),
+                    ("pct", &pct(lang, used)),
+                ],
+            )
+        }),
         Some(f) if f.hits_before_reset => f
             .hits_at
             .map(|h| t(lang, "pace_hit", &[("time", &c.clock(h))])),
@@ -718,5 +935,182 @@ mod tests {
             "{}",
             info.today
         );
+    }
+
+    fn saved(ends_in: i64, clears: &[&str]) -> resets::Banked {
+        resets::Banked {
+            eligible: true,
+            ineligible_reason: None,
+            grants: vec![resets::Grant {
+                label: "Holiday reset".into(),
+                resets_total: 2,
+                resets_left: 1,
+                starts_at: Some(NOW - 10 * 24 * HOUR),
+                ends_at: Some(NOW + ends_in),
+                clears: clears.iter().map(|c| c.to_string()).collect(),
+                paused: false,
+                usable_now: true,
+            }],
+        }
+    }
+
+    #[test]
+    fn saved_reset_runs_out_and_a_full_window_hints_to_spend_it() {
+        let mut db = Db::open_in_memory().unwrap();
+        put(
+            &mut db,
+            &[snap("claude_code", 90.0, NOW - 60_000, NOW + 3 * HOUR)],
+        );
+        resets::store_banked(
+            &db.conn,
+            "claude_code",
+            NOW - 60_000,
+            &saved(20 * HOUR, &["5h"]),
+        )
+        .unwrap();
+        let (s, p, b) = (settings(), PriceBook::default(), Bucketer::from_name("UTC"));
+        let c = Ctx {
+            settings: &s,
+            prices: &p,
+            bucketer: &b,
+            now: NOW,
+        };
+        let n = evaluate(&db.conn, &c, &[]).unwrap();
+        let saved_n: Vec<_> = n.iter().filter(|n| n.kind == "saved_reset").collect();
+        assert_eq!(saved_n.len(), 2, "{n:?}");
+        assert_eq!(saved_n[0].title, "A saved reset runs out in 20h");
+        assert!(
+            saved_n[0].body.contains("Holiday reset"),
+            "{}",
+            saved_n[0].body
+        );
+        assert_eq!(saved_n[1].title, "Claude 5h: 90% — time for a saved reset?");
+        // Each is sent once.
+        assert!(evaluate(&db.conn, &c, &[])
+            .unwrap()
+            .iter()
+            .all(|n| n.kind != "saved_reset"));
+        let info = tray(&db.conn, &c).unwrap();
+        assert_eq!(
+            info.limits.last().unwrap(),
+            "Saved resets: 1 · next runs out Dec 7 01:46"
+        );
+
+        // Below the threshold, or with two hours or less to go, there is no hint.
+        let mut high = settings();
+        high.reset_hint_pct = 95.0;
+        let c2 = Ctx {
+            settings: &high,
+            ..c
+        };
+        let b2 = resets::banked_at(&db.conn, "claude_code", i64::MAX)
+            .unwrap()
+            .unwrap()
+            .1;
+        assert!(spend_hints(&db.conn, &c2, &b2).unwrap().is_empty());
+        let late = Ctx {
+            now: NOW + 90 * 60_000,
+            ..c
+        };
+        assert!(spend_hints(&db.conn, &late, &b2).unwrap().is_empty());
+        // A saved reset that clears only the weekly window gives no hint for the 5-hour one.
+        resets::store_banked(&db.conn, "claude_code", NOW, &saved(20 * HOUR, &["weekly"])).unwrap();
+        let b3 = resets::banked_at(&db.conn, "claude_code", i64::MAX)
+            .unwrap()
+            .unwrap()
+            .1;
+        assert!(spend_hints(&db.conn, &c, &b3).unwrap().is_empty());
+        // Turned off, nothing is sent.
+        let mut off = settings();
+        off.notify_saved_resets = false;
+        let db2 = Db::open_in_memory().unwrap();
+        resets::store_banked(&db2.conn, "claude_code", NOW, &saved(HOUR, &[])).unwrap();
+        let c3 = Ctx {
+            settings: &off,
+            ..c
+        };
+        assert!(evaluate(&db2.conn, &c3, &[]).unwrap().is_empty());
+    }
+
+    #[test]
+    fn an_unscheduled_reset_is_told_at_once() {
+        let mut db = Db::open_in_memory().unwrap();
+        let mut a = snap("claude_code", 80.0, NOW - 2 * HOUR, NOW + 48 * HOUR);
+        a.window = "weekly".into();
+        a.window_minutes = Some(10080);
+        let mut b2 = snap("claude_code", 4.0, NOW - HOUR, NOW + 7 * 24 * HOUR);
+        b2.window = "weekly".into();
+        b2.window_minutes = Some(10080);
+        put(&mut db, &[a, b2]);
+        resets::detect(&db.conn).unwrap();
+        let (s, p, b) = (settings(), PriceBook::default(), Bucketer::from_name("UTC"));
+        let c = Ctx {
+            settings: &s,
+            prices: &p,
+            bucketer: &b,
+            now: NOW,
+        };
+        let n = evaluate(&db.conn, &c, &[]).unwrap();
+        let r: Vec<_> = n.iter().filter(|n| n.kind == "reset").collect();
+        assert_eq!(r.len(), 1, "{n:?}");
+        assert_eq!(r[0].title, "Claude weekly: unscheduled reset");
+        assert!(
+            r[0].body.contains("80%") && r[0].body.contains("4%"),
+            "{}",
+            r[0].body
+        );
+        assert!(evaluate(&db.conn, &c, &[])
+            .unwrap()
+            .iter()
+            .all(|n| n.kind != "reset"));
+    }
+
+    #[test]
+    fn tray_tells_why_limits_come_from_the_status_line() {
+        let mut db = Db::open_in_memory().unwrap();
+        put(
+            &mut db,
+            &[snap("claude_code", 20.0, NOW - 60_000, NOW + 40 * 60_000)],
+        );
+        let mut s = settings();
+        s.claude_oauth_limits = true;
+        db.conn
+            .execute(
+                "INSERT INTO setting(key, value) VALUES (?1, 'expired')",
+                [crate::api::CLAUDE_LIMITS_ERROR_KIND],
+            )
+            .unwrap();
+        let (p, b) = (PriceBook::default(), Bucketer::from_name("UTC"));
+        let c = Ctx {
+            settings: &s,
+            prices: &p,
+            bucketer: &b,
+            now: NOW,
+        };
+        assert_eq!(
+            fallback_reason(&db.conn, &c).unwrap().as_deref(),
+            Some("expired")
+        );
+        let info = tray(&db.conn, &c).unwrap();
+        // Little used with 40 minutes to the reset: the rest of the window would be lost.
+        assert_eq!(
+            info.limits,
+            vec![
+                "Claude 5h: 20% · resets in 40m with 20% used: start a heavy task now",
+                "Claude: limits from the status line — the login expired",
+            ]
+        );
+        // Once Anthropic's own numbers are shown again, there is no fallback.
+        let mut api = snap("claude_code", 21.0, NOW, NOW + 40 * 60_000);
+        api.origin = "claude_oauth".into();
+        put(&mut db, &[api]);
+        assert_eq!(fallback_reason(&db.conn, &c).unwrap(), None);
+        // With the opt-in off, the status line is the normal source, not a fallback.
+        let off = settings();
+        let c = Ctx {
+            settings: &off,
+            ..c
+        };
+        assert_eq!(fallback_reason(&db.conn, &c).unwrap(), None);
     }
 }

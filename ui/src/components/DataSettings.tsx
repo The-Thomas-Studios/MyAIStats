@@ -114,7 +114,7 @@ export function DataSettings() {
         <Field label={t("data.export.title")} hint={t("data.export.hint")}>
           <div className="flex flex-wrap items-center justify-end gap-2">
             <Select aria-label={t("data.export.dataset")} value={dataset} onChange={(e) => setDataset(e.target.value as Dataset)} data-testid="export-dataset">
-              {(["events", "sessions", "daily"] as Dataset[]).map((d) => (
+              {(["events", "sessions", "daily", "limit_windows", "resets"] as Dataset[]).map((d) => (
                 <option key={d} value={d}>
                   {t(`data.export.datasets.${d}`)}
                 </option>

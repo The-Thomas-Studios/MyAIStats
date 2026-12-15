@@ -113,6 +113,58 @@ fn fixture() -> (tempfile::TempDir, std::path::PathBuf, Core) {
             plan: None,
         }])
         .unwrap();
+        // The weekly window drops from 80 % to 5 % two days early: an unscheduled reset.
+        let weekly = |at: i64, used: f64, resets_at: i64| LimitSnapshot {
+            tool: "claude_code".into(),
+            window: "weekly".into(),
+            used_percent: Some(used),
+            window_minutes: Some(10080),
+            resets_at: Some(resets_at),
+            observed_at: at,
+            is_estimate: false,
+            origin: "claude_oauth".into(),
+            plan: None,
+        };
+        core.store_limits(&[
+            weekly(ms(2026, 3, 18, 8), 80.0, ms(2026, 3, 20, 8)),
+            weekly(ms(2026, 3, 18, 9), 5.0, ms(2026, 3, 25, 9)),
+        ])
+        .unwrap();
+        let w = core.write.lock().unwrap();
+        crate::resets::detect(&w.conn).unwrap();
+        crate::resets::store_banked(
+            &w.conn,
+            "claude_code",
+            ms(2026, 3, 18, 11),
+            &crate::resets::Banked {
+                eligible: true,
+                ineligible_reason: None,
+                grants: vec![crate::resets::Grant {
+                    label: "Holiday reset".into(),
+                    resets_total: 2,
+                    resets_left: 1,
+                    starts_at: Some(ms(2026, 3, 1, 0)),
+                    ends_at: Some(ms(2026, 3, 19, 8)),
+                    clears: vec!["5h".into(), "weekly".into()],
+                    paused: false,
+                    usable_now: true,
+                }],
+            },
+        )
+        .unwrap();
+        crate::resets::store_extra(
+            &w.conn,
+            "claude_code",
+            ms(2026, 3, 18, 11),
+            &crate::resets::ExtraUsage {
+                is_enabled: true,
+                monthly_limit: Some(50.0),
+                used: Some(17.0),
+                utilization: Some(34.0),
+                spend: Vec::new(),
+            },
+        )
+        .unwrap();
     }
     let mut core = Core::open_read_only(&path, Env::with_home(dir.path(), Os::Linux)).unwrap();
     core.now_override = Some(now());
@@ -377,6 +429,39 @@ fn limits_carry_percent_and_reset() {
 }
 
 #[test]
+fn resets_list_saved_resets_history_and_hints() {
+    let (_dir, _path, core) = fixture();
+    let v = call(&core, "get_resets", &json!({}), None).unwrap();
+    assert_eq!(v["saved"]["availableNow"], 1);
+    assert_eq!(v["saved"]["grants"][0]["label"], "Holiday reset");
+    assert_eq!(v["saved"]["grants"][0]["endsAt"], "2026-03-19T08:00:00Z");
+    let h = v["history"].as_array().unwrap();
+    assert_eq!(h.len(), 1);
+    assert_eq!(h[0]["kind"], "unscheduled");
+    assert_eq!(h[0]["window"], "weekly");
+    assert_eq!(h[0]["at"], "2026-03-18T09:00:00Z");
+    assert_eq!(h[0]["expectedAt"], "2026-03-20T08:00:00Z");
+    assert_eq!(v["bonus"]["week"]["unscheduled"], 1);
+    // The 5-hour window is at 91 % with only two hours left: no hint to spend a reset.
+    assert!(v["spendHints"].as_array().unwrap().is_empty());
+    let v = call(&core, "get_resets", &json!({ "kind": "banked" }), None).unwrap();
+    assert!(v["history"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn extra_usage_has_a_month_end_projection() {
+    let (_dir, _path, core) = fixture();
+    let v = call(&core, "get_extra_usage", &json!({}), None).unwrap();
+    assert_eq!(v["enabled"], true);
+    assert_eq!(v["usedUsd"], 17.0);
+    assert_eq!(v["monthlyLimitUsd"], 50.0);
+    assert_eq!(v["monthEndsAt"], "2026-04-01T00:00:00Z");
+    // 17 USD in 17.5 days of March: about 30 USD by the end of the month.
+    let p = v["projectedMonthEndUsd"].as_f64().unwrap();
+    assert!((29.0..32.0).contains(&p), "{p}");
+}
+
+#[test]
 fn top_sessions_are_ordered_by_cost() {
     let (_dir, _path, core) = fixture();
     let v = call(
@@ -419,6 +504,8 @@ fn tools_are_listed_with_object_schemas() {
         [
             "get_spend",
             "get_limits",
+            "get_resets",
+            "get_extra_usage",
             "get_forecast",
             "get_session_cost",
             "top_sessions",

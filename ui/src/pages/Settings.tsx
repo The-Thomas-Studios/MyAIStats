@@ -148,6 +148,25 @@ export default function Settings() {
           <Field label={t("settings.notifyResets")}>
             <Switch checked={s.notifyResets} onChange={(v) => set({ notifyResets: v })} label={t("settings.notifyResets")} />
           </Field>
+          <Field label={t("settings.notifySavedResets")} hint={t("settings.notifySavedResetsHint")}>
+            <Switch checked={s.notifySavedResets} onChange={(v) => set({ notifySavedResets: v })} label={t("settings.notifySavedResets")} />
+          </Field>
+          <Field label={t("settings.resetHint")} hint={t("settings.resetHintHint")}>
+            <div className="flex items-center gap-2">
+              <input
+                type="range"
+                min={50}
+                max={100}
+                step={5}
+                value={s.resetHintPct}
+                onChange={(e) => set({ resetHintPct: Number(e.target.value) })}
+                className="w-32 accent-[var(--accent)]"
+                aria-label={t("settings.resetHint")}
+                data-testid="reset-hint-pct"
+              />
+              <span className="tabular w-10 text-right text-xs">{s.resetHintPct}%</span>
+            </div>
+          </Field>
           <Field label={t("settings.notifyAnomalies")} hint={t("settings.notifyAnomaliesHint")}>
             <Switch checked={s.notifyAnomalies} onChange={(v) => set({ notifyAnomalies: v })} label={t("settings.notifyAnomalies")} />
           </Field>

@@ -5,9 +5,9 @@
  */
 export type BonusTotal = { resets: number, banked: number, unscheduled: number, 
 /**
- * Sum of the window percent given back, per window id.
+ * Sum of the window percent given back, per tool and window id.
  */
-percent: Array<[string, number]>, 
+percent: Array<[string, string, number]>, 
 /**
  * API-price value in USD.
  */

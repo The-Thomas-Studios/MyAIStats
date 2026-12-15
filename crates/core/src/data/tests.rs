@@ -207,3 +207,87 @@ fn backup_restore_round_trip_and_wipe() {
     assert!(validate_backup(&junk).is_err());
     assert!(restore(&mut db.conn, &junk).is_err());
 }
+
+#[test]
+fn limit_windows_and_resets_export_as_csv() {
+    let mut db = sample();
+    let at = day(2025, 3, 2) * DAY + 3_600_000;
+    let snap = |at: i64, used: f64, tool: &str| crate::model::LimitSnapshot {
+        tool: tool.into(),
+        window: "5h".into(),
+        used_percent: Some(used),
+        window_minutes: Some(300),
+        resets_at: Some(at + 3_600_000),
+        observed_at: at,
+        is_estimate: false,
+        origin: "claude_statusline".into(),
+        plan: None,
+    };
+    let tx = db.transaction().unwrap();
+    crate::db::Db::insert_limits(
+        &tx,
+        &[snap(at, 40.0, "claude_code"), snap(at, 10.0, "codex")],
+    )
+    .unwrap();
+    tx.commit().unwrap();
+    db.conn
+        .execute(
+            "INSERT INTO limit_reset(tool, window, kind, at, used_before, used_after, value_usd)
+             VALUES('claude_code', '5h', 'unscheduled', ?1, 40, 1, 2.5)",
+            [at + 600_000],
+        )
+        .unwrap();
+    let (n, csv) = run(
+        &db,
+        Dataset::LimitWindows,
+        DataFormat::Csv,
+        &Filters::default(),
+        false,
+    );
+    assert_eq!(n, 2);
+    let mut lines = csv.lines();
+    assert_eq!(
+        lines.next().unwrap(),
+        "time,tool,window,used_percent,window_minutes,resets_at,origin,plan"
+    );
+    assert!(lines
+        .next()
+        .unwrap()
+        .starts_with("2025-03-02T01:00:00.000Z,claude_code,5h,40.0,300,2025-03-02T02:00:00.000Z"));
+    let only_codex = Filters {
+        sources: vec!["codex".into()],
+        ..Default::default()
+    };
+    assert_eq!(
+        run(
+            &db,
+            Dataset::LimitWindows,
+            DataFormat::Csv,
+            &only_codex,
+            false
+        )
+        .0,
+        1
+    );
+    let later = Filters {
+        from_day: Some(day(2025, 3, 3)),
+        ..Default::default()
+    };
+    assert_eq!(
+        run(&db, Dataset::LimitWindows, DataFormat::Csv, &later, false).0,
+        0
+    );
+    let (n, csv) = run(
+        &db,
+        Dataset::Resets,
+        DataFormat::Csv,
+        &Filters::default(),
+        false,
+    );
+    assert_eq!(n, 1);
+    assert!(csv
+        .lines()
+        .nth(1)
+        .unwrap()
+        .contains(",unscheduled,40.0,1.0,,2.5,"));
+}

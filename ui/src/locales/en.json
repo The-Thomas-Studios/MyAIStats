@@ -446,7 +446,19 @@
     "source": {
       "api": "From Anthropic",
       "statusline": "From the status line"
-    }
+    },
+    "fallback": {
+      "title": "Claude limits come from the status line",
+      "reasons": {
+        "signed_out": "You are not signed in to Claude Code on this computer.",
+        "expired": "The Claude Code login expired: run claude once to renew it.",
+        "rate_limited": "Anthropic is limiting requests for now.",
+        "http": "Anthropic answered with an error.",
+        "network": "Anthropic could not be reached.",
+        "format": "Anthropic's answer has a format this version does not know."
+      }
+    },
+    "useNow": "Resets in {{dur}} with {{pct}}% used: what is left is lost at the reset, so start a heavy task now."
   },
   "budgets": {
     "title": "Budgets",
@@ -519,10 +531,13 @@
       "price": "Price",
       "api": "API value",
       "tokens": "Tokens",
-      "multiple": "Value"
+      "multiple": "Value",
+      "bonus": "Bonus"
     },
     "current": "current",
-    "activeHint": "An active plan is charged again every period until you set an end date."
+    "activeHint": "An active plan is charged again every period until you set an end date.",
+    "bonus": "+{{v}} returned by early resets",
+    "withBonus": "{{m}} with the bonus"
   },
   "sources": {
     "title": "Sources",
@@ -726,7 +741,11 @@
     "accent": "Accent colour",
     "accentHint": "Adjusted automatically if needed so text in it stays readable.",
     "accentDefault": "Theme default",
-    "accentReset": "Reset"
+    "accentReset": "Reset",
+    "notifySavedResets": "Saved and unscheduled resets",
+    "notifySavedResetsHint": "A day before a saved reset runs out, when a nearly full window could use one, and at once when a window resets early",
+    "resetHint": "Suggest a saved reset from",
+    "resetHintHint": "Window use at which to suggest spending a saved reset, when more than 2 hours remain to the scheduled one"
   },
   "soon": {
     "badge": "Coming in a later release"
@@ -1233,14 +1252,16 @@
     "wiped": "All MyAIStats data was deleted.",
     "export": {
       "title": "Export data",
-      "hint": "CSV or JSON of requests, sessions or daily totals; the current view uses the filters at the top.",
+      "hint": "CSV or JSON of requests, sessions, daily totals, limit history or resets; the current view uses the filters at the top.",
       "dataset": "What to export",
       "format": "File format",
       "scope": "Which data",
       "datasets": {
         "events": "Requests",
         "sessions": "Sessions",
-        "daily": "Daily totals"
+        "daily": "Daily totals",
+        "limit_windows": "Limit window history",
+        "resets": "Resets"
       },
       "view": "Current view",
       "all": "All data",
@@ -1482,7 +1503,7 @@
   "resets": {
     "saved": {
       "title": "Saved resets",
-      "subtitle": "Resets Anthropic gives your account to spend when a window runs out",
+      "subtitle": "Spend one when a window runs out",
       "available_one": "{{count}} available",
       "available_other": "{{count}} available",
       "none": "No saved resets",
@@ -1498,7 +1519,10 @@
     "extra": {
       "title": "Extra usage",
       "subtitle": "Pay-as-you-go use beyond the plan, this month",
-      "off": "Extra usage is turned off for this account."
+      "off": "Extra usage is turned off for this account.",
+      "forecast": "At this pace: {{v}} by the end of the month",
+      "forecastPct": "At this pace: {{v}} by the end of the month ({{pct}}% of the cap)",
+      "overCap": "above the monthly cap"
     },
     "bonus": {
       "title": "Bonus from resets",
@@ -1511,6 +1535,42 @@
       "split": "{{banked}} saved, {{unscheduled}} unscheduled",
       "windowPct": "{{pct}}% of the {{window}}",
       "empty": "No early resets yet"
+    },
+    "hint": {
+      "title": "{{tool}} {{window}}: {{pct}}% — time for a saved reset?",
+      "body_one": "{{dur}} to the scheduled reset and {{count}} saved reset available: spend it when the window runs out.",
+      "body_other": "{{dur}} to the scheduled reset and {{count}} saved resets available: spend one when the window runs out."
+    },
+    "unused": {
+      "title": "Unused limit",
+      "subtitle": "Share of each window left when it closed",
+      "empty": "No closed windows yet",
+      "window": "Window",
+      "avg": "{{pct}}% left",
+      "lost_one": "{{n}} of {{count}} window",
+      "lost_other": "{{n}} of {{count}} windows",
+      "lostTitle": "Windows lost"
+    },
+    "kinds": {
+      "all": "All",
+      "scheduled": "Scheduled",
+      "unscheduled": "Unscheduled",
+      "banked": "Saved"
+    },
+    "timeline": {
+      "title": "Reset timeline",
+      "subtitle": "Last 90 days",
+      "filter": "Reset type",
+      "empty": "No resets of this type",
+      "drop": "{{before}}% → {{after}}%",
+      "early": "{{dur}} early",
+      "value": "worth {{v}}"
+    },
+    "heatmap": {
+      "title": "Limit use by hour",
+      "subtitle": "Window % used by day and hour · {{weeks}} wk",
+      "empty": "No limit readings to map yet",
+      "window": "Limit window"
     }
   }
 }

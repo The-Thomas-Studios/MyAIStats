@@ -446,7 +446,19 @@
     "source": {
       "api": "De Anthropic",
       "statusline": "De la línea de estado"
-    }
+    },
+    "fallback": {
+      "title": "Los límites de Claude vienen de la línea de estado",
+      "reasons": {
+        "signed_out": "No has iniciado sesión en Claude Code en este equipo.",
+        "expired": "La sesión de Claude Code caducó: ejecuta claude una vez para renovarla.",
+        "rate_limited": "Anthropic está limitando las solicitudes por ahora.",
+        "http": "Anthropic respondió con un error.",
+        "network": "No se pudo contactar con Anthropic.",
+        "format": "La respuesta de Anthropic tiene un formato que esta versión no conoce."
+      }
+    },
+    "useNow": "Se reinicia en {{dur}} con un {{pct}} % usado: lo que queda se pierde al reiniciar, así que lanza ahora una tarea pesada."
   },
   "budgets": {
     "title": "Presupuestos",
@@ -519,10 +531,13 @@
       "price": "Precio",
       "api": "Valor API",
       "tokens": "Tokens",
-      "multiple": "Valor"
+      "multiple": "Valor",
+      "bonus": "Bono"
     },
     "current": "actual",
-    "activeHint": "Un plan activo se cobra de nuevo cada periodo hasta que pongas una fecha de fin."
+    "activeHint": "Un plan activo se cobra de nuevo cada periodo hasta que pongas una fecha de fin.",
+    "bonus": "+{{v}} devueltos por reinicios anticipados",
+    "withBonus": "{{m}} con el bono"
   },
   "sources": {
     "title": "Fuentes",
@@ -726,7 +741,11 @@
     "accent": "Color de acento",
     "accentHint": "Se ajusta automáticamente si hace falta para que el texto siga siendo legible.",
     "accentDefault": "El del tema",
-    "accentReset": "Restablecer"
+    "accentReset": "Restablecer",
+    "notifySavedResets": "Reinicios guardados y no programados",
+    "notifySavedResetsHint": "Un día antes de que caduque un reinicio guardado, cuando a una ventana casi llena le vendría bien uno, y al momento si una ventana se reinicia antes de tiempo",
+    "resetHint": "Sugerir un reinicio guardado desde",
+    "resetHintHint": "Uso de la ventana a partir del cual sugerir un reinicio guardado, si faltan más de 2 horas para el programado"
   },
   "soon": {
     "badge": "Llegará en una próxima versión"
@@ -1233,14 +1252,16 @@
     "wiped": "Se han eliminado todos los datos de MyAIStats.",
     "export": {
       "title": "Exportar datos",
-      "hint": "CSV o JSON de solicitudes, sesiones o totales diarios; la vista actual usa los filtros de arriba.",
+      "hint": "CSV o JSON de solicitudes, sesiones, totales diarios, historial de límites o reinicios; la vista actual usa los filtros de arriba.",
       "dataset": "Qué exportar",
       "format": "Formato de archivo",
       "scope": "Qué datos",
       "datasets": {
         "events": "Solicitudes",
         "sessions": "Sesiones",
-        "daily": "Totales diarios"
+        "daily": "Totales diarios",
+        "limit_windows": "Historial de ventanas de límite",
+        "resets": "Reinicios"
       },
       "view": "Vista actual",
       "all": "Todos los datos",
@@ -1482,7 +1503,7 @@
   "resets": {
     "saved": {
       "title": "Reinicios guardados",
-      "subtitle": "Reinicios que Anthropic da a tu cuenta para usar cuando se agota una ventana",
+      "subtitle": "Úsalos cuando se agote una ventana",
       "available_one": "{{count}} disponible",
       "available_other": "{{count}} disponibles",
       "none": "No hay reinicios guardados",
@@ -1498,7 +1519,10 @@
     "extra": {
       "title": "Uso adicional",
       "subtitle": "Uso pagado más allá del plan, este mes",
-      "off": "El uso adicional está desactivado para esta cuenta."
+      "off": "El uso adicional está desactivado para esta cuenta.",
+      "forecast": "A este ritmo: {{v}} a fin de mes",
+      "forecastPct": "A este ritmo: {{v}} a fin de mes ({{pct}} % del tope)",
+      "overCap": "por encima del tope mensual"
     },
     "bonus": {
       "title": "Bonus de reinicios",
@@ -1511,6 +1535,42 @@
       "split": "{{banked}} guardados, {{unscheduled}} imprevistos",
       "windowPct": "{{pct}} % de {{window}}",
       "empty": "Aún no hubo reinicios anticipados"
+    },
+    "hint": {
+      "title": "{{tool}} {{window}}: {{pct}} % — ¿hora de un reinicio guardado?",
+      "body_one": "Faltan {{dur}} para el reinicio programado y tienes {{count}} reinicio guardado: úsalo cuando se agote la ventana.",
+      "body_other": "Faltan {{dur}} para el reinicio programado y tienes {{count}} reinicios guardados: usa uno cuando se agote la ventana."
+    },
+    "unused": {
+      "title": "Límite sin usar",
+      "subtitle": "Parte de cada ventana que quedó al cerrarse",
+      "empty": "Aún no hay ventanas cerradas",
+      "window": "Ventana",
+      "avg": "{{pct}} % sin usar",
+      "lost_one": "{{n}} de {{count}} ventana",
+      "lost_other": "{{n}} de {{count}} ventanas",
+      "lostTitle": "Ventanas perdidas"
+    },
+    "kinds": {
+      "all": "Todos",
+      "scheduled": "Programados",
+      "unscheduled": "No programados",
+      "banked": "Guardados"
+    },
+    "timeline": {
+      "title": "Historial de reinicios",
+      "subtitle": "Últimos 90 días",
+      "filter": "Tipo de reinicio",
+      "empty": "No hay reinicios de este tipo",
+      "drop": "{{before}} % → {{after}} %",
+      "early": "{{dur}} antes de tiempo",
+      "value": "vale {{v}}"
+    },
+    "heatmap": {
+      "title": "Uso del límite por hora",
+      "subtitle": "% de la ventana por día y hora · {{weeks}} sem.",
+      "empty": "Aún no hay lecturas del límite para el mapa",
+      "window": "Ventana del límite"
     }
   }
 }

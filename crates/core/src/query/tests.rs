@@ -671,6 +671,18 @@ fn subscription_value_per_billing_period() {
         &sub("codex", 1.0, 1, Some("2026-02-01"), Some("2026-01-01"))
     )
     .is_err());
+    // An early reset in February returned capacity worth $6; scheduled resets add nothing.
+    for (kind, at, value) in [
+        ("unscheduled", ms(2026, 2, 10, 12, 0), 6.0),
+        ("scheduled", ms(2026, 2, 12, 12, 0), 9.0),
+    ] {
+        db.conn
+            .execute(
+                "INSERT INTO limit_reset(tool, window, kind, at, value_usd) VALUES ('codex', 'weekly', ?1, ?2, ?3)",
+                rusqlite::params![kind, at, value],
+            )
+            .unwrap();
+    }
     let today = day(2026, 4, 1);
     let v = subscription_value(&db.conn, today).unwrap();
 
@@ -695,6 +707,11 @@ fn subscription_value_per_billing_period() {
     assert!((f.api_cost - 5.0).abs() < 1e-9);
     assert!((codex.api_cost - 19.0).abs() < 1e-9, "{}", codex.api_cost);
     assert!((codex.paid - 40.0).abs() < 1e-9);
+    assert!((p.cycles[0].bonus_usd - 6.0).abs() < 1e-9);
+    assert_eq!(p.cycles[1].bonus_usd, 0.0);
+    assert!((p.bonus_usd - 6.0).abs() < 1e-9);
+    assert!((codex.bonus_usd - 6.0).abs() < 1e-9);
+    assert!((codex.multiple_with_bonus.unwrap() - 25.0 / 40.0).abs() < 1e-9);
 
     let cc = v.iter().find(|v| v.tool == "claude_code").unwrap();
     assert!(cc.active);

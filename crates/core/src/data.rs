@@ -22,6 +22,10 @@ pub enum Dataset {
     Events,
     Sessions,
     Daily,
+    /// Every observation of a limit window.
+    LimitWindows,
+    /// Resets of limit windows: scheduled, unscheduled and saved.
+    Resets,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -120,6 +124,37 @@ const TOKEN_COLS: [(&str, &str, Col); 6] = [
     ("cache_write_1h", "cache_write_1h", Col::Raw),
 ];
 
+/// Limit tables: the tool and day filters (days taken in UTC).
+fn limit_where(f: &Filters, ts_col: &str, extra: &str) -> Where {
+    let mut parts: Vec<String> = vec![extra.to_string()];
+    let mut params: Vec<SqlValue> = Vec::new();
+    if let Some(a) = f.from_day {
+        parts.push(format!("{ts_col} >= ?"));
+        params.push(SqlValue::Integer(a * 86_400_000));
+    }
+    if let Some(b) = f.to_day {
+        parts.push(format!("{ts_col} < ?"));
+        params.push(SqlValue::Integer((b + 1) * 86_400_000));
+    }
+    if !f.sources.is_empty() {
+        parts.push(format!(
+            "tool IN ({})",
+            vec!["?"; f.sources.len()].join(",")
+        ));
+        params.extend(f.sources.iter().map(|v| SqlValue::Text(v.clone())));
+    }
+    parts.retain(|p| !p.is_empty());
+    Where {
+        from: String::new(),
+        sql: if parts.is_empty() {
+            String::new()
+        } else {
+            format!("WHERE {}", parts.join(" AND "))
+        },
+        params,
+    }
+}
+
 fn spec(d: Dataset, f: &Filters) -> Spec {
     let mut cols: Vec<(&str, &str, Col)> = Vec::new();
     match d {
@@ -210,6 +245,43 @@ fn spec(d: Dataset, f: &Filters) -> Spec {
                 cols,
                 where_: w,
                 order: "day, hour, source, model, project_name, machine",
+            }
+        }
+        Dataset::LimitWindows => {
+            cols.extend([
+                ("time", "observed_at", Col::Time),
+                ("tool", "tool", Col::Raw),
+                ("window", "window", Col::Raw),
+                ("used_percent", "used_percent", Col::Raw),
+                ("window_minutes", "window_minutes", Col::Raw),
+                ("resets_at", "resets_at", Col::Time),
+                ("origin", "origin", Col::Raw),
+                ("plan", "plan", Col::Raw),
+            ]);
+            Spec {
+                from: "limit_snapshot".into(),
+                cols,
+                where_: limit_where(f, "observed_at", "is_estimate = 0"),
+                order: "observed_at, tool, window, origin",
+            }
+        }
+        Dataset::Resets => {
+            cols.extend([
+                ("time", "at", Col::Time),
+                ("tool", "tool", Col::Raw),
+                ("window", "window", Col::Raw),
+                ("kind", "kind", Col::Raw),
+                ("used_before", "used_before", Col::Raw),
+                ("used_after", "used_after", Col::Raw),
+                ("expected_at", "expected_at", Col::Time),
+                ("value_usd", "value_usd", Col::Raw),
+                ("saved_reset", "label", Col::Raw),
+            ]);
+            Spec {
+                from: "limit_reset".into(),
+                cols,
+                where_: limit_where(f, "at", ""),
+                order: "at, tool, window",
             }
         }
     }

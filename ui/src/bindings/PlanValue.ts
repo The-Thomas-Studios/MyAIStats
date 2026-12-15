@@ -27,6 +27,10 @@ apiCost: number,
  */
 multiple: number | null, 
 /**
+ * Value of early resets in the plan's periods (USD).
+ */
+bonusUsd: number, 
+/**
  * Newest first.
  */
 cycles: Array<BillingCycle>, };

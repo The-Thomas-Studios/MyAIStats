@@ -446,7 +446,19 @@
     "source": {
       "api": "Von Anthropic",
       "statusline": "Aus der Statuszeile"
-    }
+    },
+    "fallback": {
+      "title": "Claude-Limits stammen aus der Statuszeile",
+      "reasons": {
+        "signed_out": "Sie sind auf diesem Computer nicht bei Claude Code angemeldet.",
+        "expired": "Die Claude-Code-Anmeldung ist abgelaufen: Starten Sie claude einmal, um sie zu erneuern.",
+        "rate_limited": "Anthropic begrenzt die Anfragen vorübergehend.",
+        "http": "Anthropic hat mit einem Fehler geantwortet.",
+        "network": "Anthropic war nicht erreichbar.",
+        "format": "Die Antwort von Anthropic hat ein Format, das diese Version nicht kennt."
+      }
+    },
+    "useNow": "Reset in {{dur}} bei {{pct}} % Nutzung: Der Rest verfällt beim Reset, starten Sie jetzt eine große Aufgabe."
   },
   "budgets": {
     "title": "Budgets",
@@ -519,10 +531,13 @@
       "price": "Preis",
       "api": "API-Wert",
       "tokens": "Tokens",
-      "multiple": "Wert"
+      "multiple": "Wert",
+      "bonus": "Bonus"
     },
     "current": "aktuell",
-    "activeHint": "Ein aktives Abo wird in jedem Zeitraum erneut abgebucht, bis Sie ein Enddatum setzen."
+    "activeHint": "Ein aktives Abo wird in jedem Zeitraum erneut abgebucht, bis Sie ein Enddatum setzen.",
+    "bonus": "+{{v}} durch vorzeitige Resets zurück",
+    "withBonus": "{{m}} mit Bonus"
   },
   "sources": {
     "title": "Datenquellen",
@@ -726,7 +741,11 @@
     "accent": "Akzentfarbe",
     "accentHint": "Wird bei Bedarf automatisch angepasst, damit Text darin lesbar bleibt.",
     "accentDefault": "Wie im Design",
-    "accentReset": "Zurücksetzen"
+    "accentReset": "Zurücksetzen",
+    "notifySavedResets": "Gespeicherte und außerplanmäßige Resets",
+    "notifySavedResetsHint": "Einen Tag bevor ein gespeicherter Reset verfällt, wenn ein fast volles Fenster einen gebrauchen könnte, und sofort bei einem vorzeitigen Reset",
+    "resetHint": "Gespeicherten Reset vorschlagen ab",
+    "resetHintHint": "Fensternutzung, ab der ein gespeicherter Reset vorgeschlagen wird, wenn bis zum planmäßigen mehr als 2 Stunden bleiben"
   },
   "soon": {
     "badge": "Kommt in einer späteren Version"
@@ -1233,14 +1252,16 @@
     "wiped": "Alle MyAIStats-Daten wurden gelöscht.",
     "export": {
       "title": "Daten exportieren",
-      "hint": "CSV oder JSON mit Anfragen, Sitzungen oder Tageswerten; die aktuelle Ansicht nutzt die Filter oben.",
+      "hint": "CSV oder JSON mit Anfragen, Sitzungen, Tagessummen, Limit-Verlauf oder Resets; die aktuelle Ansicht nutzt die Filter oben.",
       "dataset": "Was exportieren",
       "format": "Dateiformat",
       "scope": "Welche Daten",
       "datasets": {
         "events": "Anfragen",
         "sessions": "Sitzungen",
-        "daily": "Tageswerte"
+        "daily": "Tageswerte",
+        "limit_windows": "Verlauf der Limit-Fenster",
+        "resets": "Resets"
       },
       "view": "Aktuelle Ansicht",
       "all": "Alle Daten",
@@ -1482,7 +1503,7 @@
   "resets": {
     "saved": {
       "title": "Gespeicherte Resets",
-      "subtitle": "Resets, die Anthropic Ihrem Konto gibt, wenn ein Fenster aufgebraucht ist",
+      "subtitle": "Einsetzbar, wenn ein Fenster voll ist",
       "available_one": "{{count}} verfügbar",
       "available_other": "{{count}} verfügbar",
       "none": "Keine gespeicherten Resets",
@@ -1498,7 +1519,10 @@
     "extra": {
       "title": "Zusätzliche Nutzung",
       "subtitle": "Nutzung über den Plan hinaus, diesen Monat",
-      "off": "Zusätzliche Nutzung ist für dieses Konto ausgeschaltet."
+      "off": "Zusätzliche Nutzung ist für dieses Konto ausgeschaltet.",
+      "forecast": "Bei diesem Tempo: {{v}} bis Monatsende",
+      "forecastPct": "Bei diesem Tempo: {{v}} bis Monatsende ({{pct}} % des Limits)",
+      "overCap": "über dem Monatslimit"
     },
     "bonus": {
       "title": "Bonus durch Resets",
@@ -1511,6 +1535,42 @@
       "split": "{{banked}} gespeichert, {{unscheduled}} außerplanmäßig",
       "windowPct": "{{pct}} % von {{window}}",
       "empty": "Noch keine vorzeitigen Resets"
+    },
+    "hint": {
+      "title": "{{tool}} {{window}}: {{pct}} % — Zeit für einen gespeicherten Reset?",
+      "body_one": "{{dur}} bis zum planmäßigen Reset und {{count}} gespeicherter Reset verfügbar: Nutzen Sie ihn, wenn das Fenster voll ist.",
+      "body_other": "{{dur}} bis zum planmäßigen Reset und {{count}} gespeicherte Resets verfügbar: Nutzen Sie einen, wenn das Fenster voll ist."
+    },
+    "unused": {
+      "title": "Ungenutztes Limit",
+      "subtitle": "Anteil jedes Fensters, der beim Schließen übrig war",
+      "empty": "Noch keine geschlossenen Fenster",
+      "window": "Fenster",
+      "avg": "{{pct}} % übrig",
+      "lost_one": "{{n}} von {{count}} Fenster",
+      "lost_other": "{{n}} von {{count}} Fenstern",
+      "lostTitle": "Verlorene Fenster"
+    },
+    "kinds": {
+      "all": "Alle",
+      "scheduled": "Planmäßig",
+      "unscheduled": "Außerplanmäßig",
+      "banked": "Gespeichert"
+    },
+    "timeline": {
+      "title": "Reset-Verlauf",
+      "subtitle": "Letzte 90 Tage",
+      "filter": "Reset-Art",
+      "empty": "Keine Resets dieser Art",
+      "drop": "{{before}} % → {{after}} %",
+      "early": "{{dur}} zu früh",
+      "value": "Wert {{v}}"
+    },
+    "heatmap": {
+      "title": "Limit nach Stunde",
+      "subtitle": "Fenster-% nach Tag und Stunde · {{weeks}} Wo.",
+      "empty": "Noch keine Limit-Werte für die Karte",
+      "window": "Limit-Fenster"
     }
   }
 }

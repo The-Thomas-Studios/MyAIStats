@@ -190,3 +190,53 @@ test("limits show the source, saved resets, extra usage and the bonus from reset
   await expect(page.getByTestId("reset-bonus").getByTestId("bonus-period")).toHaveCount(3);
   await expect(page.getByTestId("reset-bonus")).toContainText("1 saved");
 });
+
+test("limits say why they come from the status line, hint to spend a saved reset and to use the rest of a window", async ({ page }) => {
+  const forecast = structuredClone(fixtures.forecast) as typeof fixtures.forecast & { limits: Record<string, unknown>[] };
+  forecast.limits = forecast.limits.map((l) => (l.tool === "claude_code" && l.window === "5h" ? { ...l, useNow: true } : { ...l, useNow: false }));
+  await mockApi(page, {
+    forecast,
+    claude_limits_error: "HTTP 401",
+    resets: {
+      ...fixtures.resets,
+      fallbackReason: "expired",
+      spendHints: [{ tool: "claude_code", window: "weekly", usedPercent: 91, resetsIn: 3 * 86_400_000 }],
+    },
+  });
+  await page.goto("/#/limits");
+  const fb = page.getByTestId("limits-fallback");
+  await expect(fb).toContainText("Claude limits come from the status line");
+  await expect(fb).toContainText("login expired");
+  await expect(fb).toContainText("HTTP 401");
+  const hint = page.getByTestId("spend-hint");
+  await expect(hint).toContainText("91%");
+  await expect(hint).toContainText("2 saved resets available");
+  await expect(page.getByTestId("use-now")).toContainText("start a heavy task now");
+  await expect(page.getByTestId("use-now")).toHaveCount(1);
+});
+
+test("reset timeline filters by type; unused limits, the limit heatmap and the subscription bonus are shown", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/limits");
+  const tl = page.getByTestId("reset-timeline");
+  await expect(tl.getByTestId("reset-row")).toHaveCount(fixtures.reset_timeline.length);
+  await expect(tl).toContainText("Unscheduled");
+  await tl.getByRole("radio", { name: "Saved" }).click();
+  await expect.poll(() => bodiesOf(calls, "reset_timeline").some((b) => b.kind === "banked")).toBe(true);
+  await expect(page.getByTestId("unused-limits").getByTestId("unused-row").first()).toContainText("left");
+  await expect(page.getByText("Limit use by hour")).toBeVisible();
+  expect(bodiesOf(calls, "limit_heatmap")[0]).toMatchObject({ tool: "claude_code", window: "5h" });
+  await expect(page.getByTestId("extra-forecast")).toContainText("by the end of the month");
+  await expect(page.getByTestId("sub-bonus")).toContainText("+$91.11 returned by early resets");
+});
+
+test("settings have the saved-reset hint threshold and limit exports", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/#/settings");
+  await expect(page.getByTestId("reset-hint-pct")).toHaveValue("85");
+  await page.getByTestId("reset-hint-pct").fill("90");
+  await expect(page.getByText("90%").first()).toBeVisible();
+  const ds = page.getByTestId("export-dataset");
+  await expect(ds.locator("option[value=limit_windows]")).toHaveText("Limit window history");
+  await expect(ds.locator("option[value=resets]")).toHaveText("Resets");
+});

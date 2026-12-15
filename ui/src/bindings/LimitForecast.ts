@@ -17,4 +17,9 @@ hitsBeforeReset: boolean,
  * `snapshots` (slope of recent observations) or `usage` (share of the window's spend made
  * in the last hour).
  */
-basis: string, };
+basis: string, 
+/**
+ * Less than an hour to the reset and little of the window used: what is left is lost at
+ * the reset, so now is a good time for a heavy task.
+ */
+useNow: boolean, };

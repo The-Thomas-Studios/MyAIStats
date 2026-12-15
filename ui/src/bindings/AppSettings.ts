@@ -55,6 +55,15 @@ antigravityRpc: boolean,
  */
 notifyResets: boolean, 
 /**
+ * Notify about saved resets (one about to run out, a good moment to spend one) and about
+ * unscheduled resets.
+ */
+notifySavedResets: boolean, 
+/**
+ * Window percent from which spending a saved reset is suggested.
+ */
+resetHintPct: number, 
+/**
  * Notify about unusual spend (at most once a day per tool).
  */
 notifyAnomalies: boolean, 

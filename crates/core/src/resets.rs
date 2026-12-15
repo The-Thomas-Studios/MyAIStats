@@ -519,8 +519,8 @@ pub struct BonusTotal {
     pub resets: i64,
     pub banked: i64,
     pub unscheduled: i64,
-    /// Sum of the window percent given back, per window id.
-    pub percent: Vec<(String, f64)>,
+    /// Sum of the window percent given back, per tool and window id.
+    pub percent: Vec<(String, String, f64)>,
     /// API-price value in USD.
     pub value_usd: f64,
 }
@@ -537,32 +537,37 @@ pub struct Bonus {
 fn bonus_since(conn: &Connection, tool: Option<&str>, since: i64, now: i64) -> Result<BonusTotal> {
     let mut t = BonusTotal::default();
     let mut st = conn.prepare(
-        "SELECT kind, window, coalesce(used_before, 0), coalesce(value_usd, 0) FROM limit_reset
+        "SELECT kind, tool, window, coalesce(used_before, 0), coalesce(value_usd, 0) FROM limit_reset
          WHERE kind IN ('banked', 'unscheduled') AND at >= ?1 AND at <= ?2 AND (?3 IS NULL OR tool = ?3)",
     )?;
     let rows = st.query_map(params![since, now, tool], |r| {
         Ok((
             r.get::<_, String>(0)?,
             r.get::<_, String>(1)?,
-            r.get::<_, f64>(2)?,
+            r.get::<_, String>(2)?,
             r.get::<_, f64>(3)?,
+            r.get::<_, f64>(4)?,
         ))
     })?;
     for row in rows {
-        let (kind, window, pct, usd) = row?;
+        let (kind, tool, window, pct, usd) = row?;
         t.resets += 1;
         if kind == "banked" {
             t.banked += 1;
         } else {
             t.unscheduled += 1;
         }
-        match t.percent.iter_mut().find(|(w, _)| *w == window) {
-            Some(e) => e.1 += pct,
-            None => t.percent.push((window, pct)),
+        match t
+            .percent
+            .iter_mut()
+            .find(|(to, w, _)| *to == tool && *w == window)
+        {
+            Some(e) => e.2 += pct,
+            None => t.percent.push((tool, window, pct)),
         }
         t.value_usd += usd;
     }
-    t.percent.sort_by(|a, b| a.0.cmp(&b.0));
+    t.percent.sort_by(|a, b| (&a.0, &a.1).cmp(&(&b.0, &b.1)));
     Ok(t)
 }
 
@@ -573,6 +578,192 @@ pub fn bonus(conn: &Connection, tool: Option<&str>, now: i64) -> Result<Bonus> {
         month: bonus_since(conn, tool, now - 30 * DAY, now)?,
         all: bonus_since(conn, tool, i64::MIN, now)?,
     })
+}
+
+// ------------------------------------------------------------------------------- unused
+
+/// How much of the windows that closed was never used.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct Unused {
+    pub tool: String,
+    pub window: String,
+    /// Windows that closed in the period (and had at least one observation).
+    pub closed: i64,
+    /// Average percent left unused when a window closed.
+    pub avg_unused_pct: f64,
+    /// Sum of unused percent ÷ 100: how many whole windows went unused.
+    pub windows_lost: f64,
+}
+
+/// Unused share of the windows that closed between `from` and `now`, per tool and window.
+/// A window is one cycle of the same reset time (to ten minutes); its use is the highest
+/// percent observed in it.
+pub fn unused(conn: &Connection, from: i64, now: i64) -> Result<Vec<Unused>> {
+    let mut st = conn.prepare(
+        "SELECT tool, window, count(*), avg(100 - peak), sum(100 - peak) / 100.0 FROM (
+             SELECT tool, window, resets_at / 600000 AS cycle, max(min(used_percent, 100)) AS peak,
+                    max(resets_at) AS ends
+             FROM limit_snapshot
+             WHERE is_estimate = 0 AND used_percent IS NOT NULL AND resets_at IS NOT NULL
+               AND resets_at > ?1 AND resets_at <= ?2
+             GROUP BY tool, window, cycle)
+         GROUP BY tool, window ORDER BY tool, window",
+    )?;
+    let rows = st
+        .query_map(params![from, now], |r| {
+            Ok(Unused {
+                tool: r.get(0)?,
+                window: r.get(1)?,
+                closed: r.get(2)?,
+                avg_unused_pct: r.get(3)?,
+                windows_lost: r.get(4)?,
+            })
+        })?
+        .collect::<rusqlite::Result<_>>()?;
+    Ok(rows)
+}
+
+// ------------------------------------------------------------------------------- heatmap
+
+/// Percent of a window used, by local weekday (0 = Monday) and hour.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct LimitHeatmap {
+    pub tool: String,
+    pub window: String,
+    /// `cells[dow][hour]`: sum of the window percent used in that hour over the period.
+    pub cells: Vec<Vec<f64>>,
+    pub max: f64,
+    /// Weeks of history the sums cover.
+    pub weeks: f64,
+}
+
+/// Where the limit goes: the rise of a window's percent between consecutive observations of
+/// the same cycle, put in the local weekday and hour of the later one.
+pub fn heatmap(
+    conn: &Connection,
+    tool: &str,
+    window: &str,
+    bucketer: &crate::tz::Bucketer,
+    from: i64,
+    now: i64,
+) -> Result<LimitHeatmap> {
+    let mut st = conn.prepare(
+        "SELECT observed_at, max(used_percent), max(resets_at) FROM limit_snapshot
+         WHERE tool = ?1 AND window = ?2 AND is_estimate = 0 AND used_percent IS NOT NULL
+           AND observed_at >= ?3 AND observed_at <= ?4
+         GROUP BY observed_at ORDER BY observed_at",
+    )?;
+    let pts: Vec<(i64, f64, Option<i64>)> = st
+        .query_map(params![tool, window, from, now], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+        })?
+        .collect::<rusqlite::Result<_>>()?;
+    let mut cells = vec![vec![0.0; 24]; 7];
+    for p in pts.windows(2) {
+        let (a, b) = (&p[0], &p[1]);
+        let same_cycle = match (a.2, b.2) {
+            (Some(x), Some(y)) => (x - y).abs() < 10 * MIN,
+            _ => b.0 - a.0 < 2 * HOUR,
+        };
+        let rise = b.1 - a.1;
+        if same_cycle && rise > 0.0 {
+            let (_, hour, dow) = bucketer.bucket(b.0);
+            cells[dow as usize][hour as usize] += rise;
+        }
+    }
+    let max = cells.iter().flatten().fold(0.0_f64, |m, v| m.max(*v));
+    let span = pts.last().map_or(0, |l| l.0) - pts.first().map_or(0, |f| f.0);
+    Ok(LimitHeatmap {
+        tool: tool.into(),
+        window: window.into(),
+        cells,
+        max,
+        weeks: span as f64 / (7 * DAY) as f64,
+    })
+}
+
+// --------------------------------------------------------------------------- extra usage
+
+/// Extra usage this month and where it ends at the current pace.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct ExtraForecast {
+    pub used: f64,
+    pub monthly_limit: Option<f64>,
+    /// Percent of the cap used.
+    pub utilization: Option<f64>,
+    /// Spend at month end at this month's pace (USD).
+    pub projected: f64,
+    /// `projected` as a percent of the cap.
+    pub projected_pct: Option<f64>,
+    /// First moment of next month (UTC ms).
+    pub month_end: i64,
+}
+
+/// Month-end projection of extra usage: the pace between this month's first and latest
+/// observation when they are a day apart, otherwise the spend so far spread over the elapsed
+/// part of the month.
+pub fn extra_forecast(
+    conn: &Connection,
+    tool: &str,
+    bucketer: &crate::tz::Bucketer,
+    now: i64,
+) -> Result<Option<ExtraForecast>> {
+    use chrono::Datelike;
+    let Some((_, last)) = extra(conn, tool)? else {
+        return Ok(None);
+    };
+    if !last.is_enabled {
+        return Ok(None);
+    }
+    let used = last.used.unwrap_or(0.0);
+    let today = crate::tz::date_from_day(bucketer.today(now));
+    let first = today.with_day(1).unwrap_or(today);
+    let next = first
+        .checked_add_months(chrono::Months::new(1))
+        .unwrap_or(first);
+    let start = bucketer.day_start_ms(crate::tz::day_number(first));
+    let end = bucketer.day_start_ms(crate::tz::day_number(next));
+    let pts: Vec<(i64, f64)> = conn
+        .prepare(
+            "SELECT observed_at, used FROM extra_usage
+             WHERE tool = ?1 AND observed_at >= ?2 AND observed_at <= ?3 AND used IS NOT NULL
+             ORDER BY observed_at",
+        )?
+        .query_map(params![tool, start, now], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    let rate = match (pts.first(), pts.last()) {
+        (Some(a), Some(b)) if b.0 - a.0 >= DAY && b.1 >= a.1 => (b.1 - a.1) / (b.0 - a.0) as f64,
+        _ if now > start => used / (now - start) as f64,
+        _ => 0.0,
+    };
+    let projected = used + rate * (end - now).max(0) as f64;
+    Ok(Some(ExtraForecast {
+        used,
+        monthly_limit: last.monthly_limit,
+        utilization: last.utilization,
+        projected,
+        projected_pct: last
+            .monthly_limit
+            .filter(|l| *l > 0.0)
+            .map(|l| projected / l * 100.0),
+        month_end: end,
+    }))
+}
+
+/// Value of early resets of `tool` between two moments (USD).
+pub fn bonus_between(conn: &Connection, tool: &str, from: i64, to: i64) -> Result<f64> {
+    Ok(conn.query_row(
+        "SELECT coalesce(sum(value_usd), 0) FROM limit_reset
+         WHERE tool = ?1 AND kind IN ('banked', 'unscheduled') AND at >= ?2 AND at < ?3",
+        params![tool, from, to],
+        |r| r.get(0),
+    )?)
 }
 
 #[cfg(test)]

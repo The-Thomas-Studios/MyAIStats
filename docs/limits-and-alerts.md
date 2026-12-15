@@ -66,7 +66,32 @@ One reset per window is kept within 10 minutes, however many sources reported it
 is the API-price spend of that tool in the window so far; for a window younger or quieter than 5 %
 it is the price of a percent in the last 10 closed windows of the same kind times the percent given
 back. The Limits page sums resets, percent per window and value for the last 7 days, 30 days and
-all time.
+all time. The percent is summed per tool and window, so Claude and Codex are never added together.
+
+**Subscription payback.** Each billing period of a subscription also shows the value of the early
+resets of that tool inside it (`bonusUsd`), and the tool row shows the multiple with that bonus:
+(API-price usage + bonus) ÷ paid.
+
+**Extra usage forecast.** The month-end amount at this month's pace: the rise between this month's
+first and latest observation when they are at least a day apart, otherwise the amount so far spread
+over the part of the month that has passed. Shown against the monthly cap.
+
+**Unused limit.** For every window that closed (its `resets_at` passed) the highest percent
+observed in that cycle is its use; 100 minus that is what was lost. The Limits page shows the
+average unused percent and the sum of lost windows (unused percent ÷ 100) for the last 7 and 30
+days, per tool and window.
+
+**Reset timeline.** Every row of `limit_reset` from the last 90 days, newest first, with a filter
+for scheduled, unscheduled and saved resets. Early ones show how early they came and what they were
+worth.
+
+**Limit heatmap.** For the window picked (Claude or Codex, 5 hours or weekly), the rise of the
+percent between two consecutive observations of the same cycle is put in the local weekday and
+hour of the later one, over the last 28 days. Drops and new cycles add nothing.
+
+**When the limit comes from the status line.** With the Anthropic opt-in on, a failed request is
+stored as a reason (`signed_out`, `expired`, `rate_limited`, `http`, `network`, `format`). While
+the Claude windows shown are not Anthropic's own, the Limits page and the tray say so and why.
 
 ## Forecast (F6)
 
@@ -80,6 +105,10 @@ tools and per tool, in tokens and money, together with the day a monthly budget 
 the current window in the last 60 minutes (needs at least 5 minutes between first and last), else
 the share of the window's spend made in the last hour. The pace is projected to 100%; when that is
 after the reset the UI says "will not hit 100% before the reset". Full windows show the reset time instead of a pace.
+
+**Use it before the reset.** When less than an hour is left to a window's reset and less than 50%
+of it is used, the rest is lost at the reset: the Limits page and the tray suggest starting a heavy
+task now.
 
 ## Unusual spend (F23)
 
@@ -123,6 +152,14 @@ Advice, using only commands the tools really have:
 | Budget | spend passes a budget | once per budget period |
 | Unusual spend | today is flagged | once per day per tool (and once for all tools) |
 | Bloated context | a session active in the last two hours is flagged | once per session |
+| Saved reset runs out | a saved reset with resets left ends within 24 hours | once per grant and end time |
+| Spend a saved reset | a Claude window is at or above the hint threshold (default 85%, Settings), more than 2 hours from its scheduled reset, and a saved reset that clears it can be spent | once per window cycle |
+| Unscheduled reset | a window reset early with no saved reset spent (seen in the last 6 hours) | once per reset |
+
+The last three are one setting, "Saved and unscheduled resets" (on by default).
+
+The tray lists each window with its pace, the fallback reason when Claude limits come from the
+status line, and "Saved resets: N · next runs out …" while any can be spent.
 
 Sent notifications are recorded in `notification_log` (keys only, no text) and pruned after 60
 days. During quiet hours nothing is sent and nothing is recorded, so conditions that still hold

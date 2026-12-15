@@ -16,4 +16,8 @@ current: boolean, price: number, apiCost: number, tokens: number, requests: numb
 /**
  * api_cost / price; `None` for a free plan.
  */
-multiple: number | null, };
+multiple: number | null, 
+/**
+ * API-price value of the capacity early resets gave back in this period (USD).
+ */
+bonusUsd: number, };

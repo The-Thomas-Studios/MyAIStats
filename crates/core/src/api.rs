@@ -141,6 +141,12 @@ struct Args {
     plugin: Option<String>,
     /// `.wasm` file content, base64 (the browser has no file paths).
     wasm_base64: Option<String>,
+    /// Limit window id (`5h`, `weekly`, …).
+    window: Option<String>,
+    /// Reset kind filter: `scheduled`, `unscheduled` or `banked`.
+    kind: Option<String>,
+    /// Length of a look-back period in days.
+    days: Option<i64>,
 }
 
 /// Result of one background tick.
@@ -1128,9 +1134,26 @@ impl Core {
             "resets" => {
                 let now = self.now();
                 let tool = a.tool.clone();
+                let bucketer = self.bucketer();
+                let prices = self.prices();
                 self.with_read(|db| {
                     let claude = crate::sources::claude_code::ID;
                     let banked = resets::banked_at(&db.conn, claude, i64::MAX)?;
+                    let c = alerts::Ctx {
+                        settings: &s,
+                        prices: &prices,
+                        bucketer: &bucketer,
+                        now,
+                    };
+                    let spend_hints: Vec<Value> = match &banked {
+                        Some((_, b)) => alerts::spend_hints(&db.conn, &c, b)?
+                            .into_iter()
+                            .map(|h| json!({ "tool": h.window.tool, "window": h.window.window,
+                                             "usedPercent": h.window.used_percent, "resetsIn": h.resets_in }))
+                            .collect(),
+                        None => Vec::new(),
+                    };
+                    let fallback = alerts::fallback_reason(&db.conn, &c)?;
                     let extra = resets::extra(&db.conn, claude)?;
                     Ok(json!({
                         "banked": banked.map(|(at, b)| json!({
@@ -1144,8 +1167,53 @@ impl Core {
                             })).collect::<Vec<_>>(),
                         })),
                         "extra": extra.map(|(at, e)| json!({ "observedAt": at, "extra": e })),
+                        "extraForecast": resets::extra_forecast(&db.conn, claude, &bucketer, now)?,
                         "bonus": resets::bonus(&db.conn, tool.as_deref(), now)?,
+                        "unused": {
+                            "week": resets::unused(&db.conn, now - 7 * 86_400_000, now)?,
+                            "month": resets::unused(&db.conn, now - 30 * 86_400_000, now)?,
+                        },
+                        "spendHints": spend_hints,
+                        "fallbackReason": fallback,
                     }))
+                })
+            }
+            "reset_timeline" => {
+                let now = self.now();
+                let days = a.days.unwrap_or(90).clamp(1, 3650);
+                let kind = match a.kind.as_deref() {
+                    Some("scheduled") => Some(resets::ResetKind::Scheduled),
+                    Some("unscheduled") => Some(resets::ResetKind::Unscheduled),
+                    Some("banked") => Some(resets::ResetKind::Banked),
+                    _ => None,
+                };
+                let tool = a.tool.clone().filter(|t| !t.is_empty());
+                self.with_read(|db| {
+                    let mut rows = resets::list(&db.conn, now - days * 86_400_000, now, kind)?;
+                    if let Some(t) = &tool {
+                        rows.retain(|r| &r.tool == t);
+                    }
+                    to_value(rows)
+                })
+            }
+            "limit_heatmap" => {
+                let now = self.now();
+                let days = a.days.unwrap_or(28).clamp(1, 365);
+                let tool = a
+                    .tool
+                    .clone()
+                    .unwrap_or_else(|| crate::sources::claude_code::ID.into());
+                let window = a.window.clone().unwrap_or_else(|| "5h".into());
+                let bucketer = self.bucketer();
+                self.with_read(|db| {
+                    to_value(resets::heatmap(
+                        &db.conn,
+                        &tool,
+                        &window,
+                        &bucketer,
+                        now - days * 86_400_000,
+                        now,
+                    )?)
                 })
             }
             "claude_limits_error" => self.with_read(|db| {

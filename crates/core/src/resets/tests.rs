@@ -121,7 +121,10 @@ fn scheduled_early_and_banked_resets_are_told_apart() {
     // Bonus: two early resets, 130 points of the 5-hour window.
     let b = bonus(&db.conn, None, r1 + 4 * HOUR).unwrap();
     assert_eq!((b.all.resets, b.all.banked, b.all.unscheduled), (2, 1, 1));
-    assert_eq!(b.all.percent, vec![("5h".to_string(), 130.0)]);
+    assert_eq!(
+        b.all.percent,
+        vec![("claude_code".to_string(), "5h".to_string(), 130.0)]
+    );
     assert_eq!(b.week, b.all);
     assert_eq!(
         bonus(&db.conn, None, r1 + 40 * DAY).unwrap().month.resets,
@@ -191,4 +194,88 @@ fn extra_usage_and_saved_resets_are_stored_when_they_change() {
         .unwrap();
     assert_eq!(b.available(), 2);
     assert_eq!(window_id("seven_day_opus"), "model_weekly:opus");
+}
+
+#[test]
+fn unused_share_of_closed_windows() {
+    let mut db = testutil::db_with(&[], "UTC");
+    let (r1, r2, r3) = (T0 + HOUR, T0 + 6 * HOUR, T0 + 11 * HOUR);
+    put(
+        &mut db,
+        &[
+            snap("5h", T0 - 2 * HOUR, 40.0, r1, "claude_oauth"),
+            snap("5h", T0, 70.0, r1 + MIN, "claude_oauth"),
+            snap("5h", T0 + 2 * HOUR, 60.0, r2, "claude_oauth"),
+            snap("5h", T0 + 5 * HOUR, 104.0, r2, "claude_oauth"),
+            // Still open at `now`: not counted.
+            snap("5h", T0 + 7 * HOUR, 10.0, r3, "claude_oauth"),
+        ],
+    );
+    let u = unused(&db.conn, T0 - DAY, T0 + 7 * HOUR).unwrap();
+    assert_eq!(u.len(), 1);
+    assert_eq!(u[0].closed, 2);
+    assert!((u[0].avg_unused_pct - 15.0).abs() < 1e-9, "{u:?}");
+    assert!((u[0].windows_lost - 0.3).abs() < 1e-9, "{u:?}");
+}
+
+#[test]
+fn heatmap_puts_rises_in_their_local_hour() {
+    let mut db = testutil::db_with(&[], "UTC");
+    let (r1, r2) = (T0 + HOUR, T0 + 6 * HOUR);
+    put(
+        &mut db,
+        &[
+            snap("5h", T0, 10.0, r1, "claude_oauth"), // Fri 14:40
+            snap("5h", T0 + 20 * MIN, 30.0, r1, "claude_oauth"), // 15:00, +20
+            snap("5h", T0 + 40 * MIN, 25.0, r1, "claude_oauth"), // a drop: nothing
+            snap("5h", T0 + 2 * HOUR, 5.0, r2, "claude_oauth"), // new window: nothing
+            snap("5h", T0 + 140 * MIN, 15.0, r2, "claude_oauth"), // 17:00, +10
+        ],
+    );
+    let b = crate::tz::Bucketer::from_name("UTC");
+    let h = heatmap(&db.conn, "claude_code", "5h", &b, T0 - DAY, T0 + DAY).unwrap();
+    assert_eq!(h.cells.len(), 7);
+    assert_eq!(h.cells[4][15], 20.0);
+    assert_eq!(h.cells[4][17], 10.0);
+    assert_eq!(h.cells.iter().flatten().sum::<f64>(), 30.0);
+    assert_eq!(h.max, 20.0);
+    // In another time zone the same rises land in other hours.
+    let b = crate::tz::Bucketer::from_name("Asia/Tokyo");
+    let h = heatmap(&db.conn, "claude_code", "5h", &b, T0 - DAY, T0 + DAY).unwrap();
+    assert_eq!(h.cells[5][0], 20.0); // Sat 00:00 in Tokyo
+}
+
+#[test]
+fn extra_usage_is_projected_to_the_end_of_the_month() {
+    let db = testutil::db_with(&[], "UTC");
+    let dec1 = T0 - 10 * DAY - 14 * HOUR - 40 * MIN;
+    let e = |used: f64| ExtraUsage {
+        is_enabled: true,
+        monthly_limit: Some(100.0),
+        used: Some(used),
+        utilization: Some(used),
+        spend: Vec::new(),
+    };
+    store_extra(&db.conn, "claude_code", dec1, &e(0.0)).unwrap();
+    store_extra(&db.conn, "claude_code", dec1 + 10 * DAY, &e(20.0)).unwrap();
+    let b = crate::tz::Bucketer::from_name("UTC");
+    // 2 USD a day, 21 days left in December.
+    let f = extra_forecast(&db.conn, "claude_code", &b, dec1 + 10 * DAY)
+        .unwrap()
+        .unwrap();
+    assert_eq!(f.used, 20.0);
+    assert!((f.projected - 62.0).abs() < 1e-6, "{f:?}");
+    assert!((f.projected_pct.unwrap() - 62.0).abs() < 1e-6);
+    assert_eq!(f.month_end, dec1 + 31 * DAY);
+    // Turned off: no forecast.
+    let off = ExtraUsage {
+        is_enabled: false,
+        ..e(20.0)
+    };
+    store_extra(&db.conn, "claude_code", dec1 + 10 * DAY + MIN, &off).unwrap();
+    assert!(
+        extra_forecast(&db.conn, "claude_code", &b, dec1 + 10 * DAY + MIN)
+            .unwrap()
+            .is_none()
+    );
 }

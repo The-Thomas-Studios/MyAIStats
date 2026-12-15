@@ -428,6 +428,8 @@ pub struct BillingCycle {
     pub requests: i64,
     /// api_cost / price; `None` for a free plan.
     pub multiple: Option<f64>,
+    /// API-price value of the capacity early resets gave back in this period (USD).
+    pub bonus_usd: f64,
 }
 
 /// What one plan was worth over its own billing periods.
@@ -448,6 +450,8 @@ pub struct PlanValue {
     pub api_cost: f64,
     /// api_cost / paid; `None` for a free plan or one with nothing paid yet.
     pub multiple: Option<f64>,
+    /// Value of early resets in the plan's periods (USD).
+    pub bonus_usd: f64,
     /// Newest first.
     pub cycles: Vec<BillingCycle>,
 }
@@ -465,6 +469,10 @@ pub struct SubscriptionValue {
     pub api_cost: f64,
     /// api_cost / paid; `None` when nothing was paid (free plans only).
     pub multiple: Option<f64>,
+    /// Value of the capacity early (saved and unscheduled) resets gave back while a plan ran.
+    pub bonus_usd: f64,
+    /// (api_cost + bonus_usd) / paid.
+    pub multiple_with_bonus: Option<f64>,
     pub next_charge_day: Option<i64>,
     pub plans: Vec<PlanValue>,
 }
@@ -499,6 +507,10 @@ pub fn subscription_value(conn: &Connection, today: i64) -> Result<Vec<Subscript
             ..Default::default()
         };
         totals(conn, &f, CostMode::Api)
+    };
+    // Days are taken in UTC here: a reset an hour from midnight may land in the next period.
+    let bonus = |tool: &str, from: i64, to: i64| -> Result<f64> {
+        crate::resets::bonus_between(conn, tool, from * 86_400_000, (to + 1) * 86_400_000)
     };
     let mut out = Vec::new();
     for tool in tools {
@@ -551,6 +563,7 @@ pub fn subscription_value(conn: &Connection, today: i64) -> Result<Vec<Subscript
                         period_end.min(last)
                     };
                     let u = usage(&tool, charge, to)?;
+                    let bonus = bonus(&tool, charge, to)?;
                     cycles.push(BillingCycle {
                         charge_day: charge,
                         from_day: charge,
@@ -562,12 +575,14 @@ pub fn subscription_value(conn: &Connection, today: i64) -> Result<Vec<Subscript
                         tokens: u.tokens.total,
                         requests: u.events,
                         multiple: (s.price > 0.0).then(|| u.cost / s.price),
+                        bonus_usd: bonus,
                     });
                 }
                 spans.push((start, last));
             }
             let paid: f64 = cycles.iter().map(|c| c.price).sum();
             let api_cost: f64 = cycles.iter().map(|c| c.api_cost).sum();
+            let plan_bonus: f64 = cycles.iter().map(|c| c.bonus_usd).sum();
             cycles.reverse();
             plans.push(PlanValue {
                 id: s.id.unwrap_or_default(),
@@ -578,6 +593,7 @@ pub fn subscription_value(conn: &Connection, today: i64) -> Result<Vec<Subscript
                 paid,
                 api_cost,
                 multiple: (paid > 0.0).then(|| api_cost / paid),
+                bonus_usd: plan_bonus,
                 cycles,
             });
         }
@@ -591,8 +607,10 @@ pub fn subscription_value(conn: &Connection, today: i64) -> Result<Vec<Subscript
             }
         }
         let mut api_cost = 0.0;
+        let mut bonus_usd = 0.0;
         for (a, b) in &merged {
             api_cost += usage(&tool, *a, *b)?.cost;
+            bonus_usd += bonus(&tool, *a, *b)?;
         }
         let paid: f64 = plans.iter().map(|p| p.paid).sum();
         out.push(SubscriptionValue {
@@ -600,6 +618,8 @@ pub fn subscription_value(conn: &Connection, today: i64) -> Result<Vec<Subscript
             paid,
             api_cost,
             multiple: (paid > 0.0).then(|| api_cost / paid),
+            bonus_usd,
+            multiple_with_bonus: (paid > 0.0).then(|| (api_cost + bonus_usd) / paid),
             next_charge_day: plans
                 .iter()
                 .zip(subs.iter().filter(|s| s.tool == tool))
