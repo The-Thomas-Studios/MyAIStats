@@ -462,4 +462,19 @@ fn the_working_directory_matches_through_symlinks() {
             cwd.display()
         );
     }
+    // The other way round, from a folder that does not exist (yet) below the symlink.
+    let real_b = dir.path().join("real/project-b");
+    std::fs::create_dir_all(&real_b).unwrap();
+    let events = [ev(
+        "claude_code",
+        "s2",
+        "sess-real",
+        &real_b.to_string_lossy(),
+        now(),
+        1.0,
+    )];
+    crate::testutil::insert(&mut core.write.lock().unwrap(), &events, "UTC");
+    let cwd = link.join("project-b/src/deep");
+    let found = session_for_cwd(&core, &cwd).unwrap();
+    assert_eq!(found.map(|r| r.session_id), Some("sess-real".to_string()));
 }

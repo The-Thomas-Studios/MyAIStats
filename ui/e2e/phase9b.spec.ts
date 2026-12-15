@@ -22,6 +22,8 @@ async function html(page: Page): Promise<string> {
 test("palette: Ctrl+K opens it and typing part of a project name opens a matching session", async ({ page }) => {
   const calls = await mockApi(page);
   await page.goto("/#/");
+  // The shortcut is bound once the shell has mounted.
+  await expect(page.getByTestId("palette-open")).toBeVisible();
   await page.keyboard.press("Control+k");
   await expect(page.getByTestId("palette")).toBeVisible();
   // A screen by its English name.
@@ -32,7 +34,9 @@ test("palette: Ctrl+K opens it and typing part of a project name opens a matchin
   await page.getByTestId("palette-input").fill(project.slice(0, 5));
   const session = page.locator('[data-testid="palette-item"][data-kind="session"]').first();
   await expect(session).toBeVisible();
-  expect(bodiesOf(calls, "sessions").some((b) => (b.query as { search?: string })?.search === project.slice(0, 5))).toBe(true);
+  await expect
+    .poll(() => bodiesOf(calls, "sessions").some((b) => (b.query as { search?: string })?.search === project.slice(0, 5)))
+    .toBe(true);
   // Keyboard only: move to the session and open it.
   const items = page.getByTestId("palette-item");
   const kinds = await items.evaluateAll((els) => els.map((e) => e.getAttribute("data-kind")));
@@ -46,8 +50,10 @@ test("palette: Ctrl+K opens it and typing part of a project name opens a matchin
 test("palette: actions switch the theme and recent items come first", async ({ page }) => {
   const calls = await mockApi(page);
   await page.goto("/#/");
+  await expect(page.getByTestId("palette-open")).toBeVisible();
   await page.keyboard.press("Control+k");
   await page.getByTestId("palette-input").fill("neon");
+  await expect(page.getByTestId("palette-item").first()).toContainText("Neon");
   await page.keyboard.press("Enter");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "neon");
   expect(bodiesOf(calls, "settings_set").at(-1)).toMatchObject({ settings: { theme: "neon" } });

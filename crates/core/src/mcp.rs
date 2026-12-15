@@ -257,12 +257,26 @@ fn session_rows(core: &Core, f: &Filters, limit: i64) -> Result<Vec<crate::query
 }
 
 /// The latest session whose project folder is `cwd` (or contains it, or lies inside it).
+/// `p` with symlinks resolved; a part that does not exist (yet) is kept as written under its
+/// nearest existing parent.
+fn canonical(p: &Path) -> Option<std::path::PathBuf> {
+    let mut rest = Vec::new();
+    let mut cur = p;
+    loop {
+        if let Ok(c) = std::fs::canonicalize(cur) {
+            return Some(rest.iter().rev().fold(c, |acc, part| acc.join(part)));
+        }
+        rest.push(cur.file_name()?.to_os_string());
+        cur = cur.parent()?;
+    }
+}
+
 fn session_for_cwd(core: &Core, cwd: &Path) -> Result<Option<crate::query::SessionRow>> {
     // Compare both the path as given and with symlinks resolved: on macOS a process sees
     // /private/var/… where the tool's log may say /var/… (and the other way round).
     let variants = |p: &Path| -> Vec<String> {
         let mut v = vec![norm_path(&p.to_string_lossy())];
-        if let Ok(c) = std::fs::canonicalize(p) {
+        if let Some(c) = canonical(p) {
             let c = norm_path(&c.to_string_lossy());
             let c = c.strip_prefix("//?/").map(str::to_string).unwrap_or(c);
             if !v.contains(&c) {
