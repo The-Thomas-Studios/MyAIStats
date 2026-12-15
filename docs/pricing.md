@@ -95,7 +95,11 @@ are not applied). Two modes: every request on one target model, or only one of y
 replaced by the target while the rest keep their cost. The target list holds the first-party
 chat models of the main providers from the price list (Anthropic, OpenAI, Google, DeepSeek, xAI,
 Mistral, Moonshot, Z.ai, Qwen, Cursor), without fine-tunes, audio, image, embedding, preview or
-dated duplicates, plus your own price overrides. Any other id can still be typed.
+dated duplicates and other labs' models sold by the same host, plus your own price overrides.
+Each provider's list starts with its newest version; generations more than one major version
+behind the newest are left out (they stay available under "Your models" when you used them, and
+any other id can still be typed). The list follows the downloaded price list, so new models appear
+without an app update.
 
 ## Check against ccusage
 

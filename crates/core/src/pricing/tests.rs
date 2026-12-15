@@ -233,37 +233,58 @@ fn refresh_keeps_previous_on_failure_and_respects_toggle() {
 }
 
 #[test]
+fn model_versions_skip_dates_and_sizes() {
+    use super::model_version as v;
+    assert_eq!(v("claude-opus-4-6"), vec![4, 6]);
+    assert_eq!(v("claude-sonnet-4-5-20250929"), vec![4, 5]);
+    assert_eq!(v("gpt-6.2-astra"), vec![6, 2]);
+    assert_eq!(v("o3-mini"), vec![3]);
+    assert_eq!(v("gpt-4o"), vec![4]);
+    assert_eq!(v("qwen3-30b-a3b"), vec![3]);
+    assert_eq!(v("kimi-k2"), vec![2]);
+    assert_eq!(v("deepseek-chat"), Vec::<u32>::new());
+}
+
+#[test]
 fn catalog_models_lists_first_party_chat_models() {
     let b = PriceBook::load_default();
     let models = b.catalog_models();
     let ids: Vec<&str> = models.iter().map(|m| m.id.as_str()).collect();
     for m in [
-        "claude-sonnet-4-5",
-        "claude-opus-4-6",
-        "claude-haiku-4-5",
+        "claude-opus-5-5",
+        "claude-sonnet-5",
+        "gpt-6.2-astra",
         "gpt-5",
-        "gpt-5-mini",
-        "deepseek-chat",
     ] {
         assert!(ids.contains(&m), "{m} missing");
     }
     assert!(models.len() > 30, "{}", models.len());
-    // No dated duplicates, fine-tunes, host paths or audio/search variants.
-    assert!(!ids.contains(&"claude-sonnet-4-5-20250929"));
+    // Older generations, dated duplicates, fine-tunes, host paths and audio/search variants are out.
+    for old in [
+        "claude-3-5-sonnet",
+        "gpt-4o",
+        "gpt-4.1",
+        "o3",
+        "claude-sonnet-4-5-20250929",
+    ] {
+        assert!(!ids.contains(&old), "{old} listed");
+    }
     assert!(ids
         .iter()
         .all(|i| !i.starts_with("ft:") && !i.contains('/')));
     assert!(ids
         .iter()
         .all(|i| !i.contains("audio") && !i.contains("search")));
-    // Every listed id resolves back to a price, and the list is grouped and sorted.
+    // Every listed id resolves back to a price.
     for m in &models {
         assert!(b.resolve(&m.id).is_some(), "{} does not resolve", m.id);
         assert!(m.input > 0.0 && m.output > 0.0);
     }
-    let mut sorted = models.clone();
-    sorted.sort_by(|a, b| a.provider.cmp(&b.provider).then(a.id.cmp(&b.id)));
-    assert_eq!(sorted, models);
+    // Anthropic first; newest version first within a provider.
+    assert_eq!(models[0].provider, "anthropic");
+    let pos = |id: &str| ids.iter().position(|i| *i == id).unwrap();
+    assert!(pos("claude-opus-5-5") < pos("claude-opus-4-6"));
+    assert!(pos("gpt-6.2-astra") < pos("gpt-5"));
     // Overrides are listed under `custom`.
     let o = PriceBook::new(
         PriceBook::bundled_catalog(),

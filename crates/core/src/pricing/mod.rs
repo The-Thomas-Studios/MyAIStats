@@ -474,11 +474,80 @@ const NOT_TARGETS: &[&str] = &[
     "vision",
     "instruct",
     "live",
+    "healthcare",
+    "-law",
+    "-beta",
+    "cyber",
 ];
 
+/// Model families each provider group lists as its own (hosts also sell other labs' models).
+const FAMILIES: &[(&str, &[&str])] = &[
+    ("anthropic", &["claude"]),
+    (
+        "openai",
+        &["gpt", "o1", "o3", "o4", "o5", "codex", "chatgpt"],
+    ),
+    ("google", &["gemini", "gemma"]),
+    ("xai", &["grok"]),
+    ("deepseek", &["deepseek"]),
+    (
+        "mistral",
+        &["mistral", "ministral", "magistral", "codestral", "devstral"],
+    ),
+    ("moonshot", &["kimi", "moonshot"]),
+    ("zai", &["glm"]),
+    ("qwen", &["qwen", "qwq"]),
+    ("cursor", &["composer", "cursor"]),
+];
+
+fn own_family(group: &str, id: &str) -> bool {
+    FAMILIES
+        .iter()
+        .find(|(g, _)| *g == group)
+        .is_none_or(|(_, fams)| fams.iter().any(|f| id.starts_with(f)))
+}
+
+/// Order of the provider groups in the "what if" list.
+const GROUP_ORDER: &[&str] = &[
+    "anthropic",
+    "openai",
+    "google",
+    "xai",
+    "deepseek",
+    "mistral",
+    "moonshot",
+    "zai",
+    "qwen",
+    "cursor",
+    "custom",
+];
+
+/// Version numbers in a model id, in order: `claude-opus-4-6` → [4, 6], `gpt-6.2-astra` → [6, 2],
+/// `o3` → [3], `kimi-k2` → [2]. Dates (`20250929`, `0825`) and sizes (`120b`) are skipped.
+pub(crate) fn model_version(id: &str) -> Vec<u32> {
+    let mut out = Vec::new();
+    for part in id.split(|c: char| !c.is_ascii_alphanumeric()) {
+        // Letters, then digits, then letters: `qwen3`, `o3`, `4o`, `v4`; a size like `30b` is not a version.
+        let lead = part.chars().take_while(|c| c.is_ascii_alphabetic()).count();
+        let digits: String = part[lead..]
+            .chars()
+            .take_while(|c| c.is_ascii_digit())
+            .collect();
+        let tail = &part[lead + digits.len()..];
+        if digits.is_empty() || digits.len() > 2 || tail.starts_with(['b', 'k', 'm', 'x']) {
+            continue;
+        }
+        if let Ok(n) = digits.parse() {
+            out.push(n);
+        }
+    }
+    out
+}
+
 impl PriceBook {
-    /// Models offered as "what if" targets, grouped by provider and sorted by id. Dated
-    /// snapshots are dropped when the undated id is listed too.
+    /// Models offered as "what if" targets, grouped by provider, newest version first. Dated
+    /// snapshots are dropped when the undated id is listed too, and so are generations more
+    /// than one major version behind the provider's newest (`gpt-4o` once `gpt-6` exists).
     pub fn catalog_models(&self) -> Vec<CatalogModel> {
         let mut out: HashMap<String, CatalogModel> = HashMap::new();
         for (key, e) in &self.entries {
@@ -501,6 +570,7 @@ impl PriceBook {
                 Some(_) => continue,
             };
             if id.contains(':')
+                || !own_family(group, &id)
                 || NOT_TARGETS.iter().any(|n| id.contains(n))
                 || e.price.input <= 0.0
                 || e.price.output <= 0.0
@@ -532,6 +602,7 @@ impl PriceBook {
             };
             let undated = matching::strip_date(key);
             if undated == *key
+                || !own_family(group, key)
                 || out.contains_key(&undated)
                 || NOT_TARGETS.iter().any(|n| key.contains(n))
                 || e.price.input <= 0.0
@@ -571,8 +642,53 @@ impl PriceBook {
                 },
             );
         }
-        let mut v: Vec<CatalogModel> = out.into_values().collect();
-        v.sort_by(|a, b| a.provider.cmp(&b.provider).then(a.id.cmp(&b.id)));
+        // Short dated snapshots (`grok-4.20-0309`) when the id without the date is listed.
+        let short_dated: Vec<String> = out
+            .keys()
+            .filter(|id| {
+                let parts: Vec<&str> = id.split('-').collect();
+                parts.iter().enumerate().any(|(i, p)| {
+                    p.len() == 4 && p.chars().all(|c| c.is_ascii_digit()) && {
+                        let mut rest = parts.clone();
+                        rest.remove(i);
+                        out.contains_key(&rest.join("-"))
+                    }
+                })
+            })
+            .cloned()
+            .collect();
+        for id in short_dated {
+            out.remove(&id);
+        }
+        let mut newest: HashMap<String, u32> = HashMap::new();
+        for m in out.values() {
+            if let Some(&major) = model_version(&m.id).first() {
+                let e = newest.entry(m.provider.clone()).or_insert(major);
+                *e = (*e).max(major);
+            }
+        }
+        let mut v: Vec<CatalogModel> = out
+            .into_values()
+            .filter(|m| {
+                m.provider == "custom"
+                    || match (model_version(&m.id).first(), newest.get(&m.provider)) {
+                        (Some(&major), Some(&top)) => major + 1 >= top,
+                        _ => true,
+                    }
+            })
+            .collect();
+        let rank = |p: &str| {
+            GROUP_ORDER
+                .iter()
+                .position(|g| *g == p)
+                .unwrap_or(GROUP_ORDER.len())
+        };
+        v.sort_by(|a, b| {
+            rank(&a.provider)
+                .cmp(&rank(&b.provider))
+                .then_with(|| model_version(&b.id).cmp(&model_version(&a.id)))
+                .then_with(|| a.id.cmp(&b.id))
+        });
         v
     }
 }
