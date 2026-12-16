@@ -102,13 +102,17 @@ diffuseColor.rgb = mix(vec3(0.05, 0.05, 0.08), tint, 0.16 + 0.14 * roof);`,
       .replace(
         "#include <emissivemap_fragment>",
         `#include <emissivemap_fragment>
-float u = abs(vNrm.x) > 0.5 ? vLocal.z : vLocal.x;
+// Interpolated varyings carry tiny errors that the hash below amplifies into per-pixel noise
+// (speckled, half-lit windows, worst on D3D/ANGLE): hash only exact integers.
+float id = floor(vId + 0.5);
+vec3 nrm = floor(vNrm + 0.5);
+float u = abs(nrm.x) > 0.5 ? vLocal.z : vLocal.x;
 vec2 g = vec2((u + ${(FOOT / 2).toFixed(3)}) * 5.6, vLocal.y * 2.8);
 vec2 f = fract(g);
 vec2 cell = floor(g);
 float win = step(0.22, f.x) * step(f.x, 0.78) * step(0.3, f.y) * step(f.y, 0.76);
-float facing = vNrm.x * 3.0 + vNrm.z * 7.0;
-float r = cityHash(vec3(cell, vId * 1.37 + facing));
+float facing = nrm.x * 3.0 + nrm.z * 7.0;
+float r = cityHash(vec3(cell, mod(id, 97.0) * 1.37 + floor(id / 97.0) * 0.61 + facing));
 float lit = step(1.0 - (0.1 + 0.55 * vGlow), r);
 float inside = step(0.36, vLocal.y) * step(vLocal.y, vH - 0.22);
 vec3 warm = mix(vec3(1.0, 0.8, 0.52), vec3(0.66, 0.8, 1.0), step(0.78, fract(r * 13.7)));
@@ -116,11 +120,11 @@ vec3 lamp = mix(warm, tint, 0.28) * (0.75 + 0.7 * fract(r * 7.3));
 totalEmissiveRadiance += side * win * inside * (lit * lamp + (1.0 - lit) * vec3(0.015, 0.025, 0.05));
 totalEmissiveRadiance += roof * tint * 0.16;
 totalEmissiveRadiance += side * smoothstep(vH - 0.14, vH, vLocal.y) * step(0.3, vH) * tint * 0.85;
-float hov = 1.0 - step(0.5, abs(vId - uHover));
+float hov = 1.0 - step(0.5, abs(id - uHover));
 totalEmissiveRadiance += hov * (tint * 0.7 + vec3(0.18));`,
       );
   };
-  m.customProgramCacheKey = () => "myaistats-city-buildings-1";
+  m.customProgramCacheKey = () => "myaistats-city-buildings-2";
   return { material: m, uniforms };
 }
 
