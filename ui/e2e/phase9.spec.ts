@@ -137,7 +137,7 @@ test("README card settings preview the card and download it in the browser", asy
   expect(download.suggestedFilename()).toBe("myaistats.svg");
 });
 
-test("city shows the year in 3D with a tooltip, exports STL and PNG and remembers the quality", async ({ page }) => {
+test("city shows the year in 3D with a tooltip, exports STL and PNG and remembers the quality", { tag: "@webgl" }, async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const stl = { name: "myaistats-city-2026.stl", triangles: 12, size: [180, 22, 45], base64: btoa("MyAIStats city 2026") };
