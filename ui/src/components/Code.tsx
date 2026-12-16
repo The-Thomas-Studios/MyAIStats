@@ -1,10 +1,11 @@
 import { AlertCircle, GitCommitHorizontal, GitPullRequest, GitBranch, Sparkles } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
+import { TurnOn } from "@/components/TurnOn";
 import { Card, CardHeader, Grid } from "@/components/ui/card";
 import { Badge, Empty, Skeleton } from "@/components/ui/misc";
 import { StatTile } from "@/components/StatTile";
-import { useCall, useDash } from "@/hooks/api";
+import { useCall, useDash, useSettings } from "@/hooks/api";
 import { fmtCompact, fmtMoney, fmtPercent, fmtTs } from "@/lib/format";
 import type { CodeStats } from "@/bindings/CodeStats";
 import type { CommitRow } from "@/bindings/CommitRow";
@@ -70,9 +71,18 @@ function FeatureRow({ f, max, i }: { f: Feature; max: number; i: number }) {
 /** The "Code" view of Projects: commits, cost per commit / PR / line, most expensive features. */
 export function CodeView() {
   const { t } = useTranslation();
+  const settings = useSettings().data;
   const q = useDash<CodeStats>("code_stats");
   const s = q.data;
   const noEmail = s?.repos.filter((r) => !r.hasEmail) ?? [];
+  if (settings && !settings.gitLink) {
+    return (
+      <Card>
+        <Empty icon={<GitCommitHorizontal size={18} />} title={t("code.off")} />
+        <TurnOn className="-mt-8 justify-center pb-10" where="settings" anchor="git" what={t("settings.git.link")} />
+      </Card>
+    );
+  }
   if (s && s.repos.length === 0) {
     return (
       <Card>

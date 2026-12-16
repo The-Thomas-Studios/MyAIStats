@@ -82,8 +82,35 @@ test("the Claude limits request is on by default, turns off at once and asks aga
 test("the welcome dialog names the three default network requests", async ({ page }) => {
   await mockApi(page, { settings_get: { ...fixtures.settings_get, onboarded: false } });
   await page.goto("/#/");
-  await expect(page.getByRole("dialog")).toContainText("Three network requests");
   await expect(page.getByRole("dialog")).toContainText("asks Anthropic for your Claude limits and for the totals of your Claude Code cloud sessions");
+});
+
+test("onboarding chooses network and login features, then starts the tour", async ({ page }) => {
+  const calls = await mockApi(page, { settings_get: { ...fixtures.settings_get, onboarded: false } });
+  await page.goto("/#/");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Uses your login");
+  await dialog.getByRole("switch", { name: /Ask Anthropic for my Claude limits/ }).click();
+  // Turning on a feature that is off by default shows what it reads and sends.
+  await dialog.getByRole("switch", { name: /Count my Codex cloud tasks/ }).click();
+  await expect(dialog.getByTestId("onboarding-codexCloudTasks")).toContainText("~/.codex/auth.json");
+  await page.getByTestId("onboarding-next").click();
+  await expect.poll(() => bodiesOf(calls, "settings_set").at(-1)?.settings).toMatchObject({ onboarded: true, claudeOauthLimits: false, codexCloudTasks: true, claudeCloudSessions: true });
+  const tour = page.getByTestId("tour");
+  await expect(tour).toContainText("Step 1 of 10");
+  await tour.getByRole("button", { name: "Next" }).click();
+  await expect(tour).toContainText("Step 2 of 10");
+  await page.keyboard.press("Escape");
+  await expect(tour).toBeHidden();
+});
+
+test("the tour can be started again from Settings", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/#/settings");
+  await page.getByTestId("tour-again").click();
+  await expect(page.getByTestId("tour")).toContainText("Step 1 of 10");
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.getByTestId("tour")).toBeHidden();
 });
 
 test("Claude cloud sessions are counted by default; Codex cloud tasks ask for consent", async ({ page }) => {
@@ -109,7 +136,7 @@ test("the Tools page shows cloud sessions and Codex cloud tasks", async ({ page 
   const card = page.getByTestId("cloud-card");
   await expect(card.getByTestId("cloud-claude")).toContainText("14");
   await expect(card.getByTestId("cloud-claude")).toContainText("Counted in every total");
-  await expect(card.getByTestId("cloud-codex")).toContainText("Turn on in Settings");
+  await expect(card.getByTestId("cloud-codex")).toContainText("Turn on “Count my Codex cloud tasks” in Settings to continue.");
   await mockApi(page, {
     cloud_status: {
       claude: { ...fixtures.cloud_status.claude, error: "login expired", errorKind: "expired" },

@@ -156,7 +156,9 @@
     "empty": {
       "title": "Todavía no hay uso",
       "body": "MyAIStats busca registros de Claude Code, Codex, Gemini CLI, Cursor y otras herramientas. Si las usas, revisa en Fuentes dónde ha buscado.",
-      "action": "Abrir Fuentes"
+      "action": "Abrir Fuentes",
+      "offTitle": "La recogida está desactivada",
+      "anyTool": "al menos una herramienta"
     }
   },
   "tokens": {
@@ -908,7 +910,8 @@
     "noRepos": "No se encontraron repositorios git",
     "noReposBody": "Las sesiones se vinculan con tus propios commits en las carpetas del proyecto. Git solo se lee, nunca se escribe. Puedes desactivarlo en Ajustes.",
     "sessionNone": "No hay commits vinculados a esta sesión",
-    "sessionNoneBody": "Aquí aparecen los commits de tu usuario de git hechos entre el inicio de la sesión y 30 minutos después de su fin."
+    "sessionNoneBody": "Aquí aparecen los commits de tu usuario de git hechos entre el inicio de la sesión y 30 minutos después de su fin.",
+    "off": "Los commits no se enlazan"
   },
   "tags": {
     "title": "Etiquetas",
@@ -1706,7 +1709,8 @@
       "lines": "{{n}} líneas",
       "cheapest": "El más barato",
       "perLine": "{{v}} / 1000 líneas"
-    }
+    },
+    "toolsOff": "Claude Code o Codex"
   },
   "plans": {
     "title": "Qué plan sale más barato",
@@ -1755,8 +1759,6 @@
     "title": "Nube",
     "subtitle": "Trabajo que se ejecuta en los servidores del proveedor y no en este ordenador",
     "machine": "Nube",
-    "off": "Desactivado.",
-    "turnOn": "Activar en Ajustes",
     "checked": "Comprobado {{when}}",
     "waiting": "Esperando la primera consulta…",
     "tool": {
@@ -1787,6 +1789,86 @@
     "fix": {
       "claude": "claude /login",
       "codex": "codex login"
+    }
+  },
+  "onboarding": {
+    "intro": "Elige qué puede hacer MyAIStats además de leer los registros de este equipo: conectarse a internet y usar tus inicios de sesión. Puedes cambiarlo todo luego en Ajustes.",
+    "later": "Todo esto está en Ajustes → Red",
+    "noTour": "Listo",
+    "next": "Siguiente: recorrido rápido",
+    "details": "Qué se lee y se envía",
+    "hideDetails": "Ocultar",
+    "groups": {
+      "login": {
+        "title": "Usa tu inicio de sesión",
+        "hint": "Estas funciones leen el inicio de sesión de Claude Code o Codex en cada petición, lo guardan solo en memoria y nunca lo almacenan. Sin inicio de sesión no se envía nada."
+      },
+      "internet": {
+        "title": "Se conecta sin inicio de sesión",
+        "hint": "Peticiones públicas sin cuenta ni datos de uso."
+      },
+      "local": {
+        "title": "Se queda en este equipo",
+        "hint": "Sin internet: solo programas de este equipo."
+      }
+    }
+  },
+  "tour": {
+    "step": "Paso {{n}} de {{total}}",
+    "skip": "Saltar",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "done": "Listo",
+    "again": "Recorrido por la interfaz",
+    "againHint": "Un paseo corto: qué está dónde.",
+    "start": "Empezar el recorrido",
+    "nav-0": {
+      "title": "Paneles",
+      "body": "Resumen, tokens y coste, herramientas y modelos, ahorro, agentes, tiempo, proyectos y sesiones. Cada página responde a una pregunta sobre tu uso."
+    },
+    "period": {
+      "title": "Periodo",
+      "body": "Todos los paneles muestran el periodo elegido aquí: hoy, 7 o 30 días, un mes, un año, todo o tu propio rango."
+    },
+    "filters": {
+      "title": "Filtros",
+      "body": "Reduce todo a ciertas herramientas, modelos, proyectos o etiquetas. Hacer clic en una fila o una barra añade el mismo filtro."
+    },
+    "compare": {
+      "title": "Comparar",
+      "body": "Pon el periodo junto al anterior o al mismo periodo de hace un año."
+    },
+    "search": {
+      "title": "Búsqueda y comandos",
+      "body": "Ctrl K encuentra páginas, ajustes, sesiones, proyectos y notas, y ejecuta acciones como volver a escanear o exportar."
+    },
+    "nav-limits": {
+      "title": "Límites y presupuestos",
+      "body": "Las ventanas de tu plan (5 horas y semanal), a qué ritmo las usas, los reinicios guardados y tus presupuestos con avisos."
+    },
+    "nav-1": {
+      "title": "Resúmenes y diversión",
+      "body": "Resúmenes del mes y del año, una ciudad 3D de tu año, informes semanales y logros."
+    },
+    "nav-sources": {
+      "title": "Fuentes",
+      "body": "Qué herramientas se leen y dónde están sus registros. Aquí activas o desactivas una herramienta, añades carpetas o importas archivos."
+    },
+    "nav-settings": {
+      "title": "Ajustes",
+      "body": "Idioma y tema, notificaciones, funciones de red, el asistente de línea de estado y todo lo que acabas de elegir."
+    },
+    "rescan": {
+      "title": "Volver a escanear",
+      "body": "El uso nuevo se detecta solo mientras la app está abierta. Este botón vuelve a leer todos los registros al momento."
+    }
+  },
+  "turnOn": {
+    "settings": "Activa «{{what}}» en Ajustes para continuar.",
+    "sources": "Activa {{what}} en Fuentes para continuar.",
+    "open": {
+      "settings": "Abrir Ajustes",
+      "sources": "Abrir Fuentes"
     }
   }
 }

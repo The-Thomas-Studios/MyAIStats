@@ -3,6 +3,7 @@ import { AlertTriangle, FileText, Gauge, Repeat, Timer, Wrench } from "lucide-re
 import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { intlLocale } from "@/i18n";
+import { TurnOn, useDisabledTools } from "@/components/TurnOn";
 import { PageHeader } from "@/components/layout/AppShell";
 import { Card, CardHeader, Grid } from "@/components/ui/card";
 import { Badge, Dot, Meter, Skeleton } from "@/components/ui/misc";
@@ -259,9 +260,17 @@ export default function Agents() {
   const calls = actions.data?.reduce((a, r) => a + r.calls, 0) ?? 0;
   const loopCost = loops.data?.reduce((a, l) => a + l.cost, 0) ?? 0;
   const rereadCost = files.data?.reduce((a, f) => a + f.cost, 0) ?? 0;
+  // Agent activity comes from Claude Code and Codex logs only.
+  const disabled = useDisabledTools();
+  const agentsOff = !!disabled && disabled.ids.has("claude_code") && disabled.ids.has("codex");
   return (
     <>
       <PageHeader title={t("agents.title")} subtitle={t("agents.subtitle")} />
+      {agentsOff && (
+        <Card className="mb-4 px-5 py-3.5">
+          <TurnOn where="sources" what={t("agents.toolsOff")} />
+        </Card>
+      )}
       <Grid className="grid-cols-2 xl:grid-cols-4">
         <StatTile loading={!actions.data} icon={<Wrench size={13} />} label={t("agents.stat.calls")} value={calls} format={(v) => fmtCompact(v)} sub={<span className="text-fg-3">{t("agents.stat.callsSub")}</span>} />
         <StatTile

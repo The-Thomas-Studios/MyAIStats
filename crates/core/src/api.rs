@@ -425,6 +425,16 @@ impl Core {
         if !self.settings().claude_cloud_sessions || !throttle.ready(now) {
             return Ok(false);
         }
+        // Cloud sessions are Claude Code usage: not collected while Claude Code is turned off.
+        let scan = settings::load_scan_settings(&self.read.lock().unwrap());
+        let claude_on = scan
+            .sources
+            .get(crate::sources::claude_code::ID)
+            .and_then(|x| x.enabled)
+            .unwrap_or(true);
+        if !claude_on {
+            return Ok(false);
+        }
         match crate::net::claude_cloud_sessions(&self.env, now) {
             Ok(raw) => {
                 throttle.success_in(now, CLOUD_EVERY_MS);

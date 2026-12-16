@@ -7,6 +7,7 @@ import { Sidebar } from "./Sidebar";
 import { FilterBar } from "./FilterBar";
 import { ALL_NAV } from "./nav";
 import { Welcome } from "./Welcome";
+import { Tour } from "./Tour";
 import { AchievementToasts } from "@/components/Achievements";
 import { CompareStrip } from "@/components/Compare";
 import { CommandPalette } from "@/components/CommandPalette";
@@ -19,6 +20,7 @@ import { applyTheme } from "@/hooks/theme";
 import { setCurrency } from "@/lib/format";
 import { seedColors } from "@/lib/colors";
 import type { Progress } from "@/bindings/Progress";
+import { cn } from "@/lib/cn";
 
 /** Applies settings to the document and wires backend events to the query cache. */
 function useBackendSync() {
@@ -113,6 +115,7 @@ export function AppShell() {
   const loc = useLocation();
   const { t } = useTranslation();
   const item = ALL_NAV.find((n) => (n.path === "/" ? loc.pathname === "/" : loc.pathname.startsWith(n.path)));
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     document.title = item ? `${t(`nav.${item.key}`)} · MyAIStats` : "MyAIStats";
   }, [item, t]);
@@ -121,10 +124,18 @@ export function AppShell() {
       <div className="flex h-full">
         <Sidebar />
         <main className="aurora relative min-w-0 flex-1 overflow-hidden">
-          <div className="relative z-10 h-full overflow-y-auto" id="scroll-root">
+          <div className="relative z-10 h-full overflow-y-auto" id="scroll-root" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}>
             <div className="mx-auto max-w-[1360px] px-7 pb-16 pt-6">
               {item?.filters && (
-                <div className="sticky top-0 z-20 -mx-7 mb-5 border-b border-transparent bg-bg/70 px-7 pb-3 pt-1 backdrop-blur-xl">
+                <div
+                  data-scrolled={scrolled}
+                  className={cn(
+                    "sticky top-0 z-20 -mx-7 mb-5 border-b px-7 pb-3 pt-1 transition-[background-color,border-color] duration-200",
+                    // Transparent at the top, so the background light is not cut off along its edge;
+                    // a backdrop only once content scrolls underneath.
+                    scrolled ? "border-line bg-bg/80 backdrop-blur-xl" : "border-transparent bg-transparent",
+                  )}
+                >
                   <FilterBar />
                 </div>
               )}
@@ -147,6 +158,7 @@ export function AppShell() {
       <AchievementToasts />
       <CommandPalette />
       {settings && !settings.onboarded && <Welcome settings={settings} />}
+      <Tour />
     </MotionConfig>
   );
 }

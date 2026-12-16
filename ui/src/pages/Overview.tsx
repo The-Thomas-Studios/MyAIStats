@@ -2,6 +2,7 @@ import { Flame, CalendarCheck, Crown, Layers } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { useDisabledTools } from "@/components/TurnOn";
 import { PageHeader } from "@/components/layout/AppShell";
 import { Card, CardHeader, Grid } from "@/components/ui/card";
 import { Empty, Skeleton } from "@/components/ui/misc";
@@ -25,6 +26,7 @@ import type { BreakdownRow } from "@/bindings/BreakdownRow";
 
 export default function Overview() {
   const { t } = useTranslation();
+  const disabled = useDisabledTools();
   const nav = useNavigate();
   const info = useAppInfo();
   const ov = useDash<OverviewT>("overview");
@@ -48,8 +50,8 @@ export default function Overview() {
         <Card className="mt-8">
           <Empty
             icon={<Layers size={18} />}
-            title={t("overview.empty.title")}
-            body={t("overview.empty.body")}
+            title={t(disabled?.all ? "overview.empty.offTitle" : "overview.empty.title")}
+            body={disabled?.all ? t("turnOn.sources", { what: t("overview.empty.anyTool") }) : t("overview.empty.body")}
             action={
               <Button variant="primary" onClick={() => nav("/sources")}>
                 {t("overview.empty.action")}

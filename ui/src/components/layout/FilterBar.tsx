@@ -254,22 +254,26 @@ export function FilterBar() {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <Segmented
-          ariaLabel={t("filters.range")}
-          value={(s.preset === "custom" ? "" : s.preset) as Preset}
-          options={presetOptions}
-          onChange={(p) => s.setPreset(p)}
-        />
-        <CustomRange />
+        <div className="flex flex-wrap items-center gap-2" data-tour="period">
+          <Segmented
+            ariaLabel={t("filters.range")}
+            value={(s.preset === "custom" ? "" : s.preset) as Preset}
+            options={presetOptions}
+            onChange={(p) => s.setPreset(p)}
+          />
+          <CustomRange />
+        </div>
         <div className="mx-1 h-5 w-px bg-line" />
-        <MultiSelect k="sources" label={t("filters.tools")} items={facets?.sources ?? []} name={toolName} />
-        <MultiSelect k="models" label={t("filters.models")} items={facets?.models ?? []} name={shortModel} />
-        <MultiSelect k="projects" label={t("filters.projects")} items={facets?.projects ?? []} name={(x) => x} />
-        {(facets?.machines.length ?? 0) > 1 && (
-          <MultiSelect k="machines" label={t("filters.machines")} items={facets?.machines ?? []} name={(x) => machineLabel(x, t)} />
-        )}
-        <TagFilter />
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2" data-tour="filters">
+          <MultiSelect k="sources" label={t("filters.tools")} items={facets?.sources ?? []} name={toolName} />
+          <MultiSelect k="models" label={t("filters.models")} items={facets?.models ?? []} name={shortModel} />
+          <MultiSelect k="projects" label={t("filters.projects")} items={facets?.projects ?? []} name={(x) => x} />
+          {(facets?.machines.length ?? 0) > 1 && (
+            <MultiSelect k="machines" label={t("filters.machines")} items={facets?.machines ?? []} name={(x) => machineLabel(x, t)} />
+          )}
+          <TagFilter />
+        </div>
+        <div className="ml-auto flex items-center gap-2" data-tour="compare">
           {range?.from !== undefined && (
             <span className="hidden text-[11px] text-fg-3 lg:inline">
               {range.from === range.to ? fmtDay(range.from) : `${fmtDay(range.from)} – ${fmtDay(range.to!)}`}

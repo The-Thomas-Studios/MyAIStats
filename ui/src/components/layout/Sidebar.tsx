@@ -42,6 +42,7 @@ export function Sidebar() {
         <button
           onClick={() => setPalette(true)}
           data-testid="palette-open"
+          data-tour="search"
           className="flex h-8 w-full items-center gap-2 rounded-lg border border-line bg-surface/60 px-2.5 text-[12px] text-fg-3 transition-colors hover:border-line-strong hover:text-fg-2"
         >
           <Search size={13} />
@@ -65,7 +66,7 @@ export function Sidebar() {
       </div>
       <nav className="flex-1 space-y-4 overflow-y-auto px-2.5">
         {NAV.map((group, gi) => (
-          <div key={gi} className="space-y-0.5">
+          <div key={gi} className="space-y-0.5" data-tour={`nav-${gi}`}>
             {group.map((item) => {
               const active = item.path === "/" ? loc.pathname === "/" : loc.pathname.startsWith(item.path);
               const Icon = item.icon;
@@ -73,6 +74,7 @@ export function Sidebar() {
                 <NavLink
                   key={item.path}
                   to={item.path}
+                  data-tour={`nav-${item.key}`}
                   className={cn(
                     "group relative flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-colors",
                     active ? "text-fg" : "text-fg-2 hover:text-fg",
@@ -96,6 +98,7 @@ export function Sidebar() {
       <div className="border-t border-line p-3">
         <UpdateBanner />
         <button
+          data-tour="rescan"
           onClick={() => rescan.mutate({})}
           disabled={!!busy}
           className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg disabled:hover:bg-transparent"

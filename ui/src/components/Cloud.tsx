@@ -1,5 +1,5 @@
 import { Cloud as CloudIcon } from "lucide-react";
-import { Link } from "react-router-dom";
+import { TurnOn } from "@/components/TurnOn";
 import { useTranslation } from "react-i18next";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Dot } from "@/components/ui/misc";
@@ -25,14 +25,7 @@ export const useCloudStatus = () => useCall<CloudStatus>("cloud_status");
 function StatusLine({ s, tool }: { s: RequestStatus; tool: string }) {
   const { t } = useTranslation();
   if (!s.enabled) {
-    return (
-      <p className="text-xs text-fg-3">
-        {t("cloud.off")}{" "}
-        <Link to="/settings#network" className="text-accent hover:underline">
-          {t("cloud.turnOn")}
-        </Link>
-      </p>
-    );
+    return <TurnOn where="settings" anchor="network" what={t(tool === "claude" ? "settings.optin.claudeCloudSessions.label" : "settings.optin.codexCloudTasks.label")} />;
   }
   if (s.errorKind) {
     const kind = ["signed_out", "expired", "rate_limited"].includes(s.errorKind) ? s.errorKind : "other";

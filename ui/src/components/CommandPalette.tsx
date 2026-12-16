@@ -79,6 +79,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
   const filters = useFilters();
   const store = useFilterStore();
   const setOpenSession = useUiStore((s) => s.setOpenSession);
+  const setTour = useUiStore((s) => s.setTour);
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
   const [active, setActive] = useState(0);
@@ -185,6 +186,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
       run: toggleIncognito,
     });
     out.push({ id: "action:rescan", kind: "action", label: t("scan.rescan"), en: en("scan.rescan"), run: () => rescan.mutate({}) });
+    out.push({ id: "action:tour", kind: "action", label: t("tour.start"), en: en("tour.start"), keywords: ["tour", "help", "tutorial"], run: () => setTour(true) });
     out.push({
       id: "action:export",
       kind: "action",
@@ -213,7 +215,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
       },
     });
     return out;
-  }, [t, en, navigate, facets, tags, settings, save, incognito, toggleIncognito, rescan, filters, store]);
+  }, [t, en, navigate, facets, tags, settings, save, incognito, toggleIncognito, rescan, filters, store, setTour]);
 
   const sessionItems = useMemo<PaletteItem[]>(
     () =>

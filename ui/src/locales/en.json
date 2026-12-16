@@ -156,7 +156,9 @@
     "empty": {
       "title": "No usage found yet",
       "body": "MyAIStats looks for logs of Claude Code, Codex, Gemini CLI, Cursor and other tools. If you use them, check Sources for where it looked.",
-      "action": "Open Sources"
+      "action": "Open Sources",
+      "offTitle": "Collection is turned off",
+      "anyTool": "at least one tool"
     }
   },
   "tokens": {
@@ -908,7 +910,8 @@
     "noRepos": "No git repositories found",
     "noReposBody": "Sessions are linked to your own commits in their project folders. Git is only read, never written. You can turn this off in Settings.",
     "sessionNone": "No commits linked to this session",
-    "sessionNoneBody": "Commits by your git user made between the session start and 30 minutes after its end appear here."
+    "sessionNoneBody": "Commits by your git user made between the session start and 30 minutes after its end appear here.",
+    "off": "Commits are not linked"
   },
   "tags": {
     "title": "Tags",
@@ -1706,7 +1709,8 @@
       "lines": "{{n}} lines",
       "cheapest": "Cheapest",
       "perLine": "{{v}} / 1K lines"
-    }
+    },
+    "toolsOff": "Claude Code or Codex"
   },
   "plans": {
     "title": "Which plan is cheaper",
@@ -1755,8 +1759,6 @@
     "title": "Cloud",
     "subtitle": "Work that runs on the provider's servers instead of this computer",
     "machine": "Cloud",
-    "off": "Off.",
-    "turnOn": "Turn on in Settings",
     "checked": "Checked {{when}}",
     "waiting": "Waiting for the first request…",
     "tool": {
@@ -1787,6 +1789,86 @@
     "fix": {
       "claude": "claude /login",
       "codex": "codex login"
+    }
+  },
+  "onboarding": {
+    "intro": "Choose what MyAIStats may do beyond reading the logs on this computer: go online and use your logins. You can change any of it later in Settings.",
+    "later": "All of this is in Settings → Network",
+    "noTour": "Finish",
+    "next": "Next: quick tour",
+    "details": "What is read and sent",
+    "hideDetails": "Hide",
+    "groups": {
+      "login": {
+        "title": "Uses your login",
+        "hint": "These read the Claude Code or Codex login at the moment of each request, keep it in memory only and never save it. Without a login nothing is sent."
+      },
+      "internet": {
+        "title": "Goes online, no login",
+        "hint": "Public requests that carry no account or usage data."
+      },
+      "local": {
+        "title": "Stays on this computer",
+        "hint": "No internet: these only talk to programs on this computer."
+      }
+    }
+  },
+  "tour": {
+    "step": "Step {{n}} of {{total}}",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "again": "Interface tour",
+    "againHint": "A short walk through where everything is.",
+    "start": "Start the tour",
+    "nav-0": {
+      "title": "Dashboards",
+      "body": "Overview, tokens and cost, tools and models, savings, agents, time, projects and sessions. Each page answers one question about your usage."
+    },
+    "period": {
+      "title": "Period",
+      "body": "Every dashboard shows the period picked here: today, 7 or 30 days, a month, a year, everything, or your own range."
+    },
+    "filters": {
+      "title": "Filters",
+      "body": "Narrow everything down to some tools, models, projects or tags. Clicking a row or a bar on a page adds the same filter."
+    },
+    "compare": {
+      "title": "Compare",
+      "body": "Put the period next to the previous one or the same period a year ago."
+    },
+    "search": {
+      "title": "Search and commands",
+      "body": "Ctrl K finds pages, settings, sessions, projects and notes, and runs actions such as a rescan or an export."
+    },
+    "nav-limits": {
+      "title": "Limits and budgets",
+      "body": "Your plan windows (5-hour and weekly), how fast you are using them, saved resets and your own budgets with alerts."
+    },
+    "nav-1": {
+      "title": "Recaps and fun",
+      "body": "Monthly and yearly recaps, a 3D city of your year, weekly reports and achievements."
+    },
+    "nav-sources": {
+      "title": "Sources",
+      "body": "Which tools are read and where their logs are. Turn a tool on or off here, add folders or import files."
+    },
+    "nav-settings": {
+      "title": "Settings",
+      "body": "Language and theme, notifications, network features, the status-line helper and everything you chose a moment ago."
+    },
+    "rescan": {
+      "title": "Rescan",
+      "body": "New usage is picked up by itself while the app runs. This reads every log again right away."
+    }
+  },
+  "turnOn": {
+    "settings": "Turn on “{{what}}” in Settings to continue.",
+    "sources": "Turn on {{what}} in Sources to continue.",
+    "open": {
+      "settings": "Open Settings",
+      "sources": "Open Sources"
     }
   }
 }

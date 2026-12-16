@@ -1,5 +1,6 @@
 import { Building2, FileText, GitCommitHorizontal, Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { UpdateSettingsRow } from "@/components/Update";
+import { useUiStore } from "@/store/ui";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
@@ -36,6 +37,7 @@ export default function Settings() {
   const save = useSaveSettings();
   const info = useAppInfo().data;
   const [consent, setConsent] = useState<OptIn | null>(null);
+  const setTour = useUiStore((st) => st.setTour);
   const sync = useAction<Record<string, never>, SyncReport>("git_sync");
   const set = (patch: Partial<AppSettings>) => s && save.mutate({ ...s, ...patch });
   const zones = useMemo(() => {
@@ -350,6 +352,11 @@ export default function Settings() {
           </Field>
           <Field label={t("update.title")} hint={t("update.hint")}>
             <UpdateSettingsRow />
+          </Field>
+          <Field label={t("tour.again")} hint={t("tour.againHint")}>
+            <Button size="sm" onClick={() => setTour(true)} data-testid="tour-again">
+              {t("tour.start")}
+            </Button>
           </Field>
           <Field label={t("settings.database")} hint={t("settings.databaseHint")}>
             <span className="block max-w-md truncate font-mono text-[11px] text-fg-2" title={info?.dbPath}>

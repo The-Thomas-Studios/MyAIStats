@@ -2,8 +2,8 @@ import { ChevronRight, Gauge, Pencil, Plus, PlugZap, Trash2, Wallet } from "luci
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 import type { TFunction } from "i18next";
+import { TurnOn } from "@/components/TurnOn";
 import { PageHeader } from "@/components/layout/AppShell";
 import { Card, CardHeader, Grid } from "@/components/ui/card";
 import { Badge, Dot, Empty, Input, Meter, Select, Skeleton } from "@/components/ui/misc";
@@ -178,12 +178,7 @@ function ClaudeHelperRequired({ network }: { network: boolean }) {
           <div className="mt-3 rounded-xl border border-line bg-bg-elev px-3">
             <StatuslineHelpers only="claude" />
           </div>
-          {!network && (
-            <Link to="/settings#network" className="mt-3 inline-flex items-center gap-1 text-xs text-fg-3 hover:text-accent hover:underline">
-              <ChevronRight size={12} />
-              {t("limits.claude.network")}
-            </Link>
-          )}
+          {!network && <TurnOn className="mt-3" where="settings" anchor="network" what={t("settings.optin.claudeOauthLimits.label")} />}
         </div>
       </div>
     </Card>

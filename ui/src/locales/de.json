@@ -156,7 +156,9 @@
     "empty": {
       "title": "Noch keine Nutzung gefunden",
       "body": "MyAIStats sucht nach Protokollen von Claude Code, Codex, Gemini CLI, Cursor und weiteren Tools. Falls Sie diese nutzen, sehen Sie unter „Datenquellen“ nach, wo gesucht wurde.",
-      "action": "Datenquellen öffnen"
+      "action": "Datenquellen öffnen",
+      "offTitle": "Die Erfassung ist abgeschaltet",
+      "anyTool": "mindestens ein Werkzeug"
     }
   },
   "tokens": {
@@ -908,7 +910,8 @@
     "noRepos": "Keine Git-Repositories gefunden",
     "noReposBody": "Sitzungen werden mit Ihren eigenen Commits in den Projektordnern verknüpft. Git wird nur gelesen, nie beschrieben. Sie können dies in den Einstellungen abschalten.",
     "sessionNone": "Keine Commits mit dieser Sitzung verknüpft",
-    "sessionNoneBody": "Hier erscheinen Commits Ihres Git-Benutzers zwischen Sitzungsbeginn und 30 Minuten nach Sitzungsende."
+    "sessionNoneBody": "Hier erscheinen Commits Ihres Git-Benutzers zwischen Sitzungsbeginn und 30 Minuten nach Sitzungsende.",
+    "off": "Commits werden nicht verknüpft"
   },
   "tags": {
     "title": "Tags",
@@ -1706,7 +1709,8 @@
       "lines": "{{n}} Zeilen",
       "cheapest": "Am günstigsten",
       "perLine": "{{v}} / 1000 Zeilen"
-    }
+    },
+    "toolsOff": "Claude Code oder Codex"
   },
   "plans": {
     "title": "Welcher Tarif ist günstiger",
@@ -1755,8 +1759,6 @@
     "title": "Cloud",
     "subtitle": "Arbeit, die auf den Servern des Anbieters läuft statt auf diesem Computer",
     "machine": "Cloud",
-    "off": "Aus.",
-    "turnOn": "In den Einstellungen einschalten",
     "checked": "Geprüft {{when}}",
     "waiting": "Warte auf die erste Anfrage…",
     "tool": {
@@ -1787,6 +1789,86 @@
     "fix": {
       "claude": "claude /login",
       "codex": "codex login"
+    }
+  },
+  "onboarding": {
+    "intro": "Wähle, was MyAIStats außer dem Lesen der Logs auf diesem Computer tun darf: online gehen und deine Anmeldungen nutzen. Alles lässt sich später in den Einstellungen ändern.",
+    "later": "All das findest du unter Einstellungen → Netzwerk",
+    "noTour": "Fertig",
+    "next": "Weiter: kurze Tour",
+    "details": "Was gelesen und gesendet wird",
+    "hideDetails": "Ausblenden",
+    "groups": {
+      "login": {
+        "title": "Nutzt deine Anmeldung",
+        "hint": "Diese Funktionen lesen die Anmeldung von Claude Code oder Codex bei jeder Anfrage, halten sie nur im Speicher und speichern sie nie. Ohne Anmeldung wird nichts gesendet."
+      },
+      "internet": {
+        "title": "Geht online, ohne Anmeldung",
+        "hint": "Öffentliche Anfragen ohne Konto- oder Nutzungsdaten."
+      },
+      "local": {
+        "title": "Bleibt auf diesem Computer",
+        "hint": "Kein Internet: nur Programme auf diesem Computer."
+      }
+    }
+  },
+  "tour": {
+    "step": "Schritt {{n}} von {{total}}",
+    "skip": "Überspringen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "done": "Fertig",
+    "again": "Tour durch die Oberfläche",
+    "againHint": "Ein kurzer Rundgang: was wo ist.",
+    "start": "Tour starten",
+    "nav-0": {
+      "title": "Dashboards",
+      "body": "Übersicht, Tokens und Kosten, Werkzeuge und Modelle, Einsparungen, Agenten, Zeit, Projekte und Sitzungen. Jede Seite beantwortet eine Frage zu Ihrer Nutzung."
+    },
+    "period": {
+      "title": "Zeitraum",
+      "body": "Alle Dashboards zeigen den hier gewählten Zeitraum: heute, 7 oder 30 Tage, ein Monat, ein Jahr, alles oder ein eigener Bereich."
+    },
+    "filters": {
+      "title": "Filter",
+      "body": "Grenzen Sie alles auf bestimmte Werkzeuge, Modelle, Projekte oder Tags ein. Ein Klick auf eine Zeile oder einen Balken setzt denselben Filter."
+    },
+    "compare": {
+      "title": "Vergleich",
+      "body": "Stellen Sie den Zeitraum neben den vorherigen oder denselben Zeitraum vor einem Jahr."
+    },
+    "search": {
+      "title": "Suche und Befehle",
+      "body": "Strg K findet Seiten, Einstellungen, Sitzungen, Projekte und Notizen und führt Aktionen wie einen neuen Scan oder einen Export aus."
+    },
+    "nav-limits": {
+      "title": "Limits und Budgets",
+      "body": "Die Fenster Ihres Plans (5 Stunden und Woche), wie schnell Sie sie verbrauchen, gespeicherte Rücksetzungen und eigene Budgets mit Warnungen."
+    },
+    "nav-1": {
+      "title": "Rückblicke und Spaß",
+      "body": "Monats- und Jahresrückblicke, eine 3D-Stadt Ihres Jahres, Wochenberichte und Erfolge."
+    },
+    "nav-sources": {
+      "title": "Quellen",
+      "body": "Welche Werkzeuge gelesen werden und wo ihre Logs liegen. Hier schalten Sie ein Werkzeug ein oder aus, fügen Ordner hinzu oder importieren Dateien."
+    },
+    "nav-settings": {
+      "title": "Einstellungen",
+      "body": "Sprache und Design, Benachrichtigungen, Netzwerkfunktionen, der Statuszeilen-Helfer und alles, was Sie eben gewählt haben."
+    },
+    "rescan": {
+      "title": "Neu scannen",
+      "body": "Neue Nutzung wird erkannt, solange die App läuft. Diese Schaltfläche liest alle Logs sofort neu."
+    }
+  },
+  "turnOn": {
+    "settings": "Schalten Sie „{{what}}“ in den Einstellungen ein, um fortzufahren.",
+    "sources": "Schalten Sie {{what}} unter Quellen ein, um fortzufahren.",
+    "open": {
+      "settings": "Einstellungen öffnen",
+      "sources": "Quellen öffnen"
     }
   }
 }
