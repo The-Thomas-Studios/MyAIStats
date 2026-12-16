@@ -38,7 +38,7 @@ function StatusLine({ s, tool }: { s: RequestStatus; tool: string }) {
     const kind = ["signed_out", "expired", "rate_limited"].includes(s.errorKind) ? s.errorKind : "other";
     return (
       <p className="text-xs text-warn" data-testid={`cloud-error-${tool}`}>
-        {t(`cloud.error.${kind}`, { tool: t(`cloud.tool.${tool}`) })}
+        {t(`cloud.error.${kind}`, { tool: t(`cloud.tool.${tool}`), fix: t(`cloud.fix.${tool}`) })}
       </p>
     );
   }

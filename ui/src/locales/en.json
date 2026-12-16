@@ -463,9 +463,10 @@
     },
     "fallback": {
       "title": "Claude limits come from the status line",
+      "titleNone": "Anthropic did not return Claude limits",
       "reasons": {
         "signed_out": "You are not signed in to Claude Code on this computer.",
-        "expired": "The Claude Code login on this computer has expired. Run claude in a terminal and send any message: Claude Code renews its login, and the limits show up within a minute. Cloud sessions and the Claude app do not renew it.",
+        "expired": "The Claude Code login on this computer has expired. Claude Code logins now end on a fixed date and using Claude Code does not extend them, so run claude /login in a terminal and sign in. The limits show up within a minute. The Claude app signs in on its own and does not renew this login.",
         "rate_limited": "Anthropic is limiting requests for now.",
         "http": "Anthropic answered with an error.",
         "network": "Anthropic could not be reached.",
@@ -1764,7 +1765,7 @@
     },
     "error": {
       "signed_out": "No {{tool}} login on this computer, so nothing was sent.",
-      "expired": "The {{tool}} login on this computer has expired. Open {{tool}} once so it renews the login.",
+      "expired": "The {{tool}} login on this computer has expired. Run {{fix}} in a terminal to sign in again.",
       "rate_limited": "Too many requests; the app will try again later.",
       "other": "The last request failed; the app will try again later."
     },
@@ -1782,6 +1783,10 @@
       "failed_one": "{{count}} failed.",
       "failed_other": "{{count}} failed.",
       "hint": "A count only: Codex cloud does not report tokens or cost."
+    },
+    "fix": {
+      "claude": "claude /login",
+      "codex": "codex login"
     }
   }
 }

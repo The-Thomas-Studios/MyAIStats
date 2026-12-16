@@ -37,7 +37,7 @@ pub enum NetError {
     #[error("not signed in: {0}")]
     NotSignedIn(String),
     /// The stored login is past its expiry time: no request is made.
-    #[error("login expired; open Claude Code once so it refreshes its login")]
+    #[error("login expired; sign in again (`claude /login` or `codex login`)")]
     Expired,
     #[error("the login token is encrypted by the OS; use CSV import instead")]
     TokenEncrypted,

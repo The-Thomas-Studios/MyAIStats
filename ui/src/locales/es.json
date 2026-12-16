@@ -463,9 +463,10 @@
     },
     "fallback": {
       "title": "Los límites de Claude vienen de la línea de estado",
+      "titleNone": "Anthropic no devolvió los límites de Claude",
       "reasons": {
         "signed_out": "No has iniciado sesión en Claude Code en este equipo.",
-        "expired": "El inicio de sesión de Claude Code en este ordenador ha caducado. Ejecuta claude en una terminal y envía cualquier mensaje: Claude Code renueva la sesión y los límites aparecen en un minuto. Las sesiones en la nube y la app de Claude no la renuevan.",
+        "expired": "La sesión de Claude Code en este ordenador ha caducado. Ahora la sesión de Claude Code dura hasta una fecha fija y usar Claude Code no la amplía, así que ejecuta claude /login en una terminal e inicia sesión. Los límites aparecerán en un minuto. La app de Claude inicia sesión por su cuenta y no renueva esta sesión.",
         "rate_limited": "Anthropic está limitando las solicitudes por ahora.",
         "http": "Anthropic respondió con un error.",
         "network": "No se pudo contactar con Anthropic.",
@@ -1764,7 +1765,7 @@
     },
     "error": {
       "signed_out": "No hay sesión de {{tool}} en este ordenador, así que no se envió nada.",
-      "expired": "La sesión de {{tool}} en este ordenador ha caducado. Abre {{tool}} una vez para que la renueve.",
+      "expired": "La sesión de {{tool}} en este ordenador ha caducado. Ejecuta {{fix}} en una terminal para volver a iniciar sesión.",
       "rate_limited": "Demasiadas consultas; la aplicación lo intentará más tarde.",
       "other": "La última consulta falló; la aplicación lo intentará más tarde."
     },
@@ -1782,6 +1783,10 @@
       "failed_one": "{{count}} fallida.",
       "failed_other": "{{count}} fallidas.",
       "hint": "Solo el número: Codex cloud no informa de tokens ni coste."
+    },
+    "fix": {
+      "claude": "claude /login",
+      "codex": "codex login"
     }
   }
 }

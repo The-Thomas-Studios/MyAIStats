@@ -26,10 +26,12 @@ Windows Credential Manager (generic items `Claude Code-credentials/claude-code-u
 `…#0`, `…#1` with an index `…#m`, which newer Claude Code builds use on Windows) and
 `.credentials.json` in every Claude config dir. Claude Code can leave an old copy behind when it
 moves its login, so a stale file does not hide a fresh login elsewhere. When every login found is
-past its `expiresAt`, it is treated as expired without a request; only Claude Code renews it (run
-`claude` in a terminal), never MyAIStats. Cloud sessions and the Claude app do not renew the
-login on this computer and do not run the status line; their usage is counted by the cloud
-sessions request instead. The request sends the same headers as Claude Code
+past its `expiresAt`, it is treated as expired without a request. MyAIStats never renews a
+login. Claude Code logins end on a fixed date and using Claude Code does not extend them, so an
+expired login needs `claude /login` in a terminal. The Claude app signs in on its own: working
+only in the app (its Code tab included) leaves this login to expire, and the app's sessions do not
+run the status line. Cloud sessions are counted by the cloud sessions request, which needs the
+same login. The request sends the same headers as Claude Code
 (`claude-cli/<version> (external, cli)` and `anthropic-beta: oauth-2025-04-20`) to
 `/api/oauth/usage?cedar_ember=1`.
 

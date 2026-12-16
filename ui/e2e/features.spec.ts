@@ -183,13 +183,20 @@ test("an installed helper without limits explains where Claude limits come from"
   const helpers = fixtures.statusline_status.helpers.map((h) => (h.tool === "claude" ? { ...h, exists: true, installed: true } : h));
   await mockApi(page, {
     limits,
-    claude_limits_status: { recentUsage: true, statusline: false, network: true },
+    claude_limits_status: { recentUsage: true, statusline: false, network: true, source: "none" },
     statusline_status: { ...fixtures.statusline_status, helpers },
+    claude_limits_error: "login expired",
+    resets: { ...fixtures.resets, fallbackReason: "expired" },
   });
   await page.goto("/#/limits");
   const card = page.getByTestId("claude-helper-required");
   await expect(card).toContainText("Waiting for Claude Code limits");
   await expect(page.getByTestId("claude-helper-text")).toContainText("Cloud sessions");
+  // Nothing came from the status line either, so the banner does not claim it did.
+  const fb = page.getByTestId("limits-fallback");
+  await expect(fb).toContainText("Anthropic did not return Claude limits");
+  await expect(fb).not.toContainText("come from the status line");
+  await expect(fb).toContainText("claude /login");
 });
 
 test("limits show the source, saved resets, extra usage and the bonus from resets", async ({ page }) => {
@@ -211,6 +218,7 @@ test("limits say why they come from the status line, hint to spend a saved reset
   await mockApi(page, {
     forecast,
     claude_limits_error: "HTTP 401",
+    claude_limits_status: { ...fixtures.claude_limits_status, source: "statusline" },
     resets: {
       ...fixtures.resets,
       fallbackReason: "expired",

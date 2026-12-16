@@ -463,9 +463,10 @@
     },
     "fallback": {
       "title": "Claude-Limits stammen aus der Statuszeile",
+      "titleNone": "Anthropic hat keine Claude-Limits geliefert",
       "reasons": {
         "signed_out": "Sie sind auf diesem Computer nicht bei Claude Code angemeldet.",
-        "expired": "Die Anmeldung von Claude Code auf diesem Computer ist abgelaufen. Starten Sie claude im Terminal und senden Sie eine beliebige Nachricht: Claude Code erneuert die Anmeldung, und die Limits erscheinen innerhalb einer Minute. Cloud-Sitzungen und die Claude-App erneuern sie nicht.",
+        "expired": "Die Claude-Code-Anmeldung auf diesem Computer ist abgelaufen. Claude-Code-Anmeldungen enden jetzt an einem festen Datum, und die Nutzung von Claude Code verlängert sie nicht. Führen Sie daher claude /login im Terminal aus und melden Sie sich an. Die Limits erscheinen innerhalb einer Minute. Die Claude-App meldet sich separat an und erneuert diese Anmeldung nicht.",
         "rate_limited": "Anthropic begrenzt die Anfragen vorübergehend.",
         "http": "Anthropic hat mit einem Fehler geantwortet.",
         "network": "Anthropic war nicht erreichbar.",
@@ -1764,7 +1765,7 @@
     },
     "error": {
       "signed_out": "Keine {{tool}}-Anmeldung auf diesem Computer, daher wurde nichts gesendet.",
-      "expired": "Die {{tool}}-Anmeldung auf diesem Computer ist abgelaufen. Öffnen Sie {{tool}} einmal, damit es die Anmeldung erneuert.",
+      "expired": "Die {{tool}}-Anmeldung auf diesem Computer ist abgelaufen. Führen Sie {{fix}} im Terminal aus, um sich erneut anzumelden.",
       "rate_limited": "Zu viele Anfragen; die App versucht es später erneut.",
       "other": "Die letzte Anfrage ist fehlgeschlagen; die App versucht es später erneut."
     },
@@ -1782,6 +1783,10 @@
       "failed_one": "{{count}} fehlgeschlagen.",
       "failed_other": "{{count}} fehlgeschlagen.",
       "hint": "Nur die Anzahl: Codex Cloud meldet weder Tokens noch Kosten."
+    },
+    "fix": {
+      "claude": "claude /login",
+      "codex": "codex login"
     }
   }
 }

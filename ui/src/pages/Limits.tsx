@@ -110,7 +110,7 @@ export default function Limits() {
     <>
       <PageHeader title={t("limits.title")} subtitle={t("limits.subtitle")} />
       {needHelper && <ClaudeHelperRequired network={claude!.network} />}
-      <FallbackBanner reason={resets?.fallbackReason} error={netError.data} />
+      <FallbackBanner reason={resets?.fallbackReason} error={netError.data} statusline={claude?.source === "statusline"} />
       <SpendHints data={resets} />
       <Grid className="grid-cols-1 lg:grid-cols-2">
         {!limits.data ? (

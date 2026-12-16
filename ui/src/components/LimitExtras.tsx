@@ -180,14 +180,23 @@ function ExtraForecastLine({ f }: { f: ExtraForecast }) {
 }
 
 /** Limits come from the status line because the Anthropic request failed: say so, and why. */
-export function FallbackBanner({ reason, error }: { reason: string | null | undefined; error: string | null | undefined }) {
+export function FallbackBanner({
+  reason,
+  error,
+  statusline,
+}: {
+  reason: string | null | undefined;
+  error: string | null | undefined;
+  /** The status-line helper has delivered Claude limits, so they are shown instead. */
+  statusline: boolean;
+}) {
   const { t } = useTranslation();
   if (!reason && !error) return null;
   return (
     <div role="status" className="mb-3 flex items-start gap-2.5 rounded-xl border border-warn/40 bg-warn/10 px-4 py-2.5 text-xs text-fg-2" data-testid="limits-fallback">
       <AlertTriangle size={14} className="mt-0.5 shrink-0 text-warn" />
       <div>
-        <div className="font-medium text-fg">{t("limits.fallback.title")}</div>
+        <div className="font-medium text-fg">{t(statusline ? "limits.fallback.title" : "limits.fallback.titleNone")}</div>
         <div className="mt-0.5">
           {reason ? t(`limits.fallback.reasons.${reason}`, { defaultValue: reason }) : t("limits.netError", { error })}
           {/* The raw error only adds something to the reasons that are not self-explanatory. */}
