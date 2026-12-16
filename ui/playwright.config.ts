@@ -21,7 +21,8 @@ export default defineConfig({
   },
   projects: [
     { name: "app", grepInvert: /@webgl/ },
-    { name: "webgl", grep: /@webgl/, use: { launchOptions: { args: webgl } } },
+    // Software WebGL renders slowly on CI (the City test takes about 27 s there, 7 s locally).
+    { name: "webgl", grep: /@webgl/, timeout: 90_000, use: { launchOptions: { args: webgl } } },
   ],
   webServer: {
     // CI builds the UI in an earlier step.
