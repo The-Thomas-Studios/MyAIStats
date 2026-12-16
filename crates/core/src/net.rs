@@ -8,6 +8,12 @@
 //!   resets (undocumented endpoint). On by default (the welcome dialog says so; Settings turns
 //!   it off); without a Claude Code login nothing is sent. When it works it is the main source of
 //!   Claude limits; the status-line helper is the fallback.
+//! * "Count my Claude Code cloud sessions": the running totals of the sessions that run in
+//!   Anthropic's cloud (the sessions API `claude --teleport` uses; undocumented). On by default,
+//!   same login and host as the limits request; Settings turns it off.
+//! * "Count my Codex cloud tasks": the task list of Codex cloud (chatgpt.com, undocumented) with
+//!   the ChatGPT login Codex CLI keeps in `~/.codex/auth.json`. Opt-in, off by default, behind a
+//!   consent dialog.
 //!
 // Request shapes ported from Tokscale crates/tokscale-cli/src/cursor.rs and
 // crates/tokscale-cli/src/commands/usage/claude.rs (MIT).
@@ -452,6 +458,193 @@ pub fn claude_usage(env: &Env, now_ms: i64) -> Result<ClaudeUsage, NetError> {
     Ok(usage)
 }
 
+// ------------------------------------------------------------------------- Cloud sessions
+
+pub const ANTHROPIC_PROFILE_URL: &str = "https://api.anthropic.com/api/oauth/profile";
+pub const ANTHROPIC_SESSIONS_URL: &str = "https://api.anthropic.com/v1/sessions";
+const SESSIONS_BETA: &str = "ccr-byoc-2025-07-29";
+const SESSIONS_MAX_PAGES: usize = 20;
+
+fn get_json(req: reqwest::blocking::RequestBuilder, token: &str) -> Result<Value, NetError> {
+    let resp = req
+        .bearer_auth(token)
+        .header("User-Agent", claude_user_agent())
+        .header("Accept", "application/json")
+        .header("Content-Type", "application/json")
+        .send()
+        .map_err(|e| NetError::Network(e.without_url().to_string()))?;
+    check(&resp)?;
+    resp.json()
+        .map_err(|e| NetError::BadResponse(e.without_url().to_string()))
+}
+
+/// The Claude Code cloud sessions of the signed-in account: the organisation id from the
+/// profile, then the session list, page by page. Returns the raw session objects; the caller
+/// keeps only numbers, model ids, repositories and timestamps (`cloud::parse_session`).
+pub fn claude_cloud_sessions(env: &Env, now_ms: i64) -> Result<Vec<Value>, NetError> {
+    let token = claude_access_token(env, now_ms)?;
+    let http = client()?;
+    let profile = get_json(
+        http.get(ANTHROPIC_PROFILE_URL)
+            .header("anthropic-beta", ANTHROPIC_BETA),
+        &token,
+    )?;
+    let org = profile
+        .pointer("/organization/uuid")
+        .and_then(Value::as_str)
+        .ok_or_else(|| NetError::BadResponse("no organization in the profile".into()))?
+        .to_string();
+    let mut out = Vec::new();
+    let mut after: Option<String> = None;
+    for _ in 0..SESSIONS_MAX_PAGES {
+        let url = match &after {
+            Some(a) => format!("{ANTHROPIC_SESSIONS_URL}?after_id={}", encode_query(a)),
+            None => ANTHROPIC_SESSIONS_URL.to_string(),
+        };
+        let req = http
+            .get(url)
+            .header("x-organization-uuid", &org)
+            .header("anthropic-beta", SESSIONS_BETA)
+            .header("anthropic-version", "2023-06-01");
+        let page = get_json(req, &token)?;
+        let items = page
+            .get("data")
+            .or(page.get("sessions"))
+            .and_then(Value::as_array)
+            .or(page.as_array())
+            .ok_or_else(|| NetError::BadResponse("no session list in the response".into()))?;
+        out.extend(items.iter().cloned());
+        let more = page
+            .get("has_more")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
+        let last = page
+            .get("last_id")
+            .and_then(Value::as_str)
+            .map(str::to_string);
+        match (more, last) {
+            (true, Some(l)) if after.as_deref() != Some(l.as_str()) => after = Some(l),
+            _ => break,
+        }
+    }
+    drop(token);
+    Ok(out)
+}
+
+// ------------------------------------------------------------------------ Codex cloud tasks
+
+pub const CODEX_TASKS_URL: &str = "https://chatgpt.com/backend-api/wham/tasks/list";
+const CODEX_TASKS_MAX_PAGES: usize = 10;
+
+/// The payload of a JWT, without checking its signature (only `exp` and the account claim are
+/// read, to skip a request that would fail).
+fn jwt_claims(token: &str) -> Option<Value> {
+    use base64::Engine;
+    let payload = token.split('.').nth(1)?;
+    let bytes = base64::engine::general_purpose::URL_SAFE_NO_PAD
+        .decode(payload.trim_end_matches('='))
+        .ok()?;
+    serde_json::from_slice(&bytes).ok()
+}
+
+/// Codex CLI's ChatGPT login from `auth.json`: access token and account id.
+fn codex_login(text: &str, now_ms: i64) -> Result<(String, String), NetError> {
+    let v: Value = serde_json::from_str(text.trim())
+        .map_err(|_| NetError::NotSignedIn("Codex's auth.json could not be read".into()))?;
+    let token = v
+        .pointer("/tokens/access_token")
+        .and_then(Value::as_str)
+        .filter(|t| !t.is_empty())
+        .ok_or_else(|| {
+            NetError::NotSignedIn("Codex is not signed in with ChatGPT; run `codex login`".into())
+        })?
+        .to_string();
+    if let Some(exp) = jwt_claims(&token)
+        .and_then(|c| c.get("exp").and_then(Value::as_f64))
+        .and_then(crate::util::epoch_to_ms)
+    {
+        if exp <= now_ms {
+            return Err(NetError::Expired);
+        }
+    }
+    let account = v
+        .pointer("/tokens/account_id")
+        .and_then(Value::as_str)
+        .map(str::to_string)
+        .or_else(|| {
+            let id = v.pointer("/tokens/id_token").and_then(Value::as_str)?;
+            jwt_claims(id)?
+                .pointer("/https:~1~1api.openai.com~1auth/chatgpt_account_id")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        })
+        .filter(|a| !a.is_empty())
+        .ok_or_else(|| NetError::NotSignedIn("no ChatGPT account in Codex's login".into()))?;
+    Ok((token, account))
+}
+
+/// The Codex cloud task list, page by page, as raw items. The caller keeps only ids, times and
+/// status words (`cloud::parse_codex_tasks`).
+pub fn codex_cloud_tasks(env: &Env, now_ms: i64) -> Result<Vec<crate::cloud::CloudTask>, NetError> {
+    let path = crate::sources::codex::codex_home(env).join("auth.json");
+    let text = std::fs::read_to_string(&path)
+        .map_err(|_| NetError::NotSignedIn("no Codex login found; run `codex login`".into()))?;
+    let (token, account) = codex_login(&text, now_ms)?;
+    drop(text);
+    let http = client()?;
+    let mut out = Vec::new();
+    let mut cursor: Option<String> = None;
+    for _ in 0..CODEX_TASKS_MAX_PAGES {
+        let mut url = format!("{CODEX_TASKS_URL}?limit=20&task_filter=current");
+        if let Some(c) = &cursor {
+            url.push_str("&cursor=");
+            url.push_str(&encode_query(c));
+        }
+        let resp = http
+            .get(url)
+            .bearer_auth(&token)
+            .header("ChatGPT-Account-Id", &account)
+            .header("User-Agent", "codex_cli_rs")
+            .header("Accept", "application/json")
+            .send()
+            .map_err(|e| NetError::Network(e.without_url().to_string()))?;
+        check(&resp)?;
+        let page: Value = resp
+            .json()
+            .map_err(|e| NetError::BadResponse(e.without_url().to_string()))?;
+        let (tasks, next) = crate::cloud::parse_codex_tasks(&page);
+        if tasks.is_empty() && cursor.is_none() && !page_has_list(&page) {
+            return Err(NetError::BadResponse("no task list in the response".into()));
+        }
+        out.extend(tasks);
+        match next {
+            Some(n) if cursor.as_deref() != Some(n.as_str()) => cursor = Some(n),
+            _ => break,
+        }
+    }
+    drop(token);
+    Ok(out)
+}
+
+fn page_has_list(v: &Value) -> bool {
+    v.is_array()
+        || ["items", "tasks", "data", "results"]
+            .iter()
+            .any(|k| v.get(*k).is_some_and(Value::is_array))
+}
+
+/// Percent-encode a query value.
+fn encode_query(v: &str) -> String {
+    v.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                (b as char).to_string()
+            }
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
 /// Minimum spacing between requests: once a minute, doubling after each error up to 30 min.
 #[derive(Debug, Default, Clone)]
 pub struct Throttle {
@@ -464,8 +657,12 @@ impl Throttle {
         now_ms >= self.next_allowed_ms
     }
     pub fn success(&mut self, now_ms: i64) {
+        self.success_in(now_ms, 60_000);
+    }
+    /// A success with a longer wait before the next request.
+    pub fn success_in(&mut self, now_ms: i64, wait_ms: i64) {
         self.failures = 0;
-        self.next_allowed_ms = now_ms + 60_000;
+        self.next_allowed_ms = now_ms + wait_ms;
     }
     pub fn failure(&mut self, now_ms: i64, retry_after_s: Option<u64>) {
         self.failures = self.failures.saturating_add(1);
@@ -479,6 +676,7 @@ impl Throttle {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     #[test]
     fn claude_usage_lenient() {
@@ -606,6 +804,35 @@ mod tests {
         ));
         assert!(matches!(
             pick_login(&[], 1_796_000_000_000),
+            Err(NetError::NotSignedIn(_))
+        ));
+    }
+
+    #[test]
+    fn codex_login_is_read_from_auth_json() {
+        use base64::Engine;
+        let b64 = |v: Value| {
+            base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(v.to_string().as_bytes())
+        };
+        let now = 1_767_268_800_000;
+        let jwt = |claims: Value| format!("h.{}.s", b64(claims));
+        let live = jwt(json!({ "exp": now / 1000 + 3600 }));
+        let id =
+            jwt(json!({ "https://api.openai.com/auth": { "chatgpt_account_id": "acct-demo" } }));
+        let text = json!({ "tokens": { "access_token": live, "id_token": id } }).to_string();
+        let (t, a) = codex_login(&text, now).unwrap();
+        assert_eq!(t, live);
+        assert_eq!(a, "acct-demo");
+        let text =
+            json!({ "tokens": { "access_token": "placeholder-token", "account_id": "acct-2" } })
+                .to_string();
+        assert_eq!(codex_login(&text, now).unwrap().1, "acct-2");
+        let old = jwt(json!({ "exp": now / 1000 - 10 }));
+        let text = json!({ "tokens": { "access_token": old, "account_id": "a" } }).to_string();
+        assert!(matches!(codex_login(&text, now), Err(NetError::Expired)));
+        let key_only = json!({ "OPENAI_API_KEY": "placeholder-key" }).to_string();
+        assert!(matches!(
+            codex_login(&key_only, now),
             Err(NetError::NotSignedIn(_))
         ));
     }

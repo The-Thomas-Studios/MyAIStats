@@ -79,11 +79,47 @@ test("the Claude limits request is on by default, turns off at once and asks aga
   await expect(page.getByRole("dialog")).toContainText("api.anthropic.com");
 });
 
-test("the welcome dialog names both default network requests", async ({ page }) => {
+test("the welcome dialog names the three default network requests", async ({ page }) => {
   await mockApi(page, { settings_get: { ...fixtures.settings_get, onboarded: false } });
   await page.goto("/#/");
-  await expect(page.getByRole("dialog")).toContainText("Two network requests");
-  await expect(page.getByRole("dialog")).toContainText("asks Anthropic for your Claude limits");
+  await expect(page.getByRole("dialog")).toContainText("Three network requests");
+  await expect(page.getByRole("dialog")).toContainText("asks Anthropic for your Claude limits and for the totals of your Claude Code cloud sessions");
+});
+
+test("Claude cloud sessions are counted by default; Codex cloud tasks ask for consent", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/settings");
+  const claude = page.getByRole("switch", { name: /Count my Claude Code cloud sessions/ });
+  await expect(claude).toBeChecked();
+  await claude.click();
+  await expect.poll(() => bodiesOf(calls, "settings_set").at(-1)?.settings).toMatchObject({ claudeCloudSessions: false });
+  const codex = page.getByRole("switch", { name: /Count my Codex cloud tasks/ });
+  await expect(codex).not.toBeChecked();
+  await codex.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("chatgpt.com");
+  await expect(dialog).toContainText("~/.codex/auth.json");
+  await dialog.getByRole("button", { name: "Turn on" }).click();
+  await expect.poll(() => bodiesOf(calls, "settings_set").at(-1)?.settings).toMatchObject({ codexCloudTasks: true });
+});
+
+test("the Tools page shows cloud sessions and Codex cloud tasks", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/#/tools");
+  const card = page.getByTestId("cloud-card");
+  await expect(card.getByTestId("cloud-claude")).toContainText("14");
+  await expect(card.getByTestId("cloud-claude")).toContainText("Counted in every total");
+  await expect(card.getByTestId("cloud-codex")).toContainText("Turn on in Settings");
+  await mockApi(page, {
+    cloud_status: {
+      claude: { ...fixtures.cloud_status.claude, error: "login expired", errorKind: "expired" },
+      codex: { enabled: true, total: 38, last7: 9, last30: 30, failed: 4, okAt: Date.now() - 60_000, error: null, errorKind: null },
+    },
+  });
+  await page.reload();
+  await expect(card.getByTestId("cloud-error-claude")).toContainText("Claude Code login on this computer has expired");
+  await expect(card.getByTestId("cloud-codex")).toContainText("38");
+  await expect(card.getByTestId("cloud-codex")).toContainText("4 failed.");
 });
 
 test("overview shows the unusual-spend banner and the month forecast", async ({ page }) => {

@@ -1,8 +1,9 @@
 # Limits, forecasts and alerts
 
 Everything on this page runs locally on data MyAIStats already has. The only network request
-involved is the optional Claude limits endpoint (Settings → Network, off by default), which also
-reports extra usage and saved resets.
+involved is the Claude limits endpoint (Settings → Network, on by default), which also reports
+extra usage and saved resets. The usage of Claude Code cloud sessions comes from a separate
+request described in [data-sources.md](data-sources.md#13-cloud-sessions-and-tasks).
 
 ## Where limit values come from
 
@@ -27,7 +28,8 @@ Windows Credential Manager (generic items `Claude Code-credentials/claude-code-u
 moves its login, so a stale file does not hide a fresh login elsewhere. When every login found is
 past its `expiresAt`, it is treated as expired without a request; only Claude Code renews it (run
 `claude` in a terminal), never MyAIStats. Cloud sessions and the Claude app do not renew the
-login on this computer and do not run the status line. The request sends the same headers as Claude Code
+login on this computer and do not run the status line; their usage is counted by the cloud
+sessions request instead. The request sends the same headers as Claude Code
 (`claude-cli/<version> (external, cli)` and `anthropic-beta: oauth-2025-04-20`) to
 `/api/oauth/usage?cedar_ember=1`.
 

@@ -17,7 +17,7 @@ use crate::alerts::{self, Notice, TrayInfo};
 use crate::card;
 use crate::city;
 use crate::data::{self, DataFormat, Dataset};
-use crate::db::Db;
+use crate::db::{Db, RowCtx};
 use crate::env::Env;
 use crate::gifenc;
 use crate::import::{self, Mapping};
@@ -80,6 +80,7 @@ const UNMASKED: &[&str] = &[
     "update_status",
     "update_check_now",
     "update_open",
+    "cloud_status",
 ];
 
 /// Arguments of every command; each command reads the fields it needs.
@@ -230,6 +231,20 @@ pub struct Core {
 }
 
 /// Last error of the Claude limits opt-in (empty when the last request worked).
+/// Cloud sessions request: last error, its kind, when it last worked and how many sessions with
+/// usage it saw.
+pub const CLOUD_ERROR: &str = "net.cloud_sessions.error";
+pub const CLOUD_ERROR_KIND: &str = "net.cloud_sessions.error_kind";
+pub const CLOUD_OK_AT: &str = "net.cloud_sessions.ok_at";
+pub const CLOUD_COUNT: &str = "net.cloud_sessions.count";
+/// The cloud sessions list is asked for at most this often.
+const CLOUD_EVERY_MS: i64 = 10 * 60_000;
+/// Codex cloud tasks request (opt-in): the same four keys.
+pub const CODEX_TASKS_ERROR: &str = "net.codex_tasks.error";
+pub const CODEX_TASKS_ERROR_KIND: &str = "net.codex_tasks.error_kind";
+pub const CODEX_TASKS_OK_AT: &str = "net.codex_tasks.ok_at";
+const CODEX_TASKS_EVERY_MS: i64 = 30 * 60_000;
+
 pub const CLAUDE_LIMITS_ERROR: &str = "net.claude_limits.error";
 /// Kind of that error: `signed_out`, `expired`, `rate_limited`, `http`, `network`, `format`.
 pub const CLAUDE_LIMITS_ERROR_KIND: &str = "net.claude_limits.error_kind";
@@ -397,6 +412,103 @@ impl Core {
                 Ok(false)
             }
         }
+    }
+
+    /// One request for the Claude Code cloud sessions if the setting is on (the default) and the
+    /// throttle allows (every 10 minutes, backing off after errors). Never in demo or read-only
+    /// mode; without a Claude Code login nothing is sent. Returns whether stored data changed.
+    pub fn poll_cloud_sessions(&self, throttle: &mut crate::net::Throttle) -> Result<bool> {
+        let now = self.now();
+        if self.read_only || self.now_override.is_some() {
+            return Ok(false);
+        }
+        if !self.settings().claude_cloud_sessions || !throttle.ready(now) {
+            return Ok(false);
+        }
+        match crate::net::claude_cloud_sessions(&self.env, now) {
+            Ok(raw) => {
+                throttle.success_in(now, CLOUD_EVERY_MS);
+                let sessions: Vec<_> = raw.iter().filter_map(crate::cloud::parse_session).collect();
+                let changed = self.store_cloud_sessions(&sessions)?;
+                let db = self.write.lock().unwrap();
+                db.set_setting(CLOUD_ERROR, "")?;
+                db.set_setting(CLOUD_ERROR_KIND, "")?;
+                db.set_setting(CLOUD_OK_AT, &now.to_string())?;
+                db.set_setting(CLOUD_COUNT, &sessions.len().to_string())?;
+                Ok(changed)
+            }
+            Err(e) => {
+                let retry = match e {
+                    crate::net::NetError::RateLimited(s) => Some(s),
+                    _ => None,
+                };
+                throttle.failure(now, retry);
+                let db = self.write.lock().unwrap();
+                db.set_setting(CLOUD_ERROR, &e.to_string())?;
+                db.set_setting(CLOUD_ERROR_KIND, net_error_kind(&e))?;
+                Ok(false)
+            }
+        }
+    }
+
+    /// One request for the Codex cloud task list if the user opted in and the throttle allows
+    /// (every 30 minutes, backing off after errors). Returns whether new tasks were stored.
+    pub fn poll_codex_tasks(&self, throttle: &mut crate::net::Throttle) -> Result<bool> {
+        let now = self.now();
+        if self.read_only || self.now_override.is_some() {
+            return Ok(false);
+        }
+        if !self.settings().codex_cloud_tasks || !throttle.ready(now) {
+            return Ok(false);
+        }
+        let result = crate::net::codex_cloud_tasks(&self.env, now);
+        let db = self.write.lock().unwrap();
+        match result {
+            Ok(tasks) => {
+                throttle.success_in(now, CODEX_TASKS_EVERY_MS);
+                let new = crate::cloud::store_tasks(&db.conn, crate::cloud::CODEX_TASKS, &tasks)?;
+                db.set_setting(CODEX_TASKS_ERROR, "")?;
+                db.set_setting(CODEX_TASKS_ERROR_KIND, "")?;
+                db.set_setting(CODEX_TASKS_OK_AT, &now.to_string())?;
+                Ok(new > 0)
+            }
+            Err(e) => {
+                let retry = match e {
+                    crate::net::NetError::RateLimited(s) => Some(s),
+                    _ => None,
+                };
+                throttle.failure(now, retry);
+                db.set_setting(CODEX_TASKS_ERROR, &e.to_string())?;
+                db.set_setting(CODEX_TASKS_ERROR_KIND, net_error_kind(&e))?;
+                Ok(false)
+            }
+        }
+    }
+
+    /// Bring the stored cloud rows up to the sessions' current totals (see `cloud::plan`).
+    pub fn store_cloud_sessions(&self, sessions: &[crate::cloud::CloudSession]) -> Result<bool> {
+        let bucketer = self.bucketer();
+        let prices = self.prices();
+        let mut db = self.write.lock().unwrap();
+        let tx = db.transaction()?;
+        let stored = crate::cloud::stored(&tx)?;
+        let events = crate::cloud::plan(sessions, &stored, &bucketer);
+        if events.is_empty() {
+            return Ok(false);
+        }
+        let row = RowCtx {
+            bucketer: &bucketer,
+            prices: &prices,
+            machine: crate::cloud::MACHINE,
+            file_id: None,
+        };
+        let dirty = Db::upsert_events(&tx, &events, &row)?;
+        if !dirty.is_empty() {
+            Db::rebuild_sessions(&tx, &dirty.sessions)?;
+            Db::rebuild_rollups(&tx, &dirty.days)?;
+        }
+        tx.commit()?;
+        Ok(true)
     }
 
     /// What the last update check found.
@@ -1257,6 +1369,49 @@ impl Core {
             }),
             // ---------------------------------------------------------------- limits & money
             "limits" => self.with_read(|db| to_value(query::limits(&db.conn, self.now())?)),
+            "cloud_status" => {
+                let s = self.settings();
+                let bucketer = self.bucketer();
+                let now = self.now();
+                self.with_read(|db| {
+                    let setting = |k: &str| -> Result<Option<String>> {
+                        Ok(db.get_setting(k)?.filter(|e| !e.is_empty()))
+                    };
+                    let (sessions, cost): (i64, f64) = db.conn.query_row(
+                        "SELECT COUNT(DISTINCT session_id), COALESCE(SUM(cost_reported), 0)
+                         FROM usage_event WHERE source = 'claude_code' AND dedup_key LIKE 'cloud:%'",
+                        [],
+                        |r| Ok((r.get(0)?, r.get(1)?)),
+                    )?;
+                    let tasks = crate::cloud::task_counts(
+                        &db.conn,
+                        crate::cloud::CODEX_TASKS,
+                        now,
+                        &bucketer,
+                    )?;
+                    let (on, codex) = (s.claude_cloud_sessions, s.codex_cloud_tasks);
+                    Ok(json!({
+                        "claude": {
+                            "enabled": on,
+                            "sessions": sessions,
+                            "cost": cost,
+                            "okAt": setting(CLOUD_OK_AT)?.and_then(|v| v.parse::<i64>().ok()),
+                            "error": if on { setting(CLOUD_ERROR)? } else { None },
+                            "errorKind": if on { setting(CLOUD_ERROR_KIND)? } else { None },
+                        },
+                        "codex": {
+                            "enabled": codex,
+                            "total": tasks.total,
+                            "last7": tasks.last7,
+                            "last30": tasks.last30,
+                            "failed": tasks.failed,
+                            "okAt": setting(CODEX_TASKS_OK_AT)?.and_then(|v| v.parse::<i64>().ok()),
+                            "error": if codex { setting(CODEX_TASKS_ERROR)? } else { None },
+                            "errorKind": if codex { setting(CODEX_TASKS_ERROR_KIND)? } else { None },
+                        },
+                    }))
+                })
+            }
             "claude_limits_status" => {
                 let s = self.settings();
                 let now = self.now();
@@ -2364,6 +2519,49 @@ mod tests {
             .unwrap();
         assert_eq!(report["flagged"], true);
         assert_eq!(report["advice"], "compact");
+    }
+
+    #[test]
+    fn cloud_sessions_are_counted_once_and_grow_in_place() {
+        let dir = tempfile::tempdir().unwrap();
+        let env = Env::with_home(dir.path(), crate::env::Os::Linux);
+        let core = Core::open(&dir.path().join("t.db"), env).unwrap();
+        let day = 86_400_000;
+        let mut s = crate::cloud::CloudSession {
+            id: "session_demo".into(),
+            created_ms: 1_767_268_800_000, // 2026-01-01 12:00 UTC
+            updated_ms: 1_767_268_800_000 + day,
+            model: "claude-opus-4-6".into(),
+            repo: Some("github.com/demo/app".into()),
+            tokens: crate::model::Tokens {
+                input: 1000,
+                output: 2000,
+                ..Default::default()
+            },
+            cost: 4.0,
+        };
+        assert!(core.store_cloud_sessions(std::slice::from_ref(&s)).unwrap());
+        assert!(!core.store_cloud_sessions(std::slice::from_ref(&s)).unwrap());
+        let total = |core: &Core| {
+            core.call("overview", json!({ "filters": {} })).unwrap()["allTime"]["tokens"]["total"]
+                .as_i64()
+                .unwrap()
+        };
+        assert_eq!(total(&core), 3000);
+        s.tokens.output += 500;
+        s.cost += 1.0;
+        s.updated_ms += day;
+        assert!(core.store_cloud_sessions(std::slice::from_ref(&s)).unwrap());
+        assert_eq!(total(&core), 3500);
+        let st = core.call("cloud_status", json!({})).unwrap();
+        assert_eq!(st["claude"]["enabled"], true);
+        assert_eq!(st["claude"]["sessions"], 1);
+        assert!((st["claude"]["cost"].as_f64().unwrap() - 5.0).abs() < 1e-9);
+        assert_eq!(st["codex"]["enabled"], false);
+        assert_eq!(st["codex"]["total"], 0);
+        let sessions = core.call("sessions", json!({ "filters": {} })).unwrap();
+        let text = sessions.to_string();
+        assert!(text.contains("session_demo"), "{text}");
     }
 
     #[test]

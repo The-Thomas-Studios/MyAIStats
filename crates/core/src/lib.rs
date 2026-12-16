@@ -9,6 +9,7 @@ pub mod anomaly;
 pub mod api;
 pub mod card;
 pub mod city;
+pub mod cloud;
 pub mod compare;
 pub mod context;
 pub mod data;

@@ -113,8 +113,8 @@
       "body": "Los datos se guardan en una base de datos local. Sin cuenta, sin telemetría, sin analíticas."
     },
     "network": {
-      "title": "Dos peticiones de red",
-      "body": "Por defecto la aplicación descarga una vez al día los precios públicos de los modelos y pide a Anthropic tus límites de Claude con el inicio de sesión de Claude Code (sin sesión no se envía nada). Ambas se pueden desactivar en Ajustes; todo lo demás está desactivado hasta que lo actives."
+      "title": "Tres peticiones de red",
+      "body": "Por defecto la aplicación descarga una vez al día los precios públicos de los modelos y, con el inicio de sesión de Claude Code, pide a Anthropic tus límites de Claude y los totales de tus sesiones de Claude Code en la nube (sin sesión no se envía nada). Las tres se pueden desactivar en Ajustes; todo lo demás está desactivado hasta que lo actives."
     },
     "text": {
       "title": "Sin prompts ni código",
@@ -643,7 +643,7 @@
     "launchAtLogin": "Abrir al iniciar sesión",
     "closeToTray": "Seguir en la bandeja al cerrar",
     "network": "Red y privacidad",
-    "networkIntro": "MyAIStats funciona sin conexión. Estas son las únicas funciones que usan la red. La lista de precios y la consulta de límites de Claude están activadas por defecto; las demás, desactivadas hasta que las actives.",
+    "networkIntro": "MyAIStats funciona sin conexión. Estas son las únicas funciones que usan la red. La lista de precios y las dos consultas de Claude (límites y sesiones en la nube) están activadas por defecto; las demás, desactivadas hasta que las actives.",
     "priceDownload": "Descargar precios de modelos",
     "priceDownloadHint": "Una vez al día desde la lista pública de precios de LiteLLM en GitHub. Si está desactivado, se usa una copia incluida.",
     "optin": {
@@ -656,12 +656,31 @@
           "Solo se guardan porcentajes de límite y horas de reinicio."
         ]
       },
+      "claudeCloudSessions": {
+        "label": "Contar mis sesiones de Claude Code en la nube",
+        "hint": "Activado por defecto. Las sesiones en claude.ai/code, iniciadas desde GitHub o la app de Claude, no dejan registros en este ordenador; sus totales de tokens y coste se leen de Anthropic cada 10 minutos con el inicio de sesión de Claude Code. Sin sesión no se envía nada.",
+        "consent": [
+          "El token de inicio de sesión de Claude Code se lee del llavero del sistema o del archivo de credenciales de Claude en el momento de cada consulta.",
+          "Solo se envía a api.anthropic.com, como mucho cada 10 minutos; se guarda solo en memoria y nunca se almacena, renueva ni registra.",
+          "Solo se guardan los tokens, el coste, el modelo, el repositorio y las horas de cada sesión; nunca se leen títulos ni conversaciones."
+        ]
+      },
       "antigravityRpc": {
         "label": "Leer la cuota de Antigravity",
         "hint": "Consulta a la app de Antigravity que se ejecuta en este equipo (solo localhost).",
         "consent": [
           "Se conecta al servidor de lenguaje que Antigravity ejecuta en este equipo; nada sale a internet.",
           "Solo se guardan porcentajes de cuota y horas de reinicio."
+        ]
+      },
+      "codexCloudTasks": {
+        "label": "Contar mis tareas de Codex en la nube",
+        "hint": "Desactivado por defecto. Cuenta cada 30 minutos las tareas que lanzaste en Codex cloud (chatgpt.com/codex) con el inicio de sesión de ChatGPT de Codex CLI. El servicio no informa de sus tokens.",
+        "consent": [
+          "El inicio de sesión de ChatGPT de Codex CLI se lee de ~/.codex/auth.json en el momento de cada consulta.",
+          "Solo se envía a chatgpt.com, como mucho cada 30 minutos; se guarda solo en memoria y nunca se almacena, renueva ni registra.",
+          "Solo se guardan los ids, las horas y el estado de las tareas; nunca se leen títulos, prompts ni código.",
+          "Es un servicio sin documentar: si cambia, el contador simplemente deja de actualizarse."
         ]
       },
       "updateCheck": {
@@ -1730,5 +1749,39 @@
     "get": "Descargar",
     "checkNow": "Comprobar ahora",
     "download": "Abre la página de la versión para descargarla"
+  },
+  "cloud": {
+    "title": "Nube",
+    "subtitle": "Trabajo que se ejecuta en los servidores del proveedor y no en este ordenador",
+    "machine": "Nube",
+    "off": "Desactivado.",
+    "turnOn": "Activar en Ajustes",
+    "checked": "Comprobado {{when}}",
+    "waiting": "Esperando la primera consulta…",
+    "tool": {
+      "claude": "Claude Code",
+      "codex": "Codex"
+    },
+    "error": {
+      "signed_out": "No hay sesión de {{tool}} en este ordenador, así que no se envió nada.",
+      "expired": "La sesión de {{tool}} en este ordenador ha caducado. Abre {{tool}} una vez para que la renueve.",
+      "rate_limited": "Demasiadas consultas; la aplicación lo intentará más tarde.",
+      "other": "La última consulta falló; la aplicación lo intentará más tarde."
+    },
+    "claude": {
+      "title": "Sesiones de Claude Code en la nube",
+      "sessions": "sesiones",
+      "cost": "coste informado",
+      "hint": "Se cuentan en todos los totales como Claude Code en la máquina «Nube»."
+    },
+    "codex": {
+      "title": "Tareas de Codex en la nube",
+      "last7": "últimos 7 días",
+      "last30": "últimos 30 días",
+      "total": "todas",
+      "failed_one": "{{count}} fallida.",
+      "failed_other": "{{count}} fallidas.",
+      "hint": "Solo el número: Codex cloud no informa de tokens ni coste."
+    }
   }
 }

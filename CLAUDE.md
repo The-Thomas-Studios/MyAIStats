@@ -24,18 +24,21 @@ Local desktop dashboard for AI coding tool usage. Tauri 2 + Rust backend, React 
 
 ## Hard rules
 
-- Fully local. Two network requests are on by default, and both can be turned off in Settings:
-  the LiteLLM price list download, and the Claude limits request to Anthropic, which uses Claude
-  Code's login and sends nothing when there is none. The welcome dialog names both. Every other
-  network feature is opt-in, off by default and behind a consent dialog.
+- Fully local. Three network requests are on by default, and each can be turned off in Settings:
+  the LiteLLM price list download, and two requests to api.anthropic.com with Claude Code's login
+  that send nothing when there is none: the Claude limits request and the cloud sessions request
+  (token and cost totals of Claude Code sessions that run in Anthropic's cloud). The welcome
+  dialog names all three. Every other network feature is opt-in, off by default and behind a
+  consent dialog.
 - Read-only towards other tools' data. Open foreign SQLite with `mode=ro` (copy-to-temp fallback,
   see `core::sqlite_ro`). Never write into `~/.claude`, `~/.codex`, `~/.gemini`, VS Code storage etc.
   The status-line installer is the only exception (explicit user action, backup + exact restore).
 - Never store or log prompt/response text. Parsers extract numbers, model ids, timestamps,
   session ids and project paths only; for agent activity also tool names, action kinds, input
   hashes and the file paths of reads and edits (never tool inputs or results).
-- Never persist login tokens. The network features that use a login (Claude limits, Cursor sync)
-  read it at request time, keep it in memory, never refresh it.
+- Never persist login tokens. The network features that use a login (Claude limits, cloud
+  sessions, Codex cloud tasks, Cursor sync) read it at request time, keep it in memory, never
+  refresh it.
 
 ## Conventions
 

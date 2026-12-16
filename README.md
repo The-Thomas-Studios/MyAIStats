@@ -66,15 +66,21 @@ All screenshots come from demo mode with synthetic data.
 
 ## Privacy
 
-- **Local only.** By default the app makes two kinds of network requests, and you can turn off
+- **Local only.** By default the app makes three kinds of network requests, and you can turn off
   each in Settings:
   - the public LiteLLM model price list, once a day (a bundled snapshot is used when off);
   - "Ask Anthropic for my Claude limits": your Claude plan limits from Anthropic's unofficial
     usage endpoint, at most once a minute, with Claude Code's login. Without a login nothing is
-    sent; when off, Claude limits come from the status-line helper.
+    sent; when off, Claude limits come from the status-line helper;
+  - "Count my Claude Code cloud sessions": the token and cost totals of Claude Code sessions that
+    run in Anthropic's cloud (claude.ai/code, GitHub, the Claude app), every 10 minutes, from the
+    unofficial sessions API with the same login and host. Titles and conversations are never
+    read.
 
   Every other network feature is off until you turn it on and accept a consent dialog:
   - the local Antigravity language server on `127.0.0.1`;
+  - "Count my Codex cloud tasks": the number of Codex cloud tasks, every 30 minutes, from
+    chatgpt.com with Codex CLI's ChatGPT login (task ids, times and status only);
   - "Check for new versions": once a day, GitHub's public releases API. It only shows a link to
     the release page; nothing is downloaded or installed.
 - **Read-only towards your tools.** Other tools' files and databases are opened read-only. The
@@ -94,6 +100,8 @@ All screenshots come from demo mode with synthetic data.
 | Codex CLI | stable | `~/.codex/sessions/**/rollout-*.jsonl` (`CODEX_HOME`) |
 | Gemini CLI | stable | `~/.gemini/tmp/*/chats/*.json` |
 | Google Antigravity | beta | `~/.gemini/antigravity*/conversations/**/*.db` |
+| Claude Code cloud sessions | beta | Anthropic sessions API with Claude Code's login (on by default) |
+| Codex cloud tasks | beta | task count from chatgpt.com with Codex's login (opt-in) |
 | Cursor | stable | CSV export from cursor.com (Settings → Usage) |
 | GitHub Copilot | stable | `~/.copilot/session-store.db`, OTEL export |
 | Cline / Roo Code / Kilo Code | stable | VS Code `globalStorage/<extension>/tasks/` |

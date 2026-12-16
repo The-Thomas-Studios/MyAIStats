@@ -113,8 +113,8 @@
       "body": "Die Zahlen liegen in einer lokalen Datenbank. Kein Konto, keine Telemetrie, keine Analyse."
     },
     "network": {
-      "title": "Zwei Netzwerkanfragen",
-      "body": "Standardmäßig lädt die App einmal täglich öffentliche Modellpreise und fragt mit der Anmeldung von Claude Code Ihre Claude-Limits bei Anthropic ab (ohne Anmeldung wird nichts gesendet). Beides lässt sich in den Einstellungen abschalten; alles andere bleibt aus, bis Sie es aktivieren."
+      "title": "Drei Netzwerkanfragen",
+      "body": "Standardmäßig lädt die App einmal täglich öffentliche Modellpreise und fragt mit der Anmeldung von Claude Code bei Anthropic Ihre Claude-Limits und die Summen Ihrer Claude-Code-Cloud-Sitzungen ab (ohne Anmeldung wird nichts gesendet). Alle drei lassen sich in den Einstellungen abschalten; alles andere bleibt aus, bis Sie es aktivieren."
     },
     "text": {
       "title": "Keine Prompts, kein Code",
@@ -643,7 +643,7 @@
     "launchAtLogin": "Bei Anmeldung starten",
     "closeToTray": "Beim Schließen im Infobereich weiterlaufen",
     "network": "Netzwerk & Datenschutz",
-    "networkIntro": "MyAIStats funktioniert offline. Nur diese Funktionen nutzen das Netzwerk. Preisliste und Claude-Limits sind standardmäßig an, die anderen bleiben aus, bis Sie sie einschalten.",
+    "networkIntro": "MyAIStats funktioniert offline. Nur diese Funktionen nutzen das Netzwerk. Preisliste und die beiden Claude-Anfragen (Limits und Cloud-Sitzungen) sind standardmäßig an, die anderen bleiben aus, bis Sie sie einschalten.",
     "priceDownload": "Modellpreise herunterladen",
     "priceDownloadHint": "Einmal täglich aus der öffentlichen Preisliste von LiteLLM auf GitHub. Wenn aus, wird eine mitgelieferte Kopie verwendet.",
     "optin": {
@@ -656,12 +656,31 @@
           "Gespeichert werden nur Limit-Prozente und Rücksetzzeiten."
         ]
       },
+      "claudeCloudSessions": {
+        "label": "Meine Claude-Code-Cloud-Sitzungen zählen",
+        "hint": "Standardmäßig an. Sitzungen auf claude.ai/code, aus GitHub oder der Claude-App hinterlassen keine Logs auf diesem Computer; ihre Token- und Kostensummen werden alle 10 Minuten mit der Anmeldung von Claude Code bei Anthropic gelesen. Ohne Anmeldung wird nichts gesendet.",
+        "consent": [
+          "Ihr Claude-Code-Anmeldetoken wird bei jeder Anfrage aus dem Systemschlüsselbund oder der Anmeldedatei von Claude gelesen.",
+          "Er wird nur an api.anthropic.com gesendet, höchstens alle 10 Minuten, nur im Arbeitsspeicher gehalten und nie gespeichert, erneuert oder protokolliert.",
+          "Gespeichert werden nur Tokens, Kosten, Modell, Repository und Zeiten jeder Sitzung; Titel und Unterhaltungen werden nie gelesen."
+        ]
+      },
       "antigravityRpc": {
         "label": "Antigravity-Kontingent lesen",
         "hint": "Fragt die auf diesem Rechner laufende Antigravity-App ab (nur localhost).",
         "consent": [
           "Verbindet sich mit dem Sprachserver, den Antigravity auf diesem Rechner betreibt; nichts geht ins Internet.",
           "Gespeichert werden nur Kontingent-Prozente und Rücksetzzeiten."
+        ]
+      },
+      "codexCloudTasks": {
+        "label": "Meine Codex-Cloud-Aufgaben zählen",
+        "hint": "Standardmäßig aus. Zählt alle 30 Minuten die Aufgaben, die Sie in Codex Cloud (chatgpt.com/codex) gestartet haben, mit der ChatGPT-Anmeldung von Codex CLI. Ihre Tokens meldet der Dienst nicht.",
+        "consent": [
+          "Die ChatGPT-Anmeldung von Codex CLI wird bei jeder Anfrage aus ~/.codex/auth.json gelesen.",
+          "Sie wird nur an chatgpt.com gesendet, höchstens alle 30 Minuten, nur im Arbeitsspeicher gehalten und nie gespeichert, erneuert oder protokolliert.",
+          "Gespeichert werden nur Aufgaben-IDs, Zeiten und Status; Titel, Prompts und Code werden nie gelesen.",
+          "Der Dienst ist nicht dokumentiert: Ändert er sich, wird der Zähler einfach nicht mehr aktualisiert."
         ]
       },
       "updateCheck": {
@@ -1730,5 +1749,39 @@
     "get": "Herunterladen",
     "checkNow": "Jetzt prüfen",
     "download": "Release-Seite zum Herunterladen öffnen"
+  },
+  "cloud": {
+    "title": "Cloud",
+    "subtitle": "Arbeit, die auf den Servern des Anbieters läuft statt auf diesem Computer",
+    "machine": "Cloud",
+    "off": "Aus.",
+    "turnOn": "In den Einstellungen einschalten",
+    "checked": "Geprüft {{when}}",
+    "waiting": "Warte auf die erste Anfrage…",
+    "tool": {
+      "claude": "Claude Code",
+      "codex": "Codex"
+    },
+    "error": {
+      "signed_out": "Keine {{tool}}-Anmeldung auf diesem Computer, daher wurde nichts gesendet.",
+      "expired": "Die {{tool}}-Anmeldung auf diesem Computer ist abgelaufen. Öffnen Sie {{tool}} einmal, damit es die Anmeldung erneuert.",
+      "rate_limited": "Zu viele Anfragen; die App versucht es später erneut.",
+      "other": "Die letzte Anfrage ist fehlgeschlagen; die App versucht es später erneut."
+    },
+    "claude": {
+      "title": "Claude-Code-Cloud-Sitzungen",
+      "sessions": "Sitzungen",
+      "cost": "gemeldete Kosten",
+      "hint": "In allen Summen als Claude Code auf dem Rechner „Cloud“ enthalten."
+    },
+    "codex": {
+      "title": "Codex-Cloud-Aufgaben",
+      "last7": "letzte 7 Tage",
+      "last30": "letzte 30 Tage",
+      "total": "gesamt",
+      "failed_one": "{{count}} fehlgeschlagen.",
+      "failed_other": "{{count}} fehlgeschlagen.",
+      "hint": "Nur die Anzahl: Codex Cloud meldet weder Tokens noch Kosten."
+    }
   }
 }

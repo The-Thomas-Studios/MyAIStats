@@ -299,6 +299,10 @@ pub fn generate(
     if !batch.is_empty() {
         flush(db, &mut batch)?;
     }
+    // Claude Code sessions that ran in the cloud, and Codex cloud tasks.
+    let tx = db.transaction()?;
+    demo_cloud(&tx, &mut rng, now_ms, bucketer, prices)?;
+    tx.commit()?;
     let tx = db.transaction()?;
     Db::rebuild_all_sessions(&tx)?;
     Db::rebuild_all_rollups(&tx)?;
@@ -313,6 +317,7 @@ pub fn generate(
     let tx = db.transaction()?;
     demo_activity(&tx, &mut rng)?;
     tx.commit()?;
+    db.set_setting(crate::api::CLOUD_OK_AT, &(now_ms - 4 * 60_000).to_string())?;
     // The update check (opt-in) last found this very version.
     db.set_setting(crate::update::KEY_LATEST, env!("CARGO_PKG_VERSION"))?;
     db.set_setting(crate::update::KEY_URL, crate::update::RELEASES_PAGE)?;
@@ -321,6 +326,73 @@ pub fn generate(
         &(now_ms - 2 * 3_600_000).to_string(),
     )?;
     Ok(made)
+}
+
+fn demo_cloud(
+    tx: &rusqlite::Transaction,
+    rng: &mut Rng,
+    now_ms: i64,
+    bucketer: &Bucketer,
+    prices: &PriceBook,
+) -> Result<()> {
+    const DAY: i64 = 86_400_000;
+    let sessions: Vec<crate::cloud::CloudSession> = (0..14)
+        .map(|i| {
+            let created = now_ms - rng.range(1, 30) * DAY - rng.range(0, DAY);
+            let updated = (created + rng.range(20 * 60_000, 2 * DAY)).min(now_ms);
+            let output = rng.range(20_000, 400_000);
+            let tokens = Tokens {
+                input: rng.range(2_000, 40_000),
+                output,
+                cache_read: output * rng.range(15, 60),
+                cache_write_5m: output * rng.range(1, 4),
+                ..Default::default()
+            };
+            let model = if i % 4 == 0 {
+                "claude-sonnet-4-5"
+            } else {
+                "claude-opus-4-6"
+            };
+            let cost = prices
+                .cost_for("claude_code", model, &tokens, false)
+                .0
+                .unwrap_or(0.0);
+            crate::cloud::CloudSession {
+                id: format!("session_demo{i:02}"),
+                created_ms: created,
+                updated_ms: updated,
+                model: model.into(),
+                repo: Some(format!(
+                    "github.com/demo/{}",
+                    PROJECTS[i % 3].0.rsplit('/').next().unwrap_or("app")
+                )),
+                tokens,
+                cost,
+            }
+        })
+        .collect();
+    let events = crate::cloud::plan(&sessions, &Default::default(), bucketer);
+    let ctx = RowCtx {
+        bucketer,
+        prices,
+        machine: crate::cloud::MACHINE,
+        file_id: None,
+    };
+    Db::upsert_events(tx, &events, &ctx)?;
+    let statuses = ["completed", "completed", "completed", "failed", "completed"];
+    let tasks: Vec<crate::cloud::CloudTask> = (0..38)
+        .map(|i| {
+            let created = now_ms - rng.range(0, 40 * DAY);
+            crate::cloud::CloudTask {
+                id: format!("task_e_demo{i:03}"),
+                created_ms: created,
+                updated_ms: Some(created + rng.range(60_000, 3_600_000)),
+                status: Some(statuses[i % statuses.len()].into()),
+            }
+        })
+        .collect();
+    crate::cloud::store_tasks(tx, crate::cloud::CODEX_TASKS, &tasks)?;
+    Ok(())
 }
 
 /// Files the demo agents read and edit, relative to the project.

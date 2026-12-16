@@ -48,6 +48,16 @@ limitThreshold: number, notifyBudgets: boolean,
  */
 claudeOauthLimits: boolean, 
 /**
+ * Ask Anthropic for the totals of Claude Code sessions that run in the cloud (claude.ai/code,
+ * GitHub, the Claude app) with Claude Code's login (network, on by default; does nothing
+ * without a login).
+ */
+claudeCloudSessions: boolean, 
+/**
+ * Opt-in: count Codex cloud tasks with Codex CLI's ChatGPT login.
+ */
+codexCloudTasks: boolean, 
+/**
  * Opt-in: query the local Antigravity language server for quota (localhost only).
  */
 antigravityRpc: boolean, 

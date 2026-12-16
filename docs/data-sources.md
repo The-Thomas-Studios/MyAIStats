@@ -368,6 +368,43 @@ Tools without a built-in parser can be added as WebAssembly plugins: a sandboxed
 the bytes of matching files in folders the user approves and returns usage events (tool id
 `plugin:<id>`). Off until enabled, read-only, no system access. See [plugins.md](plugins.md).
 
+## 13. Cloud sessions and tasks
+
+Work that runs on a provider's servers leaves no logs on this computer.
+
+**Claude Code cloud sessions** (claude.ai/code, sessions started from GitHub or the Claude app).
+On by default; Settings → Network turns it off. Every 10 minutes, with Claude Code's login (see
+[limits-and-alerts.md](limits-and-alerts.md) for where the login is read from):
+
+1. `GET https://api.anthropic.com/api/oauth/profile` → `organization.uuid`;
+2. `GET https://api.anthropic.com/v1/sessions` with `x-organization-uuid`,
+   `anthropic-beta: ccr-byoc-2025-07-29` and `anthropic-version: 2023-06-01`, following
+   `has_more` / `last_id` → `after_id` (at most 20 pages). This is the unofficial API
+   `claude --teleport` uses.
+
+Each session object carries a running total in `external_metadata.usage` (`input_tokens`,
+`output_tokens`, `cache_read_tokens`, `cache_write_tokens`, `cost_usd`), the model in
+`session_context.model`, the repository in `session_context.sources[].git_repository.url` and
+`created_at` / `updated_at`. Titles, prompts and events are never read. Because the API gives one
+total per session, not per request, `core::cloud` stores it as rows per local day under source
+`claude_code`, machine `cloud`, dedup key `cloud:<session>:<day>`:
+
+- a session seen for the first time has its total spread evenly over the days from `created_at`
+  to `updated_at` (at most 60);
+- later, whatever the total grew by is added to the day of `updated_at`.
+
+The rows count in every total and show up in the machine filter as "Cloud". Cache writes are
+counted as 5-minute writes; the reported `cost_usd` is kept as the tool's own cost.
+
+**Codex cloud tasks** (chatgpt.com/codex). Opt-in behind a consent dialog. Every 30 minutes, with
+the ChatGPT login Codex CLI keeps in `$CODEX_HOME/auth.json` (`tokens.access_token`, and
+`tokens.account_id` or the `chatgpt_account_id` claim of `tokens.id_token`):
+`GET https://chatgpt.com/backend-api/wham/tasks/list?limit=20&task_filter=current` with
+`ChatGPT-Account-Id`, following `cursor` (at most 10 pages). The format is undocumented and read
+leniently (`items` / `tasks` / `data`; `id`; `created_at` as epoch seconds or RFC 3339; a status
+word). Only task ids, times and status are stored, in `cloud_task`. The service reports no
+tokens, so the Tools page shows a count (7 days, 30 days, all) rather than usage.
+
 ## Pricing notes
 
 See [`pricing.md`](pricing.md) for the price list, model matching, tiers and fast mode.

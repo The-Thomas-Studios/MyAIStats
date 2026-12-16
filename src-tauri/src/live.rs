@@ -175,11 +175,32 @@ impl TrayState {
     }
 }
 
-fn tick(app: &AppHandle, core: &Core, tray: &mut TrayState, throttle: &mut Throttle) {
+fn tick(
+    app: &AppHandle,
+    core: &Core,
+    tray: &mut TrayState,
+    throttle: &mut Throttle,
+    cloud: &mut Throttle,
+    codex: &mut Throttle,
+) {
     let polled = core.poll_claude_limits(throttle).unwrap_or_else(|e| {
         tracing::warn!("claude limits: {e:#}");
         false
     });
+    match core.poll_cloud_sessions(cloud) {
+        Ok(true) => {
+            let _ = app.emit(EV_DATA_CHANGED, ());
+        }
+        Ok(false) => {}
+        Err(e) => tracing::warn!("cloud sessions: {e:#}"),
+    }
+    match core.poll_codex_tasks(codex) {
+        Ok(true) => {
+            let _ = app.emit(EV_DATA_CHANGED, ());
+        }
+        Ok(false) => {}
+        Err(e) => tracing::warn!("codex cloud tasks: {e:#}"),
+    }
     match core.poll_update(false) {
         Ok(Some(n)) => {
             let _ = app
@@ -261,6 +282,8 @@ pub fn start(app: AppHandle, core: Arc<Core>) {
         };
         let mut tray = TrayState { last: None };
         let mut throttle = Throttle::default();
+        let mut cloud = Throttle::default();
+        let mut codex = Throttle::default();
         let mut pending: BTreeSet<PathBuf> = BTreeSet::new();
         let mut first_change: Option<Instant> = None;
         let mut last_tick = Instant::now() - TICK;
@@ -301,7 +324,14 @@ pub fn start(app: AppHandle, core: Arc<Core>) {
             }
             if last_tick.elapsed() >= TICK {
                 last_tick = Instant::now();
-                tick(&app, &core, &mut tray, &mut throttle);
+                tick(
+                    &app,
+                    &core,
+                    &mut tray,
+                    &mut throttle,
+                    &mut cloud,
+                    &mut codex,
+                );
             }
         }
     });

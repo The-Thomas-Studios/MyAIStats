@@ -27,7 +27,7 @@ import type { Price } from "@/bindings/Price";
 import type { Resolved } from "@/bindings/Resolved";
 import type { RefreshOutcome } from "@/bindings/RefreshOutcome";
 
-type OptIn = "claudeOauthLimits" | "antigravityRpc" | "updateCheck";
+type OptIn = "claudeOauthLimits" | "claudeCloudSessions" | "antigravityRpc" | "codexCloudTasks" | "updateCheck";
 const CURRENCIES = ["USD", "EUR", "GBP", "RUB", "JPY", "CNY", "INR", "BRL", "CAD", "AUD", "CHF", "PLN", "TRY", "KZT", "UAH"];
 
 export default function Settings() {
@@ -231,7 +231,7 @@ export default function Settings() {
           <Field label={t("settings.priceDownload")} hint={t("settings.priceDownloadHint")}>
             <Switch checked={s.priceDownload} onChange={(v) => set({ priceDownload: v })} label={t("settings.priceDownload")} />
           </Field>
-          {(["claudeOauthLimits", "antigravityRpc", "updateCheck"] as OptIn[]).map((k) => (
+          {(["claudeOauthLimits", "claudeCloudSessions", "antigravityRpc", "codexCloudTasks", "updateCheck"] as OptIn[]).map((k) => (
             <Field key={k} label={t(`settings.optin.${k}.label`)} hint={t(`settings.optin.${k}.hint`)}>
               <Switch checked={s[k]} onChange={(v) => (v ? setConsent(k) : set({ [k]: false }))} label={t(`settings.optin.${k}.label`)} />
             </Field>

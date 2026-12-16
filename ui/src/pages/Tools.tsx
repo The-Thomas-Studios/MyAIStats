@@ -21,6 +21,7 @@ import type { BreakdownRow } from "@/bindings/BreakdownRow";
 import type { Insight } from "@/bindings/Insight";
 import type { WorkTypes } from "@/bindings/WorkTypes";
 import { tagColor, tagLabel, useTagMap } from "@/components/Tags";
+import { CloudCard } from "@/components/Cloud";
 import { cssColor } from "@/lib/colors";
 
 export default function Tools() {
@@ -163,6 +164,9 @@ export default function Tools() {
             )}
           </div>
         </Card>
+      </Grid>
+      <Grid className="mt-4">
+        <CloudCard />
       </Grid>
       <WorkTypesCard />
     </>

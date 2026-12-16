@@ -417,6 +417,18 @@ CREATE TABLE request_timing (
     last_ms INTEGER NOT NULL
 );
 "#,
+    // Cloud tasks counted by an opt-in request (Codex cloud): id, times and a status word only.
+    r#"
+CREATE TABLE cloud_task (
+    tool TEXT NOT NULL,
+    id TEXT NOT NULL,
+    created_ms INTEGER NOT NULL,
+    updated_ms INTEGER,
+    status TEXT,
+    PRIMARY KEY (tool, id)
+);
+CREATE INDEX ix_cloud_task_created ON cloud_task(tool, created_ms);
+"#,
 ];
 
 pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;

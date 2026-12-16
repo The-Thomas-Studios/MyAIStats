@@ -53,6 +53,12 @@ pub struct AppSettings {
     /// Ask Anthropic for Claude plan limits with Claude Code's login (network, on by default; does
     /// nothing without a login).
     pub claude_oauth_limits: bool,
+    /// Ask Anthropic for the totals of Claude Code sessions that run in the cloud (claude.ai/code,
+    /// GitHub, the Claude app) with Claude Code's login (network, on by default; does nothing
+    /// without a login).
+    pub claude_cloud_sessions: bool,
+    /// Opt-in: count Codex cloud tasks with Codex CLI's ChatGPT login.
+    pub codex_cloud_tasks: bool,
     /// Opt-in: query the local Antigravity language server for quota (localhost only).
     pub antigravity_rpc: bool,
     /// Opt-in: look for a new release on GitHub once a day.
@@ -145,6 +151,8 @@ impl Default for AppSettings {
             limit_threshold: 80.0,
             notify_budgets: true,
             claude_oauth_limits: true,
+            claude_cloud_sessions: true,
+            codex_cloud_tasks: false,
             antigravity_rpc: false,
             notify_resets: false,
             notify_saved_resets: true,
@@ -512,7 +520,8 @@ mod tests {
         let db = Db::open_in_memory().unwrap();
         let s = AppSettings::load(&db);
         assert_eq!(s.theme, "dark");
-        assert!(s.price_download && s.claude_oauth_limits && !s.antigravity_rpc && !s.update_check);
+        assert!(s.price_download && s.claude_oauth_limits && s.claude_cloud_sessions);
+        assert!(!s.antigravity_rpc && !s.update_check && !s.codex_cloud_tasks);
         let mut s2 = s.clone();
         s2.language = "ru".into();
         s2.price_download = false;

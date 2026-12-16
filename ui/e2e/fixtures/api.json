@@ -274,6 +274,8 @@
   "limitThreshold": 80,
   "notifyBudgets": true,
   "claudeOauthLimits": true,
+  "claudeCloudSessions": true,
+  "codexCloudTasks": false,
   "antigravityRpc": false,
   "notifyResets": false,
   "notifyAnomalies": true,
@@ -15884,5 +15886,25 @@
    }
   ],
   "tags": []
+ },
+ "cloud_status": {
+  "claude": {
+   "enabled": true,
+   "sessions": 14,
+   "cost": 212.4,
+   "okAt": null,
+   "error": null,
+   "errorKind": null
+  },
+  "codex": {
+   "enabled": false,
+   "total": 0,
+   "last7": 0,
+   "last30": 0,
+   "failed": 0,
+   "okAt": null,
+   "error": null,
+   "errorKind": null
+  }
  }
 }

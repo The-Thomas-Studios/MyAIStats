@@ -54,8 +54,12 @@ export const TOOL_IDS = Object.keys(TOOLS);
 export const IMPORT_MACHINE = "@import";
 
 /** Display name of a machine: this computer, imported files, or the name itself. */
+/** Machine name of Claude Code sessions that ran in Anthropic's cloud. */
+export const CLOUD_MACHINE = "cloud";
+
 export function machineLabel(id: string, t: (k: string) => string): string {
   if (!id) return t("filters.thisComputer");
   if (id === IMPORT_MACHINE) return t("interop.machine");
+  if (id === CLOUD_MACHINE) return t("cloud.machine");
   return id;
 }

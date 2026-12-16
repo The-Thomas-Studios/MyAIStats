@@ -73,18 +73,24 @@ Alle Bildschirmfotos stammen aus dem Demo-Modus mit synthetischen Daten.
 
 ## Datenschutz
 
-- **Nur lokal.** Standardmäßig stellt die App zwei Arten von Netzwerkanfragen; beide lassen sich
+- **Nur lokal.** Standardmäßig stellt die App drei Arten von Netzwerkanfragen; jede lässt sich
   in den Einstellungen abschalten:
   - einmal am Tag die öffentliche LiteLLM-Preisliste (abgeschaltet wird eine mitgelieferte Kopie
     verwendet);
   - „Meine Claude-Limits bei Anthropic abfragen“: die Limits Ihres Claude-Plans vom inoffiziellen
     Nutzungs-Endpunkt von Anthropic, höchstens einmal pro Minute, mit der Anmeldung von Claude
     Code. Ohne Anmeldung wird nichts gesendet; abgeschaltet kommen die Claude-Limits vom
-    Statuszeilen-Helfer.
+    Statuszeilen-Helfer;
+  - „Meine Claude-Code-Cloud-Sitzungen zählen“: Token- und Kostensummen der Claude-Code-Sitzungen
+    in Anthropics Cloud (claude.ai/code, GitHub, Claude-App), alle 10 Minuten aus der
+    inoffiziellen Sessions-API mit derselben Anmeldung und demselben Host. Titel und
+    Unterhaltungen werden nie gelesen.
 
   Alle anderen Netzwerkfunktionen bleiben aus, bis Sie sie einschalten und einem
   Zustimmungsdialog zustimmen:
   - der lokale Antigravity-Sprachserver auf `127.0.0.1`;
+  - „Meine Codex-Cloud-Aufgaben zählen“: die Zahl der Codex-Cloud-Aufgaben, alle 30 Minuten von
+    chatgpt.com mit der ChatGPT-Anmeldung von Codex CLI (nur IDs, Zeiten und Status);
   - „Nach neuen Versionen suchen“: einmal am Tag die öffentliche Release-API von GitHub. Es
     erscheint nur ein Link zur Release-Seite; nichts wird heruntergeladen oder installiert.
 - **Nur lesender Zugriff auf Ihre Werkzeuge.** Dateien und Datenbanken anderer Werkzeuge werden
@@ -104,6 +110,8 @@ Alle Bildschirmfotos stammen aus dem Demo-Modus mit synthetischen Daten.
 | Codex CLI | stabil | `~/.codex/sessions/**/rollout-*.jsonl` (`CODEX_HOME`) |
 | Gemini CLI | stabil | `~/.gemini/tmp/*/chats/*.json` |
 | Google Antigravity | Beta | `~/.gemini/antigravity*/conversations/**/*.db` |
+| Claude-Code-Cloud-Sitzungen | Beta | Sessions-API von Anthropic mit der Anmeldung von Claude Code (standardmäßig an) |
+| Codex-Cloud-Aufgaben | Beta | Aufgabenzahl von chatgpt.com mit der Anmeldung von Codex (Opt-in) |
 | Cursor | stabil | CSV-Export von cursor.com (Settings → Usage) |
 | GitHub Copilot | stabil | `~/.copilot/session-store.db`, OTEL-Export |
 | Cline / Roo Code / Kilo Code | stabil | VS Code `globalStorage/<Erweiterung>/tasks/` |

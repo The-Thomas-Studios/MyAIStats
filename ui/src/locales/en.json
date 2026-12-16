@@ -113,8 +113,8 @@
       "body": "Numbers are stored in a local database. No account, no telemetry, no analytics."
     },
     "network": {
-      "title": "Two network requests",
-      "body": "By default the app downloads public model prices once a day and asks Anthropic for your Claude limits with Claude Code's login (nothing is sent without one). Both can be turned off in Settings; everything else is off until you opt in."
+      "title": "Three network requests",
+      "body": "By default the app downloads public model prices once a day and, with Claude Code's login, asks Anthropic for your Claude limits and for the totals of your Claude Code cloud sessions (nothing is sent without a login). All three can be turned off in Settings; everything else is off until you opt in."
     },
     "text": {
       "title": "No prompts, no code",
@@ -643,7 +643,7 @@
     "launchAtLogin": "Launch at login",
     "closeToTray": "Keep running in the tray when closed",
     "network": "Network & privacy",
-    "networkIntro": "MyAIStats works offline. These are the only features that use the network. The price list and the Claude limits request are on by default; the others are off until you turn them on.",
+    "networkIntro": "MyAIStats works offline. These are the only features that use the network. The price list and the two Claude requests (limits and cloud sessions) are on by default; the others are off until you turn them on.",
     "priceDownload": "Download model prices",
     "priceDownloadHint": "Once a day from LiteLLM's public price list on GitHub. A bundled copy is used when off.",
     "optin": {
@@ -656,12 +656,31 @@
           "Only limit percentages and reset times are stored."
         ]
       },
+      "claudeCloudSessions": {
+        "label": "Count my Claude Code cloud sessions",
+        "hint": "On by default. Sessions on claude.ai/code, started from GitHub or the Claude app leave no logs on this computer; their token and cost totals are read from Anthropic with Claude Code's login every 10 minutes. Nothing is sent without a login.",
+        "consent": [
+          "Your Claude Code login token is read from the system keychain or Claude's credentials file at the moment of each request.",
+          "It is sent only to api.anthropic.com, at most every 10 minutes, kept in memory, never saved, refreshed or logged.",
+          "Only each session's token counts, cost, model, repository and times are stored; titles and conversations are never read."
+        ]
+      },
       "antigravityRpc": {
         "label": "Read Antigravity quota",
         "hint": "Asks the Antigravity app running on this computer (localhost only).",
         "consent": [
           "Connects to the language server Antigravity runs on this computer; nothing goes to the internet.",
           "Only quota percentages and reset times are stored."
+        ]
+      },
+      "codexCloudTasks": {
+        "label": "Count my Codex cloud tasks",
+        "hint": "Off by default. Counts the tasks you ran in Codex cloud (chatgpt.com/codex) with Codex CLI's ChatGPT login, every 30 minutes. The service does not report their tokens.",
+        "consent": [
+          "Codex CLI's ChatGPT login is read from ~/.codex/auth.json at the moment of each request.",
+          "It is sent only to chatgpt.com, at most every 30 minutes, kept in memory, never saved, refreshed or logged.",
+          "Only task ids, times and status are stored; titles, prompts and code are never read.",
+          "This is an undocumented service: if it changes, the counter simply stops updating."
         ]
       },
       "updateCheck": {
@@ -1730,5 +1749,39 @@
     "get": "Download",
     "checkNow": "Check now",
     "download": "Open the release page to download it"
+  },
+  "cloud": {
+    "title": "Cloud",
+    "subtitle": "Work that runs on the provider's servers instead of this computer",
+    "machine": "Cloud",
+    "off": "Off.",
+    "turnOn": "Turn on in Settings",
+    "checked": "Checked {{when}}",
+    "waiting": "Waiting for the first request…",
+    "tool": {
+      "claude": "Claude Code",
+      "codex": "Codex"
+    },
+    "error": {
+      "signed_out": "No {{tool}} login on this computer, so nothing was sent.",
+      "expired": "The {{tool}} login on this computer has expired. Open {{tool}} once so it renews the login.",
+      "rate_limited": "Too many requests; the app will try again later.",
+      "other": "The last request failed; the app will try again later."
+    },
+    "claude": {
+      "title": "Claude Code cloud sessions",
+      "sessions": "sessions",
+      "cost": "cost reported",
+      "hint": "Counted in every total as Claude Code on the machine “Cloud”."
+    },
+    "codex": {
+      "title": "Codex cloud tasks",
+      "last7": "last 7 days",
+      "last30": "last 30 days",
+      "total": "all",
+      "failed_one": "{{count}} failed.",
+      "failed_other": "{{count}} failed.",
+      "hint": "A count only: Codex cloud does not report tokens or cost."
+    }
   }
 }
