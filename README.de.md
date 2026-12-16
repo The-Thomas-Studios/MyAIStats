@@ -43,6 +43,9 @@ Windows 10/11, macOS und Linux.
   Branch, Commit-Nachrichten und geänderten Dateien, von Hand korrigierbar; wie viel KI-Code nach
   7, 30 und 90 Tagen noch da ist; Kosten nach Ordner und Datei als Treemap; Sprachen und der
   erkannte Stack jedes Projekts.
+- **Konten:** ein privates und ein Arbeitskonto in Claude Code, Codex oder Gemini CLI werden an
+  ihren Konfigurationsordnern erkannt; Filter nach Konto auf jedem Bildschirm, eigene Namen und
+  Limits pro Konto.
 - **Limits:**
   - 5-Stunden- und Wochenfenster von Claude Code: aus den offiziellen Statuszeilen-Daten
     (Statuszeilen-Helfer) oder aus einer Anfrage an Anthropic
@@ -193,6 +196,7 @@ pnpm --dir ui dev
   Vorwarnung vor dem Limit
 - [Code und Projekte](docs/code-and-projects.md): Art der Arbeit, Code-Überleben, Kosten nach
   Ordner, Sprachen und Stack
+- [Konten](docs/accounts.md): Erkennung, Filter, Namen, Limits pro Konto
 - [Wrapped und Daten](docs/wrapped-and-data.md): Rückblick, Erfolge, Export, Sicherung
 - [Berichte und Teilen](docs/reports-and-sharing.md): Wochenbericht, README-Karte, 3D-Stadt,
   ccusage/Tokscale

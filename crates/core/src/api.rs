@@ -222,6 +222,8 @@ pub struct Core {
     git_synced_at: Mutex<i64>,
     /// Last code-survival pass (UTC ms).
     survival_at: Mutex<i64>,
+    /// When logins were last read (accounts).
+    accounts_at: Mutex<i64>,
     /// Incognito alias tables, rebuilt when the sessions change: (version key, mask).
     mask_cache: Mutex<Option<(String, Arc<Mask>)>>,
     /// Incognito: shortened session id → full id, so ids shown can be sent back.
@@ -300,6 +302,7 @@ impl Core {
             last_card: Mutex::new(i64::MIN),
             git_synced_at: Mutex::new(0),
             survival_at: Mutex::new(0),
+            accounts_at: Mutex::new(0),
             savings_cache: Mutex::new(None),
             heavy_cache: Mutex::new(HashMap::new()),
             mask_cache: Mutex::new(None),
@@ -341,6 +344,7 @@ impl Core {
             last_card: Mutex::new(i64::MIN),
             git_synced_at: Mutex::new(0),
             survival_at: Mutex::new(0),
+            accounts_at: Mutex::new(0),
             savings_cache: Mutex::new(None),
             heavy_cache: Mutex::new(HashMap::new()),
             mask_cache: Mutex::new(None),
@@ -382,6 +386,7 @@ impl Core {
         let mut db = self.write.lock().unwrap();
         let tx = db.transaction()?;
         Db::insert_limits(&tx, limits)?;
+        crate::accounts::assign_limits(&tx)?;
         tx.commit()?;
         Ok(())
     }
@@ -589,6 +594,7 @@ impl Core {
         let mut db = self.write.lock().unwrap();
         let tx = db.transaction()?;
         Db::insert_limits(&tx, &u.windows)?;
+        crate::accounts::assign_limits(&tx)?;
         if let Some(e) = &u.extra {
             resets::store_extra(&tx, crate::sources::claude_code::ID, now, e)?;
         }
@@ -807,6 +813,7 @@ impl Core {
         self.scanning.store(false, Ordering::SeqCst);
         let report = result?;
         *self.report.lock().unwrap() = Some(report.clone());
+        let _ = self.accounts_sync(true);
         // Commits are linked at most every 10 minutes; a failure never fails the scan.
         let _ = self.git_sync(false);
         let _ = self.survival_sync(false);
@@ -866,7 +873,28 @@ impl Core {
         let never = AtomicBool::new(false);
         let result = self.run_scan(Some(paths), &never, &|_| {});
         self.scanning.store(false, Ordering::SeqCst);
+        if result.is_ok() {
+            let _ = self.accounts_sync(false);
+        }
         result.map(Some)
+    }
+
+    /// Read the tools' logins and give new sessions and limit observations their account (16).
+    /// Without `force` at most once a minute. Never in demo, benchmark or read-only mode.
+    pub fn accounts_sync(&self, force: bool) -> Result<bool> {
+        if self.read_only || self.now_override.is_some() {
+            return Ok(false);
+        }
+        let now = self.now();
+        {
+            let mut last = self.accounts_at.lock().unwrap();
+            if !force && now - *last < 60_000 && now >= *last {
+                return Ok(false);
+            }
+            *last = now;
+        }
+        let logins = crate::accounts::detect(&self.env);
+        self.with_tx(|tx| crate::accounts::sync(tx, &logins, now))
     }
 
     fn run_scan(
@@ -1162,10 +1190,10 @@ impl Core {
                 full(&mut k.session_id);
             }
         }
-        if !a.filters.tags.is_empty() {
-            let tags = a.filters.tags.clone();
+        if query::by_session(&a.filters) {
+            let f = a.filters.clone();
             a.filters.tag_table =
-                Some(self.with_read(|db| query::prepare_tag_rollup(&db.conn, &tags))?);
+                Some(self.with_read(|db| query::prepare_tag_rollup(&db.conn, &f))?);
         }
         let s = self.settings();
         let mode = a.mode.unwrap_or(s.cost_mode);
@@ -1457,6 +1485,33 @@ impl Core {
                 self.with_tx(|tx| crate::code::set_session_work(tx, &src, &id, kind.as_deref()))?;
                 Ok(Value::Null)
             }
+            "accounts" => {
+                let hide = self.settings().incognito;
+                self.with_read(|db| {
+                    let mut list = crate::accounts::list(&db.conn, mode)?;
+                    if hide {
+                        // Only the folder's own name: a config folder outside the home folder
+                        // would show where the user keeps things.
+                        for a in &mut list {
+                            for f in &mut a.folders {
+                                let name = f.trim_end_matches(['/', '\\']);
+                                *f = name.rsplit(['/', '\\']).next().unwrap_or(name).to_string();
+                            }
+                        }
+                    }
+                    to_value(list)
+                })
+            }
+            "account_rename" => {
+                let id = a.id.ok_or_else(|| anyhow!("missing id"))?;
+                let name = a.name.clone();
+                self.with_tx(|tx| crate::accounts::rename(tx, id, name.as_deref()))?;
+                Ok(Value::Null)
+            }
+            "session_account" => {
+                let (src, id) = (need(a.source, "source")?, need(a.session_id, "sessionId")?);
+                self.with_read(|db| to_value(crate::accounts::of_session(&db.conn, &src, &id)?))
+            }
             "folder_costs" => self.cached_read(cmd, f, mode, |db| {
                 to_value(crate::code::folders(&db.conn, f, mode)?)
             }),
@@ -1490,6 +1545,11 @@ impl Core {
             }),
             // ---------------------------------------------------------------- limits & money
             "limits" => self.with_read(|db| to_value(query::limits(&db.conn, self.now())?)),
+            "limits_accounts" => self.with_read(|db| {
+                let mut all = query::limits_by_account(&db.conn, self.now())?;
+                all.retain(|w| !w.current);
+                to_value(all)
+            }),
             "cloud_status" => {
                 let s = self.settings();
                 let bucketer = self.bucketer();
@@ -2353,6 +2413,9 @@ mod tests {
             ("folder_costs", json!({})),
             ("languages", json!({})),
             ("survival", json!({})),
+            ("accounts", Value::Null),
+            ("limits", Value::Null),
+            ("limits_accounts", Value::Null),
             (
                 "session_work",
                 json!({ "source": "claude_code", "sessionId": "demo-spike-session" }),
@@ -2395,6 +2458,12 @@ mod tests {
                 .unwrap_or_else(|e| panic!("{cmd}: {e}"));
             let text = v.to_string();
             assert!(!text.contains("/home/demo"), "{cmd} leaks a path");
+            assert!(
+                !text.contains("example.com")
+                    && !text.contains("example.org")
+                    && !text.contains("Example Corp"),
+                "{cmd} leaks an account"
+            );
             assert!(!text.contains("request router"), "{cmd} leaks a note");
             assert!(
                 !text.contains(dir.path().to_str().unwrap()),

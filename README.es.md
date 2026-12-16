@@ -41,6 +41,9 @@ Linux.
   documentación) según la rama, los mensajes de commit y los archivos editados, corregible a mano;
   cuánto código escrito por la IA sigue ahí a los 7, 30 y 90 días; coste por carpeta y archivo en
   un treemap; lenguajes y el stack detectado de cada proyecto.
+- **Cuentas:** una cuenta personal y otra de trabajo en Claude Code, Codex o Gemini CLI se
+  distinguen por sus carpetas de configuración; filtro por cuenta en todas las pantallas, nombres
+  propios y límites por cuenta.
 - **Límites:**
   - ventanas de 5 horas y semanales de Claude Code: a partir de los datos oficiales de la línea
     de estado (asistente de línea de estado) o de una consulta a Anthropic (activada
@@ -192,6 +195,7 @@ pnpm --dir ui dev
   inicio, aviso antes del límite
 - [Código y proyectos](docs/code-and-projects.md): tipo de trabajo, supervivencia del código,
   coste por carpeta, lenguajes y stack
+- [Cuentas](docs/accounts.md): detección, filtro, nombres, límites por cuenta
 - [Wrapped y datos](docs/wrapped-and-data.md): resumen, logros, exportación, copias de seguridad
 - [Informes y compartir](docs/reports-and-sharing.md): informe semanal, tarjeta para el README,
   ciudad 3D, ccusage/Tokscale

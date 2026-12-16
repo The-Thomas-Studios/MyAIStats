@@ -2125,5 +2125,23 @@
     "subtitle": "Reconocido a partir de los archivos de compilación de cada proyecto, con el coste del proyecto",
     "empty": "No hay carpetas de proyectos en este ordenador para mirar",
     "how": "Solo se leen nombres de archivo y nombres de dependencias en package.json, Cargo.toml, pyproject.toml y similares, en el proyecto y sus subcarpetas directas; no se guarda nada."
+  },
+  "accounts": {
+    "filter": "Cuentas",
+    "unnamed": "Cuenta {{n}} de {{tool}}",
+    "title": "Cuentas",
+    "subtitle": "Inicios de sesión encontrados en la carpeta de configuración de cada herramienta. Filtra por cuenta en la barra superior.",
+    "none": "Aún no se ha encontrado ningún inicio de sesión. Claude Code, Codex y Gemini CLI indican la cuenta en su archivo de inicio de sesión.",
+    "account": "Cuenta",
+    "name": "Tu nombre para ella",
+    "lastUsed": "Último uso",
+    "current": "con sesión",
+    "apiKey": "clave de API",
+    "noEmail": "sin correo en el archivo de inicio de sesión",
+    "rename": "Nombre de la cuenta",
+    "how": "Una sesión pertenece a la cuenta con la que estaba iniciada su carpeta de configuración cuando empezó; las sesiones anteriores al primer inicio visto cuentan para él. De los archivos de inicio de sesión solo se leen el correo, la organización y el plan, nunca un token. Cursor, Copilot, Cline, OpenCode y Antigravity no indican qué cuenta usan.",
+    "label": "Cuenta",
+    "unknown": "cuenta desconocida",
+    "notNow": "sin sesión ahora · últimos valores vistos"
   }
 }

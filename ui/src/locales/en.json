@@ -2125,5 +2125,23 @@
     "subtitle": "Recognised from each project's build files, with the project's cost",
     "empty": "No project folders on this computer to look at",
     "how": "Only file names and dependency names in package.json, Cargo.toml, pyproject.toml and similar are read, in the project and its direct subfolders; nothing is stored."
+  },
+  "accounts": {
+    "filter": "Accounts",
+    "unnamed": "{{tool}} account {{n}}",
+    "title": "Accounts",
+    "subtitle": "Logins found in each tool's config folder. Filter by account in the top bar.",
+    "none": "No logins found yet. Claude Code, Codex and Gemini CLI name the signed-in account in their login file.",
+    "account": "Account",
+    "name": "Your name for it",
+    "lastUsed": "Last used",
+    "current": "signed in",
+    "apiKey": "API key",
+    "noEmail": "no email in the login file",
+    "rename": "Account name",
+    "how": "A session belongs to the login its config folder had when the session started; sessions from before MyAIStats first saw a login count for that login. Only the email, organisation and plan are read from login files, never a token. Cursor, Copilot, Cline, OpenCode and Antigravity do not write which account they use.",
+    "label": "Account",
+    "unknown": "unknown account",
+    "notNow": "not signed in now · last values seen"
   }
 }

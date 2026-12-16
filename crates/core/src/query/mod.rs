@@ -39,8 +39,10 @@ pub struct Filters {
     pub machines: Vec<String>,
     /// Tag ids: only sessions with any of these tags.
     pub tags: Vec<i64>,
-    /// A prepared rollup of the tagged sessions ([`prepare_tag_rollup`]); without it a tag
-    /// filter reads the events directly.
+    /// Account ids: only sessions of these accounts (see `accounts`).
+    pub accounts: Vec<i64>,
+    /// A prepared rollup of the sessions that pass the tag and account filters
+    /// ([`prepare_tag_rollup`]); without it these filters read the events directly.
     #[serde(skip)]
     #[ts(skip)]
     pub tag_table: Option<String>,
@@ -220,8 +222,53 @@ pub struct Where {
     pub params: Vec<SqlValue>,
 }
 
-/// Rollup-shaped rows over the events of sessions carrying any of `tags` (an inlined id list).
-fn tag_rollup_sql(tags: &str) -> String {
+/// Conditions that keep a session by its tags and account, for a row whose source and session
+/// id are the SQL expressions `src` and `sid`. Ids are integers, so they are inlined.
+pub(crate) fn session_conds(f: &Filters, src: &str, sid: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    if !f.tags.is_empty() {
+        out.push(format!(
+            "EXISTS (SELECT 1 FROM session_tag st WHERE st.source = {src} \
+             AND st.session_id = {sid} AND st.tag_id IN ({}))",
+            tag_list(&f.tags)
+        ));
+    }
+    if !f.accounts.is_empty() {
+        out.push(format!(
+            "EXISTS (SELECT 1 FROM session_account sa WHERE sa.source = {src} \
+             AND sa.session_id = {sid} AND sa.account_id IN ({}))",
+            tag_list(&f.accounts)
+        ));
+    }
+    out
+}
+
+/// Whether the filters keep only some sessions (tags or accounts).
+pub fn by_session(f: &Filters) -> bool {
+    !f.tags.is_empty() || !f.accounts.is_empty()
+}
+
+/// Conditions on `usage_event` for the filters, tags and accounts included.
+pub fn event_where(f: &Filters) -> Where {
+    event_where_as(f, "usage_event")
+}
+
+/// [`event_where`] for `usage_event` read under the alias `alias`.
+pub fn event_where_as(f: &Filters, alias: &str) -> Where {
+    let mut w = Where::new(f, false, true);
+    for c in session_conds(
+        f,
+        &format!("{alias}.source"),
+        &format!("{alias}.session_id"),
+    ) {
+        w = w.and(&c, []);
+    }
+    w
+}
+
+/// Rollup-shaped rows over the events of the sessions that pass the tag and account filters.
+fn tag_rollup_sql(f: &Filters) -> String {
+    let conds = session_conds(f, "e.source", "e.session_id").join(" AND ");
     format!(
         "SELECT day, hour, dow, source, model, COALESCE(project_name, '') AS project_name, machine,
             count(*) AS events, count(DISTINCT session_id) AS sessions,
@@ -232,27 +279,34 @@ fn tag_rollup_sql(tags: &str) -> String {
             sum(COALESCE(cost_reported, cost_api, 0)) AS cost_best,
             sum(CASE WHEN cost_api IS NULL THEN 1 ELSE 0 END) AS unpriced_events
          FROM usage_event e
-         WHERE EXISTS (SELECT 1 FROM session_tag st WHERE st.source = e.source
-             AND st.session_id = e.session_id AND st.tag_id IN ({tags}))
+         WHERE {conds}
          GROUP BY day, hour, dow, source, model, COALESCE(project_name, ''), machine"
     )
 }
 
-/// Build (or reuse) a temporary rollup of the sessions tagged with any of `tags`, so every
-/// query of a dashboard doesn't re-aggregate the events. Each tag set has its own table, rebuilt
-/// when another connection committed (`PRAGMA data_version`). Returns the table name.
-pub fn prepare_tag_rollup(conn: &Connection, tags: &[i64]) -> Result<String> {
-    let mut ids = tags.to_vec();
-    ids.sort_unstable();
-    ids.dedup();
-    let list = tag_list(&ids);
-    let name = format!(
-        "tag_rollup_{}",
+/// Build (or reuse) a temporary rollup of the sessions that pass the tag and account filters,
+/// so every query of a dashboard doesn't re-aggregate the events. Each set of tags and accounts
+/// has its own table, rebuilt when another connection committed (`PRAGMA data_version`).
+/// Returns the table name.
+pub fn prepare_tag_rollup(conn: &Connection, f: &Filters) -> Result<String> {
+    let norm = |v: &[i64]| {
+        let mut ids = v.to_vec();
+        ids.sort_unstable();
+        ids.dedup();
+        ids
+    };
+    let key = Filters {
+        tags: norm(&f.tags),
+        accounts: norm(&f.accounts),
+        ..Filters::default()
+    };
+    let part = |ids: &[i64]| {
         ids.iter()
             .map(|i| i.to_string().replace('-', "m"))
             .collect::<Vec<_>>()
             .join("_")
-    );
+    };
+    let name = format!("tag_rollup_{}_a_{}", part(&key.tags), part(&key.accounts));
     let version: i64 = conn.query_row("PRAGMA data_version", [], |r| r.get(0))?;
     conn.execute_batch(
         "CREATE TEMP TABLE IF NOT EXISTS tag_rollup_key(name TEXT PRIMARY KEY, version INTEGER)",
@@ -268,7 +322,7 @@ pub fn prepare_tag_rollup(conn: &Connection, tags: &[i64]) -> Result<String> {
         let n: i64 =
             conn.query_row("SELECT count(*) FROM temp.tag_rollup_key", [], |r| r.get(0))?;
         if n >= 16 {
-            // Too many tag sets: start over.
+            // Too many sets: start over.
             let mut st = conn.prepare("SELECT name FROM temp.tag_rollup_key")?;
             let names: Vec<String> = st
                 .query_map([], |r| r.get(0))?
@@ -282,7 +336,7 @@ pub fn prepare_tag_rollup(conn: &Connection, tags: &[i64]) -> Result<String> {
             "DROP TABLE IF EXISTS temp.{name};
              CREATE TEMP TABLE {name} AS {};
              CREATE INDEX temp.ix_{name} ON {name}(day);",
-            tag_rollup_sql(&list)
+            tag_rollup_sql(&key)
         ))?;
         conn.execute(
             "INSERT OR REPLACE INTO temp.tag_rollup_key VALUES(?1, ?2)",
@@ -333,18 +387,14 @@ impl Where {
         );
         list("machine", &f.machines);
         let mut from = "daily_rollup".to_string();
-        if !f.tags.is_empty() {
-            let tags = tag_list(&f.tags);
+        if by_session(f) {
             if for_sessions {
-                parts.push(format!(
-                    "EXISTS (SELECT 1 FROM session_tag st WHERE st.source = session.source \
-                     AND st.session_id = session.session_id AND st.tag_id IN ({tags}))"
-                ));
+                parts.extend(session_conds(f, "session.source", "session.session_id"));
             } else {
                 from = f
                     .tag_table
                     .clone()
-                    .unwrap_or_else(|| format!("({})", tag_rollup_sql(&tags)));
+                    .unwrap_or_else(|| format!("({})", tag_rollup_sql(f)));
             }
         }
         let sql = if parts.is_empty() {

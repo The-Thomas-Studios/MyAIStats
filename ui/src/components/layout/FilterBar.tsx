@@ -16,6 +16,7 @@ import { cn } from "@/lib/cn";
 import type { FacetItem } from "@/bindings/FacetItem";
 import type { CompareMode } from "@/bindings/CompareMode";
 import { TagMenu, tagLabel, useTagMap } from "@/components/Tags";
+import { AccountFilter, accountLabel, useAccounts } from "@/components/Accounts";
 
 type Key = "sources" | "models" | "projects" | "machines";
 
@@ -241,7 +242,8 @@ export function FilterBar() {
   const presetOptions = PRESETS.map((p) => ({ value: p, label: t(`filters.presets.${p}`) }));
   const range = today !== undefined && s.preset !== "custom" && s.preset !== "all" ? presetRange(s.preset, today) : null;
   const tagMap = useTagMap();
-  const chips: { k: Key | "tags"; id: string; label: string }[] = [
+  const accounts = useAccounts().data ?? [];
+  const chips: { k: Key | "tags" | "accounts"; id: string; label: string }[] = [
     ...s.sources.map((id) => ({ k: "sources" as Key, id, label: toolName(id) })),
     ...s.models.map((id) => ({ k: "models" as Key, id, label: shortModel(id) })),
     ...s.projects.map((id) => ({ k: "projects" as Key, id, label: id || t("common.unknown") })),
@@ -249,6 +251,10 @@ export function FilterBar() {
     ...(s.tags ?? []).map((id) => {
       const tag = tagMap.get(id);
       return { k: "tags" as const, id: String(id), label: `# ${tag ? tagLabel(t, tag) : id}` };
+    }),
+    ...(s.accounts ?? []).map((id) => {
+      const a = accounts.find((x) => Number(x.id) === id);
+      return { k: "accounts" as const, id: String(id), label: a ? accountLabel(t, a, accounts) : `#${id}` };
     }),
   ];
   return (
@@ -272,6 +278,7 @@ export function FilterBar() {
             <MultiSelect k="machines" label={t("filters.machines")} items={facets?.machines ?? []} name={(x) => machineLabel(x, t)} />
           )}
           <TagFilter />
+          <AccountFilter />
         </div>
         <div className="ml-auto flex items-center gap-2" data-tour="compare">
           {range?.from !== undefined && (
@@ -298,7 +305,7 @@ export function FilterBar() {
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
-                  onClick={() => (c.k === "tags" ? s.toggleTag(Number(c.id)) : s.toggle(c.k, c.id))}
+                  onClick={() => (c.k === "tags" ? s.toggleTag(Number(c.id)) : c.k === "accounts" ? s.toggleAccount(Number(c.id)) : s.toggle(c.k, c.id))}
                   className="inline-flex h-6 items-center gap-1 rounded-full border border-line-strong bg-surface px-2 text-[11px] text-fg-2 hover:text-fg"
                 >
                   {c.label}

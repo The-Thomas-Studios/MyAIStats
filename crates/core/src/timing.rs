@@ -331,7 +331,7 @@ pub fn is_slow(
 }
 
 pub fn speed_days(conn: &Connection, f: &Filters, b: &Bucketer) -> Result<Vec<SpeedSeries>> {
-    let w = Where::new(f, false, true);
+    let w = crate::query::event_where_as(f, "e");
     let sql = format!(
         "SELECT e.model, e.source, e.ts, t.first_ms, t.last_ms, e.output + e.reasoning
          FROM request_timing t JOIN usage_event e ON e.dedup_key = t.event_key {}",

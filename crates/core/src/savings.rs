@@ -13,7 +13,7 @@ use ts_rs::TS;
 
 use crate::model::Tokens;
 use crate::pricing::{self, Price, PriceBook};
-use crate::query::{tag_list, Filters, Where};
+use crate::query::{Filters, Where};
 use crate::settings::AppSettings;
 
 /// Days per month for "$/month".
@@ -240,20 +240,9 @@ fn tier_of(model: &str) -> Option<(usize, usize)> {
     })
 }
 
-/// Conditions on `usage_event` for the filters (tags included).
+/// Conditions on `usage_event` for the filters (tags and accounts included).
 fn event_where(f: &Filters) -> Where {
-    let mut w = Where::new(f, false, true);
-    if !f.tags.is_empty() {
-        let tags = tag_list(&f.tags);
-        w = w.and(
-            &format!(
-                "EXISTS (SELECT 1 FROM session_tag st WHERE st.source = usage_event.source \
-                 AND st.session_id = usage_event.session_id AND st.tag_id IN ({tags}))"
-            ),
-            [],
-        );
-    }
-    w
+    crate::query::event_where(f)
 }
 
 fn tokens_at(r: &rusqlite::Row, at: usize) -> rusqlite::Result<Tokens> {

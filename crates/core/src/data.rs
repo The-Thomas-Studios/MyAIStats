@@ -12,7 +12,7 @@ use rusqlite::{params_from_iter, Connection};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::query::{tag_list, Filters, Where};
+use crate::query::{Filters, Where};
 use crate::tz::date_from_day;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -97,13 +97,11 @@ fn event_where(f: &Filters) -> Where {
     list("model", &f.models);
     list("COALESCE(project_name, '')", &f.projects);
     list("machine", &f.machines);
-    if !f.tags.is_empty() {
-        parts.push(format!(
-            "EXISTS (SELECT 1 FROM session_tag st WHERE st.source = usage_event.source \
-             AND st.session_id = usage_event.session_id AND st.tag_id IN ({}))",
-            tag_list(&f.tags)
-        ));
-    }
+    parts.extend(crate::query::session_conds(
+        f,
+        "usage_event.source",
+        "usage_event.session_id",
+    ));
     Where {
         from: "usage_event".into(),
         sql: if parts.is_empty() {

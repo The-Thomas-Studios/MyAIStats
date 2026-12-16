@@ -22038,5 +22038,1408 @@
   "autoKind": "feature",
   "signal": "branch",
   "manual": false
- }
+ },
+ "accounts": [
+  {
+   "id": 1,
+   "source": "claude_code",
+   "label": "me@example.com",
+   "name": null,
+   "email": "me@example.com",
+   "org": null,
+   "plan": "max",
+   "current": true,
+   "sessions": 783,
+   "cost": 2563.85523145,
+   "tokens": 3113610643,
+   "firstTs": 1762942373089,
+   "lastTs": 1797458865797,
+   "folders": [
+    "/home/demo/.claude"
+   ]
+  },
+  {
+   "id": 2,
+   "source": "claude_code",
+   "label": "Work",
+   "name": "Work",
+   "email": "dev@example.org",
+   "org": "Example Corp",
+   "plan": "team",
+   "current": false,
+   "sessions": 1569,
+   "cost": 5269.9346733,
+   "tokens": 6375830607,
+   "firstTs": 1763043022311,
+   "lastTs": 1797460000557,
+   "folders": [
+    "/home/demo/.claude-work"
+   ]
+  },
+  {
+   "id": 3,
+   "source": "codex",
+   "label": "me@example.com",
+   "name": null,
+   "email": "me@example.com",
+   "org": null,
+   "plan": "plus",
+   "current": true,
+   "sessions": 1077,
+   "cost": 2040.559931625,
+   "tokens": 4222731621,
+   "firstTs": 1762912326036,
+   "lastTs": 1797432792211,
+   "folders": [
+    "/home/demo/.codex"
+   ]
+  },
+  {
+   "id": 4,
+   "source": "gemini",
+   "label": "me@example.com",
+   "name": null,
+   "email": "me@example.com",
+   "org": null,
+   "plan": null,
+   "current": true,
+   "sessions": 439,
+   "cost": 942.1278403900001,
+   "tokens": 928834853,
+   "firstTs": 1762937972595,
+   "lastTs": 1797456821176,
+   "folders": [
+    "/home/demo/.gemini"
+   ]
+  }
+ ],
+ "limits_accounts": [
+  {
+   "tool": "claude_code",
+   "window": "5h",
+   "usedPercent": 0.0,
+   "windowMinutes": 300,
+   "resetsAt": 1797462000000,
+   "observedAt": 1797436800001,
+   "origin": "claude_statusline",
+   "plan": null,
+   "accountId": 2,
+   "account": "Work",
+   "current": false,
+   "history": [
+    {
+     "at": 1796857200001,
+     "usedPercent": 13.7
+    },
+    {
+     "at": 1796860800001,
+     "usedPercent": 13.7
+    },
+    {
+     "at": 1796864400001,
+     "usedPercent": 13.7
+    },
+    {
+     "at": 1796868000001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1796871600001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1796875200001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1796878800001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1796882400001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1796886000001,
+     "usedPercent": 13.5
+    },
+    {
+     "at": 1796889600001,
+     "usedPercent": 17.9
+    },
+    {
+     "at": 1796893200001,
+     "usedPercent": 22.7
+    },
+    {
+     "at": 1796896800001,
+     "usedPercent": 31.6
+    },
+    {
+     "at": 1796900400001,
+     "usedPercent": 40.6
+    },
+    {
+     "at": 1796904000001,
+     "usedPercent": 4.4
+    },
+    {
+     "at": 1796907600001,
+     "usedPercent": 8.2
+    },
+    {
+     "at": 1796911200001,
+     "usedPercent": 22.8
+    },
+    {
+     "at": 1796914800001,
+     "usedPercent": 34.7
+    },
+    {
+     "at": 1796918400001,
+     "usedPercent": 38.2
+    },
+    {
+     "at": 1796922000001,
+     "usedPercent": 9.7
+    },
+    {
+     "at": 1796925600001,
+     "usedPercent": 15.7
+    },
+    {
+     "at": 1796929200001,
+     "usedPercent": 20.9
+    },
+    {
+     "at": 1796932800001,
+     "usedPercent": 34.7
+    },
+    {
+     "at": 1796936400001,
+     "usedPercent": 42.6
+    },
+    {
+     "at": 1796940000001,
+     "usedPercent": 6.4
+    },
+    {
+     "at": 1796943600001,
+     "usedPercent": 6.4
+    },
+    {
+     "at": 1796947200001,
+     "usedPercent": 6.4
+    },
+    {
+     "at": 1796950800001,
+     "usedPercent": 6.4
+    },
+    {
+     "at": 1796954400001,
+     "usedPercent": 6.4
+    },
+    {
+     "at": 1796958000001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1796961600001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1796965200001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1796968800001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1796972400001,
+     "usedPercent": 3.1
+    },
+    {
+     "at": 1796976000001,
+     "usedPercent": 9.6
+    },
+    {
+     "at": 1796979600001,
+     "usedPercent": 24.5
+    },
+    {
+     "at": 1796983200001,
+     "usedPercent": 35.6
+    },
+    {
+     "at": 1796986800001,
+     "usedPercent": 41.8
+    },
+    {
+     "at": 1796990400001,
+     "usedPercent": 49.8
+    },
+    {
+     "at": 1796994000001,
+     "usedPercent": 11.9
+    },
+    {
+     "at": 1796997600001,
+     "usedPercent": 20.3
+    },
+    {
+     "at": 1797001200001,
+     "usedPercent": 34.2
+    },
+    {
+     "at": 1797004800001,
+     "usedPercent": 38.2
+    },
+    {
+     "at": 1797008400001,
+     "usedPercent": 53.3
+    },
+    {
+     "at": 1797012000001,
+     "usedPercent": 15.1
+    },
+    {
+     "at": 1797015600001,
+     "usedPercent": 28.3
+    },
+    {
+     "at": 1797019200001,
+     "usedPercent": 38.2
+    },
+    {
+     "at": 1797022800001,
+     "usedPercent": 47.0
+    },
+    {
+     "at": 1797026400001,
+     "usedPercent": 53.4
+    },
+    {
+     "at": 1797030000001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797033600001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797037200001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797040800001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797044400001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797048000001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797051600001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797055200001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797058800001,
+     "usedPercent": 12.0
+    },
+    {
+     "at": 1797062400001,
+     "usedPercent": 19.4
+    },
+    {
+     "at": 1797066000001,
+     "usedPercent": 10.4
+    },
+    {
+     "at": 1797069600001,
+     "usedPercent": 13.8
+    },
+    {
+     "at": 1797073200001,
+     "usedPercent": 24.3
+    },
+    {
+     "at": 1797076800001,
+     "usedPercent": 28.9
+    },
+    {
+     "at": 1797080400001,
+     "usedPercent": 36.1
+    },
+    {
+     "at": 1797084000001,
+     "usedPercent": 11.5
+    },
+    {
+     "at": 1797087600001,
+     "usedPercent": 23.5
+    },
+    {
+     "at": 1797091200001,
+     "usedPercent": 29.6
+    },
+    {
+     "at": 1797094800001,
+     "usedPercent": 39.3
+    },
+    {
+     "at": 1797098400001,
+     "usedPercent": 52.3
+    },
+    {
+     "at": 1797102000001,
+     "usedPercent": 6.0
+    },
+    {
+     "at": 1797105600001,
+     "usedPercent": 16.6
+    },
+    {
+     "at": 1797109200001,
+     "usedPercent": 26.3
+    },
+    {
+     "at": 1797112800001,
+     "usedPercent": 33.1
+    },
+    {
+     "at": 1797116400001,
+     "usedPercent": 33.1
+    },
+    {
+     "at": 1797120000001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797123600001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797127200001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797130800001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797134400001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797138000001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797141600001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797145200001,
+     "usedPercent": 6.9
+    },
+    {
+     "at": 1797148800001,
+     "usedPercent": 19.3
+    },
+    {
+     "at": 1797152400001,
+     "usedPercent": 22.6
+    },
+    {
+     "at": 1797156000001,
+     "usedPercent": 4.1
+    },
+    {
+     "at": 1797159600001,
+     "usedPercent": 11.5
+    },
+    {
+     "at": 1797163200001,
+     "usedPercent": 22.1
+    },
+    {
+     "at": 1797166800001,
+     "usedPercent": 33.8
+    },
+    {
+     "at": 1797170400001,
+     "usedPercent": 53.7
+    },
+    {
+     "at": 1797174000001,
+     "usedPercent": 4.0
+    },
+    {
+     "at": 1797177600001,
+     "usedPercent": 9.3
+    },
+    {
+     "at": 1797181200001,
+     "usedPercent": 12.4
+    },
+    {
+     "at": 1797184800001,
+     "usedPercent": 22.4
+    },
+    {
+     "at": 1797188400001,
+     "usedPercent": 26.5
+    },
+    {
+     "at": 1797192000001,
+     "usedPercent": 6.0
+    },
+    {
+     "at": 1797195600001,
+     "usedPercent": 16.3
+    },
+    {
+     "at": 1797199200001,
+     "usedPercent": 22.3
+    },
+    {
+     "at": 1797202800001,
+     "usedPercent": 22.3
+    },
+    {
+     "at": 1797206400001,
+     "usedPercent": 22.3
+    },
+    {
+     "at": 1797210000001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797213600001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797217200001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797220800001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797224400001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797228000001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797231600001,
+     "usedPercent": 5.2
+    },
+    {
+     "at": 1797235200001,
+     "usedPercent": 19.8
+    },
+    {
+     "at": 1797238800001,
+     "usedPercent": 27.6
+    },
+    {
+     "at": 1797242400001,
+     "usedPercent": 42.3
+    },
+    {
+     "at": 1797246000001,
+     "usedPercent": 3.3
+    },
+    {
+     "at": 1797249600001,
+     "usedPercent": 6.2
+    },
+    {
+     "at": 1797253200001,
+     "usedPercent": 12.7
+    },
+    {
+     "at": 1797256800001,
+     "usedPercent": 26.8
+    },
+    {
+     "at": 1797260400001,
+     "usedPercent": 36.8
+    },
+    {
+     "at": 1797264000001,
+     "usedPercent": 14.5
+    },
+    {
+     "at": 1797267600001,
+     "usedPercent": 19.4
+    },
+    {
+     "at": 1797271200001,
+     "usedPercent": 32.8
+    },
+    {
+     "at": 1797274800001,
+     "usedPercent": 48.3
+    },
+    {
+     "at": 1797278400001,
+     "usedPercent": 61.0
+    },
+    {
+     "at": 1797282000001,
+     "usedPercent": 7.1
+    },
+    {
+     "at": 1797285600001,
+     "usedPercent": 12.4
+    },
+    {
+     "at": 1797289200001,
+     "usedPercent": 12.4
+    },
+    {
+     "at": 1797292800001,
+     "usedPercent": 12.4
+    },
+    {
+     "at": 1797296400001,
+     "usedPercent": 12.4
+    },
+    {
+     "at": 1797300000001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797303600001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797307200001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797310800001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797314400001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797318000001,
+     "usedPercent": 4.2
+    },
+    {
+     "at": 1797321600001,
+     "usedPercent": 19.3
+    },
+    {
+     "at": 1797325200001,
+     "usedPercent": 28.5
+    },
+    {
+     "at": 1797328800001,
+     "usedPercent": 39.6
+    },
+    {
+     "at": 1797332400001,
+     "usedPercent": 47.2
+    },
+    {
+     "at": 1797336000001,
+     "usedPercent": 5.9
+    },
+    {
+     "at": 1797339600001,
+     "usedPercent": 21.0
+    },
+    {
+     "at": 1797343200001,
+     "usedPercent": 26.7
+    },
+    {
+     "at": 1797346800001,
+     "usedPercent": 38.7
+    },
+    {
+     "at": 1797350400001,
+     "usedPercent": 48.1
+    },
+    {
+     "at": 1797354000001,
+     "usedPercent": 2.9
+    },
+    {
+     "at": 1797357600001,
+     "usedPercent": 10.1
+    },
+    {
+     "at": 1797361200001,
+     "usedPercent": 23.9
+    },
+    {
+     "at": 1797364800001,
+     "usedPercent": 38.8
+    },
+    {
+     "at": 1797368400001,
+     "usedPercent": 41.7
+    },
+    {
+     "at": 1797372000001,
+     "usedPercent": 7.1
+    },
+    {
+     "at": 1797375600001,
+     "usedPercent": 7.1
+    },
+    {
+     "at": 1797379200001,
+     "usedPercent": 7.1
+    },
+    {
+     "at": 1797382800001,
+     "usedPercent": 7.1
+    },
+    {
+     "at": 1797386400001,
+     "usedPercent": 7.1
+    },
+    {
+     "at": 1797390000001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797393600001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797397200001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797400800001,
+     "usedPercent": 0.0
+    },
+    {
+     "at": 1797404400001,
+     "usedPercent": 7.3
+    },
+    {
+     "at": 1797408000001,
+     "usedPercent": 15.1
+    },
+    {
+     "at": 1797411600001,
+     "usedPercent": 26.3
+    },
+    {
+     "at": 1797415200001,
+     "usedPercent": 29.4
+    },
+    {
+     "at": 1797418800001,
+     "usedPercent": 42.0
+    },
+    {
+     "at": 1797422400001,
+     "usedPercent": 49.0
+    },
+    {
+     "at": 1797426000001,
+     "usedPercent": 8.8
+    },
+    {
+     "at": 1797429600001,
+     "usedPercent": 11.7
+    },
+    {
+     "at": 1797433200001,
+     "usedPercent": 20.3
+    },
+    {
+     "at": 1797436800001,
+     "usedPercent": 28.1
+    }
+   ]
+  },
+  {
+   "tool": "claude_code",
+   "window": "weekly",
+   "usedPercent": 12.7,
+   "windowMinutes": 10080,
+   "resetsAt": 1797861600000,
+   "observedAt": 1797436800001,
+   "origin": "claude_statusline",
+   "plan": null,
+   "accountId": 2,
+   "account": "Work",
+   "current": false,
+   "history": [
+    {
+     "at": 1796857200001,
+     "usedPercent": 13.3
+    },
+    {
+     "at": 1796860800001,
+     "usedPercent": 13.3
+    },
+    {
+     "at": 1796864400001,
+     "usedPercent": 13.3
+    },
+    {
+     "at": 1796868000001,
+     "usedPercent": 13.3
+    },
+    {
+     "at": 1796871600001,
+     "usedPercent": 13.3
+    },
+    {
+     "at": 1796875200001,
+     "usedPercent": 13.3
+    },
+    {
+     "at": 1796878800001,
+     "usedPercent": 13.3
+    },
+    {
+     "at": 1796882400001,
+     "usedPercent": 13.3
+    },
+    {
+     "at": 1796886000001,
+     "usedPercent": 13.8
+    },
+    {
+     "at": 1796889600001,
+     "usedPercent": 14.0
+    },
+    {
+     "at": 1796893200001,
+     "usedPercent": 14.5
+    },
+    {
+     "at": 1796896800001,
+     "usedPercent": 14.8
+    },
+    {
+     "at": 1796900400001,
+     "usedPercent": 15.4
+    },
+    {
+     "at": 1796904000001,
+     "usedPercent": 15.9
+    },
+    {
+     "at": 1796907600001,
+     "usedPercent": 16.2
+    },
+    {
+     "at": 1796911200001,
+     "usedPercent": 16.6
+    },
+    {
+     "at": 1796914800001,
+     "usedPercent": 17.0
+    },
+    {
+     "at": 1796918400001,
+     "usedPercent": 17.2
+    },
+    {
+     "at": 1796922000001,
+     "usedPercent": 17.8
+    },
+    {
+     "at": 1796925600001,
+     "usedPercent": 18.3
+    },
+    {
+     "at": 1796929200001,
+     "usedPercent": 18.7
+    },
+    {
+     "at": 1796932800001,
+     "usedPercent": 19.2
+    },
+    {
+     "at": 1796936400001,
+     "usedPercent": 19.6
+    },
+    {
+     "at": 1796940000001,
+     "usedPercent": 20.1
+    },
+    {
+     "at": 1796943600001,
+     "usedPercent": 20.1
+    },
+    {
+     "at": 1796947200001,
+     "usedPercent": 20.1
+    },
+    {
+     "at": 1796950800001,
+     "usedPercent": 20.1
+    },
+    {
+     "at": 1796954400001,
+     "usedPercent": 20.1
+    },
+    {
+     "at": 1796958000001,
+     "usedPercent": 20.1
+    },
+    {
+     "at": 1796961600001,
+     "usedPercent": 20.1
+    },
+    {
+     "at": 1796965200001,
+     "usedPercent": 20.1
+    },
+    {
+     "at": 1796968800001,
+     "usedPercent": 20.1
+    },
+    {
+     "at": 1796972400001,
+     "usedPercent": 20.3
+    },
+    {
+     "at": 1796976000001,
+     "usedPercent": 20.5
+    },
+    {
+     "at": 1796979600001,
+     "usedPercent": 20.6
+    },
+    {
+     "at": 1796983200001,
+     "usedPercent": 20.8
+    },
+    {
+     "at": 1796986800001,
+     "usedPercent": 21.2
+    },
+    {
+     "at": 1796990400001,
+     "usedPercent": 21.3
+    },
+    {
+     "at": 1796994000001,
+     "usedPercent": 21.5
+    },
+    {
+     "at": 1796997600001,
+     "usedPercent": 21.8
+    },
+    {
+     "at": 1797001200001,
+     "usedPercent": 22.0
+    },
+    {
+     "at": 1797004800001,
+     "usedPercent": 22.3
+    },
+    {
+     "at": 1797008400001,
+     "usedPercent": 22.5
+    },
+    {
+     "at": 1797012000001,
+     "usedPercent": 23.0
+    },
+    {
+     "at": 1797015600001,
+     "usedPercent": 23.5
+    },
+    {
+     "at": 1797019200001,
+     "usedPercent": 24.0
+    },
+    {
+     "at": 1797022800001,
+     "usedPercent": 24.5
+    },
+    {
+     "at": 1797026400001,
+     "usedPercent": 25.1
+    },
+    {
+     "at": 1797030000001,
+     "usedPercent": 25.1
+    },
+    {
+     "at": 1797033600001,
+     "usedPercent": 25.1
+    },
+    {
+     "at": 1797037200001,
+     "usedPercent": 25.1
+    },
+    {
+     "at": 1797040800001,
+     "usedPercent": 25.1
+    },
+    {
+     "at": 1797044400001,
+     "usedPercent": 25.1
+    },
+    {
+     "at": 1797048000001,
+     "usedPercent": 25.1
+    },
+    {
+     "at": 1797051600001,
+     "usedPercent": 25.1
+    },
+    {
+     "at": 1797055200001,
+     "usedPercent": 25.1
+    },
+    {
+     "at": 1797058800001,
+     "usedPercent": 25.6
+    },
+    {
+     "at": 1797062400001,
+     "usedPercent": 25.7
+    },
+    {
+     "at": 1797066000001,
+     "usedPercent": 26.0
+    },
+    {
+     "at": 1797069600001,
+     "usedPercent": 26.2
+    },
+    {
+     "at": 1797073200001,
+     "usedPercent": 26.7
+    },
+    {
+     "at": 1797076800001,
+     "usedPercent": 27.1
+    },
+    {
+     "at": 1797080400001,
+     "usedPercent": 27.7
+    },
+    {
+     "at": 1797084000001,
+     "usedPercent": 28.2
+    },
+    {
+     "at": 1797087600001,
+     "usedPercent": 28.5
+    },
+    {
+     "at": 1797091200001,
+     "usedPercent": 28.8
+    },
+    {
+     "at": 1797094800001,
+     "usedPercent": 29.0
+    },
+    {
+     "at": 1797098400001,
+     "usedPercent": 29.5
+    },
+    {
+     "at": 1797102000001,
+     "usedPercent": 29.8
+    },
+    {
+     "at": 1797105600001,
+     "usedPercent": 30.3
+    },
+    {
+     "at": 1797109200001,
+     "usedPercent": 30.6
+    },
+    {
+     "at": 1797112800001,
+     "usedPercent": 30.7
+    },
+    {
+     "at": 1797116400001,
+     "usedPercent": 30.7
+    },
+    {
+     "at": 1797120000001,
+     "usedPercent": 30.7
+    },
+    {
+     "at": 1797123600001,
+     "usedPercent": 30.7
+    },
+    {
+     "at": 1797127200001,
+     "usedPercent": 30.7
+    },
+    {
+     "at": 1797130800001,
+     "usedPercent": 30.7
+    },
+    {
+     "at": 1797134400001,
+     "usedPercent": 30.7
+    },
+    {
+     "at": 1797138000001,
+     "usedPercent": 30.7
+    },
+    {
+     "at": 1797141600001,
+     "usedPercent": 30.7
+    },
+    {
+     "at": 1797145200001,
+     "usedPercent": 31.1
+    },
+    {
+     "at": 1797148800001,
+     "usedPercent": 31.4
+    },
+    {
+     "at": 1797152400001,
+     "usedPercent": 31.9
+    },
+    {
+     "at": 1797156000001,
+     "usedPercent": 32.2
+    },
+    {
+     "at": 1797159600001,
+     "usedPercent": 32.8
+    },
+    {
+     "at": 1797163200001,
+     "usedPercent": 33.2
+    },
+    {
+     "at": 1797166800001,
+     "usedPercent": 33.5
+    },
+    {
+     "at": 1797170400001,
+     "usedPercent": 34.0
+    },
+    {
+     "at": 1797174000001,
+     "usedPercent": 34.1
+    },
+    {
+     "at": 1797177600001,
+     "usedPercent": 34.5
+    },
+    {
+     "at": 1797181200001,
+     "usedPercent": 34.6
+    },
+    {
+     "at": 1797184800001,
+     "usedPercent": 35.2
+    },
+    {
+     "at": 1797188400001,
+     "usedPercent": 35.7
+    },
+    {
+     "at": 1797192000001,
+     "usedPercent": 36.2
+    },
+    {
+     "at": 1797195600001,
+     "usedPercent": 36.4
+    },
+    {
+     "at": 1797199200001,
+     "usedPercent": 36.7
+    },
+    {
+     "at": 1797202800001,
+     "usedPercent": 36.7
+    },
+    {
+     "at": 1797206400001,
+     "usedPercent": 36.7
+    },
+    {
+     "at": 1797210000001,
+     "usedPercent": 36.7
+    },
+    {
+     "at": 1797213600001,
+     "usedPercent": 36.7
+    },
+    {
+     "at": 1797217200001,
+     "usedPercent": 36.7
+    },
+    {
+     "at": 1797220800001,
+     "usedPercent": 36.7
+    },
+    {
+     "at": 1797224400001,
+     "usedPercent": 36.7
+    },
+    {
+     "at": 1797228000001,
+     "usedPercent": 36.7
+    },
+    {
+     "at": 1797231600001,
+     "usedPercent": 37.0
+    },
+    {
+     "at": 1797235200001,
+     "usedPercent": 37.1
+    },
+    {
+     "at": 1797238800001,
+     "usedPercent": 37.6
+    },
+    {
+     "at": 1797242400001,
+     "usedPercent": 37.9
+    },
+    {
+     "at": 1797246000001,
+     "usedPercent": 38.4
+    },
+    {
+     "at": 1797249600001,
+     "usedPercent": 38.9
+    },
+    {
+     "at": 1797253200001,
+     "usedPercent": 39.4
+    },
+    {
+     "at": 1797256800001,
+     "usedPercent": 0.5
+    },
+    {
+     "at": 1797260400001,
+     "usedPercent": 1.0
+    },
+    {
+     "at": 1797264000001,
+     "usedPercent": 1.2
+    },
+    {
+     "at": 1797267600001,
+     "usedPercent": 1.5
+    },
+    {
+     "at": 1797271200001,
+     "usedPercent": 1.9
+    },
+    {
+     "at": 1797274800001,
+     "usedPercent": 2.4
+    },
+    {
+     "at": 1797278400001,
+     "usedPercent": 2.9
+    },
+    {
+     "at": 1797282000001,
+     "usedPercent": 3.1
+    },
+    {
+     "at": 1797285600001,
+     "usedPercent": 3.5
+    },
+    {
+     "at": 1797289200001,
+     "usedPercent": 3.5
+    },
+    {
+     "at": 1797292800001,
+     "usedPercent": 3.5
+    },
+    {
+     "at": 1797296400001,
+     "usedPercent": 3.5
+    },
+    {
+     "at": 1797300000001,
+     "usedPercent": 3.5
+    },
+    {
+     "at": 1797303600001,
+     "usedPercent": 3.5
+    },
+    {
+     "at": 1797307200001,
+     "usedPercent": 3.5
+    },
+    {
+     "at": 1797310800001,
+     "usedPercent": 3.5
+    },
+    {
+     "at": 1797314400001,
+     "usedPercent": 3.5
+    },
+    {
+     "at": 1797318000001,
+     "usedPercent": 3.8
+    },
+    {
+     "at": 1797321600001,
+     "usedPercent": 4.1
+    },
+    {
+     "at": 1797325200001,
+     "usedPercent": 4.3
+    },
+    {
+     "at": 1797328800001,
+     "usedPercent": 4.6
+    },
+    {
+     "at": 1797332400001,
+     "usedPercent": 5.1
+    },
+    {
+     "at": 1797336000001,
+     "usedPercent": 5.6
+    },
+    {
+     "at": 1797339600001,
+     "usedPercent": 6.0
+    },
+    {
+     "at": 1797343200001,
+     "usedPercent": 6.2
+    },
+    {
+     "at": 1797346800001,
+     "usedPercent": 6.6
+    },
+    {
+     "at": 1797350400001,
+     "usedPercent": 7.0
+    },
+    {
+     "at": 1797354000001,
+     "usedPercent": 7.3
+    },
+    {
+     "at": 1797357600001,
+     "usedPercent": 7.6
+    },
+    {
+     "at": 1797361200001,
+     "usedPercent": 7.9
+    },
+    {
+     "at": 1797364800001,
+     "usedPercent": 8.3
+    },
+    {
+     "at": 1797368400001,
+     "usedPercent": 8.8
+    },
+    {
+     "at": 1797372000001,
+     "usedPercent": 9.3
+    },
+    {
+     "at": 1797375600001,
+     "usedPercent": 9.3
+    },
+    {
+     "at": 1797379200001,
+     "usedPercent": 9.3
+    },
+    {
+     "at": 1797382800001,
+     "usedPercent": 9.3
+    },
+    {
+     "at": 1797386400001,
+     "usedPercent": 9.3
+    },
+    {
+     "at": 1797390000001,
+     "usedPercent": 9.3
+    },
+    {
+     "at": 1797393600001,
+     "usedPercent": 9.3
+    },
+    {
+     "at": 1797397200001,
+     "usedPercent": 9.3
+    },
+    {
+     "at": 1797400800001,
+     "usedPercent": 9.3
+    },
+    {
+     "at": 1797404400001,
+     "usedPercent": 9.4
+    },
+    {
+     "at": 1797408000001,
+     "usedPercent": 9.9
+    },
+    {
+     "at": 1797411600001,
+     "usedPercent": 10.0
+    },
+    {
+     "at": 1797415200001,
+     "usedPercent": 10.5
+    },
+    {
+     "at": 1797418800001,
+     "usedPercent": 10.9
+    },
+    {
+     "at": 1797422400001,
+     "usedPercent": 11.0
+    },
+    {
+     "at": 1797426000001,
+     "usedPercent": 11.3
+    },
+    {
+     "at": 1797429600001,
+     "usedPercent": 11.7
+    },
+    {
+     "at": 1797433200001,
+     "usedPercent": 12.2
+    },
+    {
+     "at": 1797436800001,
+     "usedPercent": 12.7
+    }
+   ]
+  }
+ ],
+ "session_account": 2
 }

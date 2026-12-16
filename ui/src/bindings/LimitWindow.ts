@@ -7,6 +7,18 @@ export type LimitWindow = { tool: string,
  */
 window: string, usedPercent: number | null, windowMinutes: number | null, resetsAt: number | null, observedAt: number, origin: string, plan: string | null, 
 /**
+ * The account the window belongs to (see `accounts`), when known.
+ */
+accountId: number | null, 
+/**
+ * That account's name or email.
+ */
+account: string | null, 
+/**
+ * The account of the tool's newest observation: the one signed in now.
+ */
+current: boolean, 
+/**
  * Observations over the last 7 days, oldest first.
  */
 history: Array<LimitPoint>, };

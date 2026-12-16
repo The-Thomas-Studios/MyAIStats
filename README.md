@@ -38,6 +38,9 @@ English · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Españo
   its branch, commit messages and edited files, correctable by hand; how much AI-written code is
   still there after 7, 30 and 90 days; cost by folder and file as a treemap; languages and the
   detected stack of each project.
+- **Accounts:** a personal and a work login of Claude Code, Codex or Gemini CLI are told apart
+  from their config folders; filter every screen by account, name them, and see limits per
+  account.
 - **Limits:**
   - Claude Code 5-hour and weekly windows, from the official status-line data
     (status-line helper) or a request to Anthropic (on by default); never estimated;
@@ -177,6 +180,7 @@ pnpm --dir ui dev
 - [Time and pace](docs/time-and-pace.md): waiting time, speed by day, best start time, limit ETA
 - [Code and projects](docs/code-and-projects.md): work type, code survival, cost by folder,
   languages and stack
+- [Accounts](docs/accounts.md): detection, filter, names, limits per account
 - [Wrapped and data](docs/wrapped-and-data.md): recap, achievements, export, backup
 - [Reports and sharing](docs/reports-and-sharing.md): weekly report, README stats card, 3D city,
   ccusage/Tokscale

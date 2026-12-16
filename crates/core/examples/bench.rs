@@ -152,6 +152,15 @@ fn main() -> anyhow::Result<()> {
             "session_work",
             json!({ "source": "claude_code", "sessionId": "demo-spike-session" }),
         ),
+        ("accounts", Value::Null),
+        (
+            "overview 30d account",
+            json!({ "filters": { "accounts": [2], "fromDay": today - 29 } }),
+        ),
+        (
+            "token_series account",
+            json!({ "granularity": "day", "filters": { "accounts": [2] } }),
+        ),
         ("search", json!({ "text": "atlas" })),
         (
             "overview 30d codex",

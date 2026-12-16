@@ -31,6 +31,12 @@ pub struct LimitWindow {
     pub observed_at: i64,
     pub origin: String,
     pub plan: Option<String>,
+    /// The account the window belongs to (see `accounts`), when known.
+    pub account_id: Option<i64>,
+    /// That account's name or email.
+    pub account: Option<String>,
+    /// The account of the tool's newest observation: the one signed in now.
+    pub current: bool,
     /// Observations over the last 7 days, oldest first.
     pub history: Vec<LimitPoint>,
 }
@@ -42,18 +48,28 @@ pub const API_ORIGIN: &str = "claude_oauth";
 /// An API observation younger than this wins over newer status-line values.
 pub const API_FRESH_MS: i64 = 10 * 60_000;
 
-/// Latest observation per tool and window, as read from the tools themselves. Tools not used in
-/// the last [`LIMITS_IDLE_DAYS`] days and without an active subscription are left out.
+/// Latest observation per tool and window of the account signed in now, as read from the tools
+/// themselves. Tools not used in the last [`LIMITS_IDLE_DAYS`] days and without an active
+/// subscription are left out.
 pub fn limits(conn: &Connection, now_ms: i64) -> Result<Vec<LimitWindow>> {
+    let mut out = limits_by_account(conn, now_ms)?;
+    out.retain(|w| w.current);
+    Ok(out)
+}
+
+/// [`limits`] for every account: the latest observation per tool, account and window. Accounts
+/// other than the current one are left out when not seen for [`LIMITS_IDLE_DAYS`] days.
+pub fn limits_by_account(conn: &Connection, now_ms: i64) -> Result<Vec<LimitWindow>> {
     let mut st = conn.prepare(
-        "SELECT tool, window, used_percent, window_minutes, resets_at, observed_at, origin, plan
+        "SELECT tool, window, used_percent, window_minutes, resets_at, observed_at, origin, plan,
+                account_id, (SELECT COALESCE(a.name, a.email, a.org) FROM account a WHERE a.id = l.account_id)
          FROM limit_snapshot l
          WHERE is_estimate = 0
            AND (EXISTS (SELECT 1 FROM usage_event e WHERE e.source = l.tool AND e.ts >= ?1)
              OR EXISTS (SELECT 1 FROM subscription s WHERE s.tool = l.tool
                   AND (s.start_date IS NULL OR s.start_date <= ?2)
                   AND (s.end_date IS NULL OR s.end_date >= ?2)))
-         ORDER BY tool, window, observed_at DESC",
+         ORDER BY tool, COALESCE(account_id, 0), window, observed_at DESC",
     )?;
     let since = now_ms - LIMITS_IDLE_DAYS * 86_400_000;
     let today = chrono::DateTime::from_timestamp_millis(now_ms)
@@ -74,13 +90,20 @@ pub fn limits(conn: &Connection, now_ms: i64) -> Result<Vec<LimitWindow>> {
             observed_at: r.get(5)?,
             origin: r.get(6)?,
             plan: r.get(7)?,
+            account_id: r.get(8)?,
+            account: r.get(9)?,
+            current: false,
             history: Vec::new(),
         })
     })?;
     for row in rows {
         let row = row?;
         match out.last_mut() {
-            Some(last) if last.tool == row.tool && last.window == row.window => {
+            Some(last)
+                if last.tool == row.tool
+                    && last.account_id == row.account_id
+                    && last.window == row.window =>
+            {
                 if fresh_api(&row) && !fresh_api(last) {
                     *last = row;
                 }
@@ -90,36 +113,61 @@ pub fn limits(conn: &Connection, now_ms: i64) -> Result<Vec<LimitWindow>> {
     }
     // A tool's windows from an older plan (e.g. a free plan's 30-day window after upgrading to
     // Plus) are no longer the user's limits: keep only the plan of the newest observation.
-    let mut current_plan: std::collections::HashMap<String, (i64, String)> =
+    let mut current_plan: std::collections::HashMap<(String, Option<i64>), (i64, String)> =
         std::collections::HashMap::new();
     for w in &out {
         if let Some(p) = &w.plan {
             let e = current_plan
-                .entry(w.tool.clone())
+                .entry((w.tool.clone(), w.account_id))
                 .or_insert((w.observed_at, p.clone()));
             if w.observed_at > e.0 {
                 *e = (w.observed_at, p.clone());
             }
         }
     }
-    out.retain(|w| match (&w.plan, current_plan.get(&w.tool)) {
-        (Some(p), Some((_, cur))) => p == cur,
-        _ => true,
-    });
+    out.retain(
+        |w| match (&w.plan, current_plan.get(&(w.tool.clone(), w.account_id))) {
+            (Some(p), Some((_, cur))) => p == cur,
+            _ => true,
+        },
+    );
+    // The current account of a tool is the one of its newest observation; others are shown
+    // only while seen in the last 30 days.
+    let mut newest: std::collections::HashMap<String, (i64, Option<i64>)> =
+        std::collections::HashMap::new();
+    let mut seen: std::collections::HashMap<(String, Option<i64>), i64> =
+        std::collections::HashMap::new();
+    for w in &out {
+        let e = newest
+            .entry(w.tool.clone())
+            .or_insert((w.observed_at, w.account_id));
+        if w.observed_at > e.0 {
+            *e = (w.observed_at, w.account_id);
+        }
+        let s = seen.entry((w.tool.clone(), w.account_id)).or_insert(0);
+        *s = (*s).max(w.observed_at);
+    }
+    for w in &mut out {
+        w.current = newest.get(&w.tool).map(|n| n.1) == Some(w.account_id);
+    }
+    out.retain(|w| w.current || seen[&(w.tool.clone(), w.account_id)] >= since);
     let mut hist = conn.prepare(
         "SELECT observed_at, used_percent FROM limit_snapshot
          WHERE tool = ?1 AND window = ?2 AND observed_at >= ?3 AND used_percent IS NOT NULL
-           AND is_estimate = 0
+           AND is_estimate = 0 AND account_id IS ?4
          ORDER BY observed_at",
     )?;
     for w in &mut out {
         w.history = hist
-            .query_map(params![w.tool, w.window, now_ms - 7 * 86_400_000], |r| {
-                Ok(LimitPoint {
-                    at: r.get(0)?,
-                    used_percent: r.get(1)?,
-                })
-            })?
+            .query_map(
+                params![w.tool, w.window, now_ms - 7 * 86_400_000, w.account_id],
+                |r| {
+                    Ok(LimitPoint {
+                        at: r.get(0)?,
+                        used_percent: r.get(1)?,
+                    })
+                },
+            )?
             .collect::<rusqlite::Result<_>>()?;
         // A window whose reset time passed is back at zero.
         if let (Some(reset), Some(_)) = (w.resets_at, w.used_percent) {

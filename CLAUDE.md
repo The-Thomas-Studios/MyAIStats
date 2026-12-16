@@ -20,7 +20,7 @@ Local desktop dashboard for AI coding tool usage. Tauri 2 + Rust backend, React 
   react-i18next).
 - `docs/` — `data-sources.md`, `pricing.md`, `limits-and-alerts.md`, `code-and-savings.md`,
   `agents-and-models.md`, `efficiency.md`, `time-and-pace.md`, `code-and-projects.md`,
-  `wrapped-and-data.md`, `reports-and-sharing.md`, `mcp.md`, `plugins.md`, `portable.md`,
+  `accounts.md`, `wrapped-and-data.md`, `reports-and-sharing.md`, `mcp.md`, `plugins.md`, `portable.md`,
   screenshots (demo mode only: `node scripts/screenshots.mjs`).
 
 ## Hard rules
@@ -41,7 +41,8 @@ Local desktop dashboard for AI coding tool usage. Tauri 2 + Rust backend, React 
   instruction files and the sizes of context parts (never their content).
 - Never persist login tokens. The network features that use a login (Claude limits, cloud
   sessions, Codex cloud tasks, Cursor sync) read it at request time, keep it in memory, never
-  refresh it.
+  refresh it. Accounts (`core::accounts`) keep only the email, organisation and plan from login
+  files, and a hash of the account id.
 
 ## Conventions
 

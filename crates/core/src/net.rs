@@ -538,7 +538,7 @@ const CODEX_TASKS_MAX_PAGES: usize = 10;
 
 /// The payload of a JWT, without checking its signature (only `exp` and the account claim are
 /// read, to skip a request that would fail).
-fn jwt_claims(token: &str) -> Option<Value> {
+pub(crate) fn jwt_claims(token: &str) -> Option<Value> {
     use base64::Engine;
     let payload = token.split('.').nth(1)?;
     let bytes = base64::engine::general_purpose::URL_SAFE_NO_PAD

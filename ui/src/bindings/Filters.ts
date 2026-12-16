@@ -7,4 +7,8 @@ export type Filters = { fromDay?: number, toDay?: number, sources: Array<string>
 /**
  * Tag ids: only sessions with any of these tags.
  */
-tags: Array<number>, };
+tags: Array<number>, 
+/**
+ * Account ids: only sessions of these accounts (see `accounts`).
+ */
+accounts: Array<number>, };

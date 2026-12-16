@@ -2,6 +2,7 @@
 //!
 //! This crate has no Tauri dependency so it can be unit-tested in isolation.
 
+pub mod accounts;
 pub mod achievements;
 pub mod agents;
 pub mod alerts;

@@ -215,7 +215,7 @@ pub fn by_action(
     mode: CostMode,
     b: &crate::tz::Bucketer,
 ) -> Result<Vec<ActionSpend>> {
-    let w = Where::new(f, false, true);
+    let w = crate::query::event_where_as(f, "e");
     let col = mode.col();
     // Calls are made at most a few minutes before their request is counted: a day of margin
     // keeps every call of the requests in range while skipping the rest of the history.
@@ -670,7 +670,7 @@ fn median(v: &mut [i64]) -> i64 {
 
 /// Response time and output speed per model, from the logs that have timings.
 pub fn speed(conn: &Connection, f: &Filters) -> Result<Vec<ModelSpeed>> {
-    let w = Where::new(f, false, true);
+    let w = crate::query::event_where_as(f, "e");
     let sql = format!(
         "SELECT e.model, e.source, t.first_ms, t.last_ms, e.output + e.reasoning
          FROM request_timing t JOIN usage_event e ON e.dedup_key = t.event_key {}",

@@ -2125,5 +2125,23 @@
     "subtitle": "Aus den Build-Dateien jedes Projekts erkannt, mit den Kosten des Projekts",
     "empty": "Keine Projektordner auf diesem Computer zum Ansehen",
     "how": "Gelesen werden nur Dateinamen und Abhängigkeitsnamen in package.json, Cargo.toml, pyproject.toml und Ähnlichem, im Projekt und seinen direkten Unterordnern; nichts wird gespeichert."
+  },
+  "accounts": {
+    "filter": "Konten",
+    "unnamed": "{{tool}}-Konto {{n}}",
+    "title": "Konten",
+    "subtitle": "Anmeldungen aus dem Konfigurationsordner jedes Tools. Nach Konto filterst du oben in der Leiste.",
+    "none": "Noch keine Anmeldung gefunden. Claude Code, Codex und Gemini CLI nennen das angemeldete Konto in ihrer Login-Datei.",
+    "account": "Konto",
+    "name": "Dein Name dafür",
+    "lastUsed": "Zuletzt genutzt",
+    "current": "angemeldet",
+    "apiKey": "API-Schlüssel",
+    "noEmail": "keine E-Mail in der Login-Datei",
+    "rename": "Kontoname",
+    "how": "Eine Sitzung gehört zu der Anmeldung, die ihr Konfigurationsordner beim Start der Sitzung hatte; Sitzungen vor der ersten gesehenen Anmeldung zählen für diese. Aus Login-Dateien werden nur E-Mail, Organisation und Tarif gelesen, nie ein Token. Cursor, Copilot, Cline, OpenCode und Antigravity schreiben nicht, welches Konto sie nutzen.",
+    "label": "Konto",
+    "unknown": "unbekanntes Konto",
+    "notNow": "gerade nicht angemeldet · zuletzt gesehene Werte"
   }
 }

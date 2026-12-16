@@ -97,6 +97,15 @@ export interface ClaudeStatus {
 export default function Limits() {
   const { t } = useTranslation();
   const limits = useCall<LimitWindow[]>("limits");
+  const others = useCall<LimitWindow[]>("limits_accounts").data ?? [];
+  // Windows of accounts not signed in now: one card per tool and account.
+  const byAccount = new Map<string, LimitWindow[]>();
+  for (const w of others) {
+    const k = `${w.tool}|${w.accountId ?? ""}`;
+    byAccount.set(k, [...(byAccount.get(k) ?? []), w]);
+  }
+  for (const ws of byAccount.values()) ws.sort((a, b) => windowOrder(a.window) - windowOrder(b.window));
+  const multi = new Set(others.map((w) => w.tool));
   const netError = useCall<string | null>("claude_limits_error");
   const claude = useCall<ClaudeStatus>("claude_limits_status").data;
   const resets = useCall<ResetsData>("resets").data;
@@ -123,9 +132,14 @@ export default function Limits() {
           </Card>
           )
         ) : (
-          [...byTool.entries()].map(([tool, ws]) => (
-            <ToolLimits key={tool} tool={tool} windows={ws} source={tool === "claude_code" ? claude?.source : undefined} />
-          ))
+          <>
+            {[...byTool.entries()].map(([tool, ws]) => (
+              <ToolLimits key={tool} tool={tool} windows={ws} source={tool === "claude_code" ? claude?.source : undefined} account={multi.has(tool) ? ws[0]?.account : undefined} />
+            ))}
+            {[...byAccount.entries()].map(([k, ws]) => (
+              <ToolLimits key={k} tool={ws[0].tool} windows={ws} account={ws[0].account} other />
+            ))}
+          </>
         )}
       </Grid>
       {(claudeWindows || resets?.banked || resets?.extra) && (
@@ -189,17 +203,34 @@ function ClaudeHelperRequired({ network }: { network: boolean }) {
   );
 }
 
-function ToolLimits({ tool, windows, source }: { tool: string; windows: LimitWindow[]; source?: ClaudeStatus["source"] }) {
+function ToolLimits({
+  tool,
+  windows,
+  source,
+  account,
+  other = false,
+}: {
+  tool: string;
+  windows: LimitWindow[];
+  source?: ClaudeStatus["source"];
+  /** The account's name, when the tool has several. */
+  account?: string | null;
+  /** An account not signed in now: no forecast, last values as seen. */
+  other?: boolean;
+}) {
   const { t } = useTranslation();
-  const fc = useCall<ForecastData>("forecast");
+  const forecast = useCall<ForecastData>("forecast");
+  const fc = other ? { data: undefined } : forecast;
   const now = useAppInfo().data?.now ?? Date.now();
   const plan = windows.find((w) => w.plan)?.plan;
   return (
-    <Card className="p-4" data-testid="limit-card">
+    <Card className="p-4" data-testid={other ? "limit-card-other" : "limit-card"}>
       <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium">
         <Dot color={toolColor(tool)} />
         {toolName(tool)}
+        {account !== undefined && <span className="font-normal text-fg-2" data-testid="limit-account">· {account ?? t("accounts.unknown")}</span>}
         {plan && <Badge>{plan}</Badge>}
+        {other && <span className="text-[11px] font-normal text-fg-3">{t("accounts.notNow")}</span>}
         {source && source !== "none" && (
           <span className="ml-auto" data-testid="limit-source">
             <Badge tone={source === "api" ? "accent" : "neutral"}>{t(`limits.source.${source}`)}</Badge>

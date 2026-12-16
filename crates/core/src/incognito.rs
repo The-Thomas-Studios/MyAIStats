@@ -3,6 +3,7 @@
 //! Masking happens on the way out of [`crate::api::Core::call`], so every screen, export,
 //! report and the 3D city see the same aliases; stored data is never changed. Project names
 //! and paths become stable aliases ("Project A", …), machine names become "Machine 1", …,
+//! account emails, organisations and names become "Account 1", …,
 //! session ids are shortened, and commit subjects, branch names and notes are hidden. Aliases
 //! that come back from the UI (filters, a session id) are mapped back to the real values.
 
@@ -147,6 +148,23 @@ impl Mask {
                 let alias = format!("Machine {}", i + 1);
                 m.reverse.insert(alias.clone(), machine.clone());
                 m.machines.insert(machine, alias);
+            }
+        }
+        // Accounts: the email, organisation and name given become "Account 1", ….
+        {
+            let mut st = conn.prepare("SELECT email, org, name FROM account ORDER BY id")?;
+            let rows = st.query_map([], |r| {
+                Ok([
+                    r.get::<_, Option<String>>(0)?,
+                    r.get::<_, Option<String>>(1)?,
+                    r.get::<_, Option<String>>(2)?,
+                ])
+            })?;
+            for (i, r) in rows.enumerate() {
+                let alias = format!("Account {}", i + 1);
+                for v in r?.into_iter().flatten() {
+                    m.machines.entry(v).or_insert_with(|| alias.clone());
+                }
             }
         }
         Ok(m)

@@ -1,4 +1,5 @@
 import { Building2, FileText, GitCommitHorizontal, Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
+import { AccountsSettings } from "@/components/Accounts";
 import { UpdateSettingsRow } from "@/components/Update";
 import { useUiStore } from "@/store/ui";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -359,6 +360,10 @@ export default function Settings() {
             <TagManager />
           </div>
         </Card>
+      </Grid>
+
+      <Grid className="mt-4">
+        <AccountsSettings />
       </Grid>
 
       <Grid className="mt-4">

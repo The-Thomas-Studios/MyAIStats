@@ -470,6 +470,38 @@ CREATE TABLE code_survival (
     PRIMARY KEY (repo_id, hash, horizon)
 );
 "#,
+    // Accounts: the logins seen in each tool's config folder, when each was first seen there,
+    // and the account of every local session and limit observation.
+    r#"
+CREATE TABLE account (
+    id INTEGER PRIMARY KEY,
+    source TEXT NOT NULL,
+    key TEXT NOT NULL,
+    email TEXT,
+    org TEXT,
+    plan TEXT,
+    name TEXT,
+    first_seen INTEGER NOT NULL,
+    last_seen INTEGER NOT NULL,
+    UNIQUE (source, key)
+);
+CREATE TABLE account_login (
+    source TEXT NOT NULL,
+    root TEXT NOT NULL,
+    since INTEGER NOT NULL,
+    account_id INTEGER NOT NULL REFERENCES account(id) ON DELETE CASCADE,
+    main INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (source, root, since)
+);
+CREATE TABLE session_account (
+    source TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    account_id INTEGER NOT NULL REFERENCES account(id) ON DELETE CASCADE,
+    PRIMARY KEY (source, session_id)
+);
+CREATE INDEX ix_session_account ON session_account(account_id);
+ALTER TABLE limit_snapshot ADD COLUMN account_id INTEGER;
+"#,
 ];
 
 pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;

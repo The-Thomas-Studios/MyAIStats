@@ -441,21 +441,9 @@ struct Touch {
 
 /// Reads and edits with a file path in the filter, with the cost of the request behind them.
 fn touches(conn: &Connection, f: &Filters, mode: CostMode, edits_only: bool) -> Result<Vec<Touch>> {
-    let w = Where::new(f, false, true);
-    let mut cond = w.sql.clone();
+    let w = crate::query::event_where(f);
+    let cond = w.sql.clone();
     let ps = w.params.clone();
-    if !f.tags.is_empty() {
-        cond = format!(
-            "{} EXISTS (SELECT 1 FROM session_tag st WHERE st.source = usage_event.source \
-             AND st.session_id = usage_event.session_id AND st.tag_id IN ({}))",
-            if cond.is_empty() {
-                "WHERE".into()
-            } else {
-                format!("{cond} AND")
-            },
-            crate::query::tag_list(&f.tags)
-        );
-    }
     let kinds = if edits_only {
         "('edit')"
     } else {

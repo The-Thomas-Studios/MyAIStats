@@ -428,7 +428,7 @@ pub fn projects(
     // Sessions with any request in the range (a session that started before the range but went
     // on inside it counts too), and the folders those requests ran in. Tag filters work on
     // whole sessions, so they keep using the session table.
-    let (sql, sp) = if f.tags.is_empty() {
+    let (sql, sp) = if !super::by_session(f) {
         let we = Where::new(f, false, true).and("project_name <> ''", []);
         (
             format!(
@@ -515,17 +515,7 @@ pub struct ActiveHours {
 
 /// Active time per day. The gap before a request is counted on that request's day.
 pub fn active_hours(conn: &Connection, f: &Filters) -> Result<ActiveHours> {
-    let mut w = Where::new(f, false, true);
-    if !f.tags.is_empty() {
-        w = w.and(
-            &format!(
-                "EXISTS (SELECT 1 FROM session_tag st WHERE st.source = usage_event.source \
-                 AND st.session_id = usage_event.session_id AND st.tag_id IN ({}))",
-                super::tag_list(&f.tags)
-            ),
-            [],
-        );
-    }
+    let w = super::event_where(f);
     // One pass in time order: the gap to the previous request of any tool, and to the
     // previous request of the same tool.
     let sql = format!(

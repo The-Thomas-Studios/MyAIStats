@@ -312,6 +312,7 @@ pub fn generate(
     // extra usage, so every part of the Limits screen has something to show.
     let tx = db.transaction()?;
     demo_limits(&tx, &mut rng, now_ms)?;
+    demo_accounts(&tx, &mut rng, now_ms)?;
     tx.commit()?;
     // Tool calls, result sizes, API errors and response times for Claude Code and Codex.
     let tx = db.transaction()?;
@@ -908,6 +909,105 @@ const DEMO_FEATURES: [(&str, &str); 16] = [
 
 /// Synthetic commits for a few demo projects, tags on most sessions, one auto-tag rule and a
 /// note, so the Code tab, the tag filter and Work types have something to show.
+/// Two Claude Code accounts (personal in `~/.claude`, work in `~/.claude-work` for the work
+/// projects), one Codex and one Gemini account; the work account's limits as last seen two
+/// hours ago.
+fn demo_accounts(tx: &rusqlite::Transaction, rng: &mut Rng, now_ms: i64) -> Result<()> {
+    const HOUR: i64 = 3_600_000;
+    const DAY: i64 = 24 * HOUR;
+    // id, tool, email, organisation, plan, config folder, main folder
+    type Row<'a> = (
+        i64,
+        &'a str,
+        &'a str,
+        Option<&'a str>,
+        Option<&'a str>,
+        &'a str,
+        bool,
+    );
+    let accounts: [Row; 4] = [
+        (
+            1,
+            "claude_code",
+            "me@example.com",
+            None,
+            Some("max"),
+            "/home/demo/.claude",
+            true,
+        ),
+        (
+            2,
+            "claude_code",
+            "dev@example.org",
+            Some("Example Corp"),
+            Some("team"),
+            "/home/demo/.claude-work",
+            false,
+        ),
+        (
+            3,
+            "codex",
+            "me@example.com",
+            None,
+            Some("plus"),
+            "/home/demo/.codex",
+            true,
+        ),
+        (
+            4,
+            "gemini",
+            "me@example.com",
+            None,
+            None,
+            "/home/demo/.gemini",
+            true,
+        ),
+    ];
+    for (id, source, email, org, plan, root, main) in accounts {
+        tx.execute(
+            "INSERT INTO account(id, source, key, email, org, plan, first_seen, last_seen)
+             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+            rusqlite::params![
+                id,
+                source,
+                format!("demo{id}"),
+                email,
+                org,
+                plan,
+                now_ms - 400 * DAY,
+                now_ms
+            ],
+        )?;
+        tx.execute(
+            "INSERT INTO account_login(source, root, since, account_id, main) VALUES(?1, ?2, 0, ?3, ?4)",
+            rusqlite::params![source, root, id, main],
+        )?;
+    }
+    tx.execute("UPDATE account SET name = 'Work' WHERE id = 2", [])?;
+    tx.execute_batch(
+        "INSERT INTO session_account(source, session_id, account_id)
+           SELECT source, session_id,
+                  CASE source WHEN 'codex' THEN 3 WHEN 'gemini' THEN 4
+                       ELSE (CASE WHEN COALESCE(project_path, '') LIKE '/home/demo/work/%' THEN 2 ELSE 1 END) END
+           FROM session WHERE machine = '' AND source IN ('claude_code', 'codex', 'gemini');
+         UPDATE limit_snapshot SET account_id = 1 WHERE tool = 'claude_code';
+         UPDATE limit_snapshot SET account_id = 3 WHERE tool = 'codex';",
+    )?;
+    // The work account: the same windows at a different level, last seen two hours ago.
+    let scale = rng.range(45, 65) as f64 / 100.0;
+    tx.execute(
+        "INSERT INTO limit_snapshot(tool, window, used_percent, window_minutes, resets_at, observed_at,
+             is_estimate, origin, plan, account_id)
+         SELECT tool, window, round(used_percent * ?3 * 10) / 10.0, window_minutes, resets_at,
+                observed_at + 1, 0, origin, plan, 2
+         FROM limit_snapshot
+         WHERE tool = 'claude_code' AND observed_at >= ?1 AND observed_at <= ?2
+           AND origin = 'claude_statusline'",
+        rusqlite::params![now_ms - 10 * DAY, now_ms - 2 * HOUR, scale],
+    )?;
+    Ok(())
+}
+
 fn demo_code_and_tags(tx: &rusqlite::Transaction, rng: &mut Rng, now_ms: i64) -> Result<()> {
     let mut feature = 0usize;
     let mut pr = 101i64;
