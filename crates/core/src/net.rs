@@ -1,12 +1,13 @@
-//! The two network opt-ins. Both are off by default and only run after the user accepted a
-//! consent dialog (enforced by the app). Login tokens are read from the other tool's files at
-//! request time, kept in memory for that request only, never refreshed, never written and never
-//! logged.
+//! The network requests that use another tool's login. Login tokens are read from the other
+//! tool's files at request time, kept in memory for that request only, never refreshed, never
+//! written and never logged.
 //!
-//! * "Sync Cursor usage": Cursor dashboard usage events (undocumented endpoint).
+//! * "Sync Cursor usage": Cursor dashboard usage events (undocumented endpoint). Opt-in, off by
+//!   default, behind a consent dialog.
 //! * "Ask Anthropic for my Claude limits": Claude subscription windows, extra usage and saved
-//!   resets (undocumented endpoint). When it works it is the main source of Claude limits; the
-//!   status-line helper is the fallback.
+//!   resets (undocumented endpoint). On by default (the welcome dialog says so; Settings turns
+//!   it off); without a Claude Code login nothing is sent. When it works it is the main source of
+//!   Claude limits; the status-line helper is the fallback.
 //!
 // Request shapes ported from Tokscale crates/tokscale-cli/src/cursor.rs and
 // crates/tokscale-cli/src/commands/usage/claude.rs (MIT).

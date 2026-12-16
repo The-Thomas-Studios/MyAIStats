@@ -15,6 +15,10 @@ use crate::sources;
 
 pub const SETTINGS_KEY: &str = "app.settings";
 pub const SCAN_KEY: &str = "scan.settings";
+/// Set once settings were saved by a version where the Claude limits request is on by default.
+/// Settings saved before that kept the old opt-in default (off), so loading them without this key
+/// turns the request on once; a later "off" is saved together with this key and sticks.
+const CLAUDE_LIMITS_DEFAULT_KEY: &str = "settings.claude_limits_default_on";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(default, rename_all = "camelCase")]
@@ -37,7 +41,7 @@ pub struct AppSettings {
     /// Units of `currency` per USD.
     pub currency_rate: f64,
     pub cost_mode: CostMode,
-    /// Daily LiteLLM price list download (the only default network request).
+    /// Daily LiteLLM price list download (on by default).
     pub price_download: bool,
     pub reduce_motion: bool,
     pub launch_at_login: bool,
@@ -46,7 +50,8 @@ pub struct AppSettings {
     /// Percent at which a limit warning fires.
     pub limit_threshold: f64,
     pub notify_budgets: bool,
-    /// Opt-in: ask Anthropic for Claude plan limits (network, consent required).
+    /// Ask Anthropic for Claude plan limits with Claude Code's login (network, on by default; does
+    /// nothing without a login).
     pub claude_oauth_limits: bool,
     /// Opt-in: query the local Antigravity language server for quota (localhost only).
     pub antigravity_rpc: bool,
@@ -139,7 +144,7 @@ impl Default for AppSettings {
             notify_limits: true,
             limit_threshold: 80.0,
             notify_budgets: true,
-            claude_oauth_limits: false,
+            claude_oauth_limits: true,
             antigravity_rpc: false,
             notify_resets: false,
             notify_saved_resets: true,
@@ -190,6 +195,9 @@ impl AppSettings {
             .and_then(|j| serde_json::from_str(&j).ok())
             .unwrap_or_default();
         s.price_download = fetch::download_enabled(db);
+        if !matches!(db.get_setting(CLAUDE_LIMITS_DEFAULT_KEY), Ok(Some(_))) {
+            s.claude_oauth_limits = true;
+        }
         s
     }
 
@@ -227,6 +235,7 @@ impl AppSettings {
             s.day_warn_usd = 0.0;
         }
         db.set_setting(SETTINGS_KEY, &serde_json::to_string(&s)?)?;
+        db.set_setting(CLAUDE_LIMITS_DEFAULT_KEY, "1")?;
         db.set_setting(
             fetch::SETTING_DOWNLOAD,
             if s.price_download { "true" } else { "false" },
@@ -481,11 +490,29 @@ mod tests {
     use super::*;
 
     #[test]
+    fn claude_limits_turn_on_once_for_old_settings() {
+        let db = Db::open_in_memory().unwrap();
+        // Saved by 0.2: the request was an opt-in, stored as off.
+        db.set_setting(
+            SETTINGS_KEY,
+            r#"{"theme":"light","claudeOauthLimits":false}"#,
+        )
+        .unwrap();
+        let mut s = AppSettings::load(&db);
+        assert!(s.claude_oauth_limits);
+        assert_eq!(s.theme, "light");
+        // Turned off afterwards: stays off.
+        s.claude_oauth_limits = false;
+        s.save(&db).unwrap();
+        assert!(!AppSettings::load(&db).claude_oauth_limits);
+    }
+
+    #[test]
     fn settings_roundtrip_and_defaults() {
         let db = Db::open_in_memory().unwrap();
         let s = AppSettings::load(&db);
         assert_eq!(s.theme, "dark");
-        assert!(s.price_download && !s.claude_oauth_limits && !s.antigravity_rpc);
+        assert!(s.price_download && s.claude_oauth_limits && !s.antigravity_rpc && !s.update_check);
         let mut s2 = s.clone();
         s2.language = "ru".into();
         s2.price_download = false;

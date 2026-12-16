@@ -12,9 +12,10 @@ reports extra usage and saved resets.
 | `claude_transcript` | Claude Code | rate-limit notices in transcripts |
 | `claude_statusline` | Claude Code | the status-line helper (below) records `rate_limits.five_hour` / `seven_day` from the JSON Claude Code passes to status-line commands |
 | `antigravity_statusline` | Antigravity CLI | the status-line helper records the `quota` buckets |
-| `claude_oauth` | Claude Code | opt-in request to Anthropic's usage endpoint, at most once a minute with back-off; the login token is read at request time, kept in memory and never refreshed or stored |
+| `claude_oauth` | Claude Code | request to Anthropic's usage endpoint (on by default, Settings → Network turns it off; nothing is sent without a Claude Code login), at most once a minute with back-off; the login token is read at request time, kept in memory and never refreshed or stored |
 
-**Claude: Anthropic first, status line as fallback.** With the network opt-in on, Anthropic's
+**Claude: Anthropic first, status line as fallback.** With "Ask Anthropic for my Claude limits"
+on (the default since 0.3.0; settings saved by 0.2 had it off and turn it on once), Anthropic's
 answer is the main source of Claude windows: an API value younger than 10 minutes wins over newer
 status-line values. When there is no login, the login expired, the request fails or the response
 no longer has the expected windows, the status-line helper's values are used, and the Limits card
@@ -25,7 +26,7 @@ expired without a request. The request sends the same headers as Claude Code
 `/api/oauth/usage?cedar_ember=1`.
 
 MyAIStats does not estimate limits: every value comes from the tool itself. Claude Code does not
-write its limits to its logs, so its windows need the status-line helper (or the network opt-in).
+write its limits to its logs, so its windows need the Anthropic request or the status-line helper.
 When Claude Code was used in the last 30 days and no window is known, the Limits page asks you to
 install the helper, with the install button right there. Estimates stored by earlier versions are
 deleted on upgrade.
@@ -89,7 +90,7 @@ worth.
 percent between two consecutive observations of the same cycle is put in the local weekday and
 hour of the later one, over the last 28 days. Drops and new cycles add nothing.
 
-**When the limit comes from the status line.** With the Anthropic opt-in on, a failed request is
+**When the limit comes from the status line.** With the Anthropic request on, a failed request is
 stored as a reason (`signed_out`, `expired`, `rate_limited`, `http`, `network`, `format`). While
 the Claude windows shown are not Anthropic's own, the Limits page and the tray say so and why.
 

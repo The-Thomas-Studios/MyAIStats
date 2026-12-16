@@ -19,7 +19,7 @@ use tauri_plugin_notification::NotificationExt;
 
 use crate::{spawn_scan, EV_DATA_CHANGED};
 
-/// Sent when limit windows changed (status line, estimate or network opt-in).
+/// Sent when limit windows changed (status line or the Anthropic request).
 pub const EV_LIMITS_CHANGED: &str = "limits-changed";
 /// Sent when the update check found a newer release.
 pub const EV_UPDATE: &str = "update-available";

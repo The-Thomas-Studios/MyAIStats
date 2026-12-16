@@ -367,11 +367,15 @@ impl Core {
         Ok(())
     }
 
-    /// One poll of the Claude limits endpoint if the user opted in and the throttle allows.
+    /// One poll of the Claude limits endpoint if the setting is on (the default) and the throttle
+    /// allows. Never in demo or read-only mode. Without a Claude Code login nothing is sent.
     /// Returns whether new data was stored. Errors are remembered for the Limits screen and the
     /// tray, which then say that the status-line helper is used instead.
     pub fn poll_claude_limits(&self, throttle: &mut crate::net::Throttle) -> Result<bool> {
         let now = self.now();
+        if self.read_only || self.now_override.is_some() {
+            return Ok(false);
+        }
         if !self.settings().claude_oauth_limits || !throttle.ready(now) {
             return Ok(false);
         }

@@ -32,8 +32,8 @@ Linux.
   ahorrado dinero.
 - **Límites:**
   - ventanas de 5 horas y semanales de Claude Code: a partir de los datos oficiales de la línea
-    de estado (asistente de línea de estado, obligatorio) o de una consulta a Anthropic (solo con tu
-    consentimiento); nunca estimadas;
+    de estado (asistente de línea de estado) o de una consulta a Anthropic (activada
+    por defecto); nunca estimadas;
   - límites de Codex desde sus propios registros y cuotas de Antigravity;
   - presupuestos con avisos en la bandeja y notificaciones.
 - **Wrapped:** resumen mensual y anual en tarjetas, exportable como PNG, ZIP o vídeo.
@@ -72,11 +72,17 @@ Todas las capturas proceden del modo demo con datos sintéticos.
 
 ## Privacidad
 
-- **Solo local.** Por defecto, la aplicación hace una única petición de red: descarga la lista
-  pública de precios de modelos de LiteLLM. Puedes desactivarla; entonces se usa una copia
-  incluida. Las demás funciones de red están desactivadas hasta que las actives y aceptes un
-  diálogo de consentimiento:
-  - «Consultar mis límites de Claude a Anthropic» (un endpoint no oficial);
+- **Solo local.** Por defecto, la aplicación hace dos tipos de peticiones de red, y puedes
+  desactivar cada una en Ajustes:
+  - una vez al día, la lista pública de precios de modelos de LiteLLM (desactivada, se usa una
+    copia incluida);
+  - «Consultar mis límites de Claude a Anthropic»: los límites de tu plan de Claude desde el
+    endpoint de uso no oficial de Anthropic, como mucho una vez por minuto, con el inicio de
+    sesión de Claude Code. Sin sesión no se envía nada; desactivada, los límites de Claude
+    vienen del asistente de línea de estado.
+
+  Las demás funciones de red están desactivadas hasta que las actives y aceptes un diálogo de
+  consentimiento:
   - el servidor de lenguaje local de Antigravity en `127.0.0.1`;
   - «Buscar versiones nuevas»: una vez al día, la API pública de versiones de GitHub. Solo
     muestra un enlace a la página de la versión; no descarga ni instala nada.
@@ -86,7 +92,7 @@ Todas las capturas proceden del modo demo con datos sintéticos.
   una copia de seguridad, y «Desinstalar» la restaura exactamente.
 - **Ningún texto de peticiones ni respuestas.** Los analizadores guardan solo números, ids de
   modelos, marcas de tiempo, ids de sesión y rutas de proyectos.
-- **No se guardan tokens de inicio de sesión.** La opción de límites de Claude lee el token de
+- **No se guardan tokens de inicio de sesión.** La consulta de límites de Claude lee el token de
   Claude Code en el momento de la petición, lo mantiene solo en memoria y nunca lo renueva ni lo
   escribe.
 

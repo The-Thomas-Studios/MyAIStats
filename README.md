@@ -30,7 +30,7 @@ English · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Españo
 - **Savings:** where a cheaper model, better caching or a smaller context would have saved money.
 - **Limits:**
   - Claude Code 5-hour and weekly windows, from the official status-line data
-    (status-line helper, required) or an opt-in request to Anthropic; never estimated;
+    (status-line helper) or a request to Anthropic (on by default); never estimated;
   - Codex limits from its own logs and Antigravity quota buckets;
   - budgets with tray alerts and notifications.
 - **Wrapped:** monthly and yearly recap cards, exported as PNG, ZIP or video.
@@ -66,10 +66,14 @@ All screenshots come from demo mode with synthetic data.
 
 ## Privacy
 
-- **Local only.** By default the app makes one network request: it downloads the public
-  LiteLLM model price list. You can turn that off; a bundled snapshot is used then. Every
-  other network feature is off until you turn it on and accept a consent dialog:
-  - "Ask Anthropic for my Claude limits", an unofficial endpoint;
+- **Local only.** By default the app makes two kinds of network requests, and you can turn off
+  each in Settings:
+  - the public LiteLLM model price list, once a day (a bundled snapshot is used when off);
+  - "Ask Anthropic for my Claude limits": your Claude plan limits from Anthropic's unofficial
+    usage endpoint, at most once a minute, with Claude Code's login. Without a login nothing is
+    sent; when off, Claude limits come from the status-line helper.
+
+  Every other network feature is off until you turn it on and accept a consent dialog:
   - the local Antigravity language server on `127.0.0.1`;
   - "Check for new versions": once a day, GitHub's public releases API. It only shows a link to
     the release page; nothing is downloaded or installed.
@@ -79,7 +83,7 @@ All screenshots come from demo mode with synthetic data.
   exactly.
 - **No prompt or response text.** Parsers keep only numbers, model ids, timestamps, session ids
   and project paths.
-- **No stored login tokens.** The Claude limits opt-in reads Claude Code's token at request
+- **No stored login tokens.** The Claude limits request reads Claude Code's token at request
   time, keeps it in memory only and never refreshes or writes it.
 
 ## Supported tools

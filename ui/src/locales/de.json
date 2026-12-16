@@ -113,8 +113,8 @@
       "body": "Die Zahlen liegen in einer lokalen Datenbank. Kein Konto, keine Telemetrie, keine Analyse."
     },
     "network": {
-      "title": "Eine einzige Netzwerkanfrage",
-      "body": "Standardmäßig werden nur einmal täglich öffentliche Modellpreise geladen. Alles andere bleibt aus, bis Sie es aktivieren."
+      "title": "Zwei Netzwerkanfragen",
+      "body": "Standardmäßig lädt die App einmal täglich öffentliche Modellpreise und fragt mit der Anmeldung von Claude Code Ihre Claude-Limits bei Anthropic ab (ohne Anmeldung wird nichts gesendet). Beides lässt sich in den Einstellungen abschalten; alles andere bleibt aus, bis Sie es aktivieren."
     },
     "text": {
       "title": "Keine Prompts, kein Code",
@@ -447,12 +447,12 @@
     },
     "empty": {
       "title": "Noch keine Limitdaten",
-      "body": "Codex schreibt seine Tarif-Zeitfenster in die Protokolle; sie erscheinen hier automatisch. Für Claude-Limits braucht es die Statuszeile oder die Anthropic-Option in den Einstellungen."
+      "body": "Codex schreibt seine Tarif-Zeitfenster in die Protokolle; sie erscheinen hier automatisch. Claude-Limits kommen von Anthropic (Einstellungen → Netzwerk) oder aus der Statuszeile."
     },
     "netError": "Abfrage der Anthropic-Limits fehlgeschlagen: {{error}}",
     "claude": {
       "title": "Claude-Code-Limits brauchen den Helfer",
-      "network": "Limits bei Anthropic abfragen (optional, Netzwerk)",
+      "network": "Limits bei Anthropic abfragen (Netzwerk)",
       "required": "Claude Code schreibt seine Limits nicht in die Logs. Installiere den Statuszeilen-Helfer: Claude Code gibt ihm die genauen Werte des 5-Stunden- und Wochenfensters, und sie erscheinen hier spätestens eine Minute nach deiner nächsten Nachricht. Deine bisherige Statuszeile funktioniert weiter."
     },
     "source": {
@@ -641,13 +641,13 @@
     "launchAtLogin": "Bei Anmeldung starten",
     "closeToTray": "Beim Schließen im Infobereich weiterlaufen",
     "network": "Netzwerk & Datenschutz",
-    "networkIntro": "MyAIStats funktioniert offline. Nur diese Funktionen nutzen das Netzwerk, und jede bleibt aus, bis Sie sie einschalten.",
+    "networkIntro": "MyAIStats funktioniert offline. Nur diese Funktionen nutzen das Netzwerk. Preisliste und Claude-Limits sind standardmäßig an, die anderen bleiben aus, bis Sie sie einschalten.",
     "priceDownload": "Modellpreise herunterladen",
     "priceDownloadHint": "Einmal täglich aus der öffentlichen Preisliste von LiteLLM auf GitHub. Wenn aus, wird eine mitgelieferte Kopie verwendet.",
     "optin": {
       "claudeOauthLimits": {
         "label": "Claude-Limits bei Anthropic abfragen",
-        "hint": "Liest die genaue 5-Stunden- und Wochennutzung Ihres Claude-Tarifs.",
+        "hint": "Standardmäßig an. Liest die genaue 5-Stunden- und Wochennutzung Ihres Claude-Tarifs mit der Anmeldung von Claude Code; ohne Anmeldung wird nichts gesendet. Abgeschaltet kommen die Claude-Limits aus der Statuszeile.",
         "consent": [
           "Ihr Claude-Code-Anmeldetoken wird bei jeder Anfrage aus dem Systemschlüsselbund oder der Anmeldedatei von Claude gelesen.",
           "Er wird nur an api.anthropic.com gesendet, höchstens einmal pro Minute, nur im Arbeitsspeicher gehalten und nie gespeichert, erneuert oder protokolliert.",

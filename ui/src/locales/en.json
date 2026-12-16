@@ -113,8 +113,8 @@
       "body": "Numbers are stored in a local database. No account, no telemetry, no analytics."
     },
     "network": {
-      "title": "One network request",
-      "body": "The only default request downloads public model prices once a day. Everything else is off until you opt in."
+      "title": "Two network requests",
+      "body": "By default the app downloads public model prices once a day and asks Anthropic for your Claude limits with Claude Code's login (nothing is sent without one). Both can be turned off in Settings; everything else is off until you opt in."
     },
     "text": {
       "title": "No prompts, no code",
@@ -447,12 +447,12 @@
     },
     "empty": {
       "title": "No limit data yet",
-      "body": "Codex writes its plan windows to its logs, and they show up here automatically. Claude limits need the status line or the Anthropic opt-in in Settings."
+      "body": "Codex writes its plan windows to its logs, and they show up here automatically. Claude limits come from Anthropic (Settings → Network) or from the status line."
     },
     "netError": "Anthropic limits request failed: {{error}}",
     "claude": {
       "title": "Claude Code limits need the helper",
-      "network": "Ask Anthropic for the limits (opt-in, network)",
+      "network": "Ask Anthropic for the limits (network)",
       "required": "Claude Code does not write its usage limits to its logs. Install the status-line helper: Claude Code passes the exact 5-hour and weekly values to it, and they show up here within a minute of your next message. Your current status line keeps working."
     },
     "source": {
@@ -641,13 +641,13 @@
     "launchAtLogin": "Launch at login",
     "closeToTray": "Keep running in the tray when closed",
     "network": "Network & privacy",
-    "networkIntro": "MyAIStats works offline. These are the only features that use the network; each is off until you turn it on.",
+    "networkIntro": "MyAIStats works offline. These are the only features that use the network. The price list and the Claude limits request are on by default; the others are off until you turn them on.",
     "priceDownload": "Download model prices",
     "priceDownloadHint": "Once a day from LiteLLM's public price list on GitHub. A bundled copy is used when off.",
     "optin": {
       "claudeOauthLimits": {
         "label": "Ask Anthropic for my Claude limits",
-        "hint": "Reads exact 5-hour and weekly usage of your Claude plan.",
+        "hint": "On by default. Reads exact 5-hour and weekly usage of your Claude plan with Claude Code's login; nothing is sent without one. When off, Claude limits come from the status line.",
         "consent": [
           "Your Claude Code login token is read from the system keychain or Claude's credentials file at the moment of each request.",
           "It is sent only to api.anthropic.com, at most once a minute, kept in memory, never saved, refreshed or logged.",

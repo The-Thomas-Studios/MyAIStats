@@ -35,7 +35,7 @@ currency: string,
  */
 currencyRate: number, costMode: CostMode, 
 /**
- * Daily LiteLLM price list download (the only default network request).
+ * Daily LiteLLM price list download (on by default).
  */
 priceDownload: boolean, reduceMotion: boolean, launchAtLogin: boolean, closeToTray: boolean, notifyLimits: boolean, 
 /**
@@ -43,7 +43,8 @@ priceDownload: boolean, reduceMotion: boolean, launchAtLogin: boolean, closeToTr
  */
 limitThreshold: number, notifyBudgets: boolean, 
 /**
- * Opt-in: ask Anthropic for Claude plan limits (network, consent required).
+ * Ask Anthropic for Claude plan limits with Claude Code's login (network, on by default; does
+ * nothing without a login).
  */
 claudeOauthLimits: boolean, 
 /**

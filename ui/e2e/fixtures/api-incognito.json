@@ -30,7 +30,7 @@
   "notifyLimits": true,
   "limitThreshold": 80,
   "notifyBudgets": true,
-  "claudeOauthLimits": false,
+  "claudeOauthLimits": true,
   "antigravityRpc": false,
   "notifyResets": false,
   "notifyAnomalies": true,

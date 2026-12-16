@@ -113,8 +113,8 @@
       "body": "Los datos se guardan en una base de datos local. Sin cuenta, sin telemetría, sin analíticas."
     },
     "network": {
-      "title": "Una sola petición de red",
-      "body": "Por defecto solo se descargan una vez al día los precios públicos de los modelos. Todo lo demás está desactivado hasta que lo actives."
+      "title": "Dos peticiones de red",
+      "body": "Por defecto la aplicación descarga una vez al día los precios públicos de los modelos y pide a Anthropic tus límites de Claude con el inicio de sesión de Claude Code (sin sesión no se envía nada). Ambas se pueden desactivar en Ajustes; todo lo demás está desactivado hasta que lo actives."
     },
     "text": {
       "title": "Sin prompts ni código",
@@ -447,12 +447,12 @@
     },
     "empty": {
       "title": "Aún no hay datos de límites",
-      "body": "Codex guarda las ventanas de su plan en sus registros y aparecen aquí automáticamente. Para los límites de Claude hace falta la línea de estado o la opción de Anthropic en Ajustes."
+      "body": "Codex guarda las ventanas de su plan en sus registros y aparecen aquí automáticamente. Los límites de Claude vienen de Anthropic (Ajustes → Red) o de la línea de estado."
     },
     "netError": "Ha fallado la consulta de límites a Anthropic: {{error}}",
     "claude": {
       "title": "Los límites de Claude Code necesitan el asistente",
-      "network": "Pedir los límites a Anthropic (opcional, red)",
+      "network": "Pedir los límites a Anthropic (red)",
       "required": "Claude Code no guarda sus límites en los registros. Instala el asistente de la línea de estado: Claude Code le pasa los valores exactos de la ventana de 5 horas y la semanal, y aparecerán aquí un minuto después de tu próximo mensaje. Tu línea de estado actual sigue funcionando."
     },
     "source": {
@@ -641,13 +641,13 @@
     "launchAtLogin": "Abrir al iniciar sesión",
     "closeToTray": "Seguir en la bandeja al cerrar",
     "network": "Red y privacidad",
-    "networkIntro": "MyAIStats funciona sin conexión. Estas son las únicas funciones que usan la red y todas están desactivadas hasta que las actives.",
+    "networkIntro": "MyAIStats funciona sin conexión. Estas son las únicas funciones que usan la red. La lista de precios y la consulta de límites de Claude están activadas por defecto; las demás, desactivadas hasta que las actives.",
     "priceDownload": "Descargar precios de modelos",
     "priceDownloadHint": "Una vez al día desde la lista pública de precios de LiteLLM en GitHub. Si está desactivado, se usa una copia incluida.",
     "optin": {
       "claudeOauthLimits": {
         "label": "Consultar a Anthropic mis límites de Claude",
-        "hint": "Lee el uso exacto de 5 horas y semanal de tu plan de Claude.",
+        "hint": "Activado por defecto. Lee el uso exacto de 5 horas y semanal de tu plan de Claude con el inicio de sesión de Claude Code; sin sesión no se envía nada. Desactivado, los límites de Claude vienen de la línea de estado.",
         "consent": [
           "El token de inicio de sesión de Claude Code se lee del llavero del sistema o del archivo de credenciales de Claude en el momento de cada consulta.",
           "Solo se envía a api.anthropic.com, como mucho una vez por minuto; se guarda solo en memoria y nunca se almacena, renueva ni registra.",

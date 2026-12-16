@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import fixtures from "./fixtures/api.json" with { type: "json" };
-import { mockApi } from "./mock";
+import { bodiesOf, mockApi } from "./mock";
 
 const routes = [
   { path: "", title: "Overview" },
@@ -62,9 +62,28 @@ test("network opt-ins ask for consent before turning on", async ({ page }) => {
   const calls = await mockApi(page);
   await page.goto("/#/settings");
   const before = calls.filter((c) => c === "settings_set").length;
-  await page.getByRole("switch", { name: /Ask Anthropic for my Claude limits/ }).click();
+  await page.getByRole("switch", { name: /Read Antigravity quota/ }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   expect(calls.filter((c) => c === "settings_set").length).toBe(before);
+});
+
+test("the Claude limits request is on by default, turns off at once and asks again to turn on", async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto("/#/settings");
+  const claude = page.getByRole("switch", { name: /Ask Anthropic for my Claude limits/ });
+  await expect(claude).toBeChecked();
+  await claude.click();
+  await expect.poll(() => bodiesOf(calls, "settings_set").at(-1)?.settings).toMatchObject({ claudeOauthLimits: false });
+  await expect(claude).not.toBeChecked();
+  await claude.click();
+  await expect(page.getByRole("dialog")).toContainText("api.anthropic.com");
+});
+
+test("the welcome dialog names both default network requests", async ({ page }) => {
+  await mockApi(page, { settings_get: { ...fixtures.settings_get, onboarded: false } });
+  await page.goto("/#/");
+  await expect(page.getByRole("dialog")).toContainText("Two network requests");
+  await expect(page.getByRole("dialog")).toContainText("asks Anthropic for your Claude limits");
 });
 
 test("overview shows the unusual-spend banner and the month forecast", async ({ page }) => {

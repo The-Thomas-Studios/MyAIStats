@@ -34,8 +34,8 @@ Windows 10/11, macOS und Linux.
   gespart hätte.
 - **Limits:**
   - 5-Stunden- und Wochenfenster von Claude Code: aus den offiziellen Statuszeilen-Daten
-    (Statuszeilen-Helfer, erforderlich) oder aus einer Anfrage an Anthropic (nur mit
-    Zustimmung); nie geschätzt;
+    (Statuszeilen-Helfer) oder aus einer Anfrage an Anthropic
+    (standardmäßig an); nie geschätzt;
   - Codex-Limits aus den eigenen Protokollen und Antigravity-Kontingente;
   - Budgets mit Hinweisen im Infobereich und Benachrichtigungen.
 - **Wrapped:** Monats- und Jahresrückblick als Karten, Export als PNG, ZIP oder Video.
@@ -73,11 +73,17 @@ Alle Bildschirmfotos stammen aus dem Demo-Modus mit synthetischen Daten.
 
 ## Datenschutz
 
-- **Nur lokal.** Standardmäßig stellt die App eine einzige Netzwerkanfrage: Sie lädt die
-  öffentliche LiteLLM-Preisliste herunter. Das lässt sich abschalten; dann wird eine
-  mitgelieferte Kopie verwendet. Alle anderen Netzwerkfunktionen bleiben aus, bis Sie sie
-  einschalten und einem Zustimmungsdialog zustimmen:
-  - „Meine Claude-Limits bei Anthropic abfragen“ (inoffizieller Endpunkt);
+- **Nur lokal.** Standardmäßig stellt die App zwei Arten von Netzwerkanfragen; beide lassen sich
+  in den Einstellungen abschalten:
+  - einmal am Tag die öffentliche LiteLLM-Preisliste (abgeschaltet wird eine mitgelieferte Kopie
+    verwendet);
+  - „Meine Claude-Limits bei Anthropic abfragen“: die Limits Ihres Claude-Plans vom inoffiziellen
+    Nutzungs-Endpunkt von Anthropic, höchstens einmal pro Minute, mit der Anmeldung von Claude
+    Code. Ohne Anmeldung wird nichts gesendet; abgeschaltet kommen die Claude-Limits vom
+    Statuszeilen-Helfer.
+
+  Alle anderen Netzwerkfunktionen bleiben aus, bis Sie sie einschalten und einem
+  Zustimmungsdialog zustimmen:
   - der lokale Antigravity-Sprachserver auf `127.0.0.1`;
   - „Nach neuen Versionen suchen“: einmal am Tag die öffentliche Release-API von GitHub. Es
     erscheint nur ein Link zur Release-Seite; nichts wird heruntergeladen oder installiert.
@@ -87,7 +93,7 @@ Alle Bildschirmfotos stammen aus dem Demo-Modus mit synthetischen Daten.
   eine Sicherung angelegt, und „Deinstallieren“ stellt sie exakt wieder her.
 - **Keine Texte von Anfragen oder Antworten.** Die Parser speichern nur Zahlen, Modell-IDs,
   Zeitstempel, Sitzungs-IDs und Projektpfade.
-- **Keine gespeicherten Anmeldetokens.** Die Option für Claude-Limits liest das Token von Claude
+- **Keine gespeicherten Anmeldetokens.** Die Abfrage der Claude-Limits liest das Token von Claude
   Code erst bei der Anfrage, hält es nur im Speicher und erneuert oder schreibt es nie.
 
 ## Unterstützte Werkzeuge
