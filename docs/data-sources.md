@@ -91,6 +91,22 @@ distro is never started just to be scanned.
   are API errors, classified as `limit`, `rate_limit` (429), `overloaded` (529) or `api_error`.
   Response time: from the last user line before a response to the first and the last copy of
   that response.
+* **Session marks (parser version 5).** Sizes and names only, never text; see efficiency.md.
+  * `type: "system", subtype: "compact_boundary"`: `compactMetadata { trigger, preTokens,
+    postTokens }` → a compaction (auto or manual, tokens before and after).
+  * `attachment` lines: `instructions.files[] { path, content }` → the path and size of each
+    CLAUDE.md the tool loaded; `skill_listing { content, names }` → the size of the skill list
+    and the skill names; `mcp_instructions_delta { addedNames, addedBlocks }` → MCP server names
+    and the size of their instructions; `agent_listing_delta { addedLines }` → the size of the
+    subagent list. The content is measured (≈ 4 bytes per token) and dropped.
+  * User lines: `permissionDecision { decision, source }` → a permission asked of the user
+    (allowed or denied); the older refusal text "The user doesn't want to proceed with this tool
+    use" counts as denied. `toolUseResult.interrupted` and the "[Request interrupted by user"
+    marker → an interrupted turn. `toolUseResult.agentId` → the subagent a `Task` call started.
+    `<command-name>/name</command-name>` → the name of a slash command.
+  * Assistant `tool_use` blocks of `Skill` / `SlashCommand` (the skill name) and `Task` / `Agent`
+    (`subagent_type`) → which skills and subagent types were used.
+  * Requests in `subagents/agent-<id>.jsonl` (or with `agentId`) are linked to their subagent.
 
 ## 2. Codex CLI
 
@@ -132,6 +148,10 @@ distro is never started just to be scanned.
   to the next counted response. `function_call_output` / `custom_tool_call_output` give result
   sizes. `event_msg` `error` and `stream_error` are API errors. Response time: from the last
   user message or tool output to the first output item and to the `token_count`.
+* **Session marks (parser version 5).** The top-level `compacted` line → a compaction (Codex
+  does not say whether it was automatic); `event_msg` `turn_aborted` → an interrupted turn;
+  `session_meta.payload.instructions` → the size of the instructions (AGENTS.md) the session
+  started with (measured and dropped). Codex logs no permission decisions, skills or subagents.
 * **Resets.** Codex writes no saved resets and no reset events: its logs have no counterpart of
   Anthropic's `cedar_ember`. Its resets (scheduled and early) are found the same way as for every
   tool, from the history of its `limit_snapshot` rows (see limits-and-alerts.md); a Codex reset is

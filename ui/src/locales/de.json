@@ -18,7 +18,8 @@
     "savings": "Einsparungen",
     "reports": "Berichte",
     "city": "Stadt",
-    "agents": "Agenten"
+    "agents": "Agenten",
+    "efficiency": "Effizienz"
   },
   "common": {
     "add": "Hinzufügen",
@@ -411,7 +412,8 @@
       "overview": "Übersicht",
       "requests": "Anfragen",
       "code": "Code",
-      "models": "Andere Modelle"
+      "models": "Andere Modelle",
+      "health": "Agenten & Zustand"
     },
     "perMinute": "Ausgaben pro Minute",
     "perMinuteSub": "Pausen über 5 Minuten werden zusammengefasst",
@@ -1869,6 +1871,135 @@
     "open": {
       "settings": "Einstellungen öffnen",
       "sources": "Quellen öffnen"
+    }
+  },
+  "eff": {
+    "title": "Effizienz",
+    "subtitle": "Wohin Tokens neben der eigentlichen Arbeit gehen: Kontext, Komprimierungen, Fehler und Berechtigungsanfragen",
+    "none": "Für diesen Zeitraum nichts vorhanden",
+    "silent": "{{tools}}: dieses Tool schreibt keine {{what}} in seine Logs",
+    "what": {
+      "calls": "Tool-Aufrufe",
+      "context": "Kontextgrößen",
+      "compactions": "Komprimierungen",
+      "permissions": "Berechtigungsanfragen"
+    },
+    "stat": {
+      "health": "Sitzungszustand",
+      "healthSub": "Mittel über Sitzungen ab 5 Anfragen",
+      "losses": "Verlust durch Fehler",
+      "lossesSub": "{{share}} der Ausgaben",
+      "context": "Fester Kontext pro Monat",
+      "contextSub": "Anweisungen, MCP, Skills, Agenten",
+      "compactions": "Komprimierungen",
+      "compactionsSub": "{{cost}} fürs Komprimieren"
+    },
+    "health": {
+      "title": "Sitzungszustand",
+      "subtitle": "Ein Wert von 0 bis 100 aus Schleifen, erneutem Lesen, Komprimierungen, fehlgeschlagenen Aufrufen, API-Fehlern und Unterbrechungen",
+      "mix": "Notenverteilung",
+      "worst": "Schlechteste Sitzungen",
+      "clean": "Keine Probleme gefunden",
+      "session": "Zustand dieser Sitzung",
+      "tooShort": "Zu kurz für eine Bewertung"
+    },
+    "penalty": {
+      "loops_one": "{{count}} wiederholter Aufruf",
+      "loops_other": "{{count}} wiederholte Aufrufe",
+      "rereads_one": "{{count}}× erneut gelesen",
+      "rereads_other": "{{count}}× erneut gelesen",
+      "compactions_one": "{{count}} Komprimierung",
+      "compactions_other": "{{count}} Komprimierungen",
+      "failed_calls_one": "{{count}} fehlgeschlagener Aufruf",
+      "failed_calls_other": "{{count}} fehlgeschlagene Aufrufe",
+      "api_errors_one": "{{count}} API-Fehler",
+      "api_errors_other": "{{count}} API-Fehler",
+      "interruptions_one": "{{count}} Unterbrechung",
+      "interruptions_other": "{{count}} Unterbrechungen"
+    },
+    "losses": {
+      "title": "Verluste durch Fehler",
+      "subtitle": "Der Anteil jeder Anfrage für Aufrufe, die fehlschlugen, abgelehnt oder unterbrochen wurden",
+      "failed_one": "{{count}} fehlgeschlagener Tool-Aufruf",
+      "failed_other": "{{count}} fehlgeschlagene Tool-Aufrufe",
+      "refused_one": "{{count}} abgelehnter Aufruf",
+      "refused_other": "{{count}} abgelehnte Aufrufe",
+      "interrupted_one": "{{count}} unterbrochener Zug",
+      "interrupted_other": "{{count}} unterbrochene Züge",
+      "api": "Dazu {{errors}} API-Fehler und {{limits}} Rate-Limit-Treffer, die das Tool wiederholt hat",
+      "worst": "Sitzungen mit den größten Verlusten"
+    },
+    "context": {
+      "title": "Kontextgewicht",
+      "subtitle": "Feste Teile, die jede Anfrage erneut mitträgt: Anweisungsdateien, MCP-Server, Skills, Agenten",
+      "start": "Erste Anfrage einer Sitzung",
+      "cost": "Kosten im Zeitraum",
+      "month": "Pro Monat bei diesem Tempo",
+      "parts": "Größte Teile",
+      "projects": "Nach Projekt",
+      "cat": {
+        "instructions": "Anweisungen",
+        "skills": "Skills",
+        "mcp": "MCP",
+        "agents": "Agenten"
+      },
+      "known": "davon bekannte Teile: {{tokens}}",
+      "projectCols": "bekannte Teile / erste Anfrage"
+    },
+    "tip": {
+      "trim_file": "{{name}} fügt jeder Anfrage {{tokens}} hinzu, etwa {{month}} im Monat. Lagere selten Benötigtes in eigene Dateien aus, die der Agent bei Bedarf liest.",
+      "unused_mcp": "Der MCP-Server {{name}} wird geladen, aber fast nie aufgerufen: {{tokens}} pro Anfrage, etwa {{month}} im Monat. Schalte ihn ab, wo du ihn nicht brauchst.",
+      "many_skills": "Die Skill-Liste belegt {{tokens}} pro Anfrage, etwa {{month}} im Monat. Deaktiviere ungenutzte Skills.",
+      "big_start": "Eine neue Sitzung startet mit {{tokens}} festem Kontext, etwa {{month}} im Monat."
+    },
+    "compact": {
+      "title": "Komprimierungen",
+      "subtitle": "Wann der Kontext zusammengefasst wurde, um Platz zu schaffen, und was es kostete",
+      "count": "Komprimierungen",
+      "split": "{{auto}} automatisch · {{manual}} manuell · {{unknown}} unbekannt",
+      "reach": "Sitzungen mit Komprimierung",
+      "reachSub": "{{n}} von {{total}}",
+      "cost": "{{tokens}} zusammengefasst für etwa {{cost}}",
+      "projects": "Projekte mit den meisten Komprimierungen",
+      "perSession": "{{n}} der Sitzungen"
+    },
+    "perm": {
+      "title": "Berechtigungsanfragen",
+      "subtitle": "Was der Agent tun wollte, was du erlaubt oder abgelehnt hast und wie lange er wartete",
+      "asked": "Angefragt",
+      "denied": "Abgelehnt",
+      "wait": "Wartezeit",
+      "byTool": "Nach Tool",
+      "allowedN": "{{n}} erlaubt",
+      "deniedN": "{{n}} abgelehnt",
+      "rules": "Vorgeschlagene Regeln (nur angezeigt, nichts wird geschrieben)",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "where": "Wenn du einverstanden bist, füge sie selbst in .claude/settings.json oder ~/.claude/settings.json ein.",
+      "shell": "{{n}} Anfragen für Shell-Befehle werden nicht zu Regeln: erlaube Befehle einzeln."
+    },
+    "unused": {
+      "title": "Ungenutzte MCP-Server, Skills und Befehle",
+      "subtitle": "{{n}} geladen, aber selten genutzt; Kontext kostet {{cost}}",
+      "kind": {
+        "mcp": "MCP",
+        "skill": "Skill",
+        "command": "Befehl"
+      },
+      "idle": "ungenutzt",
+      "uses": "{{uses}} Aufrufe in {{loaded}} Sitzungen",
+      "usesOnly": "{{uses}} Aufrufe"
+    },
+    "tree": {
+      "title": "Agentenbaum",
+      "main": "Hauptagent",
+      "subagent": "Subagent",
+      "unsplit": "Subagenten (nicht aufgeteilt)",
+      "requests_one": "{{count}} Anfrage",
+      "requests_other": "{{count}} Anfragen",
+      "split": "Subagenten: {{sub}} der Kosten, {{cost}}",
+      "none": "Diese Sitzung hat keine Subagenten gestartet.",
+      "notSplit": "Das Log markiert Subagenten-Anfragen, aber nicht, welcher Subagent sie stellte."
     }
   }
 }

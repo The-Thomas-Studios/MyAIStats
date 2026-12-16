@@ -123,6 +123,7 @@ fn fixture() -> Db {
                 last_ms: 3000,
             },
         ],
+        ..Default::default()
     };
     let late = Activity {
         results: vec![result("c3", 500)],

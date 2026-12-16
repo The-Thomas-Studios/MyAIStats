@@ -15906,5 +15906,689 @@
    "error": null,
    "errorKind": null
   }
+ },
+ "efficiency": {
+  "sessions": 5411,
+  "cost": 14637.643195303432,
+  "days": 399.8040596412037,
+  "context": {
+   "startTokens": 27261,
+   "categories": [
+    {
+     "category": "mcp",
+     "name": "",
+     "tokens": 6400,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 237.90655999999964
+    },
+    {
+     "category": "instructions",
+     "name": "",
+     "tokens": 2972,
+     "sessions": 3437,
+     "requests": 158037,
+     "cost": 144.04950545000017
+    },
+    {
+     "category": "skills",
+     "name": "",
+     "tokens": 1900,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 70.62850999999995
+    },
+    {
+     "category": "agents",
+     "name": "",
+     "tokens": 700,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 26.021029999999953
+    }
+   ],
+   "parts": [
+    {
+     "category": "mcp",
+     "name": "Figma",
+     "tokens": 4100,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 152.40889
+    },
+    {
+     "category": "skills",
+     "name": "",
+     "tokens": 1900,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 70.62850999999995
+    },
+    {
+     "category": "mcp",
+     "name": "github",
+     "tokens": 1400,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 52.04205999999991
+    },
+    {
+     "category": "mcp",
+     "name": "linear",
+     "tokens": 900,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 33.45561000000004
+    },
+    {
+     "category": "instructions",
+     "name": "/home/demo/work/atlas-api/CLAUDE.md",
+     "tokens": 3058,
+     "sessions": 593,
+     "requests": 28037,
+     "cost": 29.960456800000017
+    },
+    {
+     "category": "agents",
+     "name": "",
+     "tokens": 700,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 26.021029999999953
+    },
+    {
+     "category": "instructions",
+     "name": "~/.claude/CLAUDE.md",
+     "tokens": 578,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 21.40080189999999
+    },
+    {
+     "category": "instructions",
+     "name": "/home/demo/work/atlas-web/CLAUDE.md",
+     "tokens": 3056,
+     "sessions": 457,
+     "requests": 21792,
+     "cost": 21.348037800000007
+    }
+   ],
+   "projects": [
+    {
+     "project": "atlas-api",
+     "sessions": 1536,
+     "startTokens": 27129,
+     "fixedTokens": 6025,
+     "cost": 145.6326353250001
+    },
+    {
+     "project": "atlas-web",
+     "sessions": 1042,
+     "startTokens": 27305,
+     "fixedTokens": 5898,
+     "cost": 90.73761877500002
+    },
+    {
+     "project": "billing-service",
+     "sessions": 616,
+     "startTokens": 27250,
+     "fixedTokens": 5564,
+     "cost": 50.75148100000003
+    },
+    {
+     "project": "tinyparse",
+     "sessions": 615,
+     "startTokens": 27022,
+     "fixedTokens": 5504,
+     "cost": 50.675961525000005
+    },
+    {
+     "project": "myaistats",
+     "sessions": 462,
+     "startTokens": 26836,
+     "fixedTokens": 5903,
+     "cost": 41.95035677500001
+    }
+   ],
+   "cost": 478.6056054499999,
+   "month": 35.91301243010252,
+   "tips": [
+    {
+     "kind": "unused_mcp",
+     "name": "Figma",
+     "tokens": 4100,
+     "month": 11.436268816538009
+    },
+    {
+     "kind": "unused_mcp",
+     "name": "linear",
+     "tokens": 900,
+     "month": 2.5104004719229804
+    },
+    {
+     "kind": "trim_file",
+     "name": "/home/demo/work/atlas-api/CLAUDE.md",
+     "tokens": 3058,
+     "month": 1.124067755598359
+    },
+    {
+     "kind": "trim_file",
+     "name": "/home/demo/work/atlas-web/CLAUDE.md",
+     "tokens": 3056,
+     "month": 0.8009437605195299
+    }
+   ]
+  },
+  "compactions": {
+   "auto": 1407,
+   "manual": 353,
+   "unknown": 788,
+   "sessions": 3437,
+   "compactedSessions": 2034,
+   "tokens": 436347016,
+   "cost": 898.4328166500013,
+   "projects": [
+    {
+     "project": "atlas-api",
+     "compactions": 743,
+     "sessions": 987,
+     "compactedSessions": 597,
+     "cost": 269.12169590000013
+    },
+    {
+     "project": "atlas-web",
+     "compactions": 530,
+     "sessions": 667,
+     "compactedSessions": 409,
+     "cost": 179.77439062499997
+    },
+    {
+     "project": "tinyparse",
+     "compactions": 276,
+     "sessions": 389,
+     "compactedSessions": 221,
+     "cost": 96.323764675
+    },
+    {
+     "project": "billing-service",
+     "compactions": 264,
+     "sessions": 379,
+     "compactedSessions": 211,
+     "cost": 94.66457037499998
+    },
+    {
+     "project": "myaistats",
+     "compactions": 221,
+     "sessions": 292,
+     "compactedSessions": 175,
+     "cost": 80.72716307499998
+    }
+   ]
+  },
+  "losses": {
+   "failedCalls": 6914,
+   "refusedCalls": 557,
+   "interrupted": 340,
+   "apiErrors": 1953,
+   "rateLimits": 892,
+   "failedCost": 218.5079504458333,
+   "refusedCost": 20.792329591666675,
+   "interruptedCost": 0.0,
+   "tokens": 11050995,
+   "cost": 239.3002800375,
+   "share": 0.019812428416398953,
+   "sessions": [
+    {
+     "source": "claude_code",
+     "sessionId": "demo-spike-session",
+     "project": "atlas-api",
+     "cost": 172.795575,
+     "lost": 3.4264785,
+     "failed": 5,
+     "refused": 0,
+     "interrupted": 0
+    },
+    {
+     "source": "claude_code",
+     "sessionId": "session_demo09",
+     "project": "atlas-api",
+     "cost": 17.10800325,
+     "lost": 1.9017692499999999,
+     "failed": 1,
+     "refused": 0,
+     "interrupted": 0
+    },
+    {
+     "source": "claude_code",
+     "sessionId": "demo-00000e7c",
+     "project": "tinyparse",
+     "cost": 8.80161885,
+     "lost": 0.6162691666666668,
+     "failed": 7,
+     "refused": 1,
+     "interrupted": 0
+    },
+    {
+     "source": "claude_code",
+     "sessionId": "demo-00001323",
+     "project": "infra",
+     "cost": 5.44830775,
+     "lost": 0.514576,
+     "failed": 10,
+     "refused": 1,
+     "interrupted": 0
+    }
+   ]
+  },
+  "health": {
+   "grades": [
+    1384,
+    561,
+    473,
+    444,
+    476
+   ],
+   "average": 79.97633313361294,
+   "worst": [
+    {
+     "source": "claude_code",
+     "sessionId": "demo-00000fdd",
+     "project": "billing-service",
+     "startTs": 1774919531725,
+     "cost": 9.07113665,
+     "requests": 90,
+     "score": 22,
+     "grade": "F",
+     "penalties": [
+      {
+       "kind": "loops",
+       "count": 7,
+       "points": 25
+      },
+      {
+       "kind": "rereads",
+       "count": 26,
+       "points": 20
+      },
+      {
+       "kind": "compactions",
+       "count": 2,
+       "points": 16
+      },
+      {
+       "kind": "interruptions",
+       "count": 3,
+       "points": 15
+      },
+      {
+       "kind": "api_errors",
+       "count": 1,
+       "points": 2
+      }
+     ]
+    },
+    {
+     "source": "claude_code",
+     "sessionId": "demo-00001446",
+     "project": "myaistats",
+     "startTs": 1793625705336,
+     "cost": 5.21126355,
+     "requests": 82,
+     "score": 22,
+     "grade": "F",
+     "penalties": [
+      {
+       "kind": "loops",
+       "count": 10,
+       "points": 25
+      },
+      {
+       "kind": "rereads",
+       "count": 32,
+       "points": 20
+      },
+      {
+       "kind": "compactions",
+       "count": 2,
+       "points": 16
+      },
+      {
+       "kind": "interruptions",
+       "count": 2,
+       "points": 10
+      },
+      {
+       "kind": "api_errors",
+       "count": 3,
+       "points": 6
+      },
+      {
+       "kind": "failed_calls",
+       "count": 7,
+       "points": 1
+      }
+     ]
+    },
+    {
+     "source": "claude_code",
+     "sessionId": "demo-000003a8",
+     "project": "atlas-web",
+     "startTs": 1789291212489,
+     "cost": 5.9238249,
+     "requests": 88,
+     "score": 25,
+     "grade": "F",
+     "penalties": [
+      {
+       "kind": "loops",
+       "count": 7,
+       "points": 25
+      },
+      {
+       "kind": "rereads",
+       "count": 32,
+       "points": 20
+      },
+      {
+       "kind": "compactions",
+       "count": 2,
+       "points": 16
+      },
+      {
+       "kind": "interruptions",
+       "count": 2,
+       "points": 10
+      },
+      {
+       "kind": "api_errors",
+       "count": 2,
+       "points": 4
+      }
+     ]
+    },
+    {
+     "source": "claude_code",
+     "sessionId": "demo-0000147c",
+     "project": "notes",
+     "startTs": 1779116146707,
+     "cost": 5.6379966999999995,
+     "requests": 87,
+     "score": 25,
+     "grade": "F",
+     "penalties": [
+      {
+       "kind": "loops",
+       "count": 7,
+       "points": 25
+      },
+      {
+       "kind": "rereads",
+       "count": 41,
+       "points": 20
+      },
+      {
+       "kind": "compactions",
+       "count": 2,
+       "points": 16
+      },
+      {
+       "kind": "interruptions",
+       "count": 2,
+       "points": 10
+      },
+      {
+       "kind": "api_errors",
+       "count": 2,
+       "points": 4
+      }
+     ]
+    }
+   ]
+  },
+  "permissions": {
+   "asked": 5614,
+   "allowed": 5057,
+   "denied": 557,
+   "blocked": 0,
+   "waitMs": 130984606,
+   "tools": [
+    {
+     "tool": "Bash",
+     "asked": 4800,
+     "allowed": 4300,
+     "denied": 500,
+     "blocked": 0,
+     "waitMs": 112310581
+    },
+    {
+     "tool": "WebFetch",
+     "asked": 485,
+     "allowed": 478,
+     "denied": 7,
+     "blocked": 0,
+     "waitMs": 10957358
+    },
+    {
+     "tool": "mcp__github__get_issue",
+     "asked": 329,
+     "allowed": 279,
+     "denied": 50,
+     "blocked": 0,
+     "waitMs": 7716667
+    }
+   ],
+   "allow": [
+    "WebFetch"
+   ],
+   "deny": [],
+   "shellAsked": 4800
+  },
+  "unused": {
+   "items": [
+    {
+     "kind": "mcp",
+     "name": "Figma",
+     "loaded": 2359,
+     "uses": 0,
+     "tokens": 4100,
+     "cost": 152.40889
+    },
+    {
+     "kind": "mcp",
+     "name": "linear",
+     "loaded": 2359,
+     "uses": 0,
+     "tokens": 900,
+     "cost": 33.45561000000004
+    },
+    {
+     "kind": "skill",
+     "name": "webapp-testing",
+     "loaded": 2359,
+     "uses": 92,
+     "tokens": 237,
+     "cost": 8.809977300000023
+    },
+    {
+     "kind": "skill",
+     "name": "docx",
+     "loaded": 2359,
+     "uses": 0,
+     "tokens": 237,
+     "cost": 8.809977300000023
+    },
+    {
+     "kind": "skill",
+     "name": "pptx",
+     "loaded": 2359,
+     "uses": 0,
+     "tokens": 237,
+     "cost": 8.809977300000023
+    },
+    {
+     "kind": "skill",
+     "name": "xlsx",
+     "loaded": 2359,
+     "uses": 0,
+     "tokens": 237,
+     "cost": 8.809977300000023
+    },
+    {
+     "kind": "skill",
+     "name": "canvas-design",
+     "loaded": 2359,
+     "uses": 0,
+     "tokens": 237,
+     "cost": 8.809977300000023
+    },
+    {
+     "kind": "skill",
+     "name": "brand-guidelines",
+     "loaded": 2359,
+     "uses": 0,
+     "tokens": 237,
+     "cost": 8.809977300000023
+    }
+   ],
+   "idle": 8,
+   "idleCost": 238.72436380000016
+  },
+  "coverage": [
+   {
+    "source": "claude_code",
+    "context": true,
+    "compactions": true,
+    "permissions": true,
+    "interrupts": true,
+    "skills": true,
+    "subagents": true,
+    "toolCalls": true
+   },
+   {
+    "source": "codex",
+    "context": true,
+    "compactions": true,
+    "permissions": false,
+    "interrupts": true,
+    "skills": false,
+    "subagents": false,
+    "toolCalls": true
+   }
+  ],
+  "silent": [
+   "antigravity",
+   "cline",
+   "cursor"
+  ]
+ },
+ "session_tree": {
+  "nodes": [
+   {
+    "id": "",
+    "kind": null,
+    "parent": null,
+    "model": "claude-opus-4-6",
+    "requests": 85,
+    "tokens": 7582634,
+    "cost": 8.579051,
+    "startTs": 1774919531725,
+    "endTs": 1774930570211
+   },
+   {
+    "id": "demo-agent-129111",
+    "kind": "Explore",
+    "parent": "",
+    "model": "claude-sonnet-4-5",
+    "requests": 1,
+    "tokens": 152363,
+    "cost": 0.08140815,
+    "startTs": 1774924337231,
+    "endTs": 1774924337231
+   },
+   {
+    "id": "demo-agent-129114",
+    "kind": "general-purpose",
+    "parent": "",
+    "model": "claude-opus-4-6",
+    "requests": 1,
+    "tokens": 161809,
+    "cost": 0.1112905,
+    "startTs": 1774924787812,
+    "endTs": 1774924787812
+   },
+   {
+    "id": "demo-agent-129137",
+    "kind": "Explore",
+    "parent": "",
+    "model": "claude-opus-4-6",
+    "requests": 1,
+    "tokens": 72503,
+    "cost": 0.12928925000000002,
+    "startTs": 1774926348266,
+    "endTs": 1774926348266
+   },
+   {
+    "id": "demo-agent-129163",
+    "kind": "Explore",
+    "parent": "",
+    "model": "claude-opus-4-6",
+    "requests": 1,
+    "tokens": 144700,
+    "cost": 0.13657225,
+    "startTs": 1774928353209,
+    "endTs": 1774928353209
+   },
+   {
+    "id": "demo-agent-129171",
+    "kind": "Explore",
+    "parent": "",
+    "model": "claude-opus-4-6",
+    "requests": 1,
+    "tokens": 38610,
+    "cost": 0.0335255,
+    "startTs": 1774929079429,
+    "endTs": 1774929079429
+   }
+  ],
+  "mainCost": 8.579051,
+  "subCost": 0.49208565,
+  "split": true,
+  "health": {
+   "source": "claude_code",
+   "sessionId": "demo-00000fdd",
+   "project": "billing-service",
+   "startTs": 1774919531725,
+   "cost": 9.07113665,
+   "requests": 90,
+   "score": 22,
+   "grade": "F",
+   "penalties": [
+    {
+     "kind": "loops",
+     "count": 7,
+     "points": 25
+    },
+    {
+     "kind": "rereads",
+     "count": 26,
+     "points": 20
+    },
+    {
+     "kind": "compactions",
+     "count": 2,
+     "points": 16
+    },
+    {
+     "kind": "interruptions",
+     "count": 3,
+     "points": 15
+    },
+    {
+     "kind": "api_errors",
+     "count": 1,
+     "points": 2
+    }
+   ]
+  }
  }
 }

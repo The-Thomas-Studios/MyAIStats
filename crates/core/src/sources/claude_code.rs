@@ -14,14 +14,14 @@ use crate::agents;
 use crate::env::Env;
 use crate::merge::dedup_in_place;
 use crate::model::{
-    ApiError, FileCursor, LimitSnapshot, ParseOutput, SourceId, Timing, Tokens, ToolCall,
+    ApiError, FileCursor, LimitSnapshot, Mark, ParseOutput, SourceId, Timing, Tokens, ToolCall,
     ToolResult, UsageEvent,
 };
 use crate::util;
 use serde_json::value::RawValue;
 
 pub const ID: SourceId = "claude_code";
-const PARSER_VERSION: u32 = 4;
+const PARSER_VERSION: u32 = 5;
 const LIMIT_MARKER: &[u8] = b"Claude AI usage limit reached";
 
 pub struct ClaudeCode;
@@ -101,7 +101,72 @@ struct Line {
     is_api_error: Option<bool>,
     subtype: Option<String>,
     message: Option<Message>,
+    #[serde(rename = "agentId")]
+    agent_id: Option<String>,
+    #[serde(rename = "compactMetadata")]
+    compact: Option<CompactMeta>,
+    /// How a tool call was allowed or refused (newer versions).
+    #[serde(rename = "permissionDecision")]
+    permission: Option<Permission>,
+    /// Kept raw: only `interrupted` and `agentId` are read from it.
+    #[serde(rename = "toolUseResult")]
+    tool_use_result: Option<Box<RawValue>>,
+    /// Kept raw: only types, names and sizes are read from it.
+    attachment: Option<Box<RawValue>>,
 }
+
+#[derive(Deserialize)]
+struct CompactMeta {
+    trigger: Option<String>,
+    #[serde(rename = "preTokens")]
+    pre_tokens: Option<i64>,
+    #[serde(rename = "postTokens")]
+    post_tokens: Option<i64>,
+}
+
+#[derive(Deserialize)]
+struct Permission {
+    decision: Option<String>,
+    source: Option<String>,
+}
+
+#[derive(Deserialize, Default)]
+struct UseResult {
+    #[serde(default)]
+    interrupted: bool,
+    #[serde(rename = "agentId")]
+    agent_id: Option<String>,
+}
+
+/// The attachment kinds whose size or names are read; their text is never kept.
+#[derive(Deserialize)]
+struct Attachment {
+    #[serde(rename = "type")]
+    ty: Option<String>,
+    #[serde(default)]
+    files: Vec<InstructionFile>,
+    content: Option<Box<RawValue>>,
+    #[serde(default)]
+    names: Vec<String>,
+    #[serde(rename = "isInitial")]
+    is_initial: Option<bool>,
+    #[serde(rename = "addedNames", default)]
+    added_names: Vec<String>,
+    #[serde(rename = "addedBlocks", default)]
+    added_blocks: Vec<Box<RawValue>>,
+    #[serde(rename = "addedLines", default)]
+    added_lines: Vec<Box<RawValue>>,
+}
+
+#[derive(Deserialize)]
+struct InstructionFile {
+    path: Option<String>,
+    content: Option<Box<RawValue>>,
+}
+
+/// Text Claude Code puts in a tool result when the user refused the call (older versions).
+const REFUSED: &[u8] = b"The user doesn't want to proceed with this tool use";
+const INTERRUPTED: &[u8] = b"[Request interrupted by user";
 
 #[derive(Deserialize)]
 struct Message {
@@ -201,6 +266,72 @@ struct State {
     last_input: Option<i64>,
 }
 
+/// `subagents/agent-<id>.jsonl` → `<id>`.
+fn file_agent(path: &Path) -> Option<String> {
+    let stem = path.file_stem()?.to_string_lossy();
+    stem.strip_prefix("agent-").map(str::to_string)
+}
+
+/// The slash command a user typed, from `<command-name>/name</command-name>`.
+fn command_name(raw: &[u8]) -> Option<String> {
+    const OPEN: &[u8] = b"<command-name>";
+    let start = memchr::memmem::find(raw, OPEN)? + OPEN.len();
+    let len = memchr::memmem::find(&raw[start..], b"</command-name>")?;
+    let name = std::str::from_utf8(&raw[start..start + len]).ok()?.trim();
+    let name = name.trim_start_matches('/');
+    let ok = !name.is_empty()
+        && name.len() <= 64
+        && name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "-_:.".contains(c));
+    ok.then(|| name.to_string())
+}
+
+/// Sizes of the fixed parts of the context from one attachment line: instruction files,
+/// the skill list, MCP server instructions and the agent list.
+fn context_marks(a: &Attachment, base: &Mark) -> Vec<Mark> {
+    let len = |r: &Option<Box<RawValue>>| r.as_ref().map_or(0, |c| c.get().len());
+    let mk = |name: &str, detail: Option<String>, len: usize, value2: i64| Mark {
+        kind: "ctx".into(),
+        name: name.into(),
+        detail,
+        value: agents::tokens_of_len(len),
+        value2,
+        ..base.clone()
+    };
+    let mut out = Vec::new();
+    match a.ty.as_deref() {
+        Some("instructions") => {
+            for f in &a.files {
+                let path = f.path.as_deref().map(|p| p.replace('\\', "/"));
+                out.push(mk("instructions", path, len(&f.content), 0));
+            }
+        }
+        Some("skill_listing") if a.is_initial != Some(false) => {
+            out.push(mk("skills", None, len(&a.content), a.names.len() as i64));
+            if !a.names.is_empty() {
+                out.push(Mark {
+                    kind: "skills_listed".into(),
+                    detail: Some(a.names.join("\n")),
+                    ..base.clone()
+                });
+            }
+        }
+        Some("mcp_instructions_delta") => {
+            for (i, name) in a.added_names.iter().enumerate() {
+                let size = a.added_blocks.get(i).map_or(0, |b| b.get().len());
+                out.push(mk("mcp", Some(name.clone()), size, 0));
+            }
+        }
+        Some("agent_listing_delta") if !a.added_lines.is_empty() => {
+            let size = a.added_lines.iter().map(|l| l.get().len()).sum();
+            out.push(mk("agents", None, size, a.added_lines.len() as i64));
+        }
+        _ => {}
+    }
+    out
+}
+
 fn event_key(msg_id: Option<&str>, request_id: Option<&str>, session: &str, ts: i64) -> String {
     match (msg_id, request_id) {
         (Some(m), Some(r)) => format!("cc:{m}:{r}"),
@@ -243,6 +374,7 @@ fn parse(path: &Path, prev: Option<&FileCursor>) -> Result<ParseOutput> {
     };
     let path_str = path.to_string_lossy().replace('\\', "/");
     let file_is_subagent = path_str.contains("/subagents/");
+    let own_agent = file_agent(path).filter(|_| file_is_subagent);
     let fallback_session = path
         .file_stem()
         .map(|s| s.to_string_lossy().to_string())
@@ -260,7 +392,13 @@ fn parse(path: &Path, prev: Option<&FileCursor>) -> Result<ParseOutput> {
         // errors and limit notices matter.
         let maybe_limit = contains(raw, LIMIT_MARKER);
         let user = contains(raw, b"\"type\":\"user\"");
-        if !contains(raw, b"\"assistant\"") && !maybe_limit && !user && !contains(raw, b"api_error")
+        let attachment = contains(raw, b"\"type\":\"attachment\"");
+        if !contains(raw, b"\"assistant\"")
+            && !maybe_limit
+            && !user
+            && !attachment
+            && !contains(raw, b"api_error")
+            && !contains(raw, b"compact_boundary")
         {
             return;
         }
@@ -284,24 +422,122 @@ fn parse(path: &Path, prev: Option<&FileCursor>) -> Result<ParseOutput> {
                 .or_else(|| state.session.clone())
                 .unwrap_or_else(|| fallback_session.clone())
         };
+        let agent = if file_is_subagent {
+            line.agent_id.clone().or_else(|| own_agent.clone())
+        } else {
+            None
+        };
 
+        let base = |ts: i64| Mark {
+            source: ID.into(),
+            session_id: line_session(),
+            ts,
+            agent: agent.clone(),
+            ..Default::default()
+        };
         match line.ty.as_deref() {
             Some("user") => {
                 if ts.is_some() {
                     state.last_input = ts;
                 }
+                let at = ts.unwrap_or(0);
+                let result: UseResult = line
+                    .tool_use_result
+                    .as_deref()
+                    .filter(|r| r.get().starts_with('{'))
+                    .and_then(|r| serde_json::from_str(r.get()).ok())
+                    .unwrap_or_default();
                 // Sizes of tool results; their content is never kept.
                 let content = line.message.as_ref().and_then(|m| m.content.as_deref());
+                let mut any_result = false;
                 for b in blocks(content) {
                     if b.ty.as_deref() != Some("tool_result") {
                         continue;
                     }
                     let Some(id) = b.tool_use_id else { continue };
+                    any_result = true;
+                    let body = b.content.as_ref().map_or("", |c| c.get());
+                    let refused = contains(body.as_bytes(), REFUSED);
+                    if ts.is_some() {
+                        // Allowed by the user, refused by the user or by a rule. Calls a rule or
+                        // the mode allowed without asking are not marks.
+                        let decision = match &line.permission {
+                            Some(p) => {
+                                let asked =
+                                    p.source.as_deref().is_some_and(|s| s.starts_with("user"));
+                                let rejected = p.decision.as_deref() == Some("reject");
+                                (asked || rejected)
+                                    .then_some((if rejected { "deny" } else { "allow" }, asked))
+                            }
+                            None => refused.then_some(("deny", true)),
+                        };
+                        if let Some((name, asked)) = decision {
+                            out.activity.marks.push(Mark {
+                                kind: "permission".into(),
+                                name: name.into(),
+                                detail: Some(id.clone()),
+                                value2: i64::from(asked),
+                                ..base(at)
+                            });
+                        }
+                        if result.interrupted {
+                            out.activity.marks.push(Mark {
+                                kind: "interrupt".into(),
+                                detail: Some(id.clone()),
+                                ..base(at)
+                            });
+                        }
+                        if let Some(child) = &result.agent_id {
+                            out.activity.marks.push(Mark {
+                                kind: "spawn".into(),
+                                name: child.clone(),
+                                detail: Some(id.clone()),
+                                ..base(at)
+                            });
+                        }
+                    }
                     out.activity.results.push(ToolResult {
                         source: ID.into(),
                         call_id: id,
-                        tokens: agents::tokens_of_len(b.content.map_or(0, |c| c.get().len())),
+                        tokens: agents::tokens_of_len(body.len()),
                         is_error: b.is_error == Some(true),
+                    });
+                }
+                if let Some(ts) = ts.filter(|_| !any_result) {
+                    if contains(raw, INTERRUPTED) {
+                        out.activity.marks.push(Mark {
+                            kind: "interrupt".into(),
+                            ..base(ts)
+                        });
+                    } else if let Some(name) = command_name(raw) {
+                        out.activity.marks.push(Mark {
+                            kind: "command".into(),
+                            name,
+                            ..base(ts)
+                        });
+                    }
+                }
+                return;
+            }
+            Some("attachment") => {
+                if let (Some(ts), Some(a)) = (ts, line.attachment.as_deref()) {
+                    if let Ok(a) = serde_json::from_str::<Attachment>(a.get()) {
+                        out.activity.marks.extend(context_marks(&a, &base(ts)));
+                    }
+                }
+                return;
+            }
+            Some("system") if line.subtype.as_deref() == Some("compact_boundary") => {
+                if let Some(ts) = ts {
+                    let m = line.compact.as_ref();
+                    out.activity.marks.push(Mark {
+                        kind: "compact".into(),
+                        name: m
+                            .and_then(|m| m.trigger.clone())
+                            .unwrap_or_else(|| "auto".into()),
+                        value: m.and_then(|m| m.pre_tokens).unwrap_or(0),
+                        value2: m.and_then(|m| m.post_tokens).unwrap_or(0),
+                        ..base(ts)
                     });
                 }
                 return;
@@ -371,6 +607,37 @@ fn parse(path: &Path, prev: Option<&FileCursor>) -> Result<ParseOutput> {
                 let raw_input = b.input.as_ref().map_or("", |i| i.get());
                 let input: serde_json::Value =
                     serde_json::from_str(raw_input).unwrap_or(serde_json::Value::Null);
+                // Names only: the skill run and the subagent type started.
+                let named = |k: &str| {
+                    input
+                        .get(k)
+                        .and_then(serde_json::Value::as_str)
+                        .map(|s| s.trim().trim_start_matches('/').to_string())
+                        .filter(|s| !s.is_empty() && s.len() <= 80)
+                };
+                let mark = match name.as_str() {
+                    "Skill" | "SlashCommand" => named("skill")
+                        .or_else(|| named("command"))
+                        .map(|n| ("skill", n)),
+                    "Task" | "Agent" => Some((
+                        "task",
+                        named("subagent_type").unwrap_or_else(|| "general-purpose".into()),
+                    )),
+                    _ => None,
+                };
+                if let Some((kind, n)) = mark {
+                    let n = if kind == "skill" {
+                        n.split_whitespace().next().unwrap_or_default().to_string()
+                    } else {
+                        n
+                    };
+                    out.activity.marks.push(Mark {
+                        kind: kind.into(),
+                        name: n,
+                        detail: Some(id.clone()),
+                        ..base(ts)
+                    });
+                }
                 out.activity.calls.push(ToolCall {
                     source: ID.into(),
                     call_id: id,
@@ -459,6 +726,9 @@ fn parse(path: &Path, prev: Option<&FileCursor>) -> Result<ParseOutput> {
         if ev.tokens.is_zero() {
             out.skipped.zero_tokens += 1;
             return;
+        }
+        if let Some(a) = &agent {
+            out.activity.agents.push((key, a.clone()));
         }
         events.push(ev);
     })?;
@@ -624,6 +894,75 @@ mod tests {
         // Nothing new → nothing emitted.
         let third = parse(&p, Some(&second.cursor)).unwrap();
         assert!(third.events.is_empty());
+    }
+
+    #[test]
+    fn session_marks_hold_names_and_sizes_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("s1.jsonl");
+        let lines = [
+            r#"{"type":"attachment","sessionId":"s1","timestamp":"2026-01-05T10:00:00.000Z","attachment":{"type":"instructions","files":[{"path":"/home/demo/app/CLAUDE.md","type":"Project","content":"REDACTEDREDACTEDREDACTEDREDACTEDREDACTEDREDACTEDREDACTEDREDACTED"}]}}"#,
+            r#"{"type":"attachment","sessionId":"s1","timestamp":"2026-01-05T10:00:00.000Z","attachment":{"type":"skill_listing","content":"REDACTED","skillCount":2,"isInitial":true,"names":["pdf","docx"]}}"#,
+            r#"{"type":"attachment","sessionId":"s1","timestamp":"2026-01-05T10:00:00.000Z","attachment":{"type":"mcp_instructions_delta","addedNames":["github"],"addedBlocks":["REDACTEDREDACTED"],"addedServerInstructions":[]}}"#,
+            r#"{"type":"user","sessionId":"s1","timestamp":"2026-01-05T10:00:01.000Z","message":{"role":"user","content":"<command-name>/review</command-name>"}}"#,
+            r#"{"type":"assistant","sessionId":"s1","requestId":"r1","timestamp":"2026-01-05T10:00:05.000Z","message":{"id":"m1","model":"claude-sonnet-4-5","usage":{"input_tokens":10,"output_tokens":5},"content":[{"type":"tool_use","id":"c1","name":"Skill","input":{"skill":"pdf"}},{"type":"tool_use","id":"c2","name":"Task","input":{"subagent_type":"Explore","prompt":"REDACTED"}},{"type":"tool_use","id":"c3","name":"Bash","input":{"command":"REDACTED"}},{"type":"tool_use","id":"c4","name":"WebFetch","input":{"url":"https://example.com"}},{"type":"tool_use","id":"c5","name":"Edit","input":{"file_path":"/home/demo/app/a.rs"}}]}}"#,
+            r#"{"type":"user","sessionId":"s1","timestamp":"2026-01-05T10:00:20.000Z","permissionDecision":{"decision":"accept","source":"user_temporary"},"message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"c3","content":"REDACTED"}]}}"#,
+            r#"{"type":"user","sessionId":"s1","timestamp":"2026-01-05T10:00:30.000Z","permissionDecision":{"decision":"accept","source":"config"},"toolUseResult":{"agentId":"a1"},"message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"c2","content":"REDACTED"}]}}"#,
+            r#"{"type":"user","sessionId":"s1","timestamp":"2026-01-05T10:00:31.000Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"c4","is_error":true,"content":"The user doesn't want to proceed with this tool use. The tool use was rejected."}]}}"#,
+            r#"{"type":"user","sessionId":"s1","timestamp":"2026-01-05T10:00:32.000Z","toolUseResult":{"interrupted":true},"message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"c5","content":"REDACTED"}]}}"#,
+            r#"{"type":"user","sessionId":"s1","timestamp":"2026-01-05T10:00:33.000Z","message":{"role":"user","content":[{"type":"text","text":"[Request interrupted by user]"}]}}"#,
+            r#"{"type":"system","subtype":"compact_boundary","sessionId":"s1","timestamp":"2026-01-05T10:05:00.000Z","compactMetadata":{"trigger":"manual","preTokens":120000,"postTokens":9000}}"#,
+        ];
+        std::fs::write(&path, lines.join("\n") + "\n").unwrap();
+        let out = parse(&path, None).unwrap();
+        let m = &out.activity.marks;
+        let find = |kind: &str| m.iter().filter(|x| x.kind == kind).collect::<Vec<_>>();
+        let ctx = find("ctx");
+        assert_eq!(ctx.len(), 3);
+        assert_eq!(ctx[0].detail.as_deref(), Some("/home/demo/app/CLAUDE.md"));
+        assert_eq!(ctx[1].name, "skills");
+        assert_eq!(ctx[1].value2, 2);
+        assert_eq!(
+            (ctx[2].name.as_str(), ctx[2].detail.as_deref()),
+            ("mcp", Some("github"))
+        );
+        assert_eq!(
+            find("skills_listed")[0].detail.as_deref(),
+            Some("pdf\ndocx")
+        );
+        assert_eq!(find("command")[0].name, "review");
+        assert_eq!(find("skill")[0].name, "pdf");
+        assert_eq!(find("task")[0].name, "Explore");
+        assert_eq!(find("spawn")[0].name, "a1");
+        let perms: Vec<(&str, Option<&str>, i64)> = find("permission")
+            .iter()
+            .map(|p| (p.name.as_str(), p.detail.as_deref(), p.value2))
+            .collect();
+        // Allowed by the user, and the old refusal text; calls allowed by a rule are not marks.
+        assert_eq!(perms, [("allow", Some("c3"), 1), ("deny", Some("c4"), 1)]);
+        let cuts: Vec<Option<&str>> = find("interrupt")
+            .iter()
+            .map(|i| i.detail.as_deref())
+            .collect();
+        assert_eq!(cuts, [Some("c5"), None]);
+        let c = find("compact");
+        assert_eq!(
+            (c[0].name.as_str(), c[0].value, c[0].value2),
+            ("manual", 120_000, 9_000)
+        );
+        // No mark carries text.
+        assert!(m.iter().all(|x| !format!("{x:?}").contains("REDACTED")));
+    }
+
+    #[test]
+    fn subagent_requests_name_their_agent() {
+        let out = parse(
+            &fixture("claude_code/projects/-home-demo-app/sess-a/subagents/agent-x1.jsonl"),
+            None,
+        )
+        .unwrap();
+        assert_eq!(out.activity.agents.len(), 1);
+        assert_eq!(out.activity.agents[0].1, "x1");
     }
 
     #[test]

@@ -18,7 +18,8 @@
     "savings": "Ahorro",
     "reports": "Informes",
     "city": "Ciudad",
-    "agents": "Agentes"
+    "agents": "Agentes",
+    "efficiency": "Eficiencia"
   },
   "common": {
     "add": "Añadir",
@@ -411,7 +412,8 @@
       "overview": "Resumen",
       "requests": "Solicitudes",
       "code": "Código",
-      "models": "Otros modelos"
+      "models": "Otros modelos",
+      "health": "Agentes y salud"
     },
     "perMinute": "Gasto por minuto",
     "perMinuteSub": "Las pausas de más de 5 minutos se contraen",
@@ -1869,6 +1871,135 @@
     "open": {
       "settings": "Abrir Ajustes",
       "sources": "Abrir Fuentes"
+    }
+  },
+  "eff": {
+    "title": "Eficiencia",
+    "subtitle": "Adónde van los tokens además del trabajo en sí: contexto, compactaciones, fallos y solicitudes de permiso",
+    "none": "No hay nada en este periodo",
+    "silent": "{{tools}}: esta herramienta no escribe {{what}} en sus registros",
+    "what": {
+      "calls": "llamadas a herramientas",
+      "context": "tamaños de contexto",
+      "compactions": "compactaciones",
+      "permissions": "solicitudes de permiso"
+    },
+    "stat": {
+      "health": "Salud de las sesiones",
+      "healthSub": "media de sesiones con 5+ solicitudes",
+      "losses": "Perdido en fallos",
+      "lossesSub": "{{share}} del gasto",
+      "context": "Contexto fijo al mes",
+      "contextSub": "instrucciones, MCP, skills, agentes",
+      "compactions": "Compactaciones",
+      "compactionsSub": "{{cost}} en compactar"
+    },
+    "health": {
+      "title": "Salud de las sesiones",
+      "subtitle": "Una puntuación de 0 a 100 según bucles, relecturas, compactaciones, llamadas fallidas, errores de API e interrupciones",
+      "mix": "Reparto de notas",
+      "worst": "Peores sesiones",
+      "clean": "Sin problemas",
+      "session": "Salud de esta sesión",
+      "tooShort": "Demasiado corta para puntuar"
+    },
+    "penalty": {
+      "loops_one": "{{count}} llamada repetida",
+      "loops_other": "{{count}} llamadas repetidas",
+      "rereads_one": "{{count}} relectura",
+      "rereads_other": "{{count}} relecturas",
+      "compactions_one": "{{count}} compactación",
+      "compactions_other": "{{count}} compactaciones",
+      "failed_calls_one": "{{count}} llamada fallida",
+      "failed_calls_other": "{{count}} llamadas fallidas",
+      "api_errors_one": "{{count}} error de API",
+      "api_errors_other": "{{count}} errores de API",
+      "interruptions_one": "{{count}} interrupción",
+      "interruptions_other": "{{count}} interrupciones"
+    },
+    "losses": {
+      "title": "Pérdidas por fallos",
+      "subtitle": "La parte de cada solicitud gastada en llamadas que fallaron, se rechazaron o se interrumpieron",
+      "failed_one": "{{count}} llamada fallida",
+      "failed_other": "{{count}} llamadas fallidas",
+      "refused_one": "{{count}} llamada rechazada",
+      "refused_other": "{{count}} llamadas rechazadas",
+      "interrupted_one": "{{count}} turno interrumpido",
+      "interrupted_other": "{{count}} turnos interrumpidos",
+      "api": "Además {{errors}} errores de API y {{limits}} límites de tasa, reintentados por la herramienta",
+      "worst": "Sesiones que más perdieron"
+    },
+    "context": {
+      "title": "Peso del contexto",
+      "subtitle": "Partes fijas que cada solicitud vuelve a llevar: archivos de instrucciones, servidores MCP, skills, agentes",
+      "start": "Primera solicitud de una sesión",
+      "cost": "Coste en el periodo",
+      "month": "Al mes a este ritmo",
+      "parts": "Partes más grandes",
+      "projects": "Por proyecto",
+      "cat": {
+        "instructions": "Instrucciones",
+        "skills": "Skills",
+        "mcp": "MCP",
+        "agents": "Agentes"
+      },
+      "known": "de ella, partes conocidas: {{tokens}}",
+      "projectCols": "partes conocidas / primera solicitud"
+    },
+    "tip": {
+      "trim_file": "{{name}} añade {{tokens}} a cada solicitud, unos {{month}} al mes. Mueve lo que rara vez se usa a archivos aparte que el agente lea cuando haga falta.",
+      "unused_mcp": "El servidor MCP {{name}} se carga pero casi nunca se llama: {{tokens}} por solicitud, unos {{month}} al mes. Desactívalo donde no lo necesites.",
+      "many_skills": "La lista de skills ocupa {{tokens}} por solicitud, unos {{month}} al mes. Desactiva las skills que no usas.",
+      "big_start": "Una sesión nueva empieza con {{tokens}} de contexto fijo, unos {{month}} al mes."
+    },
+    "compact": {
+      "title": "Compactaciones",
+      "subtitle": "Cuándo se resumió el contexto para hacer sitio y cuánto costó",
+      "count": "Compactaciones",
+      "split": "{{auto}} automáticas · {{manual}} manuales · {{unknown}} desconocidas",
+      "reach": "Sesiones con compactación",
+      "reachSub": "{{n}} de {{total}}",
+      "cost": "{{tokens}} resumidos por unos {{cost}}",
+      "projects": "Proyectos que más compactan",
+      "perSession": "{{n}} de las sesiones"
+    },
+    "perm": {
+      "title": "Solicitudes de permiso",
+      "subtitle": "Qué pidió hacer el agente, qué permitiste o denegaste y cuánto esperó",
+      "asked": "Solicitadas",
+      "denied": "Denegadas",
+      "wait": "Tiempo de espera",
+      "byTool": "Por herramienta",
+      "allowedN": "{{n}} permitidas",
+      "deniedN": "{{n}} denegadas",
+      "rules": "Reglas sugeridas (solo se muestran, no se escribe nada)",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "where": "Si estás de acuerdo, pégalas tú en .claude/settings.json o ~/.claude/settings.json.",
+      "shell": "{{n}} solicitudes de comandos de shell no se convierten en reglas: permite los comandos uno a uno."
+    },
+    "unused": {
+      "title": "Servidores MCP, skills y comandos sin uso",
+      "subtitle": "{{n}} cargados pero poco usados; su contexto cuesta {{cost}}",
+      "kind": {
+        "mcp": "MCP",
+        "skill": "Skill",
+        "command": "Comando"
+      },
+      "idle": "sin uso",
+      "uses": "{{uses}} usos en {{loaded}} sesiones",
+      "usesOnly": "{{uses}} usos"
+    },
+    "tree": {
+      "title": "Árbol de agentes",
+      "main": "Agente principal",
+      "subagent": "Subagente",
+      "unsplit": "Subagentes (sin desglose)",
+      "requests_one": "{{count}} solicitud",
+      "requests_other": "{{count}} solicitudes",
+      "split": "Subagentes: {{sub}} del coste, {{cost}}",
+      "none": "Esta sesión no inició subagentes.",
+      "notSplit": "El registro marca las solicitudes de subagentes, pero no qué subagente las hizo."
     }
   }
 }

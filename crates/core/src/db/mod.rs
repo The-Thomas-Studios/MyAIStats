@@ -563,6 +563,11 @@ impl Db {
         )?;
         tx.execute("DELETE FROM tool_call WHERE source=?1", [source])?;
         tx.execute("DELETE FROM api_error WHERE source=?1", [source])?;
+        tx.execute("DELETE FROM session_mark WHERE source=?1", [source])?;
+        tx.execute(
+            "DELETE FROM event_agent WHERE event_key NOT IN (SELECT dedup_key FROM usage_event)",
+            [],
+        )?;
         Self::rebuild_all_rollups(&tx)?;
         tx.commit()?;
         Ok(())

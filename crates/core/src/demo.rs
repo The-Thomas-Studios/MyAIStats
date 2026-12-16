@@ -411,8 +411,20 @@ const FILES: &[(&str, f64)] = &[
     ("src/config.yaml", 0.8),
 ];
 
+/// Skills listed in every demo Claude Code session; most are never used.
+const DEMO_SKILLS: &[&str] = &[
+    "pdf",
+    "docx",
+    "xlsx",
+    "pptx",
+    "frontend-design",
+    "webapp-testing",
+    "brand-guidelines",
+    "canvas-design",
+];
+
 fn demo_activity(tx: &rusqlite::Transaction, rng: &mut Rng) -> Result<()> {
-    use crate::model::{Activity, ApiError, Timing, ToolCall, ToolResult};
+    use crate::model::{Activity, ApiError, Mark, Timing, ToolCall, ToolResult};
     let claude: &[(&str, f64)] = &[
         ("Read", 9.0),
         ("Edit", 5.0),
@@ -431,11 +443,20 @@ fn demo_activity(tx: &rusqlite::Transaction, rng: &mut Rng) -> Result<()> {
         ("update_plan", 1.0),
         ("web_search", 0.5),
     ];
-    /// key, source, session, ts, model, output tokens, project path
-    type Row = (String, String, String, i64, String, i64, Option<String>);
+    /// key, source, session, ts, model, output tokens, project path, subagent
+    type Row = (
+        String,
+        String,
+        String,
+        i64,
+        String,
+        i64,
+        Option<String>,
+        bool,
+    );
     let rows: Vec<Row> = {
         let mut st = tx.prepare(
-            "SELECT dedup_key, source, session_id, ts, model, output, project_path FROM usage_event
+            "SELECT dedup_key, source, session_id, ts, model, output, project_path, is_subagent FROM usage_event
              WHERE source IN ('claude_code', 'codex') AND session_id IS NOT NULL
              ORDER BY source, session_id, ts",
         )?;
@@ -449,6 +470,7 @@ fn demo_activity(tx: &rusqlite::Transaction, rng: &mut Rng) -> Result<()> {
                     r.get(4)?,
                     r.get(5)?,
                     r.get(6)?,
+                    r.get(7)?,
                 ))
             })?
             .collect::<rusqlite::Result<_>>()?;
@@ -457,8 +479,145 @@ fn demo_activity(tx: &rusqlite::Transaction, rng: &mut Rng) -> Result<()> {
     let mut a = Activity::default();
     let mut n = 0u64;
     let mut looping: Option<(String, String, i64)> = None; // file, hash, calls left
-    for (key, source, session, ts, model, output, project) in rows {
+    let mut prev_session = String::new();
+    let mut since_compact = 0i64;
+    let mut agent: Option<String> = None;
+    for (key, source, session, ts, model, output, project, sub) in rows {
         let project = project.unwrap_or_default();
+        let mark =
+            |kind: &str, name: &str, detail: Option<String>, ts: i64, value: i64, value2: i64| {
+                Mark {
+                    source: source.clone(),
+                    session_id: session.clone(),
+                    ts,
+                    kind: kind.into(),
+                    name: name.into(),
+                    detail,
+                    value,
+                    value2,
+                    agent: None,
+                }
+            };
+        if session != prev_session {
+            prev_session = session.clone();
+            since_compact = 0;
+            agent = None;
+            // The fixed context loaded at the start of the session.
+            if source == "codex" {
+                a.marks.push(mark(
+                    "ctx",
+                    "instructions",
+                    Some("AGENTS.md".into()),
+                    ts,
+                    rng.range(600, 2_400),
+                    0,
+                ));
+            } else {
+                a.marks.push(mark(
+                    "ctx",
+                    "instructions",
+                    Some(format!("{project}/CLAUDE.md")),
+                    ts,
+                    rng.range(900, 5_200),
+                    0,
+                ));
+                a.marks.push(mark(
+                    "ctx",
+                    "instructions",
+                    Some("~/.claude/CLAUDE.md".into()),
+                    ts,
+                    rng.range(250, 900),
+                    0,
+                ));
+                for (server, tokens) in [("github", 1_400), ("Figma", 4_100), ("linear", 900)] {
+                    a.marks
+                        .push(mark("ctx", "mcp", Some(server.into()), ts, tokens, 0));
+                }
+                a.marks.push(mark(
+                    "ctx",
+                    "skills",
+                    None,
+                    ts,
+                    1_900,
+                    DEMO_SKILLS.len() as i64,
+                ));
+                a.marks.push(mark(
+                    "skills_listed",
+                    "",
+                    Some(DEMO_SKILLS.join("\n")),
+                    ts,
+                    0,
+                    0,
+                ));
+                a.marks.push(mark("ctx", "agents", None, ts, 700, 4));
+                if rng.f() < 0.3 {
+                    let cmd = *rng.pick(&[("review", 3.0), ("init", 0.5), ("release-notes", 1.0)]);
+                    a.marks.push(mark("command", cmd, None, ts - 1_000, 0, 0));
+                }
+            }
+        }
+        // Long sessions compact now and then.
+        since_compact += 1;
+        if since_compact > rng.range(30, 80) {
+            since_compact = 0;
+            let manual = source == "claude_code" && rng.f() < 0.2;
+            let name = if source == "codex" {
+                "unknown"
+            } else if manual {
+                "manual"
+            } else {
+                "auto"
+            };
+            a.marks.push(mark(
+                "compact",
+                name,
+                None,
+                ts - 500,
+                rng.range(120_000, 180_000),
+                rng.range(12_000, 30_000),
+            ));
+        }
+        if source == "claude_code" && rng.f() < 0.004 {
+            let skill = *rng.pick(&[
+                ("pdf", 2.0),
+                ("frontend-design", 3.0),
+                ("webapp-testing", 1.0),
+            ]);
+            a.marks.push(mark(
+                "skill",
+                skill,
+                Some(format!("demo-skill-{ts}")),
+                ts,
+                0,
+                0,
+            ));
+        }
+        if source == "claude_code" && rng.f() < 0.003 {
+            a.marks.push(mark("interrupt", "", None, ts + 2_000, 0, 0));
+        }
+        // Subagent requests belong to the latest subagent of the session.
+        if sub {
+            if agent.is_none() {
+                n += 1;
+                let id = format!("demo-agent-{n}");
+                let call = format!("demo-task-{n}");
+                let kind = *rng.pick(&[
+                    ("Explore", 4.0),
+                    ("general-purpose", 2.0),
+                    ("code-reviewer", 1.0),
+                ]);
+                a.marks
+                    .push(mark("task", kind, Some(call.clone()), ts - 2_000, 0, 0));
+                a.marks
+                    .push(mark("spawn", &id, Some(call), ts - 1_000, 0, 0));
+                agent = Some(id);
+            }
+            if let Some(id) = &agent {
+                a.agents.push((key.clone(), id.clone()));
+            }
+        } else if rng.f() < 0.3 {
+            agent = None;
+        }
         // Response time: a second or two to the first token, then the model's pace.
         let tps = if model.contains("opus") {
             45.0
@@ -558,6 +717,24 @@ fn demo_activity(tx: &rusqlite::Transaction, rng: &mut Rng) -> Result<()> {
                 input_hash: Some(crate::agents::input_hash(name, id.as_bytes())),
                 file_path: file,
             });
+            // Calls that need an answer: commands, web, writes and MCP tools.
+            let asks = source == "claude_code"
+                && matches!(kind, "command" | "web" | "mcp")
+                && rng.f() < 0.14;
+            if asks {
+                let deny = rng.f() < if name == "WebFetch" { 0.02 } else { 0.12 };
+                a.marks.push(Mark {
+                    source: source.clone(),
+                    session_id: session.clone(),
+                    ts: ts + rng.range(2_000, 45_000),
+                    kind: "permission".into(),
+                    name: if deny { "deny" } else { "allow" }.into(),
+                    detail: Some(id.clone()),
+                    value: 0,
+                    value2: 1,
+                    agent: None,
+                });
+            }
             a.results.push(ToolResult {
                 source: source.clone(),
                 call_id: id,

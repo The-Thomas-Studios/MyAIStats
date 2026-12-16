@@ -17,7 +17,7 @@ const setIncognito = async (on) => {
   await api("settings_set", { settings: { ...s, incognito: on } });
 };
 if (incognito) await setIncognito(true);
-const routes = ["", "tokens", "tools", "savings", "time", "projects", "sessions", "limits", "wrapped", "city", "reports", "achievements", "sources", "settings"];
+const routes = ["", "tokens", "tools", "savings", "agents", "efficiency", "time", "projects", "sessions", "limits", "wrapped", "city", "reports", "achievements", "sources", "settings"];
 const out = {};
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -53,11 +53,19 @@ await page.getByTestId("session-row").first().click();
 await settle();
 await page.getByRole("radio", { name: "Code" }).click();
 await settle();
+await page.getByRole("radio", { name: "Agents & health" }).click();
+await settle();
 await browser.close();
 if (incognito) await setIncognito(false);
 // Keep the fixture small: a page of sessions is enough for the table.
 if (out.sessions?.rows) out.sessions.rows = out.sessions.rows.slice(0, 40);
 if (out.settings_get) out.settings_get.onboarded = true;
+if (out.efficiency) {
+  const e = out.efficiency;
+  e.context.parts = e.context.parts.slice(0, 8);
+  e.context.tips = e.context.tips.slice(0, 4);
+  e.unused.items = e.unused.items.slice(0, 8);
+}
 if (out.code_stats?.recent) out.code_stats.recent = out.code_stats.recent.slice(0, 30);
 writeFileSync(new URL(incognito ? "./fixtures/api-incognito.json" : "./fixtures/api.json", import.meta.url), JSON.stringify(out, null, 1) + "\n");
 console.log(Object.keys(out).sort().join(" "));

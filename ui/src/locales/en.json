@@ -18,7 +18,8 @@
     "savings": "Savings",
     "reports": "Reports",
     "city": "City",
-    "agents": "Agents"
+    "agents": "Agents",
+    "efficiency": "Efficiency"
   },
   "common": {
     "add": "Add",
@@ -411,7 +412,8 @@
       "overview": "Overview",
       "requests": "Requests",
       "code": "Code",
-      "models": "Other models"
+      "models": "Other models",
+      "health": "Agents & health"
     },
     "perMinute": "Spend per minute",
     "perMinuteSub": "Idle stretches longer than 5 minutes are collapsed",
@@ -1869,6 +1871,135 @@
     "open": {
       "settings": "Open Settings",
       "sources": "Open Sources"
+    }
+  },
+  "eff": {
+    "title": "Efficiency",
+    "subtitle": "Where tokens go besides the work itself: context, compactions, failures and permission prompts",
+    "none": "Nothing here for this period",
+    "silent": "{{tools}}: this tool does not write {{what}} in its logs",
+    "what": {
+      "calls": "tool calls",
+      "context": "context sizes",
+      "compactions": "compactions",
+      "permissions": "permission requests"
+    },
+    "stat": {
+      "health": "Session health",
+      "healthSub": "average over sessions with 5+ requests",
+      "losses": "Lost on failures",
+      "lossesSub": "{{share}} of spend",
+      "context": "Fixed context, per month",
+      "contextSub": "instructions, MCP, skills, agents",
+      "compactions": "Compactions",
+      "compactionsSub": "{{cost}} to compact"
+    },
+    "health": {
+      "title": "Session health",
+      "subtitle": "A score from 0 to 100 from loops, rereads, compactions, failed calls, API errors and interruptions",
+      "mix": "Grade mix",
+      "worst": "Worst sessions",
+      "clean": "No problems found",
+      "session": "Health of this session",
+      "tooShort": "Too short to grade"
+    },
+    "penalty": {
+      "loops_one": "{{count}} repeated call",
+      "loops_other": "{{count}} repeated calls",
+      "rereads_one": "{{count}} reread",
+      "rereads_other": "{{count}} rereads",
+      "compactions_one": "{{count}} compaction",
+      "compactions_other": "{{count}} compactions",
+      "failed_calls_one": "{{count}} failed call",
+      "failed_calls_other": "{{count}} failed calls",
+      "api_errors_one": "{{count}} API error",
+      "api_errors_other": "{{count}} API errors",
+      "interruptions_one": "{{count}} interruption",
+      "interruptions_other": "{{count}} interruptions"
+    },
+    "losses": {
+      "title": "Losses on failures",
+      "subtitle": "The share of each request spent on calls that failed, were refused or interrupted",
+      "failed_one": "{{count}} failed tool call",
+      "failed_other": "{{count}} failed tool calls",
+      "refused_one": "{{count}} refused call",
+      "refused_other": "{{count}} refused calls",
+      "interrupted_one": "{{count}} interrupted turn",
+      "interrupted_other": "{{count}} interrupted turns",
+      "api": "Also {{errors}} API errors and {{limits}} rate-limit hits, retried by the tool",
+      "worst": "Sessions that lost the most"
+    },
+    "context": {
+      "title": "Context weight",
+      "subtitle": "Fixed parts every request carries again: instruction files, MCP servers, skills, agents",
+      "start": "First request of a session",
+      "cost": "Cost in period",
+      "month": "Per month at this pace",
+      "parts": "Largest parts",
+      "projects": "By project",
+      "cat": {
+        "instructions": "Instructions",
+        "skills": "Skills",
+        "mcp": "MCP",
+        "agents": "Agents"
+      },
+      "known": "{{tokens}} of it known parts",
+      "projectCols": "known parts / first request"
+    },
+    "tip": {
+      "trim_file": "{{name}} adds {{tokens}} to every request, about {{month}} a month. Move rarely needed parts into separate files the agent reads on demand.",
+      "unused_mcp": "MCP server {{name}} is loaded but almost never called: {{tokens}} per request, about {{month}} a month. Turn it off where you don't need it.",
+      "many_skills": "The skill list takes {{tokens}} per request, about {{month}} a month. Disable skills you don't use.",
+      "big_start": "A new session starts with {{tokens}} of fixed context, about {{month}} a month."
+    },
+    "compact": {
+      "title": "Compactions",
+      "subtitle": "When the context was summarised to make room, and what it cost",
+      "count": "Compactions",
+      "split": "{{auto}} auto · {{manual}} manual · {{unknown}} unknown",
+      "reach": "Sessions that compacted",
+      "reachSub": "{{n}} of {{total}}",
+      "cost": "{{tokens}} summarised for about {{cost}}",
+      "projects": "Projects that compact most",
+      "perSession": "{{n}} of sessions"
+    },
+    "perm": {
+      "title": "Permission requests",
+      "subtitle": "What the agent asked to do, what you allowed or denied, and how long it waited",
+      "asked": "Asked",
+      "denied": "Denied",
+      "wait": "Time waiting",
+      "byTool": "By tool",
+      "allowedN": "{{n}} allowed",
+      "deniedN": "{{n}} denied",
+      "rules": "Suggested rules (shown only, nothing is written)",
+      "copy": "Copy",
+      "copied": "Copied",
+      "where": "Paste into .claude/settings.json or ~/.claude/settings.json yourself if you agree.",
+      "shell": "{{n}} shell command requests are not turned into rules: allow commands one by one."
+    },
+    "unused": {
+      "title": "Unused MCP servers, skills and commands",
+      "subtitle": "{{n}} loaded but rarely used, costing {{cost}} of context",
+      "kind": {
+        "mcp": "MCP",
+        "skill": "Skill",
+        "command": "Command"
+      },
+      "idle": "idle",
+      "uses": "{{uses}} uses in {{loaded}} sessions",
+      "usesOnly": "{{uses}} uses"
+    },
+    "tree": {
+      "title": "Agent tree",
+      "main": "Main agent",
+      "subagent": "Subagent",
+      "unsplit": "Subagents (not split)",
+      "requests_one": "{{count}} request",
+      "requests_other": "{{count}} requests",
+      "split": "Subagents: {{sub}} of the cost, {{cost}}",
+      "none": "This session started no subagents.",
+      "notSplit": "The log marks subagent requests but not which subagent made them."
     }
   }
 }

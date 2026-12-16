@@ -139,6 +139,30 @@ pub fn store(tx: &Transaction, a: &Activity) -> Result<()> {
     for t in &a.timings {
         tim.execute(params![t.event_key, t.first_ms, t.last_ms])?;
     }
+    let mut mark = tx.prepare_cached(
+        "INSERT INTO session_mark(source, session_id, ts, kind, name, detail, value, value2, agent)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+         ON CONFLICT(source, session_id, ts, kind, name, detail, agent)
+         DO UPDATE SET value = excluded.value, value2 = excluded.value2",
+    )?;
+    for m in &a.marks {
+        mark.execute(params![
+            m.source,
+            m.session_id,
+            m.ts,
+            m.kind,
+            m.name,
+            m.detail.as_deref().unwrap_or(""),
+            m.value,
+            m.value2,
+            m.agent.as_deref().unwrap_or("")
+        ])?;
+    }
+    let mut agent =
+        tx.prepare_cached("INSERT OR REPLACE INTO event_agent(event_key, agent) VALUES (?1, ?2)")?;
+    for (key, id) in &a.agents {
+        agent.execute(params![key, id])?;
+    }
     Ok(())
 }
 

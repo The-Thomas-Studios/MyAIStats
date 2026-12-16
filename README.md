@@ -28,6 +28,10 @@ English · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Españo
   a virtualised, searchable table with a per-request timeline, tags and notes. The optional
   **git link** ties sessions to commits, branches and PRs.
 - **Savings:** where a cheaper model, better caching or a smaller context would have saved money.
+- **Efficiency:** session health (A–F with reasons), money lost on failed, refused and interrupted
+  calls, the weight of CLAUDE.md, MCP servers and skills in every request, compactions,
+  permission prompts with copyable rule suggestions, unused MCP servers and skills, and the
+  subagent tree of each session.
 - **Limits:**
   - Claude Code 5-hour and weekly windows, from the official status-line data
     (status-line helper) or a request to Anthropic (on by default); never estimated;
@@ -88,7 +92,8 @@ All screenshots come from demo mode with synthetic data.
   press Install after seeing the change. A backup is made first, and Uninstall restores it
   exactly.
 - **No prompt or response text.** Parsers keep only numbers, model ids, timestamps, session ids
-  and project paths.
+  and project paths, plus tool names, the paths of files read or edited, and the names and sizes of
+  loaded instruction files, MCP servers and skills (never their content).
 - **No stored login tokens.** The Claude limits request reads Claude Code's token at request
   time, keeps it in memory only and never refreshes or writes it.
 
@@ -161,6 +166,8 @@ pnpm --dir ui dev
 - [Code and savings](docs/code-and-savings.md): git link, savings, tags, search, compare
 - [Agents and models](docs/agents-and-models.md): action spend, loops, heavy files, errors,
   model speed, cost per line, plan advice
+- [Efficiency](docs/efficiency.md): session health, losses, context weight, compactions,
+  permissions, unused MCP servers and skills, subagent tree
 - [Wrapped and data](docs/wrapped-and-data.md): recap, achievements, export, backup
 - [Reports and sharing](docs/reports-and-sharing.md): weekly report, README stats card, 3D city,
   ccusage/Tokscale

@@ -15905,5 +15905,4585 @@
     "valueUsd": 119.37178577499999
    }
   }
- }
+ },
+ "efficiency": {
+  "sessions": 5411,
+  "cost": 14637.643195303464,
+  "days": 399.8040596412037,
+  "context": {
+   "startTokens": 27261,
+   "categories": [
+    {
+     "category": "mcp",
+     "name": "",
+     "tokens": 6400,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 237.9065599999999
+    },
+    {
+     "category": "instructions",
+     "name": "",
+     "tokens": 2972,
+     "sessions": 3437,
+     "requests": 158037,
+     "cost": 144.04950545000025
+    },
+    {
+     "category": "skills",
+     "name": "",
+     "tokens": 1900,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 70.6285099999999
+    },
+    {
+     "category": "agents",
+     "name": "",
+     "tokens": 700,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 26.021030000000014
+    }
+   ],
+   "parts": [
+    {
+     "category": "mcp",
+     "name": "Figma",
+     "tokens": 4100,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 152.40889000000013
+    },
+    {
+     "category": "skills",
+     "name": "",
+     "tokens": 1900,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 70.6285099999999
+    },
+    {
+     "category": "mcp",
+     "name": "github",
+     "tokens": 1400,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 52.04206000000003
+    },
+    {
+     "category": "mcp",
+     "name": "linear",
+     "tokens": 900,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 33.45561000000001
+    },
+    {
+     "category": "instructions",
+     "name": "Project A",
+     "tokens": 3058,
+     "sessions": 593,
+     "requests": 28037,
+     "cost": 29.960456800000042
+    },
+    {
+     "category": "agents",
+     "name": "",
+     "tokens": 700,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 26.021030000000014
+    },
+    {
+     "category": "instructions",
+     "name": "~/.claude/CLAUDE.md",
+     "tokens": 578,
+     "sessions": 2359,
+     "requests": 109029,
+     "cost": 21.400801899999962
+    },
+    {
+     "category": "instructions",
+     "name": "Project B",
+     "tokens": 3056,
+     "sessions": 457,
+     "requests": 21792,
+     "cost": 21.34803779999998
+    }
+   ],
+   "projects": [
+    {
+     "project": "Project A",
+     "sessions": 1536,
+     "startTokens": 27129,
+     "fixedTokens": 6025,
+     "cost": 145.63263532500014
+    },
+    {
+     "project": "Project B",
+     "sessions": 1042,
+     "startTokens": 27305,
+     "fixedTokens": 5898,
+     "cost": 90.73761877500006
+    },
+    {
+     "project": "Project G",
+     "sessions": 616,
+     "startTokens": 27250,
+     "fixedTokens": 5564,
+     "cost": 50.751481
+    },
+    {
+     "project": "Project F",
+     "sessions": 615,
+     "startTokens": 27022,
+     "fixedTokens": 5504,
+     "cost": 50.67596152499998
+    },
+    {
+     "project": "Project D",
+     "sessions": 462,
+     "startTokens": 26836,
+     "fixedTokens": 5903,
+     "cost": 41.950356775000024
+    }
+   ],
+   "cost": 478.6056054500002,
+   "month": 35.91301243010254,
+   "tips": [
+    {
+     "kind": "unused_mcp",
+     "name": "Figma",
+     "tokens": 4100,
+     "month": 11.436268816538018
+    },
+    {
+     "kind": "unused_mcp",
+     "name": "linear",
+     "tokens": 900,
+     "month": 2.5104004719229778
+    },
+    {
+     "kind": "trim_file",
+     "name": "Project A",
+     "tokens": 3058,
+     "month": 1.1240677555983598
+    },
+    {
+     "kind": "trim_file",
+     "name": "Project B",
+     "tokens": 3056,
+     "month": 0.8009437605195289
+    }
+   ]
+  },
+  "compactions": {
+   "auto": 1407,
+   "manual": 353,
+   "unknown": 788,
+   "sessions": 3437,
+   "compactedSessions": 2034,
+   "tokens": 436347016,
+   "cost": 898.4328166500015,
+   "projects": [
+    {
+     "project": "Project A",
+     "compactions": 743,
+     "sessions": 987,
+     "compactedSessions": 597,
+     "cost": 269.1216958999999
+    },
+    {
+     "project": "Project B",
+     "compactions": 530,
+     "sessions": 667,
+     "compactedSessions": 409,
+     "cost": 179.77439062500002
+    },
+    {
+     "project": "Project F",
+     "compactions": 276,
+     "sessions": 389,
+     "compactedSessions": 221,
+     "cost": 96.323764675
+    },
+    {
+     "project": "Project G",
+     "compactions": 264,
+     "sessions": 379,
+     "compactedSessions": 211,
+     "cost": 94.66457037499997
+    },
+    {
+     "project": "Project D",
+     "compactions": 221,
+     "sessions": 292,
+     "compactedSessions": 175,
+     "cost": 80.72716307500006
+    }
+   ]
+  },
+  "losses": {
+   "failedCalls": 6914,
+   "refusedCalls": 557,
+   "interrupted": 340,
+   "apiErrors": 1953,
+   "rateLimits": 892,
+   "failedCost": 218.50795044583344,
+   "refusedCost": 20.792329591666668,
+   "interruptedCost": 0.0,
+   "tokens": 11050995,
+   "cost": 239.3002800375001,
+   "share": 0.01981242841639888,
+   "sessions": [
+    {
+     "source": "claude_code",
+     "sessionId": "demo-spi…",
+     "project": "Project A",
+     "cost": 172.795575,
+     "lost": 3.4264785,
+     "failed": 5,
+     "refused": 0,
+     "interrupted": 0
+    },
+    {
+     "source": "claude_code",
+     "sessionId": "session_…",
+     "project": "Project A",
+     "cost": 17.10800325,
+     "lost": 1.9017692499999999,
+     "failed": 1,
+     "refused": 0,
+     "interrupted": 0
+    },
+    {
+     "source": "claude_code",
+     "sessionId": "demo-000…",
+     "project": "Project F",
+     "cost": 8.80161885,
+     "lost": 0.6162691666666668,
+     "failed": 7,
+     "refused": 1,
+     "interrupted": 0
+    },
+    {
+     "source": "claude_code",
+     "sessionId": "demo-00001…",
+     "project": "Project J",
+     "cost": 5.44830775,
+     "lost": 0.514576,
+     "failed": 10,
+     "refused": 1,
+     "interrupted": 0
+    }
+   ]
+  },
+  "health": {
+   "grades": [
+    1384,
+    561,
+    473,
+    444,
+    476
+   ],
+   "average": 79.97633313361294,
+   "worst": [
+    {
+     "source": "claude_code",
+     "sessionId": "demo-00000fd…",
+     "project": "Project G",
+     "startTs": 1774919531725,
+     "cost": 9.07113665,
+     "requests": 90,
+     "score": 22,
+     "grade": "F",
+     "penalties": [
+      {
+       "kind": "loops",
+       "count": 7,
+       "points": 25
+      },
+      {
+       "kind": "rereads",
+       "count": 26,
+       "points": 20
+      },
+      {
+       "kind": "compactions",
+       "count": 2,
+       "points": 16
+      },
+      {
+       "kind": "interruptions",
+       "count": 3,
+       "points": 15
+      },
+      {
+       "kind": "api_errors",
+       "count": 1,
+       "points": 2
+      }
+     ]
+    },
+    {
+     "source": "claude_code",
+     "sessionId": "demo-0000144…",
+     "project": "Project D",
+     "startTs": 1793625705336,
+     "cost": 5.21126355,
+     "requests": 82,
+     "score": 22,
+     "grade": "F",
+     "penalties": [
+      {
+       "kind": "loops",
+       "count": 10,
+       "points": 25
+      },
+      {
+       "kind": "rereads",
+       "count": 32,
+       "points": 20
+      },
+      {
+       "kind": "compactions",
+       "count": 2,
+       "points": 16
+      },
+      {
+       "kind": "interruptions",
+       "count": 2,
+       "points": 10
+      },
+      {
+       "kind": "api_errors",
+       "count": 3,
+       "points": 6
+      },
+      {
+       "kind": "failed_calls",
+       "count": 7,
+       "points": 1
+      }
+     ]
+    },
+    {
+     "source": "claude_code",
+     "sessionId": "demo-000003a…",
+     "project": "Project B",
+     "startTs": 1789291212489,
+     "cost": 5.9238249,
+     "requests": 88,
+     "score": 25,
+     "grade": "F",
+     "penalties": [
+      {
+       "kind": "loops",
+       "count": 7,
+       "points": 25
+      },
+      {
+       "kind": "rereads",
+       "count": 32,
+       "points": 20
+      },
+      {
+       "kind": "compactions",
+       "count": 2,
+       "points": 16
+      },
+      {
+       "kind": "interruptions",
+       "count": 2,
+       "points": 10
+      },
+      {
+       "kind": "api_errors",
+       "count": 2,
+       "points": 4
+      }
+     ]
+    },
+    {
+     "source": "claude_code",
+     "sessionId": "demo-0000147…",
+     "project": "Project E",
+     "startTs": 1779116146707,
+     "cost": 5.6379966999999995,
+     "requests": 87,
+     "score": 25,
+     "grade": "F",
+     "penalties": [
+      {
+       "kind": "loops",
+       "count": 7,
+       "points": 25
+      },
+      {
+       "kind": "rereads",
+       "count": 41,
+       "points": 20
+      },
+      {
+       "kind": "compactions",
+       "count": 2,
+       "points": 16
+      },
+      {
+       "kind": "interruptions",
+       "count": 2,
+       "points": 10
+      },
+      {
+       "kind": "api_errors",
+       "count": 2,
+       "points": 4
+      }
+     ]
+    }
+   ]
+  },
+  "permissions": {
+   "asked": 5614,
+   "allowed": 5057,
+   "denied": 557,
+   "blocked": 0,
+   "waitMs": 130984606,
+   "tools": [
+    {
+     "tool": "Bash",
+     "asked": 4800,
+     "allowed": 4300,
+     "denied": 500,
+     "blocked": 0,
+     "waitMs": 112310581
+    },
+    {
+     "tool": "WebFetch",
+     "asked": 485,
+     "allowed": 478,
+     "denied": 7,
+     "blocked": 0,
+     "waitMs": 10957358
+    },
+    {
+     "tool": "mcp__github__get_issue",
+     "asked": 329,
+     "allowed": 279,
+     "denied": 50,
+     "blocked": 0,
+     "waitMs": 7716667
+    }
+   ],
+   "allow": [
+    "WebFetch"
+   ],
+   "deny": [],
+   "shellAsked": 4800
+  },
+  "unused": {
+   "items": [
+    {
+     "kind": "mcp",
+     "name": "Figma",
+     "loaded": 2359,
+     "uses": 0,
+     "tokens": 4100,
+     "cost": 152.40889000000013
+    },
+    {
+     "kind": "mcp",
+     "name": "linear",
+     "loaded": 2359,
+     "uses": 0,
+     "tokens": 900,
+     "cost": 33.45561000000001
+    },
+    {
+     "kind": "skill",
+     "name": "webapp-testing",
+     "loaded": 2359,
+     "uses": 92,
+     "tokens": 237,
+     "cost": 8.809977300000007
+    },
+    {
+     "kind": "skill",
+     "name": "canvas-design",
+     "loaded": 2359,
+     "uses": 0,
+     "tokens": 237,
+     "cost": 8.809977300000007
+    },
+    {
+     "kind": "skill",
+     "name": "pptx",
+     "loaded": 2359,
+     "uses": 0,
+     "tokens": 237,
+     "cost": 8.809977300000007
+    },
+    {
+     "kind": "skill",
+     "name": "docx",
+     "loaded": 2359,
+     "uses": 0,
+     "tokens": 237,
+     "cost": 8.809977300000007
+    },
+    {
+     "kind": "skill",
+     "name": "xlsx",
+     "loaded": 2359,
+     "uses": 0,
+     "tokens": 237,
+     "cost": 8.809977300000007
+    },
+    {
+     "kind": "skill",
+     "name": "brand-guidelines",
+     "loaded": 2359,
+     "uses": 0,
+     "tokens": 237,
+     "cost": 8.809977300000007
+    }
+   ],
+   "idle": 8,
+   "idleCost": 238.7243638000002
+  },
+  "coverage": [
+   {
+    "source": "claude_code",
+    "context": true,
+    "compactions": true,
+    "permissions": true,
+    "interrupts": true,
+    "skills": true,
+    "subagents": true,
+    "toolCalls": true
+   },
+   {
+    "source": "codex",
+    "context": true,
+    "compactions": true,
+    "permissions": false,
+    "interrupts": true,
+    "skills": false,
+    "subagents": false,
+    "toolCalls": true
+   }
+  ],
+  "silent": [
+   "antigravity",
+   "cline",
+   "cursor"
+  ]
+ },
+ "session_tree": {
+  "nodes": [
+   {
+    "id": "",
+    "kind": null,
+    "parent": null,
+    "model": "claude-opus-4-6",
+    "requests": 85,
+    "tokens": 7582634,
+    "cost": 8.579051,
+    "startTs": 1774919531725,
+    "endTs": 1774930570211
+   },
+   {
+    "id": "demo-agent-129111",
+    "kind": "Explore",
+    "parent": "",
+    "model": "claude-sonnet-4-5",
+    "requests": 1,
+    "tokens": 152363,
+    "cost": 0.08140815,
+    "startTs": 1774924337231,
+    "endTs": 1774924337231
+   },
+   {
+    "id": "demo-agent-129114",
+    "kind": "general-purpose",
+    "parent": "",
+    "model": "claude-opus-4-6",
+    "requests": 1,
+    "tokens": 161809,
+    "cost": 0.1112905,
+    "startTs": 1774924787812,
+    "endTs": 1774924787812
+   },
+   {
+    "id": "demo-agent-129137",
+    "kind": "Explore",
+    "parent": "",
+    "model": "claude-opus-4-6",
+    "requests": 1,
+    "tokens": 72503,
+    "cost": 0.12928925000000002,
+    "startTs": 1774926348266,
+    "endTs": 1774926348266
+   },
+   {
+    "id": "demo-agent-129163",
+    "kind": "Explore",
+    "parent": "",
+    "model": "claude-opus-4-6",
+    "requests": 1,
+    "tokens": 144700,
+    "cost": 0.13657225,
+    "startTs": 1774928353209,
+    "endTs": 1774928353209
+   },
+   {
+    "id": "demo-agent-129171",
+    "kind": "Explore",
+    "parent": "",
+    "model": "claude-opus-4-6",
+    "requests": 1,
+    "tokens": 38610,
+    "cost": 0.0335255,
+    "startTs": 1774929079429,
+    "endTs": 1774929079429
+   }
+  ],
+  "mainCost": 8.579051,
+  "subCost": 0.49208565,
+  "split": true,
+  "health": {
+   "source": "claude_code",
+   "sessionId": "demo-00000fd…",
+   "project": "Project G",
+   "startTs": 1774919531725,
+   "cost": 9.07113665,
+   "requests": 90,
+   "score": 22,
+   "grade": "F",
+   "penalties": [
+    {
+     "kind": "loops",
+     "count": 7,
+     "points": 25
+    },
+    {
+     "kind": "rereads",
+     "count": 26,
+     "points": 20
+    },
+    {
+     "kind": "compactions",
+     "count": 2,
+     "points": 16
+    },
+    {
+     "kind": "interruptions",
+     "count": 3,
+     "points": 15
+    },
+    {
+     "kind": "api_errors",
+     "count": 1,
+     "points": 2
+    }
+   ]
+  }
+ },
+ "agent_actions": [
+  {
+   "kind": "read",
+   "calls": 53726,
+   "requests": 27848.0,
+   "tokens": 2415735910.0,
+   "cost": 2013.4767137583333,
+   "resultTokens": 195641789
+  },
+  {
+   "kind": "edit",
+   "calls": 56457,
+   "requests": 28487.833333333332,
+   "tokens": 2470788683.0,
+   "cost": 1704.2421979166668,
+   "resultTokens": 12115682
+  },
+  {
+   "kind": "command",
+   "calls": 78118,
+   "requests": 38693.5,
+   "tokens": 3349384163.1666665,
+   "cost": 2148.5252914583334,
+   "resultTokens": 99037669
+  },
+  {
+   "kind": "search",
+   "calls": 25798,
+   "requests": 13062.833333333334,
+   "tokens": 1136452560.5,
+   "cost": 954.3229797916666,
+   "resultTokens": 24330802
+  },
+  {
+   "kind": "web",
+   "calls": 5800,
+   "requests": 3040.8333333333335,
+   "tokens": 265482931.83333334,
+   "cost": 180.92593351666667,
+   "resultTokens": 16759537
+  },
+  {
+   "kind": "agent",
+   "calls": 2784,
+   "requests": 1443.0,
+   "tokens": 125656954.83333333,
+   "cost": 101.02505573333333,
+   "resultTokens": 4866206
+  },
+  {
+   "kind": "mcp",
+   "calls": 2345,
+   "requests": 1234.6666666666667,
+   "tokens": 105601725.16666667,
+   "cost": 86.71571970833334,
+   "resultTokens": 729592
+  },
+  {
+   "kind": "other",
+   "calls": 10216,
+   "requests": 5335.333333333333,
+   "tokens": 456973821.5,
+   "cost": 308.69100319166665,
+   "resultTokens": 3180025
+  },
+  {
+   "kind": "reply",
+   "calls": 0,
+   "requests": 130994.0,
+   "tokens": 9713911736.0,
+   "cost": 7139.7183002285,
+   "resultTokens": 0
+  }
+ ],
+ "agent_loops": [
+  {
+   "source": "claude_code",
+   "sessionId": "demo-0000106…",
+   "project": "Project H",
+   "name": "Read",
+   "kind": "read",
+   "identical": true,
+   "calls": 9,
+   "filePath": "Project H",
+   "from": 1792375716316,
+   "to": 1792376402173,
+   "tokens": 1158356,
+   "cost": 1.17257175
+  },
+  {
+   "source": "claude_code",
+   "sessionId": "demo-0000053…",
+   "project": "Project G",
+   "name": "Read",
+   "kind": "read",
+   "identical": true,
+   "calls": 9,
+   "filePath": "Project G",
+   "from": 1783270677799,
+   "to": 1783271725753,
+   "tokens": 1266531,
+   "cost": 1.0801471
+  },
+  {
+   "source": "claude_code",
+   "sessionId": "demo-000002b…",
+   "project": "Project C",
+   "name": "Read",
+   "kind": "read",
+   "identical": true,
+   "calls": 9,
+   "filePath": "Project C",
+   "from": 1775600511660,
+   "to": 1775601448350,
+   "tokens": 1234117,
+   "cost": 1.078269
+  },
+  {
+   "source": "claude_code",
+   "sessionId": "demo-00000ce…",
+   "project": "Project G",
+   "name": "Read",
+   "kind": "read",
+   "identical": true,
+   "calls": 9,
+   "filePath": "Project G",
+   "from": 1787066391909,
+   "to": 1787067088569,
+   "tokens": 1128384,
+   "cost": 1.0352625000000002
+  },
+  {
+   "source": "claude_code",
+   "sessionId": "demo-0000002…",
+   "project": "Project J",
+   "name": "Read",
+   "kind": "read",
+   "identical": true,
+   "calls": 9,
+   "filePath": "Project J",
+   "from": 1783041031710,
+   "to": 1783042241066,
+   "tokens": 1096937,
+   "cost": 1.03447375
+  },
+  {
+   "source": "claude_code",
+   "sessionId": "demo-0000032…",
+   "project": "Project J",
+   "name": "Read",
+   "kind": "read",
+   "identical": true,
+   "calls": 9,
+   "filePath": "Project J",
+   "from": 1780405330588,
+   "to": 1780406191249,
+   "tokens": 1195682,
+   "cost": 1.0341801000000002
+  }
+ ],
+ "api_errors": {
+  "tools": [
+   {
+    "source": "claude_code",
+    "requests": 109029,
+    "errors": 1968,
+    "share": 0.01773020892456553,
+    "byKind": [
+     [
+      "overloaded",
+      1009
+     ],
+     [
+      "rate_limit",
+      454
+     ],
+     [
+      "api_error",
+      353
+     ],
+     [
+      "limit",
+      152
+     ]
+    ]
+   },
+   {
+    "source": "codex",
+    "requests": 49008,
+    "errors": 877,
+    "share": 0.017580435000501153,
+    "byKind": [
+     [
+      "overloaded",
+      421
+     ],
+     [
+      "rate_limit",
+      215
+     ],
+     [
+      "api_error",
+      170
+     ],
+     [
+      "limit",
+      71
+     ]
+    ]
+   }
+  ],
+  "days": [
+   {
+    "day": 20404,
+    "requests": 330,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20405,
+    "requests": 292,
+    "errors": 5,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20406,
+    "requests": 109,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 1
+   },
+   {
+    "day": 20407,
+    "requests": 90,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 2
+   },
+   {
+    "day": 20408,
+    "requests": 48,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20409,
+    "requests": 320,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20410,
+    "requests": 338,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20411,
+    "requests": 171,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20412,
+    "requests": 112,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20413,
+    "requests": 188,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 1
+   },
+   {
+    "day": 20414,
+    "requests": 149,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20415,
+    "requests": 148,
+    "errors": 3,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20416,
+    "requests": 121,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20417,
+    "requests": 183,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20418,
+    "requests": 383,
+    "errors": 5,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20419,
+    "requests": 215,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20420,
+    "requests": 298,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 4,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20421,
+    "requests": 117,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 2
+   },
+   {
+    "day": 20423,
+    "requests": 248,
+    "errors": 8,
+    "limit": 2,
+    "rateLimit": 0,
+    "overloaded": 6,
+    "apiError": 0
+   },
+   {
+    "day": 20425,
+    "requests": 240,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20426,
+    "requests": 222,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20427,
+    "requests": 400,
+    "errors": 6,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 0
+   },
+   {
+    "day": 20428,
+    "requests": 107,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20429,
+    "requests": 256,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 2,
+    "apiError": 1
+   },
+   {
+    "day": 20430,
+    "requests": 232,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20431,
+    "requests": 149,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20432,
+    "requests": 287,
+    "errors": 2,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20433,
+    "requests": 305,
+    "errors": 3,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20434,
+    "requests": 300,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20436,
+    "requests": 75,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20437,
+    "requests": 555,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 0,
+    "apiError": 2
+   },
+   {
+    "day": 20438,
+    "requests": 438,
+    "errors": 3,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20439,
+    "requests": 322,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20440,
+    "requests": 63,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20441,
+    "requests": 27,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20442,
+    "requests": 64,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20443,
+    "requests": 167,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20444,
+    "requests": 117,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20445,
+    "requests": 228,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 2,
+    "apiError": 3
+   },
+   {
+    "day": 20446,
+    "requests": 317,
+    "errors": 7,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20447,
+    "requests": 1,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20448,
+    "requests": 471,
+    "errors": 7,
+    "limit": 3,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20449,
+    "requests": 204,
+    "errors": 4,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 2,
+    "apiError": 1
+   },
+   {
+    "day": 20450,
+    "requests": 311,
+    "errors": 6,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20451,
+    "requests": 279,
+    "errors": 4,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20452,
+    "requests": 229,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20453,
+    "requests": 203,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20454,
+    "requests": 165,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 0,
+    "apiError": 1
+   },
+   {
+    "day": 20455,
+    "requests": 479,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20456,
+    "requests": 76,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20457,
+    "requests": 234,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20458,
+    "requests": 236,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 1
+   },
+   {
+    "day": 20459,
+    "requests": 144,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20460,
+    "requests": 601,
+    "errors": 11,
+    "limit": 2,
+    "rateLimit": 1,
+    "overloaded": 8,
+    "apiError": 0
+   },
+   {
+    "day": 20461,
+    "requests": 246,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 3,
+    "apiError": 2
+   },
+   {
+    "day": 20462,
+    "requests": 457,
+    "errors": 7,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 5,
+    "apiError": 1
+   },
+   {
+    "day": 20463,
+    "requests": 76,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20464,
+    "requests": 48,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20465,
+    "requests": 340,
+    "errors": 3,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20466,
+    "requests": 448,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20467,
+    "requests": 298,
+    "errors": 4,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20468,
+    "requests": 455,
+    "errors": 8,
+    "limit": 1,
+    "rateLimit": 3,
+    "overloaded": 2,
+    "apiError": 2
+   },
+   {
+    "day": 20469,
+    "requests": 722,
+    "errors": 8,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20470,
+    "requests": 4,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20471,
+    "requests": 236,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20472,
+    "requests": 242,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 1
+   },
+   {
+    "day": 20473,
+    "requests": 321,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20474,
+    "requests": 463,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 2
+   },
+   {
+    "day": 20475,
+    "requests": 487,
+    "errors": 9,
+    "limit": 2,
+    "rateLimit": 3,
+    "overloaded": 3,
+    "apiError": 1
+   },
+   {
+    "day": 20476,
+    "requests": 433,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 4,
+    "apiError": 2
+   },
+   {
+    "day": 20477,
+    "requests": 268,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20478,
+    "requests": 176,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20479,
+    "requests": 619,
+    "errors": 3,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20480,
+    "requests": 362,
+    "errors": 5,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20481,
+    "requests": 311,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 4,
+    "apiError": 0
+   },
+   {
+    "day": 20482,
+    "requests": 535,
+    "errors": 9,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 6,
+    "apiError": 2
+   },
+   {
+    "day": 20483,
+    "requests": 765,
+    "errors": 12,
+    "limit": 2,
+    "rateLimit": 5,
+    "overloaded": 5,
+    "apiError": 0
+   },
+   {
+    "day": 20484,
+    "requests": 286,
+    "errors": 5,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20485,
+    "requests": 285,
+    "errors": 10,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 9,
+    "apiError": 1
+   },
+   {
+    "day": 20486,
+    "requests": 549,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20487,
+    "requests": 452,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20488,
+    "requests": 730,
+    "errors": 5,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20489,
+    "requests": 441,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20490,
+    "requests": 475,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20491,
+    "requests": 11,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20492,
+    "requests": 235,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20494,
+    "requests": 199,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 1
+   },
+   {
+    "day": 20495,
+    "requests": 777,
+    "errors": 8,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 2,
+    "apiError": 4
+   },
+   {
+    "day": 20496,
+    "requests": 472,
+    "errors": 7,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 6,
+    "apiError": 1
+   },
+   {
+    "day": 20497,
+    "requests": 316,
+    "errors": 4,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 2
+   },
+   {
+    "day": 20498,
+    "requests": 88,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20499,
+    "requests": 128,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20500,
+    "requests": 131,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20501,
+    "requests": 337,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 3,
+    "apiError": 1
+   },
+   {
+    "day": 20502,
+    "requests": 584,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 2,
+    "apiError": 1
+   },
+   {
+    "day": 20503,
+    "requests": 559,
+    "errors": 8,
+    "limit": 1,
+    "rateLimit": 3,
+    "overloaded": 3,
+    "apiError": 1
+   },
+   {
+    "day": 20504,
+    "requests": 604,
+    "errors": 12,
+    "limit": 1,
+    "rateLimit": 3,
+    "overloaded": 7,
+    "apiError": 1
+   },
+   {
+    "day": 20505,
+    "requests": 118,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20506,
+    "requests": 124,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20507,
+    "requests": 489,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20508,
+    "requests": 651,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 5,
+    "apiError": 0
+   },
+   {
+    "day": 20509,
+    "requests": 525,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 0
+   },
+   {
+    "day": 20510,
+    "requests": 668,
+    "errors": 4,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20511,
+    "requests": 614,
+    "errors": 9,
+    "limit": 1,
+    "rateLimit": 3,
+    "overloaded": 2,
+    "apiError": 3
+   },
+   {
+    "day": 20512,
+    "requests": 128,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20513,
+    "requests": 297,
+    "errors": 5,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 2,
+    "apiError": 1
+   },
+   {
+    "day": 20514,
+    "requests": 626,
+    "errors": 12,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 5,
+    "apiError": 5
+   },
+   {
+    "day": 20515,
+    "requests": 732,
+    "errors": 13,
+    "limit": 2,
+    "rateLimit": 3,
+    "overloaded": 6,
+    "apiError": 2
+   },
+   {
+    "day": 20516,
+    "requests": 41,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20517,
+    "requests": 553,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 0,
+    "apiError": 1
+   },
+   {
+    "day": 20518,
+    "requests": 703,
+    "errors": 12,
+    "limit": 3,
+    "rateLimit": 2,
+    "overloaded": 6,
+    "apiError": 1
+   },
+   {
+    "day": 20519,
+    "requests": 215,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20520,
+    "requests": 173,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20521,
+    "requests": 562,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 1
+   },
+   {
+    "day": 20522,
+    "requests": 968,
+    "errors": 8,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20523,
+    "requests": 570,
+    "errors": 13,
+    "limit": 2,
+    "rateLimit": 1,
+    "overloaded": 6,
+    "apiError": 4
+   },
+   {
+    "day": 20524,
+    "requests": 741,
+    "errors": 7,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 3,
+    "apiError": 1
+   },
+   {
+    "day": 20525,
+    "requests": 437,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20526,
+    "requests": 286,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20527,
+    "requests": 239,
+    "errors": 4,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20528,
+    "requests": 431,
+    "errors": 1,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20529,
+    "requests": 324,
+    "errors": 10,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 5,
+    "apiError": 2
+   },
+   {
+    "day": 20530,
+    "requests": 630,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 3
+   },
+   {
+    "day": 20531,
+    "requests": 511,
+    "errors": 11,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 7,
+    "apiError": 2
+   },
+   {
+    "day": 20532,
+    "requests": 270,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20533,
+    "requests": 116,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20534,
+    "requests": 156,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 0,
+    "apiError": 1
+   },
+   {
+    "day": 20535,
+    "requests": 596,
+    "errors": 9,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 2,
+    "apiError": 5
+   },
+   {
+    "day": 20536,
+    "requests": 753,
+    "errors": 11,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 5,
+    "apiError": 4
+   },
+   {
+    "day": 20537,
+    "requests": 342,
+    "errors": 5,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 2,
+    "apiError": 1
+   },
+   {
+    "day": 20538,
+    "requests": 549,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 3
+   },
+   {
+    "day": 20539,
+    "requests": 57,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20540,
+    "requests": 224,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 1
+   },
+   {
+    "day": 20541,
+    "requests": 163,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20542,
+    "requests": 726,
+    "errors": 11,
+    "limit": 1,
+    "rateLimit": 3,
+    "overloaded": 6,
+    "apiError": 1
+   },
+   {
+    "day": 20543,
+    "requests": 484,
+    "errors": 9,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 4,
+    "apiError": 3
+   },
+   {
+    "day": 20544,
+    "requests": 727,
+    "errors": 4,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 2
+   },
+   {
+    "day": 20545,
+    "requests": 702,
+    "errors": 7,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 2,
+    "apiError": 3
+   },
+   {
+    "day": 20546,
+    "requests": 333,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 5,
+    "apiError": 1
+   },
+   {
+    "day": 20547,
+    "requests": 74,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20548,
+    "requests": 454,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20549,
+    "requests": 690,
+    "errors": 10,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 7,
+    "apiError": 1
+   },
+   {
+    "day": 20550,
+    "requests": 549,
+    "errors": 8,
+    "limit": 2,
+    "rateLimit": 0,
+    "overloaded": 3,
+    "apiError": 3
+   },
+   {
+    "day": 20551,
+    "requests": 645,
+    "errors": 12,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 7,
+    "apiError": 2
+   },
+   {
+    "day": 20552,
+    "requests": 429,
+    "errors": 9,
+    "limit": 0,
+    "rateLimit": 4,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20553,
+    "requests": 373,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20554,
+    "requests": 256,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20555,
+    "requests": 301,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20556,
+    "requests": 732,
+    "errors": 8,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 2
+   },
+   {
+    "day": 20557,
+    "requests": 488,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20558,
+    "requests": 752,
+    "errors": 8,
+    "limit": 0,
+    "rateLimit": 4,
+    "overloaded": 4,
+    "apiError": 0
+   },
+   {
+    "day": 20559,
+    "requests": 727,
+    "errors": 13,
+    "limit": 1,
+    "rateLimit": 4,
+    "overloaded": 6,
+    "apiError": 2
+   },
+   {
+    "day": 20560,
+    "requests": 576,
+    "errors": 8,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20561,
+    "requests": 73,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20563,
+    "requests": 761,
+    "errors": 12,
+    "limit": 1,
+    "rateLimit": 6,
+    "overloaded": 1,
+    "apiError": 4
+   },
+   {
+    "day": 20564,
+    "requests": 797,
+    "errors": 11,
+    "limit": 2,
+    "rateLimit": 3,
+    "overloaded": 5,
+    "apiError": 1
+   },
+   {
+    "day": 20565,
+    "requests": 743,
+    "errors": 9,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 3,
+    "apiError": 3
+   },
+   {
+    "day": 20566,
+    "requests": 521,
+    "errors": 5,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20567,
+    "requests": 979,
+    "errors": 11,
+    "limit": 0,
+    "rateLimit": 4,
+    "overloaded": 4,
+    "apiError": 3
+   },
+   {
+    "day": 20568,
+    "requests": 333,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 2,
+    "apiError": 1
+   },
+   {
+    "day": 20569,
+    "requests": 332,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20570,
+    "requests": 672,
+    "errors": 8,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 1,
+    "apiError": 4
+   },
+   {
+    "day": 20571,
+    "requests": 691,
+    "errors": 4,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20572,
+    "requests": 560,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 2
+   },
+   {
+    "day": 20573,
+    "requests": 880,
+    "errors": 10,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 7,
+    "apiError": 1
+   },
+   {
+    "day": 20574,
+    "requests": 962,
+    "errors": 9,
+    "limit": 2,
+    "rateLimit": 2,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20575,
+    "requests": 331,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20576,
+    "requests": 231,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20577,
+    "requests": 431,
+    "errors": 11,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 7,
+    "apiError": 1
+   },
+   {
+    "day": 20578,
+    "requests": 466,
+    "errors": 8,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20579,
+    "requests": 500,
+    "errors": 7,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 6,
+    "apiError": 0
+   },
+   {
+    "day": 20580,
+    "requests": 860,
+    "errors": 8,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 5,
+    "apiError": 0
+   },
+   {
+    "day": 20581,
+    "requests": 545,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20582,
+    "requests": 167,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 0,
+    "apiError": 1
+   },
+   {
+    "day": 20583,
+    "requests": 295,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20584,
+    "requests": 668,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20585,
+    "requests": 49,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20586,
+    "requests": 648,
+    "errors": 12,
+    "limit": 2,
+    "rateLimit": 3,
+    "overloaded": 4,
+    "apiError": 3
+   },
+   {
+    "day": 20587,
+    "requests": 998,
+    "errors": 11,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 4,
+    "apiError": 5
+   },
+   {
+    "day": 20588,
+    "requests": 648,
+    "errors": 4,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20589,
+    "requests": 218,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20590,
+    "requests": 413,
+    "errors": 4,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20591,
+    "requests": 1241,
+    "errors": 16,
+    "limit": 3,
+    "rateLimit": 4,
+    "overloaded": 7,
+    "apiError": 2
+   },
+   {
+    "day": 20592,
+    "requests": 1062,
+    "errors": 16,
+    "limit": 1,
+    "rateLimit": 5,
+    "overloaded": 8,
+    "apiError": 2
+   },
+   {
+    "day": 20593,
+    "requests": 764,
+    "errors": 8,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 4,
+    "apiError": 2
+   },
+   {
+    "day": 20594,
+    "requests": 417,
+    "errors": 6,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 1,
+    "apiError": 2
+   },
+   {
+    "day": 20595,
+    "requests": 376,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20596,
+    "requests": 446,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20597,
+    "requests": 344,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 5,
+    "apiError": 1
+   },
+   {
+    "day": 20598,
+    "requests": 710,
+    "errors": 9,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 5,
+    "apiError": 3
+   },
+   {
+    "day": 20599,
+    "requests": 674,
+    "errors": 7,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 5,
+    "apiError": 1
+   },
+   {
+    "day": 20600,
+    "requests": 805,
+    "errors": 7,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20601,
+    "requests": 991,
+    "errors": 10,
+    "limit": 0,
+    "rateLimit": 5,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20602,
+    "requests": 769,
+    "errors": 7,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20603,
+    "requests": 302,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20604,
+    "requests": 225,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 0
+   },
+   {
+    "day": 20605,
+    "requests": 739,
+    "errors": 12,
+    "limit": 0,
+    "rateLimit": 4,
+    "overloaded": 5,
+    "apiError": 3
+   },
+   {
+    "day": 20606,
+    "requests": 982,
+    "errors": 17,
+    "limit": 1,
+    "rateLimit": 5,
+    "overloaded": 9,
+    "apiError": 2
+   },
+   {
+    "day": 20607,
+    "requests": 998,
+    "errors": 11,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 6,
+    "apiError": 2
+   },
+   {
+    "day": 20608,
+    "requests": 102,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20609,
+    "requests": 1002,
+    "errors": 17,
+    "limit": 0,
+    "rateLimit": 6,
+    "overloaded": 8,
+    "apiError": 3
+   },
+   {
+    "day": 20610,
+    "requests": 479,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20611,
+    "requests": 241,
+    "errors": 2,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20612,
+    "requests": 1088,
+    "errors": 11,
+    "limit": 0,
+    "rateLimit": 4,
+    "overloaded": 6,
+    "apiError": 1
+   },
+   {
+    "day": 20613,
+    "requests": 898,
+    "errors": 6,
+    "limit": 2,
+    "rateLimit": 2,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20614,
+    "requests": 944,
+    "errors": 16,
+    "limit": 2,
+    "rateLimit": 1,
+    "overloaded": 10,
+    "apiError": 3
+   },
+   {
+    "day": 20615,
+    "requests": 809,
+    "errors": 10,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 6,
+    "apiError": 1
+   },
+   {
+    "day": 20616,
+    "requests": 824,
+    "errors": 10,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 7,
+    "apiError": 0
+   },
+   {
+    "day": 20617,
+    "requests": 381,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 2,
+    "apiError": 1
+   },
+   {
+    "day": 20618,
+    "requests": 145,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20619,
+    "requests": 705,
+    "errors": 12,
+    "limit": 0,
+    "rateLimit": 4,
+    "overloaded": 7,
+    "apiError": 1
+   },
+   {
+    "day": 20620,
+    "requests": 904,
+    "errors": 4,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 1
+   },
+   {
+    "day": 20621,
+    "requests": 763,
+    "errors": 7,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20622,
+    "requests": 617,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 1
+   },
+   {
+    "day": 20623,
+    "requests": 545,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20624,
+    "requests": 557,
+    "errors": 7,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 4,
+    "apiError": 2
+   },
+   {
+    "day": 20625,
+    "requests": 415,
+    "errors": 4,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20626,
+    "requests": 894,
+    "errors": 13,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 5,
+    "apiError": 5
+   },
+   {
+    "day": 20627,
+    "requests": 930,
+    "errors": 15,
+    "limit": 0,
+    "rateLimit": 4,
+    "overloaded": 10,
+    "apiError": 1
+   },
+   {
+    "day": 20628,
+    "requests": 697,
+    "errors": 9,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 5,
+    "apiError": 1
+   },
+   {
+    "day": 20629,
+    "requests": 1182,
+    "errors": 13,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 8,
+    "apiError": 2
+   },
+   {
+    "day": 20630,
+    "requests": 587,
+    "errors": 3,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20631,
+    "requests": 63,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20632,
+    "requests": 144,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20633,
+    "requests": 1008,
+    "errors": 12,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 5,
+    "apiError": 6
+   },
+   {
+    "day": 20634,
+    "requests": 859,
+    "errors": 9,
+    "limit": 3,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20635,
+    "requests": 915,
+    "errors": 14,
+    "limit": 2,
+    "rateLimit": 2,
+    "overloaded": 7,
+    "apiError": 3
+   },
+   {
+    "day": 20636,
+    "requests": 926,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 1,
+    "apiError": 2
+   },
+   {
+    "day": 20637,
+    "requests": 744,
+    "errors": 8,
+    "limit": 1,
+    "rateLimit": 4,
+    "overloaded": 2,
+    "apiError": 1
+   },
+   {
+    "day": 20638,
+    "requests": 421,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20639,
+    "requests": 117,
+    "errors": 2,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 1
+   },
+   {
+    "day": 20640,
+    "requests": 513,
+    "errors": 5,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 3,
+    "apiError": 1
+   },
+   {
+    "day": 20641,
+    "requests": 1081,
+    "errors": 9,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 4,
+    "apiError": 2
+   },
+   {
+    "day": 20642,
+    "requests": 637,
+    "errors": 5,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20643,
+    "requests": 1139,
+    "errors": 2,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20644,
+    "requests": 1495,
+    "errors": 18,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 11,
+    "apiError": 5
+   },
+   {
+    "day": 20645,
+    "requests": 449,
+    "errors": 6,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 0
+   },
+   {
+    "day": 20646,
+    "requests": 150,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20647,
+    "requests": 788,
+    "errors": 4,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20648,
+    "requests": 869,
+    "errors": 7,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 3
+   },
+   {
+    "day": 20649,
+    "requests": 901,
+    "errors": 7,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 5,
+    "apiError": 0
+   },
+   {
+    "day": 20650,
+    "requests": 1045,
+    "errors": 9,
+    "limit": 0,
+    "rateLimit": 4,
+    "overloaded": 5,
+    "apiError": 0
+   },
+   {
+    "day": 20651,
+    "requests": 559,
+    "errors": 12,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 7,
+    "apiError": 3
+   },
+   {
+    "day": 20652,
+    "requests": 133,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20653,
+    "requests": 92,
+    "errors": 4,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 2
+   },
+   {
+    "day": 20655,
+    "requests": 1766,
+    "errors": 17,
+    "limit": 2,
+    "rateLimit": 6,
+    "overloaded": 7,
+    "apiError": 2
+   },
+   {
+    "day": 20656,
+    "requests": 779,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20657,
+    "requests": 984,
+    "errors": 13,
+    "limit": 2,
+    "rateLimit": 1,
+    "overloaded": 8,
+    "apiError": 2
+   },
+   {
+    "day": 20658,
+    "requests": 1110,
+    "errors": 16,
+    "limit": 1,
+    "rateLimit": 3,
+    "overloaded": 8,
+    "apiError": 4
+   },
+   {
+    "day": 20659,
+    "requests": 712,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 1
+   },
+   {
+    "day": 20660,
+    "requests": 453,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 4,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20661,
+    "requests": 676,
+    "errors": 8,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20662,
+    "requests": 833,
+    "errors": 14,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 7,
+    "apiError": 4
+   },
+   {
+    "day": 20663,
+    "requests": 865,
+    "errors": 10,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 7,
+    "apiError": 1
+   },
+   {
+    "day": 20664,
+    "requests": 1202,
+    "errors": 17,
+    "limit": 0,
+    "rateLimit": 6,
+    "overloaded": 11,
+    "apiError": 0
+   },
+   {
+    "day": 20665,
+    "requests": 1031,
+    "errors": 12,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 8,
+    "apiError": 2
+   },
+   {
+    "day": 20666,
+    "requests": 289,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20667,
+    "requests": 502,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 2,
+    "apiError": 3
+   },
+   {
+    "day": 20668,
+    "requests": 1008,
+    "errors": 12,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 7,
+    "apiError": 3
+   },
+   {
+    "day": 20669,
+    "requests": 1495,
+    "errors": 17,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 6,
+    "apiError": 8
+   },
+   {
+    "day": 20670,
+    "requests": 1091,
+    "errors": 14,
+    "limit": 1,
+    "rateLimit": 3,
+    "overloaded": 7,
+    "apiError": 3
+   },
+   {
+    "day": 20671,
+    "requests": 910,
+    "errors": 8,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20672,
+    "requests": 640,
+    "errors": 7,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20673,
+    "requests": 364,
+    "errors": 8,
+    "limit": 2,
+    "rateLimit": 0,
+    "overloaded": 5,
+    "apiError": 1
+   },
+   {
+    "day": 20674,
+    "requests": 555,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20675,
+    "requests": 1028,
+    "errors": 10,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 7,
+    "apiError": 1
+   },
+   {
+    "day": 20676,
+    "requests": 1090,
+    "errors": 10,
+    "limit": 2,
+    "rateLimit": 4,
+    "overloaded": 4,
+    "apiError": 0
+   },
+   {
+    "day": 20678,
+    "requests": 1223,
+    "errors": 28,
+    "limit": 2,
+    "rateLimit": 4,
+    "overloaded": 15,
+    "apiError": 7
+   },
+   {
+    "day": 20679,
+    "requests": 834,
+    "errors": 9,
+    "limit": 1,
+    "rateLimit": 3,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20680,
+    "requests": 445,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20681,
+    "requests": 410,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 5,
+    "apiError": 1
+   },
+   {
+    "day": 20682,
+    "requests": 1692,
+    "errors": 24,
+    "limit": 1,
+    "rateLimit": 4,
+    "overloaded": 15,
+    "apiError": 4
+   },
+   {
+    "day": 20683,
+    "requests": 683,
+    "errors": 7,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 1,
+    "apiError": 3
+   },
+   {
+    "day": 20684,
+    "requests": 1304,
+    "errors": 15,
+    "limit": 3,
+    "rateLimit": 2,
+    "overloaded": 7,
+    "apiError": 3
+   },
+   {
+    "day": 20685,
+    "requests": 720,
+    "errors": 8,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 6,
+    "apiError": 1
+   },
+   {
+    "day": 20686,
+    "requests": 729,
+    "errors": 10,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 6,
+    "apiError": 2
+   },
+   {
+    "day": 20687,
+    "requests": 261,
+    "errors": 2,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20688,
+    "requests": 462,
+    "errors": 4,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20689,
+    "requests": 1298,
+    "errors": 18,
+    "limit": 4,
+    "rateLimit": 4,
+    "overloaded": 6,
+    "apiError": 4
+   },
+   {
+    "day": 20690,
+    "requests": 1101,
+    "errors": 12,
+    "limit": 4,
+    "rateLimit": 3,
+    "overloaded": 3,
+    "apiError": 2
+   },
+   {
+    "day": 20691,
+    "requests": 646,
+    "errors": 8,
+    "limit": 1,
+    "rateLimit": 3,
+    "overloaded": 3,
+    "apiError": 1
+   },
+   {
+    "day": 20692,
+    "requests": 961,
+    "errors": 9,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 3,
+    "apiError": 3
+   },
+   {
+    "day": 20693,
+    "requests": 1428,
+    "errors": 13,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 9,
+    "apiError": 2
+   },
+   {
+    "day": 20694,
+    "requests": 335,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20695,
+    "requests": 564,
+    "errors": 9,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 6,
+    "apiError": 2
+   },
+   {
+    "day": 20696,
+    "requests": 1366,
+    "errors": 10,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 5
+   },
+   {
+    "day": 20697,
+    "requests": 539,
+    "errors": 9,
+    "limit": 0,
+    "rateLimit": 4,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20698,
+    "requests": 1051,
+    "errors": 9,
+    "limit": 1,
+    "rateLimit": 3,
+    "overloaded": 3,
+    "apiError": 2
+   },
+   {
+    "day": 20699,
+    "requests": 1179,
+    "errors": 10,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 6,
+    "apiError": 1
+   },
+   {
+    "day": 20700,
+    "requests": 32,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20701,
+    "requests": 457,
+    "errors": 9,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 7,
+    "apiError": 1
+   },
+   {
+    "day": 20702,
+    "requests": 352,
+    "errors": 4,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 2
+   },
+   {
+    "day": 20703,
+    "requests": 881,
+    "errors": 7,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 3,
+    "apiError": 1
+   },
+   {
+    "day": 20704,
+    "requests": 1091,
+    "errors": 17,
+    "limit": 0,
+    "rateLimit": 6,
+    "overloaded": 6,
+    "apiError": 5
+   },
+   {
+    "day": 20705,
+    "requests": 1375,
+    "errors": 14,
+    "limit": 0,
+    "rateLimit": 7,
+    "overloaded": 6,
+    "apiError": 1
+   },
+   {
+    "day": 20706,
+    "requests": 1040,
+    "errors": 12,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 8,
+    "apiError": 3
+   },
+   {
+    "day": 20707,
+    "requests": 743,
+    "errors": 5,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 4,
+    "apiError": 0
+   },
+   {
+    "day": 20708,
+    "requests": 301,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20709,
+    "requests": 310,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 4,
+    "apiError": 2
+   },
+   {
+    "day": 20710,
+    "requests": 873,
+    "errors": 10,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 6,
+    "apiError": 3
+   },
+   {
+    "day": 20711,
+    "requests": 824,
+    "errors": 17,
+    "limit": 0,
+    "rateLimit": 6,
+    "overloaded": 6,
+    "apiError": 5
+   },
+   {
+    "day": 20712,
+    "requests": 1164,
+    "errors": 14,
+    "limit": 2,
+    "rateLimit": 4,
+    "overloaded": 8,
+    "apiError": 0
+   },
+   {
+    "day": 20713,
+    "requests": 1033,
+    "errors": 11,
+    "limit": 3,
+    "rateLimit": 3,
+    "overloaded": 3,
+    "apiError": 2
+   },
+   {
+    "day": 20714,
+    "requests": 1269,
+    "errors": 13,
+    "limit": 1,
+    "rateLimit": 3,
+    "overloaded": 8,
+    "apiError": 1
+   },
+   {
+    "day": 20715,
+    "requests": 436,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20716,
+    "requests": 189,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20717,
+    "requests": 1191,
+    "errors": 16,
+    "limit": 2,
+    "rateLimit": 3,
+    "overloaded": 6,
+    "apiError": 5
+   },
+   {
+    "day": 20718,
+    "requests": 1314,
+    "errors": 22,
+    "limit": 2,
+    "rateLimit": 5,
+    "overloaded": 8,
+    "apiError": 7
+   },
+   {
+    "day": 20719,
+    "requests": 1115,
+    "errors": 8,
+    "limit": 1,
+    "rateLimit": 3,
+    "overloaded": 3,
+    "apiError": 1
+   },
+   {
+    "day": 20720,
+    "requests": 1701,
+    "errors": 26,
+    "limit": 2,
+    "rateLimit": 7,
+    "overloaded": 15,
+    "apiError": 2
+   },
+   {
+    "day": 20721,
+    "requests": 1247,
+    "errors": 11,
+    "limit": 0,
+    "rateLimit": 4,
+    "overloaded": 5,
+    "apiError": 2
+   },
+   {
+    "day": 20722,
+    "requests": 295,
+    "errors": 5,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20723,
+    "requests": 28,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20724,
+    "requests": 926,
+    "errors": 12,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 6,
+    "apiError": 3
+   },
+   {
+    "day": 20725,
+    "requests": 1014,
+    "errors": 15,
+    "limit": 1,
+    "rateLimit": 6,
+    "overloaded": 5,
+    "apiError": 3
+   },
+   {
+    "day": 20726,
+    "requests": 1038,
+    "errors": 14,
+    "limit": 2,
+    "rateLimit": 2,
+    "overloaded": 7,
+    "apiError": 3
+   },
+   {
+    "day": 20727,
+    "requests": 1292,
+    "errors": 16,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 10,
+    "apiError": 3
+   },
+   {
+    "day": 20728,
+    "requests": 1530,
+    "errors": 18,
+    "limit": 2,
+    "rateLimit": 3,
+    "overloaded": 12,
+    "apiError": 1
+   },
+   {
+    "day": 20729,
+    "requests": 334,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 1
+   },
+   {
+    "day": 20730,
+    "requests": 541,
+    "errors": 7,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 4,
+    "apiError": 3
+   },
+   {
+    "day": 20731,
+    "requests": 1273,
+    "errors": 8,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 4,
+    "apiError": 2
+   },
+   {
+    "day": 20732,
+    "requests": 1211,
+    "errors": 18,
+    "limit": 2,
+    "rateLimit": 6,
+    "overloaded": 8,
+    "apiError": 2
+   },
+   {
+    "day": 20733,
+    "requests": 676,
+    "errors": 4,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20734,
+    "requests": 1347,
+    "errors": 17,
+    "limit": 1,
+    "rateLimit": 5,
+    "overloaded": 10,
+    "apiError": 1
+   },
+   {
+    "day": 20735,
+    "requests": 1020,
+    "errors": 8,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 4
+   },
+   {
+    "day": 20736,
+    "requests": 321,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 3,
+    "apiError": 0
+   },
+   {
+    "day": 20737,
+    "requests": 517,
+    "errors": 7,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 4,
+    "apiError": 3
+   },
+   {
+    "day": 20738,
+    "requests": 1778,
+    "errors": 20,
+    "limit": 2,
+    "rateLimit": 4,
+    "overloaded": 10,
+    "apiError": 4
+   },
+   {
+    "day": 20739,
+    "requests": 1360,
+    "errors": 15,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 9,
+    "apiError": 3
+   },
+   {
+    "day": 20740,
+    "requests": 1267,
+    "errors": 9,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 4
+   },
+   {
+    "day": 20741,
+    "requests": 969,
+    "errors": 7,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 2
+   },
+   {
+    "day": 20742,
+    "requests": 700,
+    "errors": 9,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 5,
+    "apiError": 2
+   },
+   {
+    "day": 20743,
+    "requests": 430,
+    "errors": 6,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 1
+   },
+   {
+    "day": 20744,
+    "requests": 337,
+    "errors": 1,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20745,
+    "requests": 1464,
+    "errors": 12,
+    "limit": 0,
+    "rateLimit": 5,
+    "overloaded": 7,
+    "apiError": 0
+   },
+   {
+    "day": 20746,
+    "requests": 57,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20747,
+    "requests": 1450,
+    "errors": 11,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 3,
+    "apiError": 5
+   },
+   {
+    "day": 20748,
+    "requests": 1293,
+    "errors": 13,
+    "limit": 1,
+    "rateLimit": 3,
+    "overloaded": 9,
+    "apiError": 0
+   },
+   {
+    "day": 20749,
+    "requests": 1273,
+    "errors": 9,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 7,
+    "apiError": 1
+   },
+   {
+    "day": 20750,
+    "requests": 530,
+    "errors": 6,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 2,
+    "apiError": 1
+   },
+   {
+    "day": 20751,
+    "requests": 819,
+    "errors": 7,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20752,
+    "requests": 1055,
+    "errors": 16,
+    "limit": 2,
+    "rateLimit": 4,
+    "overloaded": 8,
+    "apiError": 2
+   },
+   {
+    "day": 20753,
+    "requests": 1016,
+    "errors": 14,
+    "limit": 3,
+    "rateLimit": 4,
+    "overloaded": 4,
+    "apiError": 3
+   },
+   {
+    "day": 20754,
+    "requests": 1333,
+    "errors": 19,
+    "limit": 0,
+    "rateLimit": 6,
+    "overloaded": 10,
+    "apiError": 3
+   },
+   {
+    "day": 20755,
+    "requests": 1524,
+    "errors": 18,
+    "limit": 0,
+    "rateLimit": 4,
+    "overloaded": 7,
+    "apiError": 7
+   },
+   {
+    "day": 20756,
+    "requests": 1012,
+    "errors": 13,
+    "limit": 1,
+    "rateLimit": 4,
+    "overloaded": 6,
+    "apiError": 2
+   },
+   {
+    "day": 20757,
+    "requests": 471,
+    "errors": 7,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20758,
+    "requests": 345,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20759,
+    "requests": 1718,
+    "errors": 31,
+    "limit": 6,
+    "rateLimit": 11,
+    "overloaded": 12,
+    "apiError": 2
+   },
+   {
+    "day": 20760,
+    "requests": 1997,
+    "errors": 24,
+    "limit": 3,
+    "rateLimit": 2,
+    "overloaded": 14,
+    "apiError": 5
+   },
+   {
+    "day": 20761,
+    "requests": 1144,
+    "errors": 16,
+    "limit": 2,
+    "rateLimit": 3,
+    "overloaded": 7,
+    "apiError": 4
+   },
+   {
+    "day": 20762,
+    "requests": 1166,
+    "errors": 13,
+    "limit": 0,
+    "rateLimit": 4,
+    "overloaded": 8,
+    "apiError": 1
+   },
+   {
+    "day": 20763,
+    "requests": 1402,
+    "errors": 18,
+    "limit": 1,
+    "rateLimit": 5,
+    "overloaded": 8,
+    "apiError": 4
+   },
+   {
+    "day": 20764,
+    "requests": 353,
+    "errors": 0,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20765,
+    "requests": 192,
+    "errors": 1,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 0
+   },
+   {
+    "day": 20766,
+    "requests": 1229,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20767,
+    "requests": 1316,
+    "errors": 18,
+    "limit": 2,
+    "rateLimit": 0,
+    "overloaded": 11,
+    "apiError": 5
+   },
+   {
+    "day": 20768,
+    "requests": 1122,
+    "errors": 13,
+    "limit": 3,
+    "rateLimit": 2,
+    "overloaded": 6,
+    "apiError": 2
+   },
+   {
+    "day": 20769,
+    "requests": 108,
+    "errors": 1,
+    "limit": 1,
+    "rateLimit": 0,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20770,
+    "requests": 2041,
+    "errors": 22,
+    "limit": 2,
+    "rateLimit": 5,
+    "overloaded": 9,
+    "apiError": 6
+   },
+   {
+    "day": 20771,
+    "requests": 568,
+    "errors": 8,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 5,
+    "apiError": 1
+   },
+   {
+    "day": 20772,
+    "requests": 436,
+    "errors": 8,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 5,
+    "apiError": 0
+   },
+   {
+    "day": 20773,
+    "requests": 1152,
+    "errors": 12,
+    "limit": 0,
+    "rateLimit": 5,
+    "overloaded": 7,
+    "apiError": 0
+   },
+   {
+    "day": 20774,
+    "requests": 1397,
+    "errors": 17,
+    "limit": 2,
+    "rateLimit": 2,
+    "overloaded": 8,
+    "apiError": 5
+   },
+   {
+    "day": 20775,
+    "requests": 1084,
+    "errors": 13,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 7,
+    "apiError": 3
+   },
+   {
+    "day": 20776,
+    "requests": 1237,
+    "errors": 20,
+    "limit": 3,
+    "rateLimit": 7,
+    "overloaded": 8,
+    "apiError": 2
+   },
+   {
+    "day": 20777,
+    "requests": 1787,
+    "errors": 17,
+    "limit": 0,
+    "rateLimit": 6,
+    "overloaded": 9,
+    "apiError": 2
+   },
+   {
+    "day": 20778,
+    "requests": 462,
+    "errors": 7,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 2
+   },
+   {
+    "day": 20779,
+    "requests": 329,
+    "errors": 7,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 5,
+    "apiError": 0
+   },
+   {
+    "day": 20780,
+    "requests": 914,
+    "errors": 17,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 8,
+    "apiError": 6
+   },
+   {
+    "day": 20781,
+    "requests": 1419,
+    "errors": 5,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 0
+   },
+   {
+    "day": 20782,
+    "requests": 1514,
+    "errors": 21,
+    "limit": 2,
+    "rateLimit": 7,
+    "overloaded": 8,
+    "apiError": 4
+   },
+   {
+    "day": 20783,
+    "requests": 1084,
+    "errors": 8,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 4,
+    "apiError": 1
+   },
+   {
+    "day": 20784,
+    "requests": 1171,
+    "errors": 5,
+    "limit": 2,
+    "rateLimit": 1,
+    "overloaded": 0,
+    "apiError": 2
+   },
+   {
+    "day": 20785,
+    "requests": 516,
+    "errors": 7,
+    "limit": 2,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 0
+   },
+   {
+    "day": 20786,
+    "requests": 380,
+    "errors": 8,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 4,
+    "apiError": 3
+   },
+   {
+    "day": 20787,
+    "requests": 986,
+    "errors": 12,
+    "limit": 1,
+    "rateLimit": 5,
+    "overloaded": 5,
+    "apiError": 1
+   },
+   {
+    "day": 20788,
+    "requests": 1283,
+    "errors": 12,
+    "limit": 0,
+    "rateLimit": 3,
+    "overloaded": 7,
+    "apiError": 2
+   },
+   {
+    "day": 20789,
+    "requests": 1287,
+    "errors": 8,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 3,
+    "apiError": 3
+   },
+   {
+    "day": 20790,
+    "requests": 1332,
+    "errors": 19,
+    "limit": 1,
+    "rateLimit": 5,
+    "overloaded": 10,
+    "apiError": 3
+   },
+   {
+    "day": 20791,
+    "requests": 1241,
+    "errors": 16,
+    "limit": 1,
+    "rateLimit": 1,
+    "overloaded": 9,
+    "apiError": 5
+   },
+   {
+    "day": 20792,
+    "requests": 111,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 2,
+    "apiError": 0
+   },
+   {
+    "day": 20793,
+    "requests": 339,
+    "errors": 3,
+    "limit": 0,
+    "rateLimit": 0,
+    "overloaded": 1,
+    "apiError": 2
+   },
+   {
+    "day": 20794,
+    "requests": 941,
+    "errors": 8,
+    "limit": 1,
+    "rateLimit": 2,
+    "overloaded": 5,
+    "apiError": 0
+   },
+   {
+    "day": 20795,
+    "requests": 1272,
+    "errors": 15,
+    "limit": 2,
+    "rateLimit": 5,
+    "overloaded": 4,
+    "apiError": 4
+   },
+   {
+    "day": 20796,
+    "requests": 1123,
+    "errors": 15,
+    "limit": 0,
+    "rateLimit": 5,
+    "overloaded": 7,
+    "apiError": 3
+   },
+   {
+    "day": 20797,
+    "requests": 1404,
+    "errors": 13,
+    "limit": 2,
+    "rateLimit": 3,
+    "overloaded": 8,
+    "apiError": 0
+   },
+   {
+    "day": 20798,
+    "requests": 1646,
+    "errors": 13,
+    "limit": 1,
+    "rateLimit": 3,
+    "overloaded": 6,
+    "apiError": 3
+   },
+   {
+    "day": 20799,
+    "requests": 404,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 2,
+    "overloaded": 0,
+    "apiError": 0
+   },
+   {
+    "day": 20800,
+    "requests": 301,
+    "errors": 2,
+    "limit": 0,
+    "rateLimit": 1,
+    "overloaded": 0,
+    "apiError": 1
+   },
+   {
+    "day": 20801,
+    "requests": 1068,
+    "errors": 14,
+    "limit": 3,
+    "rateLimit": 5,
+    "overloaded": 6,
+    "apiError": 0
+   },
+   {
+    "day": 20802,
+    "requests": 1382,
+    "errors": 13,
+    "limit": 1,
+    "rateLimit": 7,
+    "overloaded": 3,
+    "apiError": 2
+   },
+   {
+    "day": 20803,
+    "requests": 1075,
+    "errors": 14,
+    "limit": 2,
+    "rateLimit": 3,
+    "overloaded": 7,
+    "apiError": 2
+   }
+  ],
+  "share": 0.01124572603118762
+ },
+ "heavy_files": [
+  {
+   "path": "Project A",
+   "reads": 2731,
+   "sessions": 690,
+   "tokens": 9886751,
+   "cost": 34.887293,
+   "last": 1797453866789
+  },
+  {
+   "path": "Project B",
+   "reads": 2102,
+   "sessions": 544,
+   "tokens": 7583226,
+   "cost": 24.531832,
+   "last": 1797452700315
+  },
+  {
+   "path": "Project A",
+   "reads": 2037,
+   "sessions": 623,
+   "tokens": 7389328,
+   "cost": 25.745736,
+   "last": 1797453506789
+  },
+  {
+   "path": "Project B",
+   "reads": 1685,
+   "sessions": 473,
+   "tokens": 6107129,
+   "cost": 20.226007000000003,
+   "last": 1797452700315
+  },
+  {
+   "path": "Project A",
+   "reads": 1526,
+   "sessions": 584,
+   "tokens": 5583506,
+   "cost": 19.384222,
+   "last": 1797453956789
+  },
+  {
+   "path": "Project A",
+   "reads": 1326,
+   "sessions": 550,
+   "tokens": 4795651,
+   "cost": 16.905505,
+   "last": 1797451616789
+  }
+ ],
+ "line_cost": [
+  {
+   "source": "claude_code",
+   "model": "claude-sonnet-4-5",
+   "cost": 1937.8079682,
+   "lines": 229526.21117229052,
+   "perLine": 0.008442643471099746
+  },
+  {
+   "source": "claude_code",
+   "model": "claude-opus-4-6",
+   "cost": 1842.38504225,
+   "lines": 159124.41172488383,
+   "perLine": 0.011578267735785058
+  },
+  {
+   "source": "codex",
+   "model": "gpt-5-codex",
+   "cost": 703.063883,
+   "lines": 126091.19040869227,
+   "perLine": 0.005575836668059035
+  },
+  {
+   "source": "gemini",
+   "model": "gemini-2.5-pro",
+   "cost": 412.71272825000005,
+   "lines": 59097.287340452946,
+   "perLine": 0.006983615438597166
+  },
+  {
+   "source": "cursor",
+   "model": "claude-sonnet-4-5",
+   "cost": 369.9020295,
+   "lines": 55433.82560054363,
+   "perLine": 0.006672857690997471
+  },
+  {
+   "source": "codex",
+   "model": "gpt-5",
+   "cost": 350.196638625,
+   "lines": 61775.28326072568,
+   "perLine": 0.005668879528192166
+  }
+ ],
+ "model_speed": [
+  {
+   "model": "claude-sonnet-4-5",
+   "source": "claude_code",
+   "requests": 60652,
+   "medianFirstMs": 2553,
+   "medianTotalMs": 22867,
+   "tokensPerSec": 75.7859300912938
+  },
+  {
+   "model": "claude-opus-4-6",
+   "source": "claude_code",
+   "requests": 35115,
+   "medianFirstMs": 2550,
+   "medianTotalMs": 41026,
+   "tokensPerSec": 42.2429348249194
+  },
+  {
+   "model": "gpt-5-codex",
+   "source": "codex",
+   "requests": 33051,
+   "medianFirstMs": 2564,
+   "medianTotalMs": 27289,
+   "tokensPerSec": 99.11834619734799
+  },
+  {
+   "model": "gpt-5",
+   "source": "codex",
+   "requests": 15957,
+   "medianFirstMs": 2568,
+   "medianTotalMs": 27179,
+   "tokensPerSec": 99.19627302314225
+  },
+  {
+   "model": "claude-haiku-4-5",
+   "source": "claude_code",
+   "requests": 13128,
+   "medianFirstMs": 2573,
+   "medianTotalMs": 13930,
+   "tokensPerSec": 122.80909206359554
+  },
+  {
+   "model": "claude-opus-4-1",
+   "source": "claude_code",
+   "requests": 110,
+   "medianFirstMs": 2758,
+   "medianTotalMs": 12449,
+   "tokensPerSec": 36.981253974823595
+  }
+ ]
 }

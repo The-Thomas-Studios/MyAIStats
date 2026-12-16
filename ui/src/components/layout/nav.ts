@@ -14,6 +14,7 @@ import {
   Boxes,
   Bot,
   PiggyBank,
+  HeartPulse,
   type LucideIcon,
 } from "lucide-react";
 
@@ -32,6 +33,7 @@ export const NAV: NavItem[][] = [
     { path: "/tools", key: "tools", icon: Boxes, filters: true },
     { path: "/savings", key: "savings", icon: PiggyBank, filters: true },
     { path: "/agents", key: "agents", icon: Bot, filters: true },
+    { path: "/efficiency", key: "efficiency", icon: HeartPulse, filters: true },
     { path: "/time", key: "time", icon: CalendarClock, filters: true },
     { path: "/projects", key: "projects", icon: FolderGit2, filters: true },
     { path: "/sessions", key: "sessions", icon: ListTree, filters: true },

@@ -429,6 +429,29 @@ CREATE TABLE cloud_task (
 );
 CREATE INDEX ix_cloud_task_created ON cloud_task(tool, created_ms);
 "#,
+    // Session moments (compactions, permission decisions, interruptions, skills, commands,
+    // subagent starts, sizes of fixed context parts) and the subagent of each request. Names and
+    // numbers only.
+    r#"
+CREATE TABLE session_mark (
+    source TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    ts INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    name TEXT NOT NULL DEFAULT '',
+    detail TEXT NOT NULL DEFAULT '',
+    value INTEGER NOT NULL DEFAULT 0,
+    value2 INTEGER NOT NULL DEFAULT 0,
+    agent TEXT NOT NULL DEFAULT '',
+    UNIQUE (source, session_id, ts, kind, name, detail, agent)
+);
+CREATE INDEX ix_session_mark_ts ON session_mark(ts);
+CREATE INDEX ix_session_mark_session ON session_mark(source, session_id);
+CREATE TABLE event_agent (
+    event_key TEXT PRIMARY KEY,
+    agent TEXT NOT NULL
+);
+"#,
 ];
 
 pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;

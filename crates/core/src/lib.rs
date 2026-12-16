@@ -15,6 +15,7 @@ pub mod context;
 pub mod data;
 pub mod db;
 pub mod demo;
+pub mod efficiency;
 pub mod env;
 pub mod forecast;
 pub mod gifenc;

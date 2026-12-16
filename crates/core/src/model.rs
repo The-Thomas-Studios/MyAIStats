@@ -206,6 +206,12 @@ pub struct Activity {
     pub results: Vec<ToolResult>,
     pub errors: Vec<ApiError>,
     pub timings: Vec<Timing>,
+    /// Session moments: compactions, permission decisions, interruptions, skills, commands,
+    /// subagent starts and the sizes of the fixed parts of the context.
+    pub marks: Vec<Mark>,
+    /// Which subagent made a request: `(dedup_key, agent id)`. Requests of the main agent are
+    /// not listed.
+    pub agents: Vec<(String, String)>,
 }
 
 impl Activity {
@@ -214,6 +220,8 @@ impl Activity {
             && self.results.is_empty()
             && self.errors.is_empty()
             && self.timings.is_empty()
+            && self.marks.is_empty()
+            && self.agents.is_empty()
     }
 }
 
@@ -265,4 +273,22 @@ pub struct Timing {
     pub first_ms: i64,
     /// Time to the last part of the answer (ms).
     pub last_ms: i64,
+}
+
+/// A moment in a session that is not a request. Names only: a skill, an MCP server, a slash
+/// command, a subagent type, a context file name. Never text.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Mark {
+    pub source: String,
+    pub session_id: String,
+    pub ts: i64,
+    /// See [`crate::efficiency::MarkKind`] for the kinds and what `name`, `detail`, `value` and
+    /// `value2` hold for each.
+    pub kind: String,
+    pub name: String,
+    pub detail: Option<String>,
+    pub value: i64,
+    pub value2: i64,
+    /// The subagent whose log has the mark; `None` for the main agent.
+    pub agent: Option<String>,
 }

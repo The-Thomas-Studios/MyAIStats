@@ -32,6 +32,10 @@ Windows 10/11, macOS und Linux.
   Commits, Branches und PRs zu.
 - **Einsparungen:** wo ein günstigeres Modell, besseres Caching oder ein kleinerer Kontext Geld
   gespart hätte.
+- **Effizienz:** Sitzungszustand (A–F mit Gründen), Geld, das bei fehlgeschlagenen, abgelehnten
+  und unterbrochenen Aufrufen verloren ging, das Gewicht von CLAUDE.md, MCP-Servern und Skills in
+  jeder Anfrage, Komprimierungen, Berechtigungsanfragen mit kopierbaren Regelvorschlägen,
+  ungenutzte MCP-Server und Skills und der Subagenten-Baum jeder Sitzung.
 - **Limits:**
   - 5-Stunden- und Wochenfenster von Claude Code: aus den offiziellen Statuszeilen-Daten
     (Statuszeilen-Helfer) oder aus einer Anfrage an Anthropic
@@ -98,7 +102,9 @@ Alle Bildschirmfotos stammen aus dem Demo-Modus mit synthetischen Daten.
   geschehen erst, wenn Sie nach Ansicht der Änderung auf „Installieren“ klicken. Vorher wird
   eine Sicherung angelegt, und „Deinstallieren“ stellt sie exakt wieder her.
 - **Keine Texte von Anfragen oder Antworten.** Die Parser speichern nur Zahlen, Modell-IDs,
-  Zeitstempel, Sitzungs-IDs und Projektpfade.
+  Zeitstempel, Sitzungs-IDs und Projektpfade, dazu Tool-Namen, die Pfade gelesener oder
+  bearbeiteter Dateien sowie Namen und Größen geladener Anweisungsdateien, MCP-Server und Skills
+  (nie deren Inhalt).
 - **Keine gespeicherten Anmeldetokens.** Die Abfrage der Claude-Limits liest das Token von Claude
   Code erst bei der Anfrage, hält es nur im Speicher und erneuert oder schreibt es nie.
 
@@ -174,6 +180,8 @@ pnpm --dir ui dev
   Vergleich
 - [Agenten und Modelle](docs/agents-and-models.md): Ausgaben nach Aktion, Schleifen, schwere
   Dateien, Fehler, Modelltempo, Kosten pro Zeile, Tarifwahl
+- [Effizienz](docs/efficiency.md): Sitzungszustand, Verluste, Kontextgewicht, Komprimierungen,
+  Berechtigungen, ungenutzte MCP-Server und Skills, Subagenten-Baum
 - [Wrapped und Daten](docs/wrapped-and-data.md): Rückblick, Erfolge, Export, Sicherung
 - [Berichte und Teilen](docs/reports-and-sharing.md): Wochenbericht, README-Karte, 3D-Stadt,
   ccusage/Tokscale

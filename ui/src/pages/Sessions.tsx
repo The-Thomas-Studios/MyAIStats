@@ -32,6 +32,7 @@ import type { SessionRow } from "@/bindings/SessionRow";
 import type { SessionSort } from "@/bindings/SessionSort";
 import type { SessionDetail } from "@/bindings/SessionDetail";
 import type { SessionKey } from "@/bindings/SessionKey";
+import { SessionHealthTab } from "@/components/SessionTree";
 
 const PAGE = 200;
 const COLS: { key: SessionSort | null; label: string; cls: string }[] = [
@@ -376,7 +377,7 @@ export default function Sessions() {
   );
 }
 
-type Tab = "overview" | "requests" | "code" | "models";
+type Tab = "overview" | "requests" | "code" | "models" | "health";
 
 export function SessionDetailPanel({ row }: { row: SessionRow }) {
   const { t } = useTranslation();
@@ -411,12 +412,14 @@ export function SessionDetailPanel({ row }: { row: SessionRow }) {
           { value: "requests", label: t("sessions.tabs.requests") },
           { value: "code", label: t("sessions.tabs.code") },
           { value: "models", label: t("sessions.tabs.models") },
+          { value: "health", label: t("sessions.tabs.health") },
         ]}
       />
       {tab === "overview" && <OverviewTab row={row} det={det} />}
       {tab === "requests" && <RequestsTab det={det} />}
       {tab === "code" && <SessionCode source={row.source} sessionId={row.sessionId} />}
       {tab === "models" && <SessionModels source={row.source} sessionId={row.sessionId} />}
+      {tab === "health" && <SessionHealthTab source={row.source} sessionId={row.sessionId} />}
     </div>
   );
 }

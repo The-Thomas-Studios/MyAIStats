@@ -30,6 +30,10 @@ Linux.
   y notas. El **enlace con git** opcional relaciona las sesiones con commits, ramas y PRs.
 - **Ahorro:** dónde un modelo más barato, una mejor caché o un contexto más pequeño te habrían
   ahorrado dinero.
+- **Eficiencia:** salud de las sesiones (A–F con motivos), dinero perdido en llamadas fallidas,
+  rechazadas e interrumpidas, el peso de CLAUDE.md, servidores MCP y skills en cada solicitud,
+  compactaciones, solicitudes de permiso con reglas sugeridas para copiar, servidores MCP y skills
+  sin uso y el árbol de subagentes de cada sesión.
 - **Límites:**
   - ventanas de 5 horas y semanales de Claude Code: a partir de los datos oficiales de la línea
     de estado (asistente de línea de estado) o de una consulta a Anthropic (activada
@@ -97,7 +101,9 @@ Todas las capturas proceden del modo demo con datos sintéticos.
   de MCP, y ambas ocurren solo cuando pulsas «Instalar» después de ver el cambio. Antes se hace
   una copia de seguridad, y «Desinstalar» la restaura exactamente.
 - **Ningún texto de peticiones ni respuestas.** Los analizadores guardan solo números, ids de
-  modelos, marcas de tiempo, ids de sesión y rutas de proyectos.
+  modelos, marcas de tiempo, ids de sesión y rutas de proyectos, además de nombres de herramientas,
+  rutas de archivos leídos o editados, y nombres y tamaños de archivos de instrucciones, servidores
+  MCP y skills cargados (nunca su contenido).
 - **No se guardan tokens de inicio de sesión.** La consulta de límites de Claude lee el token de
   Claude Code en el momento de la petición, lo mantiene solo en memoria y nunca lo renueva ni lo
   escribe.
@@ -173,6 +179,8 @@ pnpm --dir ui dev
   comparación
 - [Agentes y modelos](docs/agents-and-models.md): gasto por acción, bucles, archivos pesados,
   errores, velocidad de modelos, coste por línea, elección de plan
+- [Eficiencia](docs/efficiency.md): salud de las sesiones, pérdidas, peso del contexto,
+  compactaciones, permisos, servidores MCP y skills sin uso, árbol de subagentes
 - [Wrapped y datos](docs/wrapped-and-data.md): resumen, logros, exportación, copias de seguridad
 - [Informes y compartir](docs/reports-and-sharing.md): informe semanal, tarjeta para el README,
   ciudad 3D, ccusage/Tokscale

@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import fixtures from "./fixtures/api.json" with { type: "json" };
 import { bodiesOf, mockApi } from "./mock";
 
-const routes = ["", "tokens", "tools", "savings", "time", "projects", "sessions", "limits", "wrapped", "city", "reports", "achievements", "sources", "settings"];
+const routes = ["", "tokens", "tools", "savings", "agents", "efficiency", "time", "projects", "sessions", "limits", "wrapped", "city", "reports", "achievements", "sources", "settings"];
 
 // Real (synthetic) project names from the plain fixtures. Names that are ordinary words or the
 // app's own name ("notes", "infra", "myaistats") also occur in UI text, so only distinctive

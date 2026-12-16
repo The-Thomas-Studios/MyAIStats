@@ -17,13 +17,13 @@ use crate::agents;
 use crate::env::Env;
 use crate::merge::dedup_in_place;
 use crate::model::{
-    ApiError, FileCursor, LimitSnapshot, ParseOutput, SourceId, Timing, Tokens, ToolCall,
+    ApiError, FileCursor, LimitSnapshot, Mark, ParseOutput, SourceId, Timing, Tokens, ToolCall,
     ToolResult, UsageEvent,
 };
 use crate::util;
 
 pub const ID: SourceId = "codex";
-const PARSER_VERSION: u32 = 4;
+const PARSER_VERSION: u32 = 5;
 
 pub struct Codex;
 
@@ -383,6 +383,46 @@ fn activity_line(
                 state.first_output = None;
             }
         }
+        // Session moments: a compaction, an interrupted turn, and the size of the instructions
+        // (AGENTS.md and the user's own) sent with every request.
+        ("compacted", _)
+        | ("event_msg", "context_compacted")
+        | ("event_msg", "turn_aborted")
+        | ("session_meta", _) => {
+            let Some(ts) = ts else { return };
+            let base = Mark {
+                source: ID.into(),
+                session_id: session_of(state, ctx),
+                ts,
+                ..Default::default()
+            };
+            let mark = match (ty, ptype) {
+                ("session_meta", _) => util::json_str(payload.get("instructions"))
+                    .filter(|i| !i.is_empty())
+                    .map(|i| Mark {
+                        kind: "ctx".into(),
+                        name: "instructions".into(),
+                        detail: Some("AGENTS.md".into()),
+                        value: agents::tokens_of_len(i.len()),
+                        session_id: util::json_str(payload.get("id"))
+                            .map_or(base.session_id.clone(), str::to_string),
+                        ..base.clone()
+                    }),
+                ("event_msg", "turn_aborted") => Some(Mark {
+                    kind: "interrupt".into(),
+                    ..base.clone()
+                }),
+                // `compacted` and `context_compacted` describe the same compaction.
+                ("compacted", _) => Some(Mark {
+                    kind: "compact".into(),
+                    // Codex does not say whether it compacted on its own or on `/compact`.
+                    name: "unknown".into(),
+                    ..base.clone()
+                }),
+                _ => None,
+            };
+            ctx.out.activity.marks.extend(mark);
+        }
         ("event_msg", "error" | "stream_error") => {
             if let Some(ts) = ts {
                 ctx.out.activity.errors.push(ApiError {
@@ -739,6 +779,38 @@ mod tests {
             t.add(&e.tokens);
         }
         t
+    }
+
+    #[test]
+    fn compactions_interruptions_and_instructions_are_marks() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir
+            .path()
+            .join("rollout-2026-01-05T10-00-00-0194a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a99.jsonl");
+        let lines = [
+            r#"{"timestamp":"2026-01-05T10:00:00.000Z","type":"session_meta","payload":{"id":"0194a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a99","cwd":"/home/demo/api","instructions":"REDACTEDREDACTEDREDACTEDREDACTED"}}"#,
+            r#"{"timestamp":"2026-01-05T10:01:00.000Z","type":"compacted","payload":{"message":"REDACTED"}}"#,
+            r#"{"timestamp":"2026-01-05T10:02:00.000Z","type":"event_msg","payload":{"type":"turn_aborted","reason":"interrupted"}}"#,
+        ];
+        std::fs::write(&path, lines.join("\n") + "\n").unwrap();
+        let out = parse(&path, None).unwrap();
+        let kinds: Vec<(&str, &str)> = out
+            .activity
+            .marks
+            .iter()
+            .map(|m| (m.kind.as_str(), m.name.as_str()))
+            .collect();
+        assert_eq!(
+            kinds,
+            [
+                ("ctx", "instructions"),
+                ("compact", "unknown"),
+                ("interrupt", "")
+            ]
+        );
+        let ctx = &out.activity.marks[0];
+        assert_eq!(ctx.session_id, "0194a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a99");
+        assert_eq!(ctx.value, crate::agents::tokens_of_len(32));
     }
 
     #[test]

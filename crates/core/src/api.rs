@@ -1273,6 +1273,22 @@ impl Core {
                 let b = self.bucketer();
                 self.with_read(|db| to_value(crate::agents::errors(&db.conn, f, &b)?))
             }
+            "efficiency" => {
+                let (b, prices, now) = (self.bucketer(), self.prices(), self.now());
+                self.cached_read(cmd, f, mode, |db| {
+                    to_value(crate::efficiency::report(
+                        &db.conn, f, mode, &prices, &b, now,
+                    )?)
+                })
+            }
+            "session_tree" => {
+                let (src, id) = (need(a.source, "source")?, need(a.session_id, "sessionId")?);
+                self.with_read(|db| {
+                    let mut tree = crate::efficiency::session_tree(&db.conn, &src, &id, mode)?;
+                    tree.health = crate::efficiency::session_health(&db.conn, &src, &id, mode)?;
+                    to_value(tree)
+                })
+            }
             "model_speed" => self.cached_read(cmd, f, mode, |db| {
                 to_value(crate::agents::speed(&db.conn, f)?)
             }),
@@ -2234,6 +2250,11 @@ mod tests {
             ("heavy_files", json!({})),
             ("agent_actions", json!({})),
             ("line_cost", json!({})),
+            ("efficiency", json!({})),
+            (
+                "session_tree",
+                json!({ "source": "claude_code", "sessionId": "demo-spike-session" }),
+            ),
             ("wrapped", json!({ "year": year })),
             ("city", json!({ "year": year })),
             ("anomalies", json!({})),
