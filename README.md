@@ -32,6 +32,8 @@ English · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Españo
   calls, the weight of CLAUDE.md, MCP servers and skills in every request, compactions,
   permission prompts with copyable rule suggestions, unused MCP servers and skills, and the
   subagent tree of each session.
+- **Time and pace:** how long the AI works while you wait and how long it waits for you, model
+  speed by day with slow days marked, and the best hours to start heavy work.
 - **Limits:**
   - Claude Code 5-hour and weekly windows, from the official status-line data
     (status-line helper) or a request to Anthropic (on by default); never estimated;
@@ -168,6 +170,7 @@ pnpm --dir ui dev
   model speed, cost per line, plan advice
 - [Efficiency](docs/efficiency.md): session health, losses, context weight, compactions,
   permissions, unused MCP servers and skills, subagent tree
+- [Time and pace](docs/time-and-pace.md): waiting time, speed by day, best start time, limit ETA
 - [Wrapped and data](docs/wrapped-and-data.md): recap, achievements, export, backup
 - [Reports and sharing](docs/reports-and-sharing.md): weekly report, README stats card, 3D city,
   ccusage/Tokscale

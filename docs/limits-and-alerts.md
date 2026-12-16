@@ -115,7 +115,8 @@ tools and per tool, in tokens and money, together with the day a monthly budget 
 **Limit pace.** For every window with a percentage: the least-squares slope of the observations of
 the current window in the last 60 minutes (needs at least 5 minutes between first and last), else
 the share of the window's spend made in the last hour. The pace is projected to 100%; when that is
-after the reset the UI says "will not hit 100% before the reset". Full windows show the reset time instead of a pace.
+after the reset the UI says "will not hit 100% before the reset". Weekly and other windows longer
+than five hours use the last 24 hours (at least an hour between first and last observation). Full windows show the reset time instead of a pace.
 
 **Use it before the reset.** When less than an hour is left to a window's reset and less than 50%
 of it is used, the rest is lost at the reset: the Limits page and the tray suggest starting a heavy
@@ -158,6 +159,7 @@ Advice, using only commands the tools really have:
 | Kind | When | Dedup |
 |---|---|---|
 | Limit warning | a window reaches the threshold (default 80%) | once per window cycle |
+| Limit runs out soon | at the current pace a window reaches 100% before its reset, within the lead time (30 min for 5-hour windows, 12 h for weekly ones; Settings) | once per window cycle; replaces the warning above ([time-and-pace.md](time-and-pace.md#limit-runs-out-soon)) |
 | Limit reached | a window reaches 100% | once per window cycle |
 | Limit reset (off by default) | a real window that was above the threshold reset within the last hour | once per reset |
 | Budget | spend passes a budget | once per budget period |

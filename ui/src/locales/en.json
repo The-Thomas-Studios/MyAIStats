@@ -796,7 +796,16 @@
     "notifySessionEnd": "Session summary",
     "notifySessionEndHint": "When a session ends (15 minutes without a request): its cost, tokens and length",
     "sessionEndMin": "Shortest session to report (minutes)",
-    "sessionEndMinHint": "Shorter sessions end quietly"
+    "sessionEndMinHint": "Shorter sessions end quietly",
+    "etaLead": "Warn before a limit runs out",
+    "etaLeadHint": "At the current pace. Replaces the percent warning for that window, so you get one notice, not two.",
+    "eta5h": "5-hour",
+    "etaWeekly": "Weekly",
+    "etaOff": "Off",
+    "etaMinutes_one": "{{count}} min before",
+    "etaMinutes_other": "{{count}} min before",
+    "etaHours_one": "{{count}} hour before",
+    "etaHours_other": "{{count}} hours before"
   },
   "soon": {
     "badge": "Coming in a later release"
@@ -834,7 +843,7 @@
     "history_other": "based on {{count}} days",
     "budgetExceed": "At this pace you exceed the monthly budget of {{amount}} on {{date}}.",
     "budgetOver": "The monthly budget of {{amount}} is already used up.",
-    "paceHit": "At this pace 100% at {{time}}",
+    "paceHit": "Runs out at this pace: {{time}}",
     "paceSafe": "Will not hit 100% before the reset",
     "basisUsage": "from the last hour of usage"
   },
@@ -2000,6 +2009,44 @@
       "split": "Subagents: {{sub}} of the cost, {{cost}}",
       "none": "This session started no subagents.",
       "notSplit": "The log marks subagent requests but not which subagent made them."
+    }
+  },
+  "pace": {
+    "wait": {
+      "title": "Who waits for whom",
+      "subtitle": "The AI worked {{ai}} while you waited ({{share}}), and waited {{user}} for you. A turn takes {{turn}}, you reply in {{reply}} (medians).",
+      "empty": "No prompts with times in this period",
+      "ai": "AI working",
+      "user": "Waiting for you",
+      "projects": "By project",
+      "note": "Gaps over 30 minutes are pauses and left out ({{pauses}}). Permission prompts count as waiting for you: {{permission}}.",
+      "what": "prompt times"
+    },
+    "speed": {
+      "title": "Speed by day",
+      "subtitle_one": "{{count}} slow day of {{days}}",
+      "subtitle_other": "{{count}} slow days of {{days}}",
+      "empty": "No timed answers in this period",
+      "slow": "Slow day",
+      "usual": "Usual",
+      "model": "Model",
+      "metric": "Measure",
+      "firstShort": "First token",
+      "tpsShort": "tok/s",
+      "slowList": "Recent slow days: {{days}}"
+    },
+    "start": {
+      "title": "Best time to start heavy work",
+      "subtitle": "From the last {{weeks}} weeks: room left in the 5-hour window, answer speed and overloads at each hour",
+      "empty": "Not enough history yet",
+      "score": "{{n}} / 100",
+      "grid": "Score by weekday and hour",
+      "how": "Room in the 5-hour window weighs 60%, speed 25%, few overloads 15%. Only hours you usually work are suggested.",
+      "reason": {
+        "fresh": "fresh window",
+        "fast": "fast answers",
+        "calm": "few overloads"
+      }
     }
   }
 }

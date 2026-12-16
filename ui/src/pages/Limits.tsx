@@ -1,4 +1,5 @@
 import { ChevronRight, Gauge, Pencil, Plus, PlugZap, Trash2, Wallet } from "lucide-react";
+import { BestStartCard } from "@/components/Pace";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -145,6 +146,9 @@ export default function Limits() {
           </div>
         </Grid>
       )}
+      <Grid className="mt-4 grid-cols-1">
+        <BestStartCard />
+      </Grid>
       <Grid className="mt-4 grid-cols-1">
         <Subscriptions />
         <PlanAdviceCard />

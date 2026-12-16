@@ -1208,7 +1208,9 @@ impl Core {
             "time_patterns" => {
                 self.with_read(|db| to_value(query::time_patterns(&db.conn, f, mode, a.year, cal)?))
             }
-            "projects" => self.with_read(|db| to_value(query::projects(&db.conn, f, mode, cal)?)),
+            "projects" => self.cached_read(cmd, f, mode, |db| {
+                to_value(query::projects(&db.conn, f, mode, cal)?)
+            }),
             "sessions" => {
                 let q = a.query.unwrap_or_default();
                 self.with_read(|db| to_value(query::sessions(&db.conn, f, mode, &q)?))
@@ -1292,6 +1294,24 @@ impl Core {
             "model_speed" => self.cached_read(cmd, f, mode, |db| {
                 to_value(crate::agents::speed(&db.conn, f)?)
             }),
+            "speed_days" => {
+                let b = self.bucketer();
+                self.cached_read(cmd, f, mode, |db| {
+                    to_value(crate::timing::speed_days(&db.conn, f, &b)?)
+                })
+            }
+            "waiting" => {
+                let b = self.bucketer();
+                self.cached_read(cmd, f, mode, |db| {
+                    to_value(crate::timing::waiting(&db.conn, f, &b)?)
+                })
+            }
+            "best_start" => {
+                let (b, now) = (self.bucketer(), self.now());
+                self.cached_read(cmd, f, mode, |db| {
+                    to_value(crate::timing::best_start(&db.conn, f, &b, now)?)
+                })
+            }
             "line_cost" => self.cached_read(cmd, f, mode, |db| {
                 to_value(crate::agents::line_cost(&db.conn, f, mode)?)
             }),
@@ -2251,6 +2271,9 @@ mod tests {
             ("agent_actions", json!({})),
             ("line_cost", json!({})),
             ("efficiency", json!({})),
+            ("waiting", json!({})),
+            ("speed_days", json!({})),
+            ("best_start", json!({})),
             (
                 "session_tree",
                 json!({ "source": "claude_code", "sessionId": "demo-spike-session" }),

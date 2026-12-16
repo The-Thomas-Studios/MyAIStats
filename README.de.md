@@ -36,6 +36,9 @@ Windows 10/11, macOS und Linux.
   und unterbrochenen Aufrufen verloren ging, das Gewicht von CLAUDE.md, MCP-Servern und Skills in
   jeder Anfrage, Komprimierungen, Berechtigungsanfragen mit kopierbaren Regelvorschlägen,
   ungenutzte MCP-Server und Skills und der Subagenten-Baum jeder Sitzung.
+- **Zeit und Tempo:** wie lange die KI arbeitet, während du wartest, und wie lange sie auf dich
+  wartet, Modelltempo pro Tag mit markierten langsamen Tagen und die besten Stunden für schwere
+  Arbeit.
 - **Limits:**
   - 5-Stunden- und Wochenfenster von Claude Code: aus den offiziellen Statuszeilen-Daten
     (Statuszeilen-Helfer) oder aus einer Anfrage an Anthropic
@@ -182,6 +185,8 @@ pnpm --dir ui dev
   Dateien, Fehler, Modelltempo, Kosten pro Zeile, Tarifwahl
 - [Effizienz](docs/efficiency.md): Sitzungszustand, Verluste, Kontextgewicht, Komprimierungen,
   Berechtigungen, ungenutzte MCP-Server und Skills, Subagenten-Baum
+- [Zeit und Tempo](docs/time-and-pace.md): Wartezeit, Tempo pro Tag, beste Startzeit,
+  Vorwarnung vor dem Limit
 - [Wrapped und Daten](docs/wrapped-and-data.md): Rückblick, Erfolge, Export, Sicherung
 - [Berichte und Teilen](docs/reports-and-sharing.md): Wochenbericht, README-Karte, 3D-Stadt,
   ccusage/Tokscale

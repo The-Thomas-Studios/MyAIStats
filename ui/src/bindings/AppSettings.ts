@@ -79,6 +79,14 @@ notifySavedResets: boolean,
  */
 resetHintPct: number, 
 /**
+ * Warn this many minutes before a 5-hour window runs out at the current pace (0 = off).
+ */
+etaLead5hMinutes: number, 
+/**
+ * Warn this many hours before a weekly window runs out at the current pace (0 = off).
+ */
+etaLeadWeeklyHours: number, 
+/**
  * Notify about unusual spend (at most once a day per tool).
  */
 notifyAnomalies: boolean, 

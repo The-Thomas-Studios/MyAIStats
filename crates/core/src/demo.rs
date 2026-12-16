@@ -480,6 +480,7 @@ fn demo_activity(tx: &rusqlite::Transaction, rng: &mut Rng) -> Result<()> {
     let mut n = 0u64;
     let mut looping: Option<(String, String, i64)> = None; // file, hash, calls left
     let mut prev_session = String::new();
+    let mut prev_ts = 0i64;
     let mut since_compact = 0i64;
     let mut agent: Option<String> = None;
     for (key, source, session, ts, model, output, project, sub) in rows {
@@ -498,6 +499,17 @@ fn demo_activity(tx: &rusqlite::Transaction, rng: &mut Rng) -> Result<()> {
                     agent: None,
                 }
             };
+        // What the user typed: the first request of a session and about one in four after
+        // that answers a prompt written a few seconds before it.
+        if !sub && (session != prev_session || rng.f() < 0.25) {
+            let at = ts - rng.range(3_000, 20_000);
+            if session != prev_session || at > prev_ts {
+                a.marks.push(mark("prompt", "", None, at, 0, 0));
+            }
+        }
+        if !sub {
+            prev_ts = ts;
+        }
         if session != prev_session {
             prev_session = session.clone();
             since_compact = 0;
@@ -628,7 +640,13 @@ fn demo_activity(tx: &rusqlite::Transaction, rng: &mut Rng) -> Result<()> {
         } else {
             85.0
         };
-        let first = rng.range(600, 4_500);
+        // Every ninth day the service is slow: later first tokens and a slower pace.
+        let slow_day = (ts / 86_400_000) % 9 == 4;
+        let (first, tps) = if slow_day {
+            (rng.range(3_000, 9_000), tps / 1.8)
+        } else {
+            (rng.range(600, 4_500), tps)
+        };
         let last = first + ((output as f64 / tps) * 1000.0 * (0.7 + rng.f() * 0.6)) as i64;
         a.timings.push(Timing {
             event_key: key.clone(),

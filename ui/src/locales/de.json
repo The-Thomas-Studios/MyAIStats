@@ -796,7 +796,16 @@
     "notifySessionEnd": "Sitzungsbilanz",
     "notifySessionEndHint": "Wenn eine Sitzung endet (15 Minuten ohne Anfrage): Kosten, Tokens und Dauer",
     "sessionEndMin": "Kürzeste gemeldete Sitzung (Minuten)",
-    "sessionEndMinHint": "Kürzere Sitzungen enden ohne Meldung"
+    "sessionEndMinHint": "Kürzere Sitzungen enden ohne Meldung",
+    "etaLead": "Warnen, bevor ein Limit aufgebraucht ist",
+    "etaLeadHint": "Beim aktuellen Tempo. Ersetzt die Prozentwarnung für dieses Fenster: eine Meldung statt zwei.",
+    "eta5h": "5 Stunden",
+    "etaWeekly": "Wöchentlich",
+    "etaOff": "Aus",
+    "etaMinutes_one": "{{count}} Min. vorher",
+    "etaMinutes_other": "{{count}} Min. vorher",
+    "etaHours_one": "{{count}} Stunde vorher",
+    "etaHours_other": "{{count}} Stunden vorher"
   },
   "soon": {
     "badge": "Kommt in einer späteren Version"
@@ -834,7 +843,7 @@
     "history_other": "auf Basis von {{count}} Tagen",
     "budgetExceed": "Bei diesem Tempo überschreiten Sie das Monatsbudget von {{amount}} am {{date}}.",
     "budgetOver": "Das Monatsbudget von {{amount}} ist bereits aufgebraucht.",
-    "paceHit": "Bei diesem Tempo 100 % um {{time}}",
+    "paceHit": "Bei diesem Tempo aufgebraucht: {{time}}",
     "paceSafe": "Erreicht vor dem Zurücksetzen keine 100 %",
     "basisUsage": "aus der Nutzung der letzten Stunde"
   },
@@ -2000,6 +2009,44 @@
       "split": "Subagenten: {{sub}} der Kosten, {{cost}}",
       "none": "Diese Sitzung hat keine Subagenten gestartet.",
       "notSplit": "Das Log markiert Subagenten-Anfragen, aber nicht, welcher Subagent sie stellte."
+    }
+  },
+  "pace": {
+    "wait": {
+      "title": "Wer wartet auf wen",
+      "subtitle": "Die KI arbeitete {{ai}}, während du gewartet hast ({{share}}), und wartete {{user}} auf dich. Ein Zug dauert {{turn}}, du antwortest in {{reply}} (Mediane).",
+      "empty": "Keine Prompts mit Zeiten in diesem Zeitraum",
+      "ai": "KI arbeitet",
+      "user": "Wartet auf dich",
+      "projects": "Nach Projekt",
+      "note": "Lücken über 30 Minuten sind Pausen und zählen nicht ({{pauses}}). Berechtigungsanfragen zählen als Warten auf dich: {{permission}}.",
+      "what": "Prompt-Zeiten"
+    },
+    "speed": {
+      "title": "Tempo nach Tag",
+      "subtitle_one": "{{count}} langsamer Tag von {{days}}",
+      "subtitle_other": "{{count}} langsame Tage von {{days}}",
+      "empty": "Keine gemessenen Antworten in diesem Zeitraum",
+      "slow": "Langsamer Tag",
+      "usual": "Üblich",
+      "model": "Modell",
+      "metric": "Messgröße",
+      "firstShort": "Erstes Token",
+      "tpsShort": "Tok/s",
+      "slowList": "Letzte langsame Tage: {{days}}"
+    },
+    "start": {
+      "title": "Beste Zeit für schwere Arbeit",
+      "subtitle": "Aus den letzten {{weeks}} Wochen: Platz im 5-Stunden-Fenster, Antworttempo und Überlastungen zu jeder Stunde",
+      "empty": "Noch zu wenig Verlauf",
+      "score": "{{n}} / 100",
+      "grid": "Wert nach Wochentag und Stunde",
+      "how": "Platz im 5-Stunden-Fenster zählt 60 %, Tempo 25 %, wenige Überlastungen 15 %. Vorgeschlagen werden nur Stunden, in denen du üblicherweise arbeitest.",
+      "reason": {
+        "fresh": "frisches Fenster",
+        "fast": "schnelle Antworten",
+        "calm": "wenige Überlastungen"
+      }
     }
   }
 }

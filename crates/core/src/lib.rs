@@ -45,6 +45,7 @@ pub mod sources;
 pub mod sqlite_ro;
 pub mod statusline;
 pub mod tags;
+pub mod timing;
 pub mod tz;
 pub mod update;
 pub mod util;

@@ -19,6 +19,7 @@ import type { Loop } from "@/bindings/Loop";
 import type { HeavyFile } from "@/bindings/HeavyFile";
 import type { ErrorStats } from "@/bindings/ErrorStats";
 import type { ModelSpeed } from "@/bindings/ModelSpeed";
+import { SpeedDaysCard } from "@/components/Pace";
 import type { LineCost } from "@/bindings/LineCost";
 
 /** Fixed colour per action kind (categorical order, never by rank). */
@@ -303,8 +304,9 @@ export default function Agents() {
         <ErrorsCard stats={errors.data} loading={!errors.data} />
         <ErrorToolsCard stats={errors.data} />
       </Grid>
-      <Grid className="mt-4 grid-cols-1">
+      <Grid className="mt-4 grid-cols-1 xl:grid-cols-2">
         <SpeedCard rows={speed.data} />
+        <SpeedDaysCard />
       </Grid>
     </>
   );

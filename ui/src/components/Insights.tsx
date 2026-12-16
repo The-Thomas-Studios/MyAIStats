@@ -9,7 +9,7 @@ import { Badge, Skeleton } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { useAction, useAppInfo, useDash } from "@/hooks/api";
-import { fmtDay, fmtMoney, fmtTokens, fmtTs, shortModel } from "@/lib/format";
+import { fmtDay, fmtMoney, fmtTokens, fmtTs, fmtWhen, shortModel } from "@/lib/format";
 import { toolName } from "@/lib/tools";
 import { useState } from "react";
 import type { Anomaly } from "@/bindings/Anomaly";
@@ -272,7 +272,7 @@ export function paceText(
   if (!f) return null;
   if (f.hitsBeforeReset && f.hitsAt != null) {
     return t("forecast.paceHit", {
-      time: fmtTs(f.hitsAt, new Date(f.hitsAt).toDateString() !== new Date().toDateString()),
+      time: fmtWhen(f.hitsAt),
     });
   }
   if (f.ratePerHour != null && f.ratePerHour > 0 && f.usedPercent < 100)

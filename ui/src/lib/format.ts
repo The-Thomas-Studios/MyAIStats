@@ -70,6 +70,17 @@ export function fmtTs(ms: number, withDate = true): string {
   }).format(new Date(ms));
 }
 
+/** "14:00" today, "Fri 14:00" within the next six days, else the date and time. */
+export function fmtWhen(ms: number, now = Date.now()): string {
+  const d = new Date(ms);
+  const n = new Date(now);
+  const midnight = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((midnight(d) - midnight(n)) / 86_400_000);
+  if (days === 0) return fmtTs(ms, false);
+  if (days > 0 && days < 7) return new Intl.DateTimeFormat(locale(), { weekday: "short", hour: "2-digit", minute: "2-digit" }).format(d);
+  return fmtTs(ms);
+}
+
 /** Date of a timestamp in the viewer's local time, e.g. "14 December 2026". */
 export function fmtDate(ms: number): string {
   return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "long", year: "numeric" }).format(new Date(ms));

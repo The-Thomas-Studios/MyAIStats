@@ -13,6 +13,7 @@ import { chrome, tipHtml, tooltipBase, axisLabel } from "@/components/charts/the
 import { useCall, useDash, useSettings } from "@/hooks/api";
 import { anomalyText } from "@/components/Insights";
 import { ActiveHoursCard } from "@/components/ActiveHours";
+import { WaitingCard } from "@/components/Pace";
 import type { Anomaly } from "@/bindings/Anomaly";
 import { dayToIso } from "@/lib/days";
 import { cssColor } from "@/lib/colors";
@@ -210,6 +211,10 @@ export default function Time() {
 
       <Grid className="mt-4">
         <ActiveHoursCard />
+      </Grid>
+
+      <Grid className="mt-4">
+        <WaitingCard />
       </Grid>
 
       <Grid className="mt-4 grid-cols-1 xl:grid-cols-5">

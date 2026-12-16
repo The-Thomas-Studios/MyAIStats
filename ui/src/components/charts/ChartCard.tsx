@@ -32,6 +32,7 @@ export function ChartCard({
   className,
   onClick,
   empty,
+  footer,
 }: {
   title: string;
   subtitle?: string;
@@ -46,6 +47,8 @@ export function ChartCard({
   className?: string;
   onClick?: (p: unknown) => void;
   empty?: ReactNode;
+  /** Rendered under the chart, inside the card. */
+  footer?: ReactNode;
 }) {
   const { t } = useTranslation();
   const [asTable, setAsTable] = useState(false);
@@ -107,6 +110,7 @@ export function ChartCard({
           </AnimatePresence>
         )}
       </div>
+      {footer}
     </Card>
   );
 }

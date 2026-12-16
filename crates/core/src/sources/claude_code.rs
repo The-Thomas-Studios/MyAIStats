@@ -113,6 +113,10 @@ struct Line {
     tool_use_result: Option<Box<RawValue>>,
     /// Kept raw: only types, names and sizes are read from it.
     attachment: Option<Box<RawValue>>,
+    #[serde(rename = "isMeta", default)]
+    is_meta: bool,
+    #[serde(rename = "isCompactSummary", default)]
+    is_compact_summary: bool,
 }
 
 #[derive(Deserialize)]
@@ -509,10 +513,24 @@ fn parse(path: &Path, prev: Option<&FileCursor>) -> Result<ParseOutput> {
                             kind: "interrupt".into(),
                             ..base(ts)
                         });
-                    } else if let Some(name) = command_name(raw) {
+                        return;
+                    }
+                    if let Some(name) = command_name(raw) {
                         out.activity.marks.push(Mark {
                             kind: "command".into(),
                             name,
+                            ..base(ts)
+                        });
+                    }
+                    // Something the user typed in the main agent: only its time is kept.
+                    let typed = !line.is_meta
+                        && !line.is_compact_summary
+                        && agent.is_none()
+                        && !contains(raw, b"<local-command-stdout>")
+                        && !contains(raw, b"<local-command-stderr>");
+                    if typed {
+                        out.activity.marks.push(Mark {
+                            kind: "prompt".into(),
                             ..base(ts)
                         });
                     }
@@ -912,6 +930,10 @@ mod tests {
             r#"{"type":"user","sessionId":"s1","timestamp":"2026-01-05T10:00:32.000Z","toolUseResult":{"interrupted":true},"message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"c5","content":"REDACTED"}]}}"#,
             r#"{"type":"user","sessionId":"s1","timestamp":"2026-01-05T10:00:33.000Z","message":{"role":"user","content":[{"type":"text","text":"[Request interrupted by user]"}]}}"#,
             r#"{"type":"system","subtype":"compact_boundary","sessionId":"s1","timestamp":"2026-01-05T10:05:00.000Z","compactMetadata":{"trigger":"manual","preTokens":120000,"postTokens":9000}}"#,
+            r#"{"type":"user","sessionId":"s1","timestamp":"2026-01-05T10:05:01.000Z","isCompactSummary":true,"message":{"role":"user","content":"REDACTED"}}"#,
+            r#"{"type":"user","sessionId":"s1","timestamp":"2026-01-05T10:05:30.000Z","isMeta":true,"message":{"role":"user","content":"REDACTED"}}"#,
+            r#"{"type":"user","sessionId":"s1","timestamp":"2026-01-05T10:05:40.000Z","message":{"role":"user","content":"<local-command-stdout>REDACTED</local-command-stdout>"}}"#,
+            r#"{"type":"user","sessionId":"s1","timestamp":"2026-01-05T10:06:00.000Z","message":{"role":"user","content":[{"type":"text","text":"REDACTED"}]}}"#,
         ];
         std::fs::write(&path, lines.join("\n") + "\n").unwrap();
         let out = parse(&path, None).unwrap();
@@ -950,6 +972,9 @@ mod tests {
             (c[0].name.as_str(), c[0].value, c[0].value2),
             ("manual", 120_000, 9_000)
         );
+        // What the user typed: the slash command and the last line, by time only.
+        let typed: Vec<i64> = find("prompt").iter().map(|p| p.ts).collect();
+        assert_eq!(typed, [1_767_607_201_000, 1_767_607_560_000]);
         // No mark carries text.
         assert!(m.iter().all(|x| !format!("{x:?}").contains("REDACTED")));
     }

@@ -658,7 +658,7 @@ pub struct ModelSpeed {
 }
 
 /// Longest gap that still counts as answering, not waiting for the user.
-const MAX_ANSWER_MS: i64 = 15 * 60_000;
+pub const MAX_ANSWER_MS: i64 = 15 * 60_000;
 
 fn median(v: &mut [i64]) -> i64 {
     if v.is_empty() {

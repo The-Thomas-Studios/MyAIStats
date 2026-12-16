@@ -145,6 +145,30 @@ export default function Settings() {
               <span className="tabular w-10 text-right text-xs">{s.limitThreshold}%</span>
             </div>
           </Field>
+          <Field label={t("settings.etaLead")} hint={t("settings.etaLeadHint")}>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+              <label className="flex items-center gap-2">
+                <span className="text-fg-3">{t("settings.eta5h")}</span>
+                <Select value={s.etaLead5hMinutes} onChange={(e) => set({ etaLead5hMinutes: Number(e.target.value) })} data-testid="eta-5h" aria-label={t("settings.eta5h")}>
+                  {[0, 15, 30, 60, 120].map((m) => (
+                    <option key={m} value={m}>
+                      {m === 0 ? t("settings.etaOff") : t("settings.etaMinutes", { count: m })}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <label className="flex items-center gap-2">
+                <span className="text-fg-3">{t("settings.etaWeekly")}</span>
+                <Select value={s.etaLeadWeeklyHours} onChange={(e) => set({ etaLeadWeeklyHours: Number(e.target.value) })} data-testid="eta-weekly" aria-label={t("settings.etaWeekly")}>
+                  {[0, 3, 6, 12, 24, 48].map((h) => (
+                    <option key={h} value={h}>
+                      {h === 0 ? t("settings.etaOff") : t("settings.etaHours", { count: h })}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+            </div>
+          </Field>
           <Field label={t("settings.notifyBudgets")}>
             <Switch checked={s.notifyBudgets} onChange={(v) => set({ notifyBudgets: v })} label={t("settings.notifyBudgets")} />
           </Field>

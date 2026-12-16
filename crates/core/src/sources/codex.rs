@@ -185,6 +185,9 @@ struct State {
     /// First output written after that input.
     #[serde(default)]
     first_output: Option<i64>,
+    /// A subagent thread: its user messages come from the parent agent, not the user.
+    #[serde(default)]
+    subagent: bool,
 }
 
 fn rollout_thread_id(path: &Path) -> Option<String> {
@@ -381,6 +384,16 @@ fn activity_line(
             if let Some(ts) = ts {
                 state.last_input = Some(ts);
                 state.first_output = None;
+                // Something the user typed: only its time is kept.
+                if !state.subagent {
+                    ctx.out.activity.marks.push(Mark {
+                        source: ID.into(),
+                        session_id: session_of(state, ctx),
+                        ts,
+                        kind: "prompt".into(),
+                        ..Default::default()
+                    });
+                }
             }
         }
         // Session moments: a compaction, an interrupted turn, and the size of the instructions
@@ -552,6 +565,14 @@ fn handle_line(raw: &[u8], state: &mut State, ctx: &mut Ctx) {
         }
     }
 
+    if ty == "session_meta"
+        && payload
+            .get("source")
+            .and_then(|s| s.get("subagent"))
+            .is_some()
+    {
+        state.subagent = true;
+    }
     activity_line(payload, ty, ptype, ts, raw, state, ctx);
     match ty {
         "session_meta" => {
@@ -791,6 +812,7 @@ mod tests {
             r#"{"timestamp":"2026-01-05T10:00:00.000Z","type":"session_meta","payload":{"id":"0194a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a99","cwd":"/home/demo/api","instructions":"REDACTEDREDACTEDREDACTEDREDACTED"}}"#,
             r#"{"timestamp":"2026-01-05T10:01:00.000Z","type":"compacted","payload":{"message":"REDACTED"}}"#,
             r#"{"timestamp":"2026-01-05T10:02:00.000Z","type":"event_msg","payload":{"type":"turn_aborted","reason":"interrupted"}}"#,
+            r#"{"timestamp":"2026-01-05T10:03:00.000Z","type":"event_msg","payload":{"type":"user_message","message":"REDACTED"}}"#,
         ];
         std::fs::write(&path, lines.join("\n") + "\n").unwrap();
         let out = parse(&path, None).unwrap();
@@ -805,7 +827,8 @@ mod tests {
             [
                 ("ctx", "instructions"),
                 ("compact", "unknown"),
-                ("interrupt", "")
+                ("interrupt", ""),
+                ("prompt", "")
             ]
         );
         let ctx = &out.activity.marks[0];

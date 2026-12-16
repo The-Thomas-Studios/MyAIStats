@@ -79,6 +79,18 @@ fn table(key: &str) -> Option<[&'static str; 4]> {
             "{tool} {window}: Limit erreicht",
             "{tool} {window}: límite alcanzado",
         ],
+        "eta_title" => [
+            "{tool} {window}: лимит закончится {time}",
+            "{tool} {window} runs out {time}",
+            "{tool} {window} ist {time} aufgebraucht",
+            "{tool} {window} se agotará {time}",
+        ],
+        "eta_body" => [
+            "При нынешнем темпе ({rate}% в час). Сейчас использовано {pct}%. {reset}",
+            "At the current pace ({rate}% an hour). {pct}% used now. {reset}",
+            "Beim aktuellen Tempo ({rate} % pro Stunde). Jetzt {pct} % verbraucht. {reset}",
+            "Al ritmo actual ({rate} % por hora). Ahora llevas el {pct} %. {reset}",
+        ],
         "reset_at" => ["Сброс в {time}.", "Resets at {time}.", "Zurückgesetzt um {time}.", "Se reinicia a las {time}."],
         "reset_title" => [
             "{tool} {window}: окно сброшено",
@@ -550,6 +562,17 @@ pub fn money(lang: &str, currency: &str, rate: f64, usd: f64) -> String {
     }
 }
 
+/// Short weekday name, Monday = 0.
+pub fn weekday_short(lang: &str, i: usize) -> &'static str {
+    const NAMES: [[&str; 7]; 4] = [
+        ["пн", "вт", "ср", "чт", "пт", "сб", "вс"],
+        ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        ["Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa.", "So."],
+        ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"],
+    ];
+    NAMES[idx(lang)][i % 7]
+}
+
 /// `1h 40m` style durations.
 pub fn duration(lang: &str, ms: i64) -> String {
     let m = (ms.max(0) + 59_999) / 60_000;
@@ -628,6 +651,8 @@ mod tests {
             "limit_title",
             "limit_body",
             "limit_full_title",
+            "eta_title",
+            "eta_body",
             "reset_at",
             "reset_title",
             "reset_body",

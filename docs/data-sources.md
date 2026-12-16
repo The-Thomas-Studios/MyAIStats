@@ -92,6 +92,9 @@ distro is never started just to be scanned.
   Response time: from the last user line before a response to the first and the last copy of
   that response.
 * **Session marks (parser version 5).** Sizes and names only, never text; see efficiency.md.
+  * A `type: "user"` line you typed (not a tool result, `isMeta`, `isCompactSummary`, a
+    subagent line or local command output; interrupts excluded) → a `prompt` mark: its time
+    only, for [waiting time](time-and-pace.md).
   * `type: "system", subtype: "compact_boundary"`: `compactMetadata { trigger, preTokens,
     postTokens }` → a compaction (auto or manual, tokens before and after).
   * `attachment` lines: `instructions.files[] { path, content }` → the path and size of each
@@ -151,7 +154,8 @@ distro is never started just to be scanned.
 * **Session marks (parser version 5).** The top-level `compacted` line → a compaction (Codex
   does not say whether it was automatic); `event_msg` `turn_aborted` → an interrupted turn;
   `session_meta.payload.instructions` → the size of the instructions (AGENTS.md) the session
-  started with (measured and dropped). Codex logs no permission decisions, skills or subagents.
+  started with (measured and dropped); `event_msg` `user_message` → a `prompt` mark (its time
+  only; not in subagent sessions). Codex logs no permission decisions, skills or subagents.
 * **Resets.** Codex writes no saved resets and no reset events: its logs have no counterpart of
   Anthropic's `cedar_ember`. Its resets (scheduled and early) are found the same way as for every
   tool, from the history of its `limit_snapshot` rows (see limits-and-alerts.md); a Codex reset is

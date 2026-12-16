@@ -34,6 +34,9 @@ Linux.
   rechazadas e interrumpidas, el peso de CLAUDE.md, servidores MCP y skills en cada solicitud,
   compactaciones, solicitudes de permiso con reglas sugeridas para copiar, servidores MCP y skills
   sin uso y el árbol de subagentes de cada sesión.
+- **Tiempo y ritmo:** cuánto trabaja la IA mientras esperas y cuánto te espera a ti, velocidad
+  de los modelos por día con los días lentos marcados y las mejores horas para empezar trabajo
+  pesado.
 - **Límites:**
   - ventanas de 5 horas y semanales de Claude Code: a partir de los datos oficiales de la línea
     de estado (asistente de línea de estado) o de una consulta a Anthropic (activada
@@ -181,6 +184,8 @@ pnpm --dir ui dev
   errores, velocidad de modelos, coste por línea, elección de plan
 - [Eficiencia](docs/efficiency.md): salud de las sesiones, pérdidas, peso del contexto,
   compactaciones, permisos, servidores MCP y skills sin uso, árbol de subagentes
+- [Tiempo y ritmo](docs/time-and-pace.md): tiempo de espera, velocidad por día, mejor hora de
+  inicio, aviso antes del límite
 - [Wrapped y datos](docs/wrapped-and-data.md): resumen, logros, exportación, copias de seguridad
 - [Informes y compartir](docs/reports-and-sharing.md): informe semanal, tarjeta para el README,
   ciudad 3D, ccusage/Tokscale

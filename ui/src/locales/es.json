@@ -796,7 +796,16 @@
     "notifySessionEnd": "Resumen de sesión",
     "notifySessionEndHint": "Cuando una sesión termina (15 minutos sin solicitudes): su coste, tokens y duración",
     "sessionEndMin": "Sesión más corta que se resume (minutos)",
-    "sessionEndMinHint": "Las sesiones más cortas terminan sin aviso"
+    "sessionEndMinHint": "Las sesiones más cortas terminan sin aviso",
+    "etaLead": "Avisar antes de que se agote un límite",
+    "etaLeadHint": "Al ritmo actual. Sustituye al aviso por porcentaje de esa ventana: recibes un aviso, no dos.",
+    "eta5h": "5 horas",
+    "etaWeekly": "Semanal",
+    "etaOff": "Desactivado",
+    "etaMinutes_one": "{{count}} min antes",
+    "etaMinutes_other": "{{count}} min antes",
+    "etaHours_one": "{{count}} hora antes",
+    "etaHours_other": "{{count}} horas antes"
   },
   "soon": {
     "badge": "Llegará en una próxima versión"
@@ -834,7 +843,7 @@
     "history_other": "con {{count}} días de datos",
     "budgetExceed": "A este ritmo superarás el presupuesto mensual de {{amount}} el {{date}}.",
     "budgetOver": "Ya has agotado el presupuesto mensual de {{amount}}.",
-    "paceHit": "A este ritmo, 100 % a las {{time}}",
+    "paceHit": "A este ritmo se agota: {{time}}",
     "paceSafe": "No llegará al 100 % antes del reinicio",
     "basisUsage": "según el uso de la última hora"
   },
@@ -2000,6 +2009,44 @@
       "split": "Subagentes: {{sub}} del coste, {{cost}}",
       "none": "Esta sesión no inició subagentes.",
       "notSplit": "El registro marca las solicitudes de subagentes, pero no qué subagente las hizo."
+    }
+  },
+  "pace": {
+    "wait": {
+      "title": "Quién espera a quién",
+      "subtitle": "La IA trabajó {{ai}} mientras esperabas ({{share}}) y te esperó {{user}}. Un turno dura {{turn}}; tú respondes en {{reply}} (medianas).",
+      "empty": "No hay solicitudes con hora en este periodo",
+      "ai": "La IA trabaja",
+      "user": "Te espera a ti",
+      "projects": "Por proyecto",
+      "note": "Los huecos de más de 30 minutos son pausas y no cuentan ({{pauses}}). Las solicitudes de permiso cuentan como espera tuya: {{permission}}.",
+      "what": "horas de las solicitudes"
+    },
+    "speed": {
+      "title": "Velocidad por día",
+      "subtitle_one": "{{count}} día lento de {{days}}",
+      "subtitle_other": "{{count}} días lentos de {{days}}",
+      "empty": "No hay respuestas medidas en este periodo",
+      "slow": "Día lento",
+      "usual": "Lo habitual",
+      "model": "Modelo",
+      "metric": "Medida",
+      "firstShort": "Primer token",
+      "tpsShort": "tok/s",
+      "slowList": "Últimos días lentos: {{days}}"
+    },
+    "start": {
+      "title": "Mejor momento para el trabajo pesado",
+      "subtitle": "De las últimas {{weeks}} semanas: margen en la ventana de 5 horas, velocidad de respuesta y sobrecargas en cada hora",
+      "empty": "Aún no hay suficiente historial",
+      "score": "{{n}} / 100",
+      "grid": "Puntuación por día y hora",
+      "how": "El margen en la ventana de 5 horas pesa un 60 %, la velocidad un 25 % y pocas sobrecargas un 15 %. Solo se sugieren horas en las que sueles trabajar.",
+      "reason": {
+        "fresh": "ventana nueva",
+        "fast": "respuestas rápidas",
+        "calm": "pocas sobrecargas"
+      }
     }
   }
 }

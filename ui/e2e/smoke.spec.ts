@@ -161,7 +161,7 @@ test("overview shows the unusual-spend banner and the month forecast", async ({ 
 test("limits show the pace towards 100%", async ({ page }) => {
   await mockApi(page);
   await page.goto("/#/limits");
-  await expect(page.getByText(/At this pace 100% at|Will not hit 100% before the reset/).first()).toBeVisible();
+  await expect(page.getByText(/Runs out at this pace|Will not hit 100% before the reset/).first()).toBeVisible();
 });
 
 test("the session drawer flags a bloated context", async ({ page }) => {

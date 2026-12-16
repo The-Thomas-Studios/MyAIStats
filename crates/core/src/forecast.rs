@@ -378,32 +378,40 @@ pub fn limit_forecasts(
     let mut out = Vec::new();
     for w in windows {
         let Some(used) = w.used_percent else { continue };
-        // Observations of the current window in the last hour.
+        // Observations of the current window in the last hour; for weekly windows the last day,
+        // so the forecast does not swing with every busy hour.
         let window_start = match (w.resets_at, w.window_minutes) {
             (Some(r), Some(m)) => Some(r - m * 60_000),
             _ => None,
         };
+        let long = w.window != "5h" && w.window_minutes.is_none_or(|m| m > 300);
+        let (lookback, min_span) = if long {
+            (24 * HOUR, HOUR)
+        } else {
+            (HOUR, 5 * 60_000)
+        };
         let pts: Vec<(i64, f64)> = w
             .history
             .iter()
-            .filter(|p| p.at >= now - HOUR && window_start.is_none_or(|s| p.at >= s))
+            .filter(|p| p.at >= now - lookback && window_start.is_none_or(|s| p.at >= s))
             .map(|p| (p.at, p.used_percent))
             .collect();
         let span = pts.last().map_or(0, |l| l.0) - pts.first().map_or(0, |f| f.0);
-        let (rate, basis) = match slope(&pts).filter(|_| span >= 5 * 60_000) {
+        let (rate, basis) = match slope(&pts).filter(|_| span >= min_span) {
             Some(r) => (Some(r.max(0.0)), "snapshots"),
             None => {
-                // Share of this window's spend made in the last hour.
+                // Share of this window's spend made in the lookback.
                 let start = window_start.unwrap_or(now - w.window_minutes.unwrap_or(300) * 60_000);
-                let (last_hour, window): (f64, f64) = conn.query_row(
+                let from = (now - lookback).max(start);
+                let (recent, window): (f64, f64) = conn.query_row(
                     "SELECT coalesce(sum(CASE WHEN ts >= ?3 THEN coalesce(cost_api,0) END),0),
                             coalesce(sum(coalesce(cost_api,0)),0)
                      FROM usage_event WHERE source = ?1 AND ts >= ?2 AND ts <= ?4",
-                    params![w.tool, start, now - HOUR, now],
+                    params![w.tool, start, from, now],
                     |r| Ok((r.get(0)?, r.get(1)?)),
                 )?;
-                if window > 0.0 && used > 0.0 {
-                    (Some(used * last_hour / window / HOUR as f64), "usage")
+                if window > 0.0 && used > 0.0 && now > from {
+                    (Some(used * recent / window / (now - from) as f64), "usage")
                 } else {
                     (None, "usage")
                 }

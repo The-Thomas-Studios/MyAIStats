@@ -70,6 +70,10 @@ pub struct AppSettings {
     pub notify_saved_resets: bool,
     /// Window percent from which spending a saved reset is suggested.
     pub reset_hint_pct: f64,
+    /// Warn this many minutes before a 5-hour window runs out at the current pace (0 = off).
+    pub eta_lead_5h_minutes: u32,
+    /// Warn this many hours before a weekly window runs out at the current pace (0 = off).
+    pub eta_lead_weekly_hours: u32,
     /// Notify about unusual spend (at most once a day per tool).
     pub notify_anomalies: bool,
     /// Notify when a session's context grows too large (once per session).
@@ -160,6 +164,8 @@ impl Default for AppSettings {
             update_check: false,
             session_end_min_minutes: 5,
             reset_hint_pct: 85.0,
+            eta_lead_5h_minutes: 30,
+            eta_lead_weekly_hours: 12,
             notify_anomalies: true,
             notify_context: true,
             notify_achievements: true,
@@ -221,6 +227,8 @@ impl AppSettings {
             85.0
         };
         s.context_warn_pct = s.context_warn_pct.clamp(10.0, 100.0);
+        s.eta_lead_5h_minutes = s.eta_lead_5h_minutes.min(240);
+        s.eta_lead_weekly_hours = s.eta_lead_weekly_hours.min(96);
         s.city_length_mm = if s.city_length_mm.is_finite() {
             s.city_length_mm.clamp(40.0, 500.0)
         } else {

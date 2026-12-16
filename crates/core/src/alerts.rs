@@ -8,7 +8,7 @@
 use std::collections::HashMap;
 
 use anyhow::Result;
-use chrono::{TimeZone, Utc};
+use chrono::{Datelike, TimeZone, Utc};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -95,6 +95,107 @@ impl Ctx<'_> {
     }
 }
 
+impl Ctx<'_> {
+    /// `14:00` today, `Fri 14:00` within a week, else the date and time.
+    fn when(&self, ts: i64) -> String {
+        let days = self.bucketer.today(ts) - self.today();
+        if !(1..7).contains(&days) {
+            return self.clock(ts);
+        }
+        let Some(dt) = Utc.timestamp_millis_opt(ts).single() else {
+            return String::new();
+        };
+        let local = dt.with_timezone(&self.bucketer.tz);
+        let wd = local.weekday().num_days_from_monday() as usize;
+        format!(
+            "{} {}",
+            i18n::weekday_short(self.lang(), wd),
+            local.format("%H:%M")
+        )
+    }
+}
+
+/// Key of the percent warning of one window cycle (shared with the ETA notice for dedup).
+fn warn_key(tool: &str, window: &str, cycle: i64) -> String {
+    format!("limit:{tool}:{window}:{cycle}:warn")
+}
+
+fn eta_key(tool: &str, window: &str, cycle: i64) -> String {
+    format!("eta:{tool}:{window}:{cycle}")
+}
+
+/// "Claude weekly runs out Fri 14:00": a window that reaches 100% before its reset at the
+/// current pace, within the lead time set in Settings. One per window cycle, and none when the
+/// percent warning of the same cycle was already sent (or the other way round).
+fn eta_notices(conn: &Connection, c: &Ctx, out: &mut Vec<Notice>) -> Result<()> {
+    let s = c.settings;
+    if !s.notify_limits {
+        return Ok(());
+    }
+    let lang = c.lang();
+    let windows = query::limits(conn, c.now)?;
+    for f in forecast::limit_forecasts(conn, &windows, c.now)? {
+        let lead = if f.window == "5h" {
+            s.eta_lead_5h_minutes as i64 * 60_000
+        } else {
+            s.eta_lead_weekly_hours as i64 * HOUR
+        };
+        let Some(hits) = f.hits_at else { continue };
+        if lead == 0 || !f.hits_before_reset || f.used_percent >= 100.0 || hits <= c.now {
+            continue;
+        }
+        if hits - c.now > lead {
+            continue;
+        }
+        let cycle = f.resets_at.unwrap_or(c.today());
+        if was_sent(conn, &warn_key(&f.tool, &f.window, cycle))? {
+            continue;
+        }
+        // The ETA says more than the percent warning: drop a warning made in the same pass.
+        out.retain(|n| n.key != warn_key(&f.tool, &f.window, cycle));
+        let reset = f
+            .resets_at
+            .map(|r| t(lang, "reset_at", &[("time", &c.when(r))]))
+            .unwrap_or_default();
+        let rate = f.rate_per_hour.unwrap_or(0.0);
+        let rate = if rate < 10.0 {
+            format!("{:.1}", rate)
+        } else {
+            format!("{}", rate.round())
+        };
+        let rate = if lang == "en" {
+            rate
+        } else {
+            rate.replace('.', ",")
+        };
+        out.push(Notice {
+            key: eta_key(&f.tool, &f.window, cycle),
+            kind: "limit".into(),
+            title: t(
+                lang,
+                "eta_title",
+                &[
+                    ("tool", &i18n::tool_name(&f.tool)),
+                    ("window", &i18n::window_name(lang, &f.window)),
+                    ("time", &c.when(hits)),
+                ],
+            ),
+            body: t(
+                lang,
+                "eta_body",
+                &[
+                    ("rate", &rate),
+                    ("pct", &pct(lang, f.used_percent)),
+                    ("reset", &reset),
+                ],
+            )
+            .trim()
+            .to_string(),
+        });
+    }
+    Ok(())
+}
+
 fn pct(lang: &str, v: f64) -> String {
     let _ = lang;
     format!("{}", v.round() as i64)
@@ -149,10 +250,13 @@ fn limit_notices(conn: &Connection, c: &Ctx, out: &mut Vec<Notice>) -> Result<()
             if used < s.limit_threshold {
                 continue;
             }
-            // One warning and one "limit reached" per window cycle.
+            // One warning and one "limit reached" per window cycle; no warning after the
+            // ETA notice of the same cycle.
             let cycle = w.resets_at.unwrap_or(c.today());
             let full = used >= 100.0;
-            let level = if full { "full" } else { "warn" };
+            if !full && was_sent(conn, &eta_key(&w.tool, &w.window, cycle))? {
+                continue;
+            }
             let tool = i18n::tool_name(&w.tool);
             let window = i18n::window_name(lang, &w.window);
             let reset = w
@@ -174,7 +278,11 @@ fn limit_notices(conn: &Connection, c: &Ctx, out: &mut Vec<Notice>) -> Result<()
                 )
             };
             out.push(Notice {
-                key: format!("limit:{}:{}:{cycle}:{level}", w.tool, w.window),
+                key: if full {
+                    format!("limit:{}:{}:{cycle}:full", w.tool, w.window)
+                } else {
+                    warn_key(&w.tool, &w.window, cycle)
+                },
                 kind: "limit".into(),
                 title,
                 body: t(lang, "limit_body", &[("pct", &p), ("reset", &reset)])
@@ -652,6 +760,7 @@ pub fn evaluate(conn: &Connection, c: &Ctx, flags: &[ContextReport]) -> Result<V
     }
     let mut all = Vec::new();
     limit_notices(conn, c, &mut all)?;
+    eta_notices(conn, c, &mut all)?;
     saved_reset_notices(conn, c, &mut all)?;
     budget_notices(conn, c, &mut all)?;
     anomaly_notices(conn, c, &mut all)?;
@@ -891,6 +1000,79 @@ mod tests {
         let full = evaluate(&db.conn, &c, &[]).unwrap();
         assert_eq!(full.len(), 1);
         assert_eq!(full[0].title, "Claude 5h: limit reached");
+    }
+
+    #[test]
+    fn eta_notice_replaces_the_percent_warning_and_comes_once() {
+        let mut db = Db::open_in_memory().unwrap();
+        let reset = NOW + 2 * HOUR;
+        // 60% → 84% over the last half hour: 48%/h, 100% in 20 minutes.
+        put(
+            &mut db,
+            &[
+                snap("claude_code", 60.0, NOW - 30 * 60_000, reset),
+                snap("claude_code", 72.0, NOW - 15 * 60_000, reset),
+                snap("claude_code", 84.0, NOW, reset),
+            ],
+        );
+        let (s, p, b) = (settings(), PriceBook::default(), Bucketer::from_name("UTC"));
+        let c = Ctx {
+            settings: &s,
+            prices: &p,
+            bucketer: &b,
+            now: NOW,
+        };
+        let n = evaluate(&db.conn, &c, &[]).unwrap();
+        assert_eq!(n.len(), 1, "{n:?}");
+        assert_eq!(n[0].title, "Claude 5h runs out 06:06");
+        assert_eq!(
+            n[0].body,
+            "At the current pace (48% an hour). 84% used now. Resets at 07:46."
+        );
+        // Neither the ETA nor the percent warning comes again in this cycle.
+        let later = Ctx {
+            now: NOW + 5 * 60_000,
+            ..c
+        };
+        assert!(evaluate(&db.conn, &later, &[]).unwrap().is_empty());
+    }
+
+    #[test]
+    fn eta_notice_waits_for_the_lead_time_and_names_the_weekday() {
+        let mut db = Db::open_in_memory().unwrap();
+        let reset = NOW + 4 * 24 * HOUR;
+        let weekly = |pct: f64, at: i64| LimitSnapshot {
+            window: "weekly".into(),
+            window_minutes: Some(7 * 24 * 60),
+            ..snap("claude_code", pct, at, reset)
+        };
+        // 2% an hour over the last day: 50% → 100% in 25 hours (Sunday 06:46 UTC).
+        put(&mut db, &[weekly(2.0, NOW - 24 * HOUR), weekly(50.0, NOW)]);
+        let (p, b) = (PriceBook::default(), Bucketer::from_name("UTC"));
+        let with_lead = |hours: u32| AppSettings {
+            limit_threshold: 95.0,
+            eta_lead_weekly_hours: hours,
+            ..settings()
+        };
+        let ctx = |s| Ctx {
+            settings: s,
+            prices: &p,
+            bucketer: &b,
+            now: NOW,
+        };
+        // 25 hours away, the lead is 12 hours: nothing yet.
+        let s = with_lead(12);
+        assert!(evaluate(&db.conn, &ctx(&s), &[]).unwrap().is_empty());
+        let s = with_lead(48);
+        let n = evaluate(&db.conn, &ctx(&s), &[]).unwrap();
+        assert_eq!(n.len(), 1, "{n:?}");
+        assert_eq!(n[0].title, "Claude weekly runs out Sun 06:46");
+        // Off when the lead is 0.
+        let mut db2 = Db::open_in_memory().unwrap();
+        put(&mut db2, &[weekly(2.0, NOW - 24 * HOUR), weekly(50.0, NOW)]);
+        let s = with_lead(0);
+        let c = ctx(&s);
+        assert!(evaluate(&db2.conn, &c, &[]).unwrap().is_empty());
     }
 
     #[test]
