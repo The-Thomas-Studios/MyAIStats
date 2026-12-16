@@ -23030,5 +23030,2908 @@
    }
   ],
   "weeks": 8.005952380952381
+ },
+ "folder_costs": {
+  "projects": [
+   {
+    "name": "Project G",
+    "cost": 285.12040425000026,
+    "reads": 1668,
+    "edits": 1876,
+    "rest": false,
+    "outside": false,
+    "children": [
+     {
+      "name": "src",
+      "cost": 169.85516516666678,
+      "reads": 1152,
+      "edits": 1305,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "main.rs",
+        "cost": 45.703226658333314,
+        "reads": 339,
+        "edits": 361,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "lib.rs",
+        "cost": 34.556633658333304,
+        "reads": 242,
+        "edits": 292,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "db",
+        "cost": 28.379065154166685,
+        "reads": 137,
+        "edits": 186,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "schema.sql",
+          "cost": 28.379065154166685,
+          "reads": 137,
+          "edits": 186,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "api",
+        "cost": 27.295456933333345,
+        "reads": 197,
+        "edits": 193,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "routes.ts",
+          "cost": 27.295456933333345,
+          "reads": 197,
+          "edits": 193,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "components",
+        "cost": 17.11072275,
+        "reads": 121,
+        "edits": 145,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "App.tsx",
+          "cost": 17.11072275,
+          "reads": 121,
+          "edits": 145,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "util",
+        "cost": 9.128685629166668,
+        "reads": 58,
+        "edits": 71,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "format.ts",
+          "cost": 9.128685629166668,
+          "reads": 58,
+          "edits": 71,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "config.yaml",
+        "cost": 7.681374383333333,
+        "reads": 58,
+        "edits": 57,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     },
+     {
+      "name": "github.com",
+      "cost": 36.47374800000001,
+      "reads": 11,
+      "edits": 0,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "demo",
+        "cost": 36.47374800000001,
+        "reads": 11,
+        "edits": 0,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "Project G",
+          "cost": 36.47374800000001,
+          "reads": 11,
+          "edits": 0,
+          "rest": false,
+          "outside": false,
+          "children": [
+           {
+            "name": "src",
+            "cost": 35.15142840000001,
+            "reads": 10,
+            "edits": 0,
+            "rest": false,
+            "outside": false,
+            "children": [
+             {
+              "name": "main.rs",
+              "cost": 31.184469600000003,
+              "reads": 8,
+              "edits": 0,
+              "rest": false,
+              "outside": false,
+              "children": []
+             },
+             {
+              "name": "config.yaml",
+              "cost": 2.6446392,
+              "reads": 1,
+              "edits": 0,
+              "rest": false,
+              "outside": false,
+              "children": []
+             },
+             {
+              "name": "api/routes.ts",
+              "cost": 1.3223196,
+              "reads": 1,
+              "edits": 0,
+              "rest": false,
+              "outside": false,
+              "children": []
+             }
+            ]
+           },
+           {
+            "name": "tests",
+            "cost": 1.3223196,
+            "reads": 1,
+            "edits": 0,
+            "rest": false,
+            "outside": false,
+            "children": [
+             {
+              "name": "integration.rs",
+              "cost": 1.3223196,
+              "reads": 1,
+              "edits": 0,
+              "rest": false,
+              "outside": false,
+              "children": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "README.md",
+      "cost": 19.68432396666666,
+      "reads": 105,
+      "edits": 122,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "package.json",
+      "cost": 17.962290208333343,
+      "reads": 118,
+      "edits": 158,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "tests",
+      "cost": 17.3503135,
+      "reads": 104,
+      "edits": 104,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "integration.rs",
+        "cost": 17.3503135,
+        "reads": 104,
+        "edits": 104,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     },
+     {
+      "name": "Cargo.toml",
+      "cost": 16.524032591666657,
+      "reads": 106,
+      "edits": 111,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "docs",
+      "cost": 7.270530816666666,
+      "reads": 72,
+      "edits": 76,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "architecture.md",
+        "cost": 7.270530816666666,
+        "reads": 72,
+        "edits": 76,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Project A",
+    "cost": 163.69969592500067,
+    "reads": 1604,
+    "edits": 1481,
+    "rest": false,
+    "outside": false,
+    "children": [
+     {
+      "name": "src",
+      "cost": 88.66483966666657,
+      "reads": 1107,
+      "edits": 1013,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "main.rs",
+        "cost": 23.036142012499994,
+        "reads": 295,
+        "edits": 281,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "lib.rs",
+        "cost": 18.121424366666655,
+        "reads": 227,
+        "edits": 210,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "api",
+        "cost": 15.777450249999998,
+        "reads": 196,
+        "edits": 159,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "routes.ts",
+          "cost": 15.777450249999998,
+          "reads": 196,
+          "edits": 159,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "db",
+        "cost": 12.781222241666663,
+        "reads": 149,
+        "edits": 159,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "schema.sql",
+          "cost": 12.781222241666663,
+          "reads": 149,
+          "edits": 159,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "components",
+        "cost": 10.243929854166662,
+        "reads": 131,
+        "edits": 94,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "App.tsx",
+          "cost": 10.243929854166662,
+          "reads": 131,
+          "edits": 94,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "util",
+        "cost": 5.009131137499999,
+        "reads": 65,
+        "edits": 61,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "format.ts",
+          "cost": 5.009131137499999,
+          "reads": 65,
+          "edits": 61,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "config.yaml",
+        "cost": 3.695539804166667,
+        "reads": 44,
+        "edits": 49,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     },
+     {
+      "name": "github.com",
+      "cost": 34.10127274999999,
+      "reads": 3,
+      "edits": 3,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "demo",
+        "cost": 34.10127274999999,
+        "reads": 3,
+        "edits": 3,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "Project G",
+          "cost": 19.827040000000004,
+          "reads": 1,
+          "edits": 0,
+          "rest": false,
+          "outside": false,
+          "children": [
+           {
+            "name": "src",
+            "cost": 19.827040000000004,
+            "reads": 1,
+            "edits": 0,
+            "rest": false,
+            "outside": false,
+            "children": [
+             {
+              "name": "main.rs",
+              "cost": 19.827040000000004,
+              "reads": 1,
+              "edits": 0,
+              "rest": false,
+              "outside": false,
+              "children": []
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "Project A",
+          "cost": 14.27423275,
+          "reads": 2,
+          "edits": 3,
+          "rest": false,
+          "outside": false,
+          "children": [
+           {
+            "name": "src",
+            "cost": 9.34147325,
+            "reads": 1,
+            "edits": 3,
+            "rest": false,
+            "outside": false,
+            "children": [
+             {
+              "name": "lib.rs",
+              "cost": 4.932702750000001,
+              "reads": 0,
+              "edits": 1,
+              "rest": false,
+              "outside": false,
+              "children": []
+             },
+             {
+              "name": "api/routes.ts",
+              "cost": 3.5612692499999996,
+              "reads": 0,
+              "edits": 1,
+              "rest": false,
+              "outside": false,
+              "children": []
+             },
+             {
+              "name": "components/App.tsx",
+              "cost": 0.42375062499999994,
+              "reads": 1,
+              "edits": 0,
+              "rest": false,
+              "outside": false,
+              "children": []
+             },
+             {
+              "name": "main.rs",
+              "cost": 0.42375062499999994,
+              "reads": 0,
+              "edits": 1,
+              "rest": false,
+              "outside": false,
+              "children": []
+             }
+            ]
+           },
+           {
+            "name": "README.md",
+            "cost": 4.9327594999999995,
+            "reads": 1,
+            "edits": 0,
+            "rest": false,
+            "outside": false,
+            "children": []
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "README.md",
+      "cost": 10.577268658333336,
+      "reads": 117,
+      "edits": 123,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "package.json",
+      "cost": 9.432555083333336,
+      "reads": 122,
+      "edits": 104,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "Cargo.toml",
+      "cost": 8.771135083333327,
+      "reads": 95,
+      "edits": 106,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "tests",
+      "cost": 7.176573237499997,
+      "reads": 94,
+      "edits": 83,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "integration.rs",
+        "cost": 7.176573237499997,
+        "reads": 94,
+        "edits": 83,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     },
+     {
+      "name": "docs",
+      "cost": 4.976051445833333,
+      "reads": 66,
+      "edits": 49,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "architecture.md",
+        "cost": 4.976051445833333,
+        "reads": 66,
+        "edits": 49,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Project F",
+    "cost": 92.85174930000017,
+    "reads": 708,
+    "edits": 810,
+    "rest": false,
+    "outside": false,
+    "children": [
+     {
+      "name": "src",
+      "cost": 49.154364950000016,
+      "reads": 492,
+      "edits": 562,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "main.rs",
+        "cost": 12.345723145833329,
+        "reads": 128,
+        "edits": 148,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "lib.rs",
+        "cost": 11.846599712499998,
+        "reads": 117,
+        "edits": 138,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "api",
+        "cost": 7.545479983333337,
+        "reads": 79,
+        "edits": 82,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "routes.ts",
+          "cost": 7.545479983333337,
+          "reads": 79,
+          "edits": 82,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "db",
+        "cost": 6.673781462499998,
+        "reads": 60,
+        "edits": 81,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "schema.sql",
+          "cost": 6.673781462499998,
+          "reads": 60,
+          "edits": 81,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "components",
+        "cost": 5.711428566666668,
+        "reads": 54,
+        "edits": 61,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "App.tsx",
+          "cost": 5.711428566666668,
+          "reads": 54,
+          "edits": 61,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "util",
+        "cost": 3.0851389541666676,
+        "reads": 32,
+        "edits": 31,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "format.ts",
+          "cost": 3.0851389541666676,
+          "reads": 32,
+          "edits": 31,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "config.yaml",
+        "cost": 1.9462131249999999,
+        "reads": 22,
+        "edits": 21,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     },
+     {
+      "name": "github.com",
+      "cost": 22.865229149999998,
+      "reads": 4,
+      "edits": 2,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "demo",
+        "cost": 22.865229149999998,
+        "reads": 4,
+        "edits": 2,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "Project F",
+          "cost": 18.084311650000004,
+          "reads": 1,
+          "edits": 2,
+          "rest": false,
+          "outside": false,
+          "children": [
+           {
+            "name": "src",
+            "cost": 18.084311650000004,
+            "reads": 1,
+            "edits": 2,
+            "rest": false,
+            "outside": false,
+            "children": [
+             {
+              "name": "main.rs",
+              "cost": 12.597400400000001,
+              "reads": 1,
+              "edits": 1,
+              "rest": false,
+              "outside": false,
+              "children": []
+             },
+             {
+              "name": "api/routes.ts",
+              "cost": 5.48691125,
+              "reads": 0,
+              "edits": 1,
+              "rest": false,
+              "outside": false,
+              "children": []
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "Project G",
+          "cost": 4.7809175,
+          "reads": 3,
+          "edits": 0,
+          "rest": false,
+          "outside": false,
+          "children": [
+           {
+            "name": "src",
+            "cost": 4.7809175,
+            "reads": 3,
+            "edits": 0,
+            "rest": false,
+            "outside": false,
+            "children": [
+             {
+              "name": "main.rs",
+              "cost": 4.7809175,
+              "reads": 3,
+              "edits": 0,
+              "rest": false,
+              "outside": false,
+              "children": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "README.md",
+      "cost": 5.757044491666663,
+      "reads": 63,
+      "edits": 58,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "package.json",
+      "cost": 4.655099120833333,
+      "reads": 44,
+      "edits": 57,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "Cargo.toml",
+      "cost": 4.1359867291666665,
+      "reads": 45,
+      "edits": 47,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "tests",
+      "cost": 3.4872181708333327,
+      "reads": 33,
+      "edits": 50,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "integration.rs",
+        "cost": 3.4872181708333327,
+        "reads": 33,
+        "edits": 50,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     },
+     {
+      "name": "docs",
+      "cost": 2.796806687499999,
+      "reads": 27,
+      "edits": 34,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "architecture.md",
+        "cost": 2.796806687499999,
+        "reads": 27,
+        "edits": 34,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Project H",
+    "cost": 50.2382903,
+    "reads": 548,
+    "edits": 448,
+    "rest": false,
+    "outside": false,
+    "children": [
+     {
+      "name": "src",
+      "cost": 35.47607038750003,
+      "reads": 391,
+      "edits": 315,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "main.rs",
+        "cost": 9.528213925000003,
+        "reads": 98,
+        "edits": 83,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "lib.rs",
+        "cost": 6.730564154166668,
+        "reads": 73,
+        "edits": 64,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "api",
+        "cost": 5.318421729166668,
+        "reads": 60,
+        "edits": 57,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "routes.ts",
+          "cost": 5.318421729166668,
+          "reads": 60,
+          "edits": 57,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "db",
+        "cost": 5.13739246666667,
+        "reads": 55,
+        "edits": 45,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "schema.sql",
+          "cost": 5.13739246666667,
+          "reads": 55,
+          "edits": 45,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "components",
+        "cost": 3.909043891666667,
+        "reads": 42,
+        "edits": 33,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "App.tsx",
+          "cost": 3.909043891666667,
+          "reads": 42,
+          "edits": 33,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "config.yaml",
+        "cost": 2.4685077208333333,
+        "reads": 32,
+        "edits": 15,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "util",
+        "cost": 2.3839265,
+        "reads": 31,
+        "edits": 18,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "format.ts",
+          "cost": 2.3839265,
+          "reads": 31,
+          "edits": 18,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "package.json",
+      "cost": 3.9318698124999996,
+      "reads": 29,
+      "edits": 38,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "tests",
+      "cost": 2.8743798125000013,
+      "reads": 33,
+      "edits": 19,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "integration.rs",
+        "cost": 2.8743798125000013,
+        "reads": 33,
+        "edits": 19,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     },
+     {
+      "name": "Cargo.toml",
+      "cost": 2.7880826791666675,
+      "reads": 26,
+      "edits": 28,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "README.md",
+      "cost": 2.5964157875,
+      "reads": 34,
+      "edits": 30,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "docs",
+      "cost": 2.5714718208333336,
+      "reads": 35,
+      "edits": 18,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "architecture.md",
+        "cost": 2.5714718208333336,
+        "reads": 35,
+        "edits": 18,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Project D",
+    "cost": 43.461005424999996,
+    "reads": 437,
+    "edits": 458,
+    "rest": false,
+    "outside": false,
+    "children": [
+     {
+      "name": "src",
+      "cost": 31.368756637499985,
+      "reads": 321,
+      "edits": 321,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "main.rs",
+        "cost": 8.844497633333336,
+        "reads": 91,
+        "edits": 98,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "lib.rs",
+        "cost": 7.472595458333335,
+        "reads": 74,
+        "edits": 76,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "api",
+        "cost": 4.9074875833333325,
+        "reads": 45,
+        "edits": 55,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "routes.ts",
+          "cost": 4.9074875833333325,
+          "reads": 45,
+          "edits": 55,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "db",
+        "cost": 3.9549830541666675,
+        "reads": 38,
+        "edits": 35,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "schema.sql",
+          "cost": 3.9549830541666675,
+          "reads": 38,
+          "edits": 35,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "components",
+        "cost": 2.8647049208333337,
+        "reads": 35,
+        "edits": 27,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "App.tsx",
+          "cost": 2.8647049208333337,
+          "reads": 35,
+          "edits": 27,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "config.yaml",
+        "cost": 2.073954195833333,
+        "reads": 23,
+        "edits": 19,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "util",
+        "cost": 1.2505337916666668,
+        "reads": 15,
+        "edits": 11,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "format.ts",
+          "cost": 1.2505337916666668,
+          "reads": 15,
+          "edits": 11,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "README.md",
+      "cost": 3.8011733875,
+      "reads": 31,
+      "edits": 41,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "package.json",
+      "cost": 2.6022604583333337,
+      "reads": 26,
+      "edits": 32,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "Cargo.toml",
+      "cost": 2.016976183333334,
+      "reads": 22,
+      "edits": 24,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "tests",
+      "cost": 1.8429270458333329,
+      "reads": 15,
+      "edits": 28,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "integration.rs",
+        "cost": 1.8429270458333329,
+        "reads": 15,
+        "edits": 28,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     },
+     {
+      "name": "docs",
+      "cost": 1.8289117125,
+      "reads": 22,
+      "edits": 12,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "architecture.md",
+        "cost": 1.8289117125,
+        "reads": 22,
+        "edits": 12,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Project B",
+    "cost": 31.061285425000023,
+    "reads": 353,
+    "edits": 289,
+    "rest": false,
+    "outside": false,
+    "children": [
+     {
+      "name": "src",
+      "cost": 22.34112258750002,
+      "reads": 239,
+      "edits": 210,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "main.rs",
+        "cost": 5.472037133333334,
+        "reads": 63,
+        "edits": 48,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "lib.rs",
+        "cost": 5.401324391666664,
+        "reads": 52,
+        "edits": 54,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "api",
+        "cost": 3.4734284999999994,
+        "reads": 40,
+        "edits": 28,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "routes.ts",
+          "cost": 3.4734284999999994,
+          "reads": 40,
+          "edits": 28,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "db",
+        "cost": 2.766711470833333,
+        "reads": 23,
+        "edits": 36,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "schema.sql",
+          "cost": 2.766711470833333,
+          "reads": 23,
+          "edits": 36,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "components",
+        "cost": 2.5702255249999992,
+        "reads": 31,
+        "edits": 19,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "App.tsx",
+          "cost": 2.5702255249999992,
+          "reads": 31,
+          "edits": 19,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "config.yaml",
+        "cost": 1.490032866666667,
+        "reads": 19,
+        "edits": 11,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "util",
+        "cost": 1.1673627,
+        "reads": 11,
+        "edits": 14,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "format.ts",
+          "cost": 1.1673627,
+          "reads": 11,
+          "edits": 14,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "package.json",
+      "cost": 2.3187243666666664,
+      "reads": 26,
+      "edits": 21,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "README.md",
+      "cost": 2.093812216666667,
+      "reads": 29,
+      "edits": 19,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "Cargo.toml",
+      "cost": 1.8630702166666666,
+      "reads": 22,
+      "edits": 17,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "tests",
+      "cost": 1.3148604749999997,
+      "reads": 25,
+      "edits": 11,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "integration.rs",
+        "cost": 1.3148604749999997,
+        "reads": 25,
+        "edits": 11,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     },
+     {
+      "name": "docs",
+      "cost": 1.1296955624999998,
+      "reads": 12,
+      "edits": 11,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "architecture.md",
+        "cost": 1.1296955624999998,
+        "reads": 12,
+        "edits": 11,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Project J",
+    "cost": 30.217814650000008,
+    "reads": 337,
+    "edits": 361,
+    "rest": false,
+    "outside": false,
+    "children": [
+     {
+      "name": "src",
+      "cost": 20.59579774166667,
+      "reads": 235,
+      "edits": 245,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "lib.rs",
+        "cost": 5.497771475000002,
+        "reads": 68,
+        "edits": 51,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "main.rs",
+        "cost": 5.198934345833335,
+        "reads": 56,
+        "edits": 71,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "api",
+        "cost": 3.543048262499999,
+        "reads": 35,
+        "edits": 45,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "routes.ts",
+          "cost": 3.543048262499999,
+          "reads": 35,
+          "edits": 45,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "db",
+        "cost": 2.453510545833333,
+        "reads": 33,
+        "edits": 25,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "schema.sql",
+          "cost": 2.453510545833333,
+          "reads": 33,
+          "edits": 25,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "components",
+        "cost": 2.447386966666666,
+        "reads": 24,
+        "edits": 32,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "App.tsx",
+          "cost": 2.447386966666666,
+          "reads": 24,
+          "edits": 32,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "config.yaml",
+        "cost": 0.9143884250000002,
+        "reads": 11,
+        "edits": 14,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "util",
+        "cost": 0.5407577208333334,
+        "reads": 8,
+        "edits": 7,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "format.ts",
+          "cost": 0.5407577208333334,
+          "reads": 8,
+          "edits": 7,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "README.md",
+      "cost": 2.3473189208333327,
+      "reads": 30,
+      "edits": 26,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "package.json",
+      "cost": 2.2453565875000003,
+      "reads": 18,
+      "edits": 26,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "Cargo.toml",
+      "cost": 2.154001225,
+      "reads": 25,
+      "edits": 23,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "tests",
+      "cost": 2.094893575,
+      "reads": 21,
+      "edits": 32,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "integration.rs",
+        "cost": 2.094893575,
+        "reads": 21,
+        "edits": 32,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     },
+     {
+      "name": "docs",
+      "cost": 0.7804466000000001,
+      "reads": 8,
+      "edits": 9,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "architecture.md",
+        "cost": 0.7804466000000001,
+        "reads": 8,
+        "edits": 9,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Project I",
+    "cost": 28.413205999999985,
+    "reads": 311,
+    "edits": 273,
+    "rest": false,
+    "outside": false,
+    "children": [
+     {
+      "name": "src",
+      "cost": 19.609544437500002,
+      "reads": 221,
+      "edits": 184,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "main.rs",
+        "cost": 5.597026770833334,
+        "reads": 65,
+        "edits": 50,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "lib.rs",
+        "cost": 5.181377666666669,
+        "reads": 49,
+        "edits": 48,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "api",
+        "cost": 2.9803607333333337,
+        "reads": 33,
+        "edits": 28,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "routes.ts",
+          "cost": 2.9803607333333337,
+          "reads": 33,
+          "edits": 28,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "components",
+        "cost": 2.3579368208333324,
+        "reads": 29,
+        "edits": 23,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "App.tsx",
+          "cost": 2.3579368208333324,
+          "reads": 29,
+          "edits": 23,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "db",
+        "cost": 2.1675828875,
+        "reads": 35,
+        "edits": 19,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "schema.sql",
+          "cost": 2.1675828875,
+          "reads": 35,
+          "edits": 19,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "util",
+        "cost": 0.6771262000000001,
+        "reads": 6,
+        "edits": 5,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "format.ts",
+          "cost": 0.6771262000000001,
+          "reads": 6,
+          "edits": 5,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "config.yaml",
+        "cost": 0.6481333583333333,
+        "reads": 4,
+        "edits": 11,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     },
+     {
+      "name": "package.json",
+      "cost": 2.4509408125000003,
+      "reads": 21,
+      "edits": 22,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "Cargo.toml",
+      "cost": 1.9598226416666669,
+      "reads": 20,
+      "edits": 17,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "README.md",
+      "cost": 1.9494448208333335,
+      "reads": 21,
+      "edits": 24,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "docs",
+      "cost": 1.2826975583333333,
+      "reads": 16,
+      "edits": 9,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "architecture.md",
+        "cost": 1.2826975583333333,
+        "reads": 16,
+        "edits": 9,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     },
+     {
+      "name": "tests",
+      "cost": 1.1607557291666668,
+      "reads": 12,
+      "edits": 17,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "integration.rs",
+        "cost": 1.1607557291666668,
+        "reads": 12,
+        "edits": 17,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Project C",
+    "cost": 23.798967024999985,
+    "reads": 261,
+    "edits": 318,
+    "rest": false,
+    "outside": false,
+    "children": [
+     {
+      "name": "src",
+      "cost": 15.595359262499999,
+      "reads": 171,
+      "edits": 217,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "main.rs",
+        "cost": 4.030176183333332,
+        "reads": 44,
+        "edits": 58,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "lib.rs",
+        "cost": 3.4670272083333344,
+        "reads": 34,
+        "edits": 57,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "api",
+        "cost": 3.4630864750000017,
+        "reads": 39,
+        "edits": 35,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "routes.ts",
+          "cost": 3.4630864750000017,
+          "reads": 39,
+          "edits": 35,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "components",
+        "cost": 1.6723019083333337,
+        "reads": 23,
+        "edits": 22,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "App.tsx",
+          "cost": 1.6723019083333337,
+          "reads": 23,
+          "edits": 22,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "db",
+        "cost": 1.4933084749999999,
+        "reads": 17,
+        "edits": 21,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "schema.sql",
+          "cost": 1.4933084749999999,
+          "reads": 17,
+          "edits": 21,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "config.yaml",
+        "cost": 0.7528682375,
+        "reads": 8,
+        "edits": 11,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "util",
+        "cost": 0.716590775,
+        "reads": 6,
+        "edits": 13,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "format.ts",
+          "cost": 0.716590775,
+          "reads": 6,
+          "edits": 13,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "package.json",
+      "cost": 2.2483462999999997,
+      "reads": 29,
+      "edits": 25,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "README.md",
+      "cost": 2.0680833375,
+      "reads": 13,
+      "edits": 31,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "tests",
+      "cost": 1.8934091791666665,
+      "reads": 25,
+      "edits": 15,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "integration.rs",
+        "cost": 1.8934091791666665,
+        "reads": 25,
+        "edits": 15,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     },
+     {
+      "name": "Cargo.toml",
+      "cost": 1.1413999583333332,
+      "reads": 17,
+      "edits": 14,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "docs",
+      "cost": 0.8523689875,
+      "reads": 6,
+      "edits": 16,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "architecture.md",
+        "cost": 0.8523689875,
+        "reads": 6,
+        "edits": 16,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Project E",
+    "cost": 10.802536100000001,
+    "reads": 84,
+    "edits": 156,
+    "rest": false,
+    "outside": false,
+    "children": [
+     {
+      "name": "src",
+      "cost": 7.276360904166665,
+      "reads": 60,
+      "edits": 104,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "main.rs",
+        "cost": 1.9187476625000004,
+        "reads": 19,
+        "edits": 27,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "lib.rs",
+        "cost": 1.4647339625,
+        "reads": 11,
+        "edits": 21,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "api",
+        "cost": 1.4344017208333333,
+        "reads": 10,
+        "edits": 19,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "routes.ts",
+          "cost": 1.4344017208333333,
+          "reads": 10,
+          "edits": 19,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "db",
+        "cost": 1.124534875,
+        "reads": 10,
+        "edits": 15,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "schema.sql",
+          "cost": 1.124534875,
+          "reads": 10,
+          "edits": 15,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "components",
+        "cost": 0.8740876583333334,
+        "reads": 8,
+        "edits": 12,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "App.tsx",
+          "cost": 0.8740876583333334,
+          "reads": 8,
+          "edits": 12,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       },
+       {
+        "name": "config.yaml",
+        "cost": 0.299734125,
+        "reads": 1,
+        "edits": 5,
+        "rest": false,
+        "outside": false,
+        "children": []
+       },
+       {
+        "name": "util",
+        "cost": 0.1601209,
+        "reads": 1,
+        "edits": 5,
+        "rest": false,
+        "outside": false,
+        "children": [
+         {
+          "name": "format.ts",
+          "cost": 0.1601209,
+          "reads": 1,
+          "edits": 5,
+          "rest": false,
+          "outside": false,
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "README.md",
+      "cost": 0.9779029874999998,
+      "reads": 8,
+      "edits": 13,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "package.json",
+      "cost": 0.87474265,
+      "reads": 5,
+      "edits": 14,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "tests",
+      "cost": 0.7317656874999999,
+      "reads": 5,
+      "edits": 14,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "integration.rs",
+        "cost": 0.7317656874999999,
+        "reads": 5,
+        "edits": 14,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     },
+     {
+      "name": "Cargo.toml",
+      "cost": 0.5564815708333334,
+      "reads": 4,
+      "edits": 7,
+      "rest": false,
+      "outside": false,
+      "children": []
+     },
+     {
+      "name": "docs",
+      "cost": 0.3852823,
+      "reads": 2,
+      "edits": 4,
+      "rest": false,
+      "outside": false,
+      "children": [
+       {
+        "name": "architecture.md",
+        "cost": 0.3852823,
+        "reads": 2,
+        "edits": 4,
+        "rest": false,
+        "outside": false,
+        "children": []
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "cost": 759.6649543999968,
+  "silent": [
+   "antigravity",
+   "cline",
+   "copilot",
+   "cursor",
+   "gemini",
+   "opencode"
+  ]
+ },
+ "languages": {
+  "rows": [
+   {
+    "language": "Rust",
+    "cost": 160.1044862125002,
+    "edits": 2612,
+    "files": 39,
+    "sessions": 387
+   },
+   {
+    "language": "config",
+    "cost": 65.52241449583332,
+    "edits": 1104,
+    "files": 36,
+    "sessions": 344
+   },
+   {
+    "language": "TypeScript",
+    "cost": 65.26094740416666,
+    "edits": 939,
+    "files": 26,
+    "sessions": 320
+   },
+   {
+    "language": "SQL",
+    "cost": 40.61475739166668,
+    "edits": 622,
+    "files": 12,
+    "sessions": 290
+   },
+   {
+    "language": "Markdown",
+    "cost": 39.92309442499995,
+    "edits": 725,
+    "files": 24,
+    "sessions": 308
+   },
+   {
+    "language": "TypeScript (JSX)",
+    "cost": 24.57724172083332,
+    "edits": 468,
+    "files": 12,
+    "sessions": 239
+   }
+  ],
+  "projects": [
+   {
+    "project": "Project G",
+    "stack": [
+     "Axum",
+     "Tokio",
+     "Rust",
+     "Docker"
+    ],
+    "cost": 626.457046942
+   },
+   {
+    "project": "Project A",
+    "stack": [
+     "Next.js",
+     "React",
+     "TypeScript",
+     "Node.js",
+     "Tailwind CSS"
+    ],
+    "cost": 380.8407807675
+   },
+   {
+    "project": "Project F",
+    "stack": [
+     "Rust"
+    ],
+    "cost": 198.496318355
+   },
+   {
+    "project": "Project H",
+    "stack": [
+     "FastAPI",
+     "Python",
+     "Docker"
+    ],
+    "cost": 179.361338511
+   },
+   {
+    "project": "Project D",
+    "stack": [
+     "Tauri",
+     "React",
+     "Rust",
+     "TypeScript",
+     "Node.js",
+     "Vite"
+    ],
+    "cost": 137.2062354135
+   },
+   {
+    "project": "Project J",
+    "stack": [
+     "C/C++ (CMake)"
+    ],
+    "cost": 101.386467095
+   },
+   {
+    "project": "Project B",
+    "stack": [
+     "Docker"
+    ],
+    "cost": 80.1245455325
+   },
+   {
+    "project": "Project I",
+    "stack": [
+     "Godot"
+    ],
+    "cost": 75.692957645
+   },
+   {
+    "project": "Project C",
+    "stack": [
+     "TypeScript",
+     "Node.js"
+    ],
+    "cost": 68.0673967325
+   }
+  ],
+  "stacks": [
+   [
+    "Rust",
+    962.1596007105001
+   ],
+   [
+    "Docker",
+    885.9429309855
+   ],
+   [
+    "Axum",
+    626.457046942
+   ],
+   [
+    "Tokio",
+    626.457046942
+   ],
+   [
+    "Node.js",
+    586.1144129135
+   ],
+   [
+    "TypeScript",
+    586.1144129135
+   ],
+   [
+    "React",
+    518.047016181
+   ],
+   [
+    "Next.js",
+    380.8407807675
+   ],
+   [
+    "Tailwind CSS",
+    380.8407807675
+   ],
+   [
+    "FastAPI",
+    179.361338511
+   ],
+   [
+    "Python",
+    179.361338511
+   ],
+   [
+    "Tauri",
+    137.2062354135
+   ],
+   [
+    "Vite",
+    137.2062354135
+   ],
+   [
+    "C/C++ (CMake)",
+    101.386467095
+   ],
+   [
+    "Godot",
+    75.692957645
+   ]
+  ],
+  "silent": [
+   "antigravity",
+   "cline",
+   "copilot",
+   "cursor",
+   "gemini",
+   "opencode"
+  ]
+ },
+ "survival": {
+  "gitLink": true,
+  "total": [
+   {
+    "days": 7,
+    "added": 98050.00000000007,
+    "alive": 85392.00000000003,
+    "rate": 0.8709026007139211,
+    "commits": 464,
+    "pending": 0,
+    "unmerged": 19
+   },
+   {
+    "days": 30,
+    "added": 0.0,
+    "alive": 0.0,
+    "rate": null,
+    "commits": 0,
+    "pending": 0,
+    "unmerged": 0
+   },
+   {
+    "days": 90,
+    "added": 0.0,
+    "alive": 0.0,
+    "rate": null,
+    "commits": 0,
+    "pending": 0,
+    "unmerged": 0
+   }
+  ],
+  "projects": [
+   {
+    "name": "Project G",
+    "points": [
+     {
+      "days": 7,
+      "added": 33275.00000000001,
+      "alive": 28892.99999999999,
+      "rate": 0.8683095416979709,
+      "commits": 157,
+      "pending": 0,
+      "unmerged": 9
+     },
+     {
+      "days": 30,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     },
+     {
+      "days": 90,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     }
+    ]
+   },
+   {
+    "name": "Project A",
+    "points": [
+     {
+      "days": 7,
+      "added": 33260.0,
+      "alive": 28925.999999999993,
+      "rate": 0.8696933253156943,
+      "commits": 154,
+      "pending": 0,
+      "unmerged": 5
+     },
+     {
+      "days": 30,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     },
+     {
+      "days": 90,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     }
+    ]
+   },
+   {
+    "name": "Project H",
+    "points": [
+     {
+      "days": 7,
+      "added": 18016.0,
+      "alive": 15922.999999999998,
+      "rate": 0.8838254884547069,
+      "commits": 86,
+      "pending": 0,
+      "unmerged": 2
+     },
+     {
+      "days": 30,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     },
+     {
+      "days": 90,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     }
+    ]
+   },
+   {
+    "name": "Project F",
+    "points": [
+     {
+      "days": 7,
+      "added": 13499.0,
+      "alive": 11650.0,
+      "rate": 0.863026890880806,
+      "commits": 67,
+      "pending": 0,
+      "unmerged": 3
+     },
+     {
+      "days": 30,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     },
+     {
+      "days": 90,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     }
+    ]
+   }
+  ],
+  "tools": [
+   {
+    "name": "claude_code",
+    "points": [
+     {
+      "days": 7,
+      "added": 44053.90395761446,
+      "alive": 38551.47217866764,
+      "rate": 0.8750977487888277,
+      "commits": 259,
+      "pending": 0,
+      "unmerged": 10
+     },
+     {
+      "days": 30,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     },
+     {
+      "days": 90,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     }
+    ]
+   },
+   {
+    "name": "codex",
+    "points": [
+     {
+      "days": 7,
+      "added": 17335.44566227424,
+      "alive": 14852.77407900488,
+      "rate": 0.8567863998632466,
+      "commits": 123,
+      "pending": 0,
+      "unmerged": 8
+     },
+     {
+      "days": 30,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     },
+     {
+      "days": 90,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     }
+    ]
+   },
+   {
+    "name": "cursor",
+    "points": [
+     {
+      "days": 7,
+      "added": 11688.433867287791,
+      "alive": 10181.730958647155,
+      "rate": 0.8710945430544448,
+      "commits": 82,
+      "pending": 0,
+      "unmerged": 2
+     },
+     {
+      "days": 30,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     },
+     {
+      "days": 90,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     }
+    ]
+   },
+   {
+    "name": "gemini",
+    "points": [
+     {
+      "days": 7,
+      "added": 8648.296087116387,
+      "alive": 7500.65723324841,
+      "rate": 0.8672988479687176,
+      "commits": 61,
+      "pending": 0,
+      "unmerged": 2
+     },
+     {
+      "days": 30,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     },
+     {
+      "days": 90,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     }
+    ]
+   },
+   {
+    "name": "antigravity",
+    "points": [
+     {
+      "days": 7,
+      "added": 8410.09406169849,
+      "alive": 7378.54655409442,
+      "rate": 0.8773441176714092,
+      "commits": 59,
+      "pending": 0,
+      "unmerged": 2
+     },
+     {
+      "days": 30,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     },
+     {
+      "days": 90,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     }
+    ]
+   },
+   {
+    "name": "cline",
+    "points": [
+     {
+      "days": 7,
+      "added": 3577.115795560893,
+      "alive": 3155.0901965734633,
+      "rate": 0.882020705197424,
+      "commits": 21,
+      "pending": 0,
+      "unmerged": 2
+     },
+     {
+      "days": 30,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     },
+     {
+      "days": 90,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     }
+    ]
+   },
+   {
+    "name": "opencode",
+    "points": [
+     {
+      "days": 7,
+      "added": 2179.0643730816414,
+      "alive": 1899.2697494502177,
+      "rate": 0.87159873426055,
+      "commits": 23,
+      "pending": 0,
+      "unmerged": 1
+     },
+     {
+      "days": 30,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     },
+     {
+      "days": 90,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     }
+    ]
+   },
+   {
+    "name": "copilot",
+    "points": [
+     {
+      "days": 7,
+      "added": 2157.6461953660983,
+      "alive": 1872.4590503138195,
+      "rate": 0.8678248798784688,
+      "commits": 19,
+      "pending": 0,
+      "unmerged": 1
+     },
+     {
+      "days": 30,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     },
+     {
+      "days": 90,
+      "added": 0.0,
+      "alive": 0.0,
+      "rate": null,
+      "commits": 0,
+      "pending": 0,
+      "unmerged": 0
+     }
+    ]
+   }
+  ],
+  "linked": 624
+ },
+ "work_kinds": {
+  "buckets": [
+   20758,
+   20788
+  ],
+  "rows": [
+   {
+    "kind": "feature",
+    "sessions": 110,
+    "tokens": 403125622,
+    "cost": 447.9038933060001,
+    "manual": 0,
+    "series": [
+     102.26866228150003,
+     345.63523102450006
+    ]
+   },
+   {
+    "kind": "bug",
+    "sessions": 88,
+    "tokens": 361448855,
+    "cost": 259.84186572299996,
+    "manual": 2,
+    "series": [
+     154.72399509050004,
+     105.11787063249997
+    ]
+   },
+   {
+    "kind": "refactor",
+    "sessions": 104,
+    "tokens": 342675903,
+    "cost": 267.2567989035,
+    "manual": 1,
+    "series": [
+     146.53089272400007,
+     120.72590617950002
+    ]
+   },
+   {
+    "kind": "tests",
+    "sessions": 2,
+    "tokens": 8999384,
+    "cost": 10.2625304,
+    "manual": 2,
+    "series": [
+     4.98395855,
+     5.2785718500000005
+    ]
+   },
+   {
+    "kind": "docs",
+    "sessions": 48,
+    "tokens": 146676762,
+    "cost": 110.38259144499999,
+    "manual": 2,
+    "series": [
+     39.878250783,
+     70.50434066199998
+    ]
+   },
+   {
+    "kind": "other",
+    "sessions": 336,
+    "tokens": 1200499011,
+    "cost": 943.6713345494995,
+    "manual": 0,
+    "series": [
+     441.2221886570003,
+     502.4491458925001
+    ]
+   }
+  ],
+  "signals": [
+   [
+    "manual",
+    7
+   ],
+   [
+    "branch",
+    361
+   ],
+   [
+    "commits",
+    12
+   ],
+   [
+    "files",
+    2
+   ],
+   [
+    "unmatched",
+    186
+   ],
+   [
+    "none",
+    120
+   ]
+  ]
+ },
+ "session_work": {
+  "kind": "feature",
+  "autoKind": "feature",
+  "signal": "branch",
+  "manual": false
  }
 }

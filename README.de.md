@@ -39,6 +39,10 @@ Windows 10/11, macOS und Linux.
 - **Zeit und Tempo:** wie lange die KI arbeitet, während du wartest, und wie lange sie auf dich
   wartet, Modelltempo pro Tag mit markierten langsamen Tagen und die besten Stunden für schwere
   Arbeit.
+- **Code:** die Art der Arbeit jeder Sitzung (Feature, Bugfix, Refactoring, Tests, Doku) aus
+  Branch, Commit-Nachrichten und geänderten Dateien, von Hand korrigierbar; wie viel KI-Code nach
+  7, 30 und 90 Tagen noch da ist; Kosten nach Ordner und Datei als Treemap; Sprachen und der
+  erkannte Stack jedes Projekts.
 - **Limits:**
   - 5-Stunden- und Wochenfenster von Claude Code: aus den offiziellen Statuszeilen-Daten
     (Statuszeilen-Helfer) oder aus einer Anfrage an Anthropic
@@ -187,6 +191,8 @@ pnpm --dir ui dev
   Berechtigungen, ungenutzte MCP-Server und Skills, Subagenten-Baum
 - [Zeit und Tempo](docs/time-and-pace.md): Wartezeit, Tempo pro Tag, beste Startzeit,
   Vorwarnung vor dem Limit
+- [Code und Projekte](docs/code-and-projects.md): Art der Arbeit, Code-Überleben, Kosten nach
+  Ordner, Sprachen und Stack
 - [Wrapped und Daten](docs/wrapped-and-data.md): Rückblick, Erfolge, Export, Sicherung
 - [Berichte und Teilen](docs/reports-and-sharing.md): Wochenbericht, README-Karte, 3D-Stadt,
   ccusage/Tokscale

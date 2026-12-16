@@ -972,7 +972,7 @@
       "table": "Nach Tag",
       "multi": "Eine Sitzung mit mehreren Tags zählt unter jedem davon",
       "type": "Tag",
-      "avg": "Ø pro Sitzung",
+      "perSession": "{{value}} pro Sitzung",
       "untagged": "Ohne Tag",
       "empty": "Keine getaggten Sitzungen in diesem Zeitraum. Taggen Sie Sitzungen auf der Seite „Sitzungen“ oder legen Sie in den Einstellungen Regeln an."
     }
@@ -2048,5 +2048,82 @@
         "calm": "wenige Überlastungen"
       }
     }
+  },
+  "work": {
+    "label": "Art der Arbeit",
+    "auto": "Automatisch: {{kind}}",
+    "byHand": "von Hand gesetzt",
+    "mode": "Gruppieren nach",
+    "byType": "Art",
+    "byTag": "Tags",
+    "subtitle": "Art jeder Sitzung aus Branch, Commit-Nachrichten und geänderten Dateien; im Sitzungsbereich von Hand korrigierbar",
+    "correct": "Öffne eine Sitzung, um ihre Art zu korrigieren",
+    "signals": "Nach Branch: {{branch}}, nach Commits: {{commits}}, nach geänderten Dateien: {{files}}, von Hand: {{manual}}. Ohne Hinweis: {{none}} (zählen als Sonstiges).",
+    "kind": {
+      "feature": "Feature",
+      "bug": "Fehlerbehebung",
+      "refactor": "Refactoring",
+      "tests": "Tests",
+      "docs": "Doku",
+      "other": "Sonstiges"
+    },
+    "signal": {
+      "branch": "aus dem Branch-Namen",
+      "commits": "aus Commit-Nachrichten",
+      "files": "aus geänderten Dateien",
+      "unmatched": "kein klarer Hinweis",
+      "none": "keine Git-Verknüpfung und keine geänderten Dateien"
+    },
+    "table": "Nach Art"
+  },
+  "survival": {
+    "title": "Überlebensrate des Codes",
+    "subtitle": "Anteil der in KI-Sitzungen hinzugefügten Zeilen, die später noch im Repository sind",
+    "by": "Gruppieren nach",
+    "byProject": "Nach Projekt",
+    "byTool": "Nach Werkzeug",
+    "project": "Projekt",
+    "none": "Keine mit Sitzungen verknüpften Commits in diesem Zeitraum",
+    "notYet": "Noch nicht gemessen",
+    "after_one": "Nach {{count}} Tag",
+    "after_other": "Nach {{count}} Tagen",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "lines": "{{alive}} von {{added}} Zeilen",
+    "how": "Gemessen mit git blame am Stand des Repositorys 7, 30 und 90 Tage nach jedem Commit, im Hintergrund; Lockfiles und generierte Dateien zählen nicht.",
+    "pending_one": "{{count}} Commit wird noch gemessen.",
+    "pending_other": "{{count}} Commits werden noch gemessen.",
+    "unmerged_one": "{{count}} Commit war bis dahin nicht im Hauptzweig und zählt nicht.",
+    "unmerged_other": "{{count}} Commits waren bis dahin nicht im Hauptzweig und zählen nicht.",
+    "tooRecent_one": "Noch keine {{count}} Tage alt",
+    "tooRecent_other": "Noch keine {{count}} Tage alt"
+  },
+  "folders": {
+    "title": "Kosten nach Ordner",
+    "subtitle": "Lese- und Schreibzugriffe nach Projekt, Ordner und Datei: insgesamt {{cost}}. Zum Vergrößern klicken.",
+    "rest": "Weitere Dateien",
+    "outside": "Außerhalb des Projekts",
+    "readsEdits": "{{reads}} Lesezugriffe, {{edits}} Änderungen",
+    "path": "Pfad",
+    "reads": "Lesen",
+    "edits": "Änderungen",
+    "empty": "Keine Lese- oder Schreibzugriffe mit Dateipfad in diesem Zeitraum",
+    "how": "Die Kosten jeder Anfrage werden gleichmäßig auf die Dateien verteilt, die sie gelesen oder geändert hat.",
+    "what": "Dateipfade"
+  },
+  "languages": {
+    "title": "Kosten nach Sprache",
+    "subtitle": "Änderungen nach Dateiendung, mit den Kosten der Anfragen, die sie gemacht haben",
+    "empty": "Keine Änderungen mit Dateipfad in diesem Zeitraum",
+    "config": "Konfigurationsdateien",
+    "other": "Andere Dateien",
+    "edits_one": "{{count}} Änderung",
+    "edits_other": "{{count}} Änderungen"
+  },
+  "stack": {
+    "title": "Stack",
+    "subtitle": "Aus den Build-Dateien jedes Projekts erkannt, mit den Kosten des Projekts",
+    "empty": "Keine Projektordner auf diesem Computer zum Ansehen",
+    "how": "Gelesen werden nur Dateinamen und Abhängigkeitsnamen in package.json, Cargo.toml, pyproject.toml und Ähnlichem, im Projekt und seinen direkten Unterordnern; nichts wird gespeichert."
   }
 }

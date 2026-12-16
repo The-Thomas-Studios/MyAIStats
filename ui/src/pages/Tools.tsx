@@ -20,6 +20,8 @@ import type { Preferences } from "@/bindings/Preferences";
 import type { BreakdownRow } from "@/bindings/BreakdownRow";
 import type { Insight } from "@/bindings/Insight";
 import type { WorkTypes } from "@/bindings/WorkTypes";
+import type { WorkKinds } from "@/bindings/WorkKinds";
+import { KIND_COLOR } from "@/components/CodeMore";
 import { tagColor, tagLabel, useTagMap } from "@/components/Tags";
 import { CloudCard } from "@/components/Cloud";
 import { cssColor } from "@/lib/colors";
@@ -173,43 +175,79 @@ export default function Tools() {
   );
 }
 
-/** Cost by work type (session tags); untagged sessions form their own row. */
+type WorkMode = "kind" | "tag";
+
+/** Cost by work type: the automatic type of each session (corrected by hand where set), or the
+ * session tags (untagged sessions form their own row). */
 function WorkTypesCard() {
   const { t } = useTranslation();
-  const q = useDash<WorkTypes>("work_types", { granularity: "month" });
+  const [mode, setMode] = useState<WorkMode>("kind");
+  const tq = useDash<WorkTypes>("work_types", { granularity: "month" });
+  const kq = useDash<WorkKinds>("work_kinds", { granularity: "month" });
+  const q = mode === "kind" ? kq : tq;
   const map = useTagMap();
   const toggleTag = useFilterStore((s) => s.toggleTag);
-  const rows = useMemo(
-    () =>
-      (q.data?.rows ?? []).map((r) => {
-        const tag = r.tagId == null ? undefined : map.get(r.tagId);
-        return {
-          ...r,
-          key: r.tagId == null ? "none" : String(r.tagId),
-          label: tag ? tagLabel(t, tag) : t("tags.workTypes.untagged"),
-          color: tag ? cssColor(tagColor(tag)) : cssColor("var(--s-other)"),
-        };
-      }),
-    [q.data, map, t],
-  );
-  const labels = useMemo(() => q.data?.buckets.map((b) => bucketLabel(b, "month")) ?? [], [q.data]);
+  const rows = useMemo(() => {
+    if (mode === "kind") {
+      return (kq.data?.rows ?? []).map((r) => ({
+        key: r.kind,
+        tagId: null as number | null,
+        label: t(`work.kind.${r.kind}`),
+        color: cssColor(KIND_COLOR[r.kind] ?? "var(--s-other)"),
+        sessions: r.sessions,
+        cost: r.cost,
+        avgCost: r.sessions > 0 ? r.cost / Number(r.sessions) : 0,
+        series: r.series,
+        muted: r.kind === "other",
+      }));
+    }
+    return (tq.data?.rows ?? []).map((r) => {
+      const tag = r.tagId == null ? undefined : map.get(r.tagId);
+      return {
+        key: r.tagId == null ? "none" : String(r.tagId),
+        tagId: r.tagId,
+        label: tag ? tagLabel(t, tag) : t("tags.workTypes.untagged"),
+        color: tag ? cssColor(tagColor(tag)) : cssColor("var(--s-other)"),
+        sessions: r.sessions,
+        cost: r.cost,
+        avgCost: r.avgCost,
+        series: r.series,
+        muted: r.tagId == null,
+      };
+    });
+  }, [mode, kq.data, tq.data, map, t]);
+  const buckets = q.data?.buckets;
+  const labels = useMemo(() => buckets?.map((b) => bucketLabel(b, "month")) ?? [], [buckets]);
   const option = useCallback(
     () => stackedColumns(labels, rows.map((r) => ({ key: r.key, label: r.label, color: r.color, values: r.series })), (n) => fmtMoney(n), { total: t("common.total") }),
     [labels, rows, t],
   );
-  const tagged = rows.filter((r) => r.tagId != null);
+  const shown = mode === "kind" ? rows.filter((r) => Number(r.sessions) > 0) : rows;
+  const signals = Object.fromEntries((kq.data?.signals ?? []).map(([k, n]) => [k, Number(n)]));
   return (
     <Grid className="mt-4 grid-cols-1 xl:grid-cols-3">
       <ChartCard
         className="xl:col-span-2"
         name="work-types"
         title={t("tags.workTypes.title")}
-        subtitle={t("tags.workTypes.subtitle")}
+        subtitle={mode === "kind" ? t("work.subtitle") : t("tags.workTypes.subtitle")}
         height={280}
         loading={!q.data}
         fetching={q.isFetching}
         option={option}
-        legend={<Legend items={rows.map((r) => ({ key: r.key, label: r.label, color: r.color, values: r.series }))} />}
+        right={
+          <Segmented<WorkMode>
+            size="sm"
+            value={mode}
+            onChange={setMode}
+            ariaLabel={t("work.mode")}
+            options={[
+              { value: "kind", label: t("work.byType") },
+              { value: "tag", label: t("work.byTag") },
+            ]}
+          />
+        }
+        legend={<Legend items={shown.map((r) => ({ key: r.key, label: r.label, color: r.color }))} />}
         table={
           q.data
             ? {
@@ -220,42 +258,55 @@ function WorkTypesCard() {
         }
       />
       <Card data-testid="work-types">
-        <CardHeader title={t("tags.workTypes.table")} subtitle={t("tags.workTypes.multi")} />
-        <div className="p-2 pt-3">
+        <CardHeader title={mode === "kind" ? t("work.table") : t("tags.workTypes.table")} subtitle={mode === "kind" ? t("work.correct") : t("tags.workTypes.multi")} />
+        <div className="overflow-x-auto p-2 pt-3">
           {!q.data ? (
             <Skeleton className="m-3 h-40" />
-          ) : tagged.length === 0 ? (
+          ) : mode === "tag" && rows.every((r) => r.tagId == null) ? (
             <p className="px-3 py-8 text-center text-xs leading-relaxed text-fg-3">{t("tags.workTypes.empty")}</p>
           ) : (
             <table className="tabular w-full text-xs">
               <thead>
                 <tr className="text-fg-3">
-                  <th className="px-3 py-2 text-left font-medium">{t("tags.workTypes.type")}</th>
-                  <th className="px-3 py-2 text-right font-medium">{t("common.sessions")}</th>
-                  <th className="px-3 py-2 text-right font-medium">{t("common.cost")}</th>
-                  <th className="px-3 py-2 text-right font-medium">{t("tags.workTypes.avg")}</th>
+                  <th className="px-2 py-2 text-left font-medium">{mode === "kind" ? t("work.byType") : t("tags.workTypes.type")}</th>
+                  <th className="px-2 py-2 text-right font-medium">{t("common.sessions")}</th>
+                  <th className="px-2 py-2 text-right font-medium">{t("common.cost")}</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => (
+                {shown.map((r) => (
                   <tr
                     key={r.key}
+                    data-testid={mode === "kind" ? "work-kind-row" : undefined}
                     onClick={() => r.tagId != null && toggleTag(r.tagId)}
                     className={cn("border-t border-line transition-colors", r.tagId != null && "cursor-pointer hover:bg-surface-2")}
                   >
-                    <td className="px-3 py-2.5">
+                    <td className="px-2 py-2.5">
                       <span className="flex items-center gap-2">
                         <Dot color={r.color} />
-                        <span className={cn("font-medium", r.tagId == null ? "text-fg-3" : "text-fg")}>{r.label}</span>
+                        <span className={cn("font-medium", r.muted ? "text-fg-3" : "text-fg")}>{r.label}</span>
                       </span>
                     </td>
-                    <td className="px-3 py-2.5 text-right text-fg-2">{fmtCompact(r.sessions)}</td>
-                    <td className="px-3 py-2.5 text-right">{fmtMoney(r.cost)}</td>
-                    <td className="px-3 py-2.5 text-right text-fg-2">{fmtMoney(r.avgCost)}</td>
+                    <td className="px-2 py-2.5 text-right text-fg-2">{fmtCompact(Number(r.sessions))}</td>
+                    <td className="px-2 py-2.5 text-right">
+                      <div>{fmtMoney(r.cost)}</div>
+                      <div className="mt-0.5 whitespace-nowrap text-[10.5px] text-fg-3">{t("tags.workTypes.perSession", { value: fmtMoney(r.avgCost) })}</div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          )}
+          {mode === "kind" && kq.data && (
+            <p className="px-3 pb-2 pt-3 text-[11px] leading-relaxed text-fg-3" data-testid="work-signals">
+              {t("work.signals", {
+                branch: fmtCompact(signals.branch ?? 0),
+                commits: fmtCompact(signals.commits ?? 0),
+                files: fmtCompact(signals.files ?? 0),
+                manual: fmtCompact(signals.manual ?? 0),
+                none: fmtCompact((signals.none ?? 0) + (signals.unmatched ?? 0)),
+              })}
+            </p>
           )}
         </div>
       </Card>

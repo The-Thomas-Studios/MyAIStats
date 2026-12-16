@@ -12,7 +12,7 @@ use myaistats_core::env::Env;
 use serde_json::{json, Value};
 
 /// Commands whose result is cached; their cold time is reported and not held to 200 ms.
-const CACHED: [&str; 12] = [
+const CACHED: [&str; 16] = [
     "projects",
     "savings",
     "agent_actions",
@@ -25,6 +25,10 @@ const CACHED: [&str; 12] = [
     "waiting",
     "speed_days",
     "best_start",
+    "work_kinds",
+    "folder_costs",
+    "languages",
+    "survival",
 ];
 
 fn main() -> anyhow::Result<()> {
@@ -132,6 +136,22 @@ fn main() -> anyhow::Result<()> {
             json!({ "filters": { "fromDay": today - 29 } }),
         ),
         ("best_start", json!({})),
+        ("work_kinds", json!({})),
+        (
+            "work_kinds 30d",
+            json!({ "filters": { "fromDay": today - 29 } }),
+        ),
+        ("folder_costs", json!({})),
+        (
+            "folder_costs 30d",
+            json!({ "filters": { "fromDay": today - 29 } }),
+        ),
+        ("languages", json!({})),
+        ("survival", json!({})),
+        (
+            "session_work",
+            json!({ "source": "claude_code", "sessionId": "demo-spike-session" }),
+        ),
         ("search", json!({ "text": "atlas" })),
         (
             "overview 30d codex",

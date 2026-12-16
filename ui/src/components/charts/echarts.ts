@@ -1,6 +1,6 @@
 // Tree-shaken ECharts build: only the charts and components the app uses.
 import * as echarts from "echarts/core";
-import { BarChart, HeatmapChart, LineChart, ScatterChart } from "echarts/charts";
+import { BarChart, HeatmapChart, LineChart, ScatterChart, TreemapChart } from "echarts/charts";
 import {
   CalendarComponent,
   GridComponent,
@@ -16,6 +16,7 @@ echarts.use([
   LineChart,
   HeatmapChart,
   ScatterChart,
+  TreemapChart,
   GridComponent,
   TooltipComponent,
   LegendComponent,

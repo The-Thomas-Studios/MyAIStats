@@ -107,6 +107,7 @@ test("a tag filter reaches every dashboard query", async ({ page }) => {
 test("tools show work types by tag", async ({ page }) => {
   await mockApi(page);
   await page.goto("/#/tools");
+  await page.getByRole("radio", { name: "Tags" }).click();
   await expect(page.getByTestId("work-types")).toContainText("Untagged");
 });
 

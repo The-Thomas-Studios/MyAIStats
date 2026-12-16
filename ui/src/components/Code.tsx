@@ -10,6 +10,7 @@ import { fmtCompact, fmtMoney, fmtPercent, fmtTs } from "@/lib/format";
 import type { CodeStats } from "@/bindings/CodeStats";
 import type { CommitRow } from "@/bindings/CommitRow";
 import type { Feature } from "@/bindings/Feature";
+import { FoldersCard, LanguagesCard, SurvivalCard } from "@/components/CodeMore";
 
 function Lines({ added, deleted }: { added: number; deleted: number }) {
   return (
@@ -69,7 +70,20 @@ function FeatureRow({ f, max, i }: { f: Feature; max: number; i: number }) {
 }
 
 /** The "Code" view of Projects: commits, cost per commit / PR / line, most expensive features. */
+/** Projects → Code: git-linked numbers, then what works without git (folders, languages). */
 export function CodeView() {
+  const settings = useSettings().data;
+  return (
+    <div className="space-y-4">
+      <GitCode />
+      {settings?.gitLink && <SurvivalCard />}
+      <FoldersCard />
+      <LanguagesCard />
+    </div>
+  );
+}
+
+function GitCode() {
   const { t } = useTranslation();
   const settings = useSettings().data;
   const q = useDash<CodeStats>("code_stats");

@@ -972,7 +972,7 @@
       "table": "By tag",
       "multi": "A session with several tags counts under each of them",
       "type": "Tag",
-      "avg": "Avg per session",
+      "perSession": "{{value}} per session",
       "untagged": "Untagged",
       "empty": "No tagged sessions in this range. Tag sessions on the Sessions screen or add auto-tag rules in Settings."
     }
@@ -2048,5 +2048,82 @@
         "calm": "few overloads"
       }
     }
+  },
+  "work": {
+    "label": "Work type",
+    "auto": "Automatic: {{kind}}",
+    "byHand": "set by hand",
+    "mode": "Group by",
+    "byType": "Type",
+    "byTag": "Tags",
+    "subtitle": "Type of each session from its branch, commit messages and edited files; corrected by hand in the session panel",
+    "correct": "Open a session to correct its type",
+    "signals": "Decided by branch: {{branch}}, by commits: {{commits}}, by edited files: {{files}}, by hand: {{manual}}. No signal: {{none}} (counted as other).",
+    "kind": {
+      "feature": "Feature",
+      "bug": "Bug fix",
+      "refactor": "Refactoring",
+      "tests": "Tests",
+      "docs": "Docs",
+      "other": "Other"
+    },
+    "signal": {
+      "branch": "from the branch name",
+      "commits": "from commit messages",
+      "files": "from edited files",
+      "unmatched": "no clear signal",
+      "none": "no git link or edited files"
+    },
+    "table": "By type"
+  },
+  "survival": {
+    "title": "Code survival",
+    "subtitle": "Share of lines added in AI sessions still in the repository later",
+    "by": "Group by",
+    "byProject": "By project",
+    "byTool": "By tool",
+    "project": "Project",
+    "none": "No commits linked to sessions in this period",
+    "notYet": "Not measured yet",
+    "after_one": "After {{count}} day",
+    "after_other": "After {{count}} days",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "lines": "{{alive}} of {{added}} lines",
+    "how": "Measured with git blame on the repository as it was 7, 30 and 90 days after each commit, in the background; lockfiles and generated files are left out.",
+    "pending_one": "{{count}} commit still to measure.",
+    "pending_other": "{{count}} commits still to measure.",
+    "unmerged_one": "{{count}} commit was not on the main branch by then and is left out.",
+    "unmerged_other": "{{count}} commits were not on the main branch by then and are left out.",
+    "tooRecent_one": "Not {{count}} day old yet",
+    "tooRecent_other": "Not {{count}} days old yet"
+  },
+  "folders": {
+    "title": "Cost by folder",
+    "subtitle": "Reads and edits by project, folder and file: {{cost}} in all. Click to zoom in.",
+    "rest": "Other files",
+    "outside": "Outside the project",
+    "readsEdits": "{{reads}} reads, {{edits}} edits",
+    "path": "Path",
+    "reads": "Reads",
+    "edits": "Edits",
+    "empty": "No reads or edits with a file path in this period",
+    "how": "Each request's cost is split evenly over the files it read or edited.",
+    "what": "file paths"
+  },
+  "languages": {
+    "title": "Cost by language",
+    "subtitle": "Edits by file extension, with the cost of the requests that made them",
+    "empty": "No edits with a file path in this period",
+    "config": "Config files",
+    "other": "Other files",
+    "edits_one": "{{count}} edit",
+    "edits_other": "{{count}} edits"
+  },
+  "stack": {
+    "title": "Stack",
+    "subtitle": "Recognised from each project's build files, with the project's cost",
+    "empty": "No project folders on this computer to look at",
+    "how": "Only file names and dependency names in package.json, Cargo.toml, pyproject.toml and similar are read, in the project and its direct subfolders; nothing is stored."
   }
 }

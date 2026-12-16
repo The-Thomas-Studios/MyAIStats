@@ -306,7 +306,7 @@ pub fn generate(
     let tx = db.transaction()?;
     Db::rebuild_all_sessions(&tx)?;
     Db::rebuild_all_rollups(&tx)?;
-    demo_code_and_tags(&tx, &mut rng)?;
+    demo_code_and_tags(&tx, &mut rng, now_ms)?;
     tx.commit()?;
     // 30 days of hourly limit snapshots: scheduled resets, a few early ones, saved resets and
     // extra usage, so every part of the Limits screen has something to show.
@@ -908,7 +908,7 @@ const DEMO_FEATURES: [(&str, &str); 16] = [
 
 /// Synthetic commits for a few demo projects, tags on most sessions, one auto-tag rule and a
 /// note, so the Code tab, the tag filter and Work types have something to show.
-fn demo_code_and_tags(tx: &rusqlite::Transaction, rng: &mut Rng) -> Result<()> {
+fn demo_code_and_tags(tx: &rusqlite::Transaction, rng: &mut Rng, now_ms: i64) -> Result<()> {
     let mut feature = 0usize;
     let mut pr = 101i64;
     let mut left = 0i64;
@@ -1052,7 +1052,81 @@ fn demo_code_and_tags(tx: &rusqlite::Transaction, rng: &mut Rng) -> Result<()> {
         }
     }
     drop(note);
+    demo_survival(tx, rng, now_ms)?;
+    // A few work types corrected by hand.
+    {
+        let mut ins = tx.prepare(
+            "INSERT OR IGNORE INTO session_work(source, session_id, kind) VALUES(?1, ?2, ?3)",
+        )?;
+        for (i, (src, sid)) in keys.iter().enumerate() {
+            if i % 97 == 11 {
+                let kind = ["refactor", "tests", "bug", "docs"][(i / 97) % 4];
+                ins.execute(rusqlite::params![src, sid, kind])?;
+            }
+        }
+    }
     crate::tags::apply_rules(tx)?;
     Db::refresh_all_search(tx)?;
     Ok(())
+}
+
+/// Survival of the demo commits linked to sessions: most lines stay, older ones less so; a few
+/// commits never reached the main line.
+fn demo_survival(tx: &rusqlite::Transaction, rng: &mut Rng, now_ms: i64) -> Result<()> {
+    let commits: Vec<(i64, String, i64, i64, Option<String>)> = {
+        let mut st = tx.prepare(
+            "SELECT DISTINCT c.repo_id, c.hash, c.ts, c.added, c.branch FROM git_commit c
+             JOIN session_commit sc ON sc.repo_id = c.repo_id AND sc.hash = c.hash",
+        )?;
+        let rows = st
+            .query_map([], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        rows
+    };
+    let mut ins = tx.prepare(
+        "INSERT OR REPLACE INTO code_survival(repo_id, hash, horizon, added, alive)
+         VALUES(?1, ?2, ?3, ?4, ?5)",
+    )?;
+    for (repo, hash, ts, added, branch) in commits {
+        // Experiments and refactors churn more than fixes.
+        let churn = match branch.as_deref().and_then(crate::code::kind_from_branch) {
+            Some("refactor") => 1.4,
+            Some("bug") => 0.7,
+            _ => 1.0,
+        };
+        let unmerged = rng.f() < 0.04;
+        let mut alive = added as f64;
+        for (h, loss) in [(7i64, 0.12), (30, 0.14), (90, 0.12)] {
+            if ts + h * 86_400_000 > now_ms {
+                break;
+            }
+            alive *= 1.0 - (loss * churn * (0.4 + rng.f() * 1.2)).min(0.9);
+            let value = (!unmerged).then_some(alive.round() as i64);
+            ins.execute(rusqlite::params![repo, hash, h, added, value])?;
+        }
+    }
+    Ok(())
+}
+
+/// Stacks of the demo projects, whose folders do not exist.
+pub fn demo_stack(path: &std::path::Path) -> Vec<String> {
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let s: &[&str] = match name.as_str() {
+        "atlas-api" => &["Axum", "Tokio", "Rust", "Docker"],
+        "atlas-web" => &["Next.js", "React", "TypeScript", "Node.js", "Tailwind CSS"],
+        "tinyparse" => &["Rust"],
+        "billing-service" => &["FastAPI", "Python", "Docker"],
+        "myaistats" => &["Tauri", "React", "Rust", "TypeScript", "Node.js", "Vite"],
+        "raytracer" => &["C/C++ (CMake)"],
+        "infra" => &["Docker"],
+        "lsp-kit" => &["TypeScript", "Node.js"],
+        "game-jam" => &["Godot"],
+        _ => &[],
+    };
+    s.iter().map(|x| x.to_string()).collect()
 }

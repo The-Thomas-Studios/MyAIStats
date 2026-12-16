@@ -972,7 +972,7 @@
       "table": "Por etiqueta",
       "multi": "Una sesión con varias etiquetas cuenta en cada una",
       "type": "Etiqueta",
-      "avg": "Media por sesión",
+      "perSession": "{{value}} por sesión",
       "untagged": "Sin etiqueta",
       "empty": "No hay sesiones etiquetadas en este periodo. Etiqueta sesiones en la pantalla Sesiones o añade reglas en Ajustes."
     }
@@ -2048,5 +2048,82 @@
         "calm": "pocas sobrecargas"
       }
     }
+  },
+  "work": {
+    "label": "Tipo de trabajo",
+    "auto": "Automático: {{kind}}",
+    "byHand": "puesto a mano",
+    "mode": "Agrupar por",
+    "byType": "Tipo",
+    "byTag": "Etiquetas",
+    "subtitle": "Tipo de cada sesión según su rama, los mensajes de commit y los archivos editados; se corrige a mano en el panel de la sesión",
+    "correct": "Abre una sesión para corregir su tipo",
+    "signals": "Por rama: {{branch}}, por commits: {{commits}}, por archivos editados: {{files}}, a mano: {{manual}}. Sin indicios: {{none}} (cuentan como otros).",
+    "kind": {
+      "feature": "Funcionalidad",
+      "bug": "Corrección de errores",
+      "refactor": "Refactorización",
+      "tests": "Pruebas",
+      "docs": "Documentación",
+      "other": "Otros"
+    },
+    "signal": {
+      "branch": "por el nombre de la rama",
+      "commits": "por los mensajes de commit",
+      "files": "por los archivos editados",
+      "unmatched": "sin indicio claro",
+      "none": "sin enlace con git ni archivos editados"
+    },
+    "table": "Por tipo"
+  },
+  "survival": {
+    "title": "Supervivencia del código",
+    "subtitle": "Parte de las líneas añadidas en sesiones con IA que sigue en el repositorio después",
+    "by": "Agrupar por",
+    "byProject": "Por proyecto",
+    "byTool": "Por herramienta",
+    "project": "Proyecto",
+    "none": "No hay commits enlazados con sesiones en este periodo",
+    "notYet": "Aún sin medir",
+    "after_one": "A los {{count}} día",
+    "after_other": "A los {{count}} días",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días",
+    "lines": "{{alive}} de {{added}} líneas",
+    "how": "Se mide con git blame sobre el repositorio tal como estaba 7, 30 y 90 días después de cada commit, en segundo plano; no cuentan los lockfiles ni los archivos generados.",
+    "pending_one": "Falta medir {{count}} commit.",
+    "pending_other": "Faltan medir {{count}} commits.",
+    "unmerged_one": "{{count}} commit aún no estaba en la rama principal y no cuenta.",
+    "unmerged_other": "{{count}} commits aún no estaban en la rama principal y no cuentan.",
+    "tooRecent_one": "Aún no tienen {{count}} días",
+    "tooRecent_other": "Aún no tienen {{count}} días"
+  },
+  "folders": {
+    "title": "Coste por carpeta",
+    "subtitle": "Lecturas y ediciones por proyecto, carpeta y archivo: {{cost}} en total. Haz clic para acercar.",
+    "rest": "Otros archivos",
+    "outside": "Fuera del proyecto",
+    "readsEdits": "{{reads}} lecturas, {{edits}} ediciones",
+    "path": "Ruta",
+    "reads": "Lecturas",
+    "edits": "Ediciones",
+    "empty": "No hay lecturas ni ediciones con ruta de archivo en este periodo",
+    "how": "El coste de cada solicitud se reparte a partes iguales entre los archivos que leyó o editó.",
+    "what": "rutas de archivos"
+  },
+  "languages": {
+    "title": "Coste por lenguaje",
+    "subtitle": "Ediciones por extensión de archivo, con el coste de las solicitudes que las hicieron",
+    "empty": "No hay ediciones con ruta de archivo en este periodo",
+    "config": "Archivos de configuración",
+    "other": "Otros archivos",
+    "edits_one": "{{count}} edición",
+    "edits_other": "{{count}} ediciones"
+  },
+  "stack": {
+    "title": "Stack",
+    "subtitle": "Reconocido a partir de los archivos de compilación de cada proyecto, con el coste del proyecto",
+    "empty": "No hay carpetas de proyectos en este ordenador para mirar",
+    "how": "Solo se leen nombres de archivo y nombres de dependencias en package.json, Cargo.toml, pyproject.toml y similares, en el proyecto y sus subcarpetas directas; no se guarda nada."
   }
 }

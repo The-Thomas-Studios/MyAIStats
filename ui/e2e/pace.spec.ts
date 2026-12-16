@@ -7,8 +7,8 @@ test("the time page shows who waits for whom, by day and by project", async ({ p
   await page.goto("/#/time");
   const card = page.getByTestId("waiting");
   await expect(card).toContainText("Who waits for whom");
-  expect(bodiesOf(calls, "waiting")[0]).toHaveProperty("filters");
   await expect(card.getByTestId("wait-project")).toHaveCount(fixtures.waiting.projects.length);
+  expect(bodiesOf(calls, "waiting")[0]).toHaveProperty("filters");
   await expect(card.getByTestId("wait-project").first()).toContainText(fixtures.waiting.projects[0].project);
   // Tools without prompt times are named, not drawn as zeros.
   await expect(card.getByTestId("pace-silent")).toContainText("does not write");

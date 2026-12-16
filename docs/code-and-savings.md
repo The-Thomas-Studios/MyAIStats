@@ -20,8 +20,9 @@ is byte-for-byte unchanged afterwards (also after toggling "hide commit messages
 
 **What is stored.** Per commit: hash, author time, first line of the message (empty when
 "Hide commit messages" is on), lines added and deleted, PR number, branch, and whether it has an
-AI trailer. Nothing else: no diffs, no file names, no other authors' commits. Turning the link
-off in Settings deletes all of it.
+AI trailer. Nothing else: no diffs, no file names, no other authors' commits. Code survival
+([code-and-projects.md](code-and-projects.md#code-survival)) adds line counts per commit.
+Turning the link off in Settings deletes all of it.
 
 **Matching.**
 

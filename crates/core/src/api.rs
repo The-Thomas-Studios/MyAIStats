@@ -220,6 +220,8 @@ pub struct Core {
     heavy_cache: Mutex<HashMap<String, (i64, Value)>>,
     /// Last git sync (UTC ms).
     git_synced_at: Mutex<i64>,
+    /// Last code-survival pass (UTC ms).
+    survival_at: Mutex<i64>,
     /// Incognito alias tables, rebuilt when the sessions change: (version key, mask).
     mask_cache: Mutex<Option<(String, Arc<Mask>)>>,
     /// Incognito: shortened session id → full id, so ids shown can be sent back.
@@ -297,6 +299,7 @@ impl Core {
             last_achievements: Mutex::new(0),
             last_card: Mutex::new(i64::MIN),
             git_synced_at: Mutex::new(0),
+            survival_at: Mutex::new(0),
             savings_cache: Mutex::new(None),
             heavy_cache: Mutex::new(HashMap::new()),
             mask_cache: Mutex::new(None),
@@ -337,6 +340,7 @@ impl Core {
             last_achievements: Mutex::new(0),
             last_card: Mutex::new(i64::MIN),
             git_synced_at: Mutex::new(0),
+            survival_at: Mutex::new(0),
             savings_cache: Mutex::new(None),
             heavy_cache: Mutex::new(HashMap::new()),
             mask_cache: Mutex::new(None),
@@ -805,6 +809,7 @@ impl Core {
         *self.report.lock().unwrap() = Some(report.clone());
         // Commits are linked at most every 10 minutes; a failure never fails the scan.
         let _ = self.git_sync(false);
+        let _ = self.survival_sync(false);
         Ok(report)
     }
 
@@ -827,6 +832,30 @@ impl Core {
         let plan = self.with_read(|db| git::plan(&db.conn))?;
         let scans = git::collect(&plan, s.git_hide_subjects, force);
         self.with_tx(|tx| git::store(tx, &scans, now))
+    }
+
+    /// Measure code survival of linked commits (9) for up to 15 seconds, at most every 10
+    /// minutes unless forced. Runs git outside the database lock.
+    pub fn survival_sync(&self, force: bool) -> Result<usize> {
+        let s = self.settings();
+        if !s.git_link || self.now_override.is_some() {
+            return Ok(0);
+        }
+        let now = self.now();
+        {
+            let mut last = self.survival_at.lock().unwrap();
+            if !force && now - *last < 10 * 60_000 && now >= *last {
+                return Ok(0);
+            }
+            *last = now;
+        }
+        let jobs = self.with_read(|db| crate::survival::pending(&db.conn, now, 400))?;
+        if jobs.is_empty() {
+            return Ok(0);
+        }
+        let done = crate::survival::measure(&jobs, std::time::Duration::from_secs(15));
+        self.with_tx(|tx| crate::survival::store(tx, &done))?;
+        Ok(done.len())
     }
 
     /// Re-scan specific files (file watcher). Returns `None` while a full scan runs.
@@ -961,6 +990,7 @@ impl Core {
         self.heavy_cache.lock().unwrap().clear();
         *self.last_achievements.lock().unwrap() = 0;
         *self.git_synced_at.lock().unwrap() = 0;
+        *self.survival_at.lock().unwrap() = 0;
         Ok(())
     }
 
@@ -1354,7 +1384,11 @@ impl Core {
                 let (src, id) = (need(a.source, "source")?, need(a.session_id, "sessionId")?);
                 self.with_read(|db| to_value(git::session_commits(&db.conn, &src, &id, mode)?))
             }
-            "git_sync" => to_value(self.git_sync(true)?),
+            "git_sync" => {
+                let r = self.git_sync(true)?;
+                let _ = self.survival_sync(true);
+                to_value(r)
+            }
             // ---------------------------------------------------------------- tags & notes
             "tags" => self.with_read(|db| to_value(tags::tags(&db.conn)?)),
             "tag_save" => {
@@ -1403,6 +1437,47 @@ impl Core {
                 let id = a.id.ok_or_else(|| anyhow!("missing id"))?;
                 self.with_tx(|tx| tags::delete_rule(tx, id))?;
                 Ok(Value::Null)
+            }
+            "work_kinds" => self.cached_read(cmd, f, mode, |db| {
+                to_value(crate::code::work_kinds(
+                    &db.conn,
+                    f,
+                    mode,
+                    a.granularity.unwrap_or(Granularity::Month),
+                    cal,
+                )?)
+            }),
+            "session_work" => {
+                let (src, id) = (need(a.source, "source")?, need(a.session_id, "sessionId")?);
+                self.with_read(|db| to_value(crate::code::session_work(&db.conn, &src, &id)?))
+            }
+            "session_work_set" => {
+                let (src, id) = (need(a.source, "source")?, need(a.session_id, "sessionId")?);
+                let kind = a.kind.filter(|k| !k.is_empty());
+                self.with_tx(|tx| crate::code::set_session_work(tx, &src, &id, kind.as_deref()))?;
+                Ok(Value::Null)
+            }
+            "folder_costs" => self.cached_read(cmd, f, mode, |db| {
+                to_value(crate::code::folders(&db.conn, f, mode)?)
+            }),
+            "languages" => {
+                let demo = self.now_override.is_some();
+                self.cached_read(cmd, f, mode, |db| {
+                    to_value(if demo {
+                        crate::code::languages_with(&db.conn, f, mode, crate::demo::demo_stack)?
+                    } else {
+                        crate::code::languages(&db.conn, f, mode)?
+                    })
+                })
+            }
+            "survival" => {
+                let on = self.settings().git_link;
+                let now = self.now();
+                self.cached_read(cmd, f, mode, |db| {
+                    let mut s = crate::survival::survival(&db.conn, f, now)?;
+                    s.git_link = on;
+                    to_value(s)
+                })
             }
             "work_types" => self.with_read(|db| {
                 to_value(tags::work_types(
@@ -2274,6 +2349,14 @@ mod tests {
             ("waiting", json!({})),
             ("speed_days", json!({})),
             ("best_start", json!({})),
+            ("work_kinds", json!({})),
+            ("folder_costs", json!({})),
+            ("languages", json!({})),
+            ("survival", json!({})),
+            (
+                "session_work",
+                json!({ "source": "claude_code", "sessionId": "demo-spike-session" }),
+            ),
             (
                 "session_tree",
                 json!({ "source": "claude_code", "sessionId": "demo-spike-session" }),

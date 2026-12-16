@@ -37,6 +37,10 @@ Linux.
 - **Tiempo y ritmo:** cuánto trabaja la IA mientras esperas y cuánto te espera a ti, velocidad
   de los modelos por día con los días lentos marcados y las mejores horas para empezar trabajo
   pesado.
+- **Código:** el tipo de trabajo de cada sesión (función, corrección, refactorización, tests,
+  documentación) según la rama, los mensajes de commit y los archivos editados, corregible a mano;
+  cuánto código escrito por la IA sigue ahí a los 7, 30 y 90 días; coste por carpeta y archivo en
+  un treemap; lenguajes y el stack detectado de cada proyecto.
 - **Límites:**
   - ventanas de 5 horas y semanales de Claude Code: a partir de los datos oficiales de la línea
     de estado (asistente de línea de estado) o de una consulta a Anthropic (activada
@@ -186,6 +190,8 @@ pnpm --dir ui dev
   compactaciones, permisos, servidores MCP y skills sin uso, árbol de subagentes
 - [Tiempo y ritmo](docs/time-and-pace.md): tiempo de espera, velocidad por día, mejor hora de
   inicio, aviso antes del límite
+- [Código y proyectos](docs/code-and-projects.md): tipo de trabajo, supervivencia del código,
+  coste por carpeta, lenguajes y stack
 - [Wrapped y datos](docs/wrapped-and-data.md): resumen, logros, exportación, copias de seguridad
 - [Informes y compartir](docs/reports-and-sharing.md): informe semanal, tarjeta para el README,
   ciudad 3D, ccusage/Tokscale

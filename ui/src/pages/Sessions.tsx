@@ -33,6 +33,7 @@ import type { SessionSort } from "@/bindings/SessionSort";
 import type { SessionDetail } from "@/bindings/SessionDetail";
 import type { SessionKey } from "@/bindings/SessionKey";
 import { SessionHealthTab } from "@/components/SessionTree";
+import { SessionWorkType } from "@/components/CodeMore";
 
 const PAGE = 200;
 const COLS: { key: SessionSort | null; label: string; cls: string }[] = [
@@ -403,6 +404,7 @@ export function SessionDetailPanel({ row }: { row: SessionRow }) {
         ))}
       </div>
       <SessionTagsEditor source={row.source} sessionId={row.sessionId} />
+      <SessionWorkType source={row.source} sessionId={row.sessionId} />
       <Segmented<Tab>
         value={tab}
         onChange={setTab}

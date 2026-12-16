@@ -67,6 +67,11 @@ fn git(dir: &Path, args: &[&str]) -> Option<String> {
         .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
+/// Run git read-only in `dir` (same settings as the git link); `None` on any failure.
+pub(crate) fn run(dir: &Path, args: &[&str]) -> Option<String> {
+    git(dir, args)
+}
+
 /// Normalise a path for prefix comparison: forward slashes, no trailing slash, and
 /// case-insensitive on Windows.
 pub fn norm(p: &str) -> String {
@@ -679,6 +684,7 @@ pub fn store(tx: &Transaction, scans: &[RepoScan], now: i64) -> Result<SyncRepor
     for (id, root) in stored {
         if !keep.contains(root.as_str()) {
             tx.execute("DELETE FROM git_commit WHERE repo_id = ?1", [id])?;
+            tx.execute("DELETE FROM code_survival WHERE repo_id = ?1", [id])?;
             tx.execute("DELETE FROM git_repo WHERE id = ?1", [id])?;
         }
     }
@@ -741,7 +747,10 @@ pub fn set_hide_subjects(tx: &Transaction, hide: bool) -> Result<()> {
 /// Forget everything read from git (the feature was turned off).
 pub fn clear(tx: &Transaction) -> Result<()> {
     let keys: Vec<Key> = linked_sessions(tx)?.into_iter().collect();
-    tx.execute_batch("DELETE FROM session_commit; DELETE FROM git_commit; DELETE FROM git_repo;")?;
+    tx.execute_batch(
+        "DELETE FROM session_commit; DELETE FROM code_survival; DELETE FROM git_commit;
+         DELETE FROM git_repo;",
+    )?;
     Db::refresh_search(tx, &keys)?;
     crate::tags::apply_rules_if_any(tx)?;
     Ok(())

@@ -452,6 +452,24 @@ CREATE TABLE event_agent (
     agent TEXT NOT NULL
 );
 "#,
+    // Work types set by hand, and code survival: lines of a linked commit still attributed to it
+    // `horizon` days later (`alive` NULL when the commit was not on the main line by then).
+    r#"
+CREATE TABLE session_work (
+    source TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    PRIMARY KEY (source, session_id)
+);
+CREATE TABLE code_survival (
+    repo_id INTEGER NOT NULL REFERENCES git_repo(id) ON DELETE CASCADE,
+    hash TEXT NOT NULL,
+    horizon INTEGER NOT NULL,
+    added INTEGER NOT NULL,
+    alive INTEGER,
+    PRIMARY KEY (repo_id, hash, horizon)
+);
+"#,
 ];
 
 pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;
