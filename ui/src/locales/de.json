@@ -453,7 +453,9 @@
     "claude": {
       "title": "Claude-Code-Limits brauchen den Helfer",
       "network": "Limits bei Anthropic abfragen (Netzwerk)",
-      "required": "Claude Code schreibt seine Limits nicht in die Logs. Installiere den Statuszeilen-Helfer: Claude Code gibt ihm die genauen Werte des 5-Stunden- und Wochenfensters, und sie erscheinen hier spätestens eine Minute nach deiner nächsten Nachricht. Deine bisherige Statuszeile funktioniert weiter."
+      "required": "Claude Code schreibt seine Limits nicht in die Logs. Installiere den Statuszeilen-Helfer: Claude Code gibt ihm die genauen Werte des 5-Stunden- und Wochenfensters, und sie erscheinen hier spätestens eine Minute nach deiner nächsten Nachricht. Deine bisherige Statuszeile funktioniert weiter.",
+      "waitingTitle": "Warten auf die Claude-Code-Limits",
+      "waiting": "Der Statuszeilen-Helfer ist installiert, aber Claude Code hat ihm noch keine Limits übergeben. Sie kommen, wenn Sie in Claude Code im Terminal oder in der IDE auf diesem Computer eine Nachricht senden (mit Pro- oder Max-Tarif). Cloud-Sitzungen (claude.ai/code, GitHub) und die Claude-App führen die Statuszeile nicht aus und können hier keine Limits liefern; die Anfrage an Anthropic deckt sie ab, sobald die Anmeldung auf diesem Computer gültig ist."
     },
     "source": {
       "api": "Von Anthropic",
@@ -463,7 +465,7 @@
       "title": "Claude-Limits stammen aus der Statuszeile",
       "reasons": {
         "signed_out": "Sie sind auf diesem Computer nicht bei Claude Code angemeldet.",
-        "expired": "Die Claude-Code-Anmeldung ist abgelaufen: Starten Sie claude einmal, um sie zu erneuern.",
+        "expired": "Die Anmeldung von Claude Code auf diesem Computer ist abgelaufen. Starten Sie claude im Terminal und senden Sie eine beliebige Nachricht: Claude Code erneuert die Anmeldung, und die Limits erscheinen innerhalb einer Minute. Cloud-Sitzungen und die Claude-App erneuern sie nicht.",
         "rate_limited": "Anthropic begrenzt die Anfragen vorübergehend.",
         "http": "Anthropic hat mit einem Fehler geantwortet.",
         "network": "Anthropic war nicht erreichbar.",

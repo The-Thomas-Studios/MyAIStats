@@ -2833,6 +2833,7 @@ dependencies = [
  "ts-rs",
  "walkdir",
  "wasmtime",
+ "windows-sys 0.61.2",
  "zstd",
 ]
 

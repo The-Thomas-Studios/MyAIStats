@@ -46,6 +46,7 @@ pub mod tags;
 pub mod tz;
 pub mod update;
 pub mod util;
+pub mod wincred;
 pub mod wrapped;
 
 #[cfg(test)]

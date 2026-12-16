@@ -178,6 +178,20 @@ test("limits require the status-line helper when Claude Code is used without lim
   await expect(page.getByText("estimate", { exact: false })).toHaveCount(0);
 });
 
+test("an installed helper without limits explains where Claude limits come from", async ({ page }) => {
+  const limits = fixtures.limits.filter((w) => w.tool !== "claude_code");
+  const helpers = fixtures.statusline_status.helpers.map((h) => (h.tool === "claude" ? { ...h, exists: true, installed: true } : h));
+  await mockApi(page, {
+    limits,
+    claude_limits_status: { recentUsage: true, statusline: false, network: true },
+    statusline_status: { ...fixtures.statusline_status, helpers },
+  });
+  await page.goto("/#/limits");
+  const card = page.getByTestId("claude-helper-required");
+  await expect(card).toContainText("Waiting for Claude Code limits");
+  await expect(page.getByTestId("claude-helper-text")).toContainText("Cloud sessions");
+});
+
 test("limits show the source, saved resets, extra usage and the bonus from resets", async ({ page }) => {
   await mockApi(page);
   await page.goto("/#/limits");
@@ -206,8 +220,9 @@ test("limits say why they come from the status line, hint to spend a saved reset
   await page.goto("/#/limits");
   const fb = page.getByTestId("limits-fallback");
   await expect(fb).toContainText("Claude limits come from the status line");
-  await expect(fb).toContainText("login expired");
-  await expect(fb).toContainText("HTTP 401");
+  await expect(fb).toContainText("login on this computer has expired");
+  // The raw error repeats a reason that is already explained.
+  await expect(fb).not.toContainText("HTTP 401");
   const hint = page.getByTestId("spend-hint");
   await expect(hint).toContainText("91%");
   await expect(hint).toContainText("2 saved resets available");

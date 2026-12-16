@@ -37,6 +37,9 @@ sys-locale = "0.3"
 toml = "0.9"
 wasmtime = { version = "51", optional = true, default-features = false, features = ["cranelift", "runtime", "component-model", "std", "anyhow", "parallel-compilation"] }
 
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Credentials"] }
+
 [dev-dependencies]
 pretty_assertions = "1"
 quick-xml = "0.42"

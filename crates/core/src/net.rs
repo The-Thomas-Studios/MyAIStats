@@ -158,26 +158,17 @@ pub fn claude_user_agent() -> String {
     format!("claude-cli/{CLAUDE_CLI_VERSION} (external, cli)")
 }
 
-/// Claude Code's OAuth access token: `CLAUDE_CODE_OAUTH_TOKEN`, then the macOS Keychain, then
-/// `.credentials.json` in every Claude config dir. Returned to the caller only for the duration
-/// of one request. A stored login past its `expiresAt` is reported as expired without a request.
+/// Claude Code's OAuth access token: `CLAUDE_CODE_OAUTH_TOKEN`, else the freshest login among the
+/// macOS Keychain, the Windows Credential Manager and `.credentials.json` in every Claude config
+/// dir. Claude Code can move its login between these stores and leave an old, expired copy behind,
+/// so every store is read and the login that expires last wins. Returned to the caller only for
+/// the duration of one request. When every login found is past its `expiresAt`, the result is
+/// "expired" without a request.
 fn claude_access_token(env: &Env, now_ms: i64) -> Result<String, NetError> {
     if let Some(t) = env.var("CLAUDE_CODE_OAUTH_TOKEN") {
         return Ok(t.to_string());
     }
-    let mut expired = false;
-    let mut from_json = |text: &str| -> Option<String> {
-        let v: Value = serde_json::from_str(text).ok()?;
-        let t = v.pointer("/claudeAiOauth/accessToken")?.as_str()?.trim();
-        let exp = v
-            .pointer("/claudeAiOauth/expiresAt")
-            .and_then(|e| crate::util::json_ts(Some(e)));
-        if exp.is_some_and(|e| e <= now_ms) {
-            expired = true;
-            return None;
-        }
-        (!t.is_empty()).then(|| t.to_string())
-    };
+    let mut texts: Vec<String> = Vec::new();
     if env.os == Os::MacOs && !env.is_wsl {
         if let Ok(out) = std::process::Command::new("security")
             .args([
@@ -189,28 +180,58 @@ fn claude_access_token(env: &Env, now_ms: i64) -> Result<String, NetError> {
             .output()
         {
             if out.status.success() {
-                if let Some(t) = from_json(&String::from_utf8_lossy(&out.stdout)) {
-                    return Ok(t);
-                }
+                texts.push(String::from_utf8_lossy(&out.stdout).into_owned());
             }
         }
+    }
+    if env.os == Os::Windows {
+        texts.extend(crate::wincred::claude_logins());
     }
     let mut dirs = claude_code::config_dirs(env);
     dirs.push(env.home.join(".claude"));
     for d in dirs {
-        let p = d.join(".credentials.json");
-        if let Ok(text) = std::fs::read_to_string(&p) {
-            if let Some(t) = from_json(&text) {
-                return Ok(t);
-            }
+        if let Ok(text) = std::fs::read_to_string(d.join(".credentials.json")) {
+            texts.push(text);
         }
     }
-    if expired {
-        return Err(NetError::Expired);
+    pick_login(&texts, now_ms)
+}
+
+/// The usable login that expires last (one without `expiresAt` counts as not expiring).
+fn pick_login(texts: &[String], now_ms: i64) -> Result<String, NetError> {
+    let mut expired = false;
+    let mut best: Option<(i64, String)> = None;
+    for text in texts {
+        let Ok(v) = serde_json::from_str::<Value>(text.trim()) else {
+            continue;
+        };
+        let Some(t) = v
+            .pointer("/claudeAiOauth/accessToken")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|t| !t.is_empty())
+        else {
+            continue;
+        };
+        let exp = v
+            .pointer("/claudeAiOauth/expiresAt")
+            .and_then(|e| crate::util::json_ts(Some(e)))
+            .unwrap_or(i64::MAX);
+        if exp <= now_ms {
+            expired = true;
+            continue;
+        }
+        if best.as_ref().is_none_or(|b| exp > b.0) {
+            best = Some((exp, t.to_string()));
+        }
     }
-    Err(NetError::NotSignedIn(
-        "no Claude Code login found; run `claude` and log in".into(),
-    ))
+    match best {
+        Some((_, t)) => Ok(t),
+        None if expired => Err(NetError::Expired),
+        None => Err(NetError::NotSignedIn(
+            "no Claude Code login found; run `claude` and log in".into(),
+        )),
+    }
 }
 
 fn iso_ms(v: Option<&Value>) -> Option<i64> {
@@ -560,6 +581,33 @@ mod tests {
             claude_access_token(&env, 1_797_000_000_001).unwrap(),
             "env-placeholder"
         );
+    }
+
+    #[test]
+    fn the_login_that_expires_last_wins_over_a_stale_copy() {
+        let login = |t: &str, exp: i64| {
+            format!(r#"{{"claudeAiOauth":{{"accessToken":"{t}","expiresAt":{exp}}}}}"#)
+        };
+        // A file left behind with an old token, and the fresh login Claude Code moved to
+        // Credential Manager.
+        let texts = vec![
+            login("stale-placeholder", 1_700_000_000_000),
+            "not json".to_string(),
+            login("fresh-placeholder", 1_797_000_000_000),
+            login("older-placeholder", 1_796_500_000_000),
+        ];
+        assert_eq!(
+            pick_login(&texts, 1_796_000_000_000).unwrap(),
+            "fresh-placeholder"
+        );
+        assert!(matches!(
+            pick_login(&texts[..2], 1_796_000_000_000),
+            Err(NetError::Expired)
+        ));
+        assert!(matches!(
+            pick_login(&[], 1_796_000_000_000),
+            Err(NetError::NotSignedIn(_))
+        ));
     }
 
     #[test]

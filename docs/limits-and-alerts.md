@@ -19,9 +19,15 @@ on (the default since 0.3.0; settings saved by 0.2 had it off and turn it on onc
 answer is the main source of Claude windows: an API value younger than 10 minutes wins over newer
 status-line values. When there is no login, the login expired, the request fails or the response
 no longer has the expected windows, the status-line helper's values are used, and the Limits card
-says which source is shown. The login token comes from `CLAUDE_CODE_OAUTH_TOKEN`, the macOS
-Keychain or `.credentials.json` (in that order); a stored login past its `expiresAt` is treated as
-expired without a request. The request sends the same headers as Claude Code
+says which source is shown. The login token comes from `CLAUDE_CODE_OAUTH_TOKEN`; otherwise every
+store Claude Code uses is read and the login that expires last wins: the macOS Keychain, the
+Windows Credential Manager (generic items `Claude Code-credentials/claude-code-user`, or pieces
+`…#0`, `…#1` with an index `…#m`, which newer Claude Code builds use on Windows) and
+`.credentials.json` in every Claude config dir. Claude Code can leave an old copy behind when it
+moves its login, so a stale file does not hide a fresh login elsewhere. When every login found is
+past its `expiresAt`, it is treated as expired without a request; only Claude Code renews it (run
+`claude` in a terminal), never MyAIStats. Cloud sessions and the Claude app do not renew the
+login on this computer and do not run the status line. The request sends the same headers as Claude Code
 (`claude-cli/<version> (external, cli)` and `anthropic-beta: oauth-2025-04-20`) to
 `/api/oauth/usage?cedar_ember=1`.
 

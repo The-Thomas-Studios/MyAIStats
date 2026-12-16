@@ -190,7 +190,8 @@ export function FallbackBanner({ reason, error }: { reason: string | null | unde
         <div className="font-medium text-fg">{t("limits.fallback.title")}</div>
         <div className="mt-0.5">
           {reason ? t(`limits.fallback.reasons.${reason}`, { defaultValue: reason }) : t("limits.netError", { error })}
-          {reason && error && <span className="text-fg-3"> · {error}</span>}
+          {/* The raw error only adds something to the reasons that are not self-explanatory. */}
+          {reason && error && !["signed_out", "expired", "rate_limited"].includes(reason) && <span className="text-fg-3"> · {error}</span>}
         </div>
       </div>
     </div>

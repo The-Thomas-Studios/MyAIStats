@@ -453,7 +453,9 @@
     "claude": {
       "title": "Los límites de Claude Code necesitan el asistente",
       "network": "Pedir los límites a Anthropic (red)",
-      "required": "Claude Code no guarda sus límites en los registros. Instala el asistente de la línea de estado: Claude Code le pasa los valores exactos de la ventana de 5 horas y la semanal, y aparecerán aquí un minuto después de tu próximo mensaje. Tu línea de estado actual sigue funcionando."
+      "required": "Claude Code no guarda sus límites en los registros. Instala el asistente de la línea de estado: Claude Code le pasa los valores exactos de la ventana de 5 horas y la semanal, y aparecerán aquí un minuto después de tu próximo mensaje. Tu línea de estado actual sigue funcionando.",
+      "waitingTitle": "Esperando los límites de Claude Code",
+      "waiting": "El asistente de línea de estado está instalado, pero Claude Code aún no le ha pasado límites. Llegan cuando envías un mensaje en Claude Code en una terminal o IDE de este ordenador (con plan Pro o Max). Las sesiones en la nube (claude.ai/code, GitHub) y la app de Claude no ejecutan la línea de estado y no pueden pasar límites aquí; la consulta a Anthropic los cubre cuando el inicio de sesión de este ordenador es válido."
     },
     "source": {
       "api": "De Anthropic",
@@ -463,7 +465,7 @@
       "title": "Los límites de Claude vienen de la línea de estado",
       "reasons": {
         "signed_out": "No has iniciado sesión en Claude Code en este equipo.",
-        "expired": "La sesión de Claude Code caducó: ejecuta claude una vez para renovarla.",
+        "expired": "El inicio de sesión de Claude Code en este ordenador ha caducado. Ejecuta claude en una terminal y envía cualquier mensaje: Claude Code renueva la sesión y los límites aparecen en un minuto. Las sesiones en la nube y la app de Claude no la renuevan.",
         "rate_limited": "Anthropic está limitando las solicitudes por ahora.",
         "http": "Anthropic respondió con un error.",
         "network": "No se pudo contactar con Anthropic.",

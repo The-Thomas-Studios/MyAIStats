@@ -453,7 +453,9 @@
     "claude": {
       "title": "Claude Code limits need the helper",
       "network": "Ask Anthropic for the limits (network)",
-      "required": "Claude Code does not write its usage limits to its logs. Install the status-line helper: Claude Code passes the exact 5-hour and weekly values to it, and they show up here within a minute of your next message. Your current status line keeps working."
+      "required": "Claude Code does not write its usage limits to its logs. Install the status-line helper: Claude Code passes the exact 5-hour and weekly values to it, and they show up here within a minute of your next message. Your current status line keeps working.",
+      "waitingTitle": "Waiting for Claude Code limits",
+      "waiting": "The status-line helper is installed, but Claude Code has not passed it any limits yet. They arrive when you send a message in Claude Code in a terminal or IDE on this computer, with a Pro or Max plan. Cloud sessions (claude.ai/code, GitHub) and the Claude app do not run the status line, so they cannot pass limits here; the request to Anthropic covers them once the login on this computer is valid."
     },
     "source": {
       "api": "From Anthropic",
@@ -463,7 +465,7 @@
       "title": "Claude limits come from the status line",
       "reasons": {
         "signed_out": "You are not signed in to Claude Code on this computer.",
-        "expired": "The Claude Code login expired: run claude once to renew it.",
+        "expired": "The Claude Code login on this computer has expired. Run claude in a terminal and send any message: Claude Code renews its login, and the limits show up within a minute. Cloud sessions and the Claude app do not renew it.",
         "rate_limited": "Anthropic is limiting requests for now.",
         "http": "Anthropic answered with an error.",
         "network": "Anthropic could not be reached.",

@@ -27,6 +27,7 @@ import {
 import { useAction, useAppInfo, useCall, useDash } from "@/hooks/api";
 import { fmtCompact, fmtDay, fmtDuration, fmtMoney, fmtPercent, fmtRelative, fmtTokens } from "@/lib/format";
 import { TOOLS, toolColor, toolName } from "@/lib/tools";
+import type { HelperStatus } from "@/bindings/HelperStatus";
 import type { LimitWindow } from "@/bindings/LimitWindow";
 import type { BudgetStatus } from "@/bindings/BudgetStatus";
 import type { Budget } from "@/bindings/Budget";
@@ -156,6 +157,10 @@ export default function Limits() {
 /** Claude Code keeps its limits to itself: the status-line helper is the way to read them. */
 function ClaudeHelperRequired({ network }: { network: boolean }) {
   const { t } = useTranslation();
+  const helpers = useCall<{ available: boolean; helpers: HelperStatus[] }>("statusline_status").data;
+  // Installed but silent: Claude Code only feeds the helper when it runs in a terminal or IDE
+  // on this computer, never from cloud sessions or the Claude app.
+  const waiting = !!helpers?.helpers.some((h) => h.tool === "claude" && h.installed);
   return (
     <Card className="mb-4 border-warn/40 p-5" data-testid="claude-helper-required">
       <div className="flex items-start gap-3">
@@ -165,9 +170,11 @@ function ClaudeHelperRequired({ network }: { network: boolean }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 text-[13px] font-semibold">
             <Dot color={toolColor("claude_code")} />
-            {t("limits.claude.title")}
+            {t(waiting ? "limits.claude.waitingTitle" : "limits.claude.title")}
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-fg-2">{t("limits.claude.required")}</p>
+          <p className="mt-1 text-xs leading-relaxed text-fg-2" data-testid="claude-helper-text">
+            {t(waiting ? "limits.claude.waiting" : "limits.claude.required")}
+          </p>
           <div className="mt-3 rounded-xl border border-line bg-bg-elev px-3">
             <StatuslineHelpers only="claude" />
           </div>
