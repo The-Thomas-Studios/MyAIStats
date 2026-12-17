@@ -1,6 +1,7 @@
 import { Building2, FileText, GitCommitHorizontal, Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { AccountsSettings } from "@/components/Accounts";
 import { LocalProxyDetails } from "@/components/LocalModels";
+import { PhoneDetails } from "@/components/PhoneView";
 import { UpdateSettingsRow } from "@/components/Update";
 import { useUiStore } from "@/store/ui";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -30,7 +31,7 @@ import type { Price } from "@/bindings/Price";
 import type { Resolved } from "@/bindings/Resolved";
 import type { RefreshOutcome } from "@/bindings/RefreshOutcome";
 
-type OptIn = "claudeOauthLimits" | "claudeCloudSessions" | "antigravityRpc" | "codexCloudTasks" | "updateCheck" | "localOllama" | "localLmstudio";
+type OptIn = "claudeOauthLimits" | "claudeCloudSessions" | "antigravityRpc" | "codexCloudTasks" | "updateCheck" | "localOllama" | "localLmstudio" | "phoneView";
 const CURRENCIES = ["USD", "EUR", "GBP", "RUB", "JPY", "CNY", "INR", "BRL", "CAD", "AUD", "CHF", "PLN", "TRY", "KZT", "UAH"];
 
 export default function Settings() {
@@ -259,13 +260,14 @@ export default function Settings() {
           <Field label={t("settings.priceDownload")} hint={t("settings.priceDownloadHint")}>
             <Switch checked={s.priceDownload} onChange={(v) => set({ priceDownload: v })} label={t("settings.priceDownload")} />
           </Field>
-          {(["claudeOauthLimits", "claudeCloudSessions", "antigravityRpc", "codexCloudTasks", "updateCheck", "localOllama", "localLmstudio"] as OptIn[]).map((k) => (
+          {(["claudeOauthLimits", "claudeCloudSessions", "antigravityRpc", "codexCloudTasks", "updateCheck", "localOllama", "localLmstudio", "phoneView"] as OptIn[]).map((k) => (
             <div key={k}>
               <Field label={t(`settings.optin.${k}.label`)} hint={t(`settings.optin.${k}.hint`)}>
                 <Switch checked={s[k]} onChange={(v) => (v ? setConsent(k) : set({ [k]: false }))} label={t(`settings.optin.${k}.label`)} />
               </Field>
               {k === "localOllama" && <LocalProxyDetails source="ollama" />}
               {k === "localLmstudio" && <LocalProxyDetails source="lmstudio" />}
+              {k === "phoneView" && <PhoneDetails />}
             </div>
           ))}
         </Section>

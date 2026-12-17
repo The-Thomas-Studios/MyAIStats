@@ -70,6 +70,11 @@ pub struct AppSettings {
     pub local_lmstudio: bool,
     pub local_lmstudio_port: u16,
     pub local_lmstudio_upstream: String,
+    /// Opt-in: a read-only page for a phone on the local network (`core::phone`), on
+    /// `phone_port`; pairing links stay valid `phone_link_minutes`.
+    pub phone_view: bool,
+    pub phone_port: u16,
+    pub phone_link_minutes: u32,
     /// Opt-in: look for a new release on GitHub once a day.
     pub update_check: bool,
     /// Notify when a limit window resets.
@@ -173,6 +178,9 @@ impl Default for AppSettings {
             local_lmstudio: false,
             local_lmstudio_port: 1235,
             local_lmstudio_upstream: "http://127.0.0.1:1234".into(),
+            phone_view: false,
+            phone_port: 47321,
+            phone_link_minutes: 10,
             notify_resets: false,
             notify_saved_resets: true,
             notify_session_end: true,
@@ -545,7 +553,7 @@ mod tests {
         assert_eq!(s.theme, "dark");
         assert!(s.price_download && s.claude_oauth_limits && s.claude_cloud_sessions);
         assert!(!s.antigravity_rpc && !s.update_check && !s.codex_cloud_tasks);
-        assert!(!s.local_ollama && !s.local_lmstudio);
+        assert!(!s.local_ollama && !s.local_lmstudio && !s.phone_view);
         let mut s2 = s.clone();
         s2.language = "ru".into();
         s2.price_download = false;

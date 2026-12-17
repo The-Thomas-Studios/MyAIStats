@@ -36,6 +36,8 @@ base64 = "0.22"
 sys-locale = "0.3"
 toml = "0.9"
 tiny_http = "0.12"
+getrandom = "0.3"
+qrcodegen = "1.8"
 wasmtime = { version = "51", optional = true, default-features = false, features = ["cranelift", "runtime", "component-model", "std", "anyhow", "parallel-compilation"] }
 
 [target.'cfg(windows)'.dependencies]

@@ -210,6 +210,8 @@ pub fn run() {
             } else {
                 // Local model proxies (Ollama, LM Studio), when turned on in Settings.
                 core.enable_local_proxies();
+                // Phone view server on the local network, when turned on in Settings.
+                core.enable_phone_view();
                 let live_core = core.clone();
                 let live_handle = handle.clone();
                 // Prices first (the only default network request), then the first scan.

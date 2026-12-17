@@ -82,6 +82,11 @@ const UNMASKED: &[&str] = &[
     "update_open",
     "cloud_status",
     "local_status",
+    "phone_status",
+    "phone_link",
+    "phone_disconnect_all",
+    "phone_summary",
+    "phone_page",
 ];
 
 /// Arguments of every command; each command reads the fields it needs.
@@ -231,6 +236,9 @@ pub struct Core {
     /// [`Core::enable_local_proxies`].
     local: Mutex<crate::local::Runner>,
     local_on: std::sync::atomic::AtomicBool,
+    /// Phone view server and pairing; runs only once the app calls [`Core::enable_phone_view`].
+    phone: Mutex<crate::phone::State>,
+    me: std::sync::OnceLock<std::sync::Weak<Core>>,
     /// Incognito alias tables, rebuilt when the sessions change: (version key, mask).
     mask_cache: Mutex<Option<(String, Arc<Mask>)>>,
     /// Incognito: shortened session id → full id, so ids shown can be sent back.
@@ -312,6 +320,8 @@ impl Core {
             accounts_at: Mutex::new(0),
             local: Mutex::new(Default::default()),
             local_on: Default::default(),
+            phone: Default::default(),
+            me: Default::default(),
             savings_cache: Mutex::new(None),
             heavy_cache: Mutex::new(HashMap::new()),
             mask_cache: Mutex::new(None),
@@ -356,6 +366,8 @@ impl Core {
             accounts_at: Mutex::new(0),
             local: Mutex::new(Default::default()),
             local_on: Default::default(),
+            phone: Default::default(),
+            me: Default::default(),
             savings_cache: Mutex::new(None),
             heavy_cache: Mutex::new(HashMap::new()),
             mask_cache: Mutex::new(None),
@@ -669,6 +681,7 @@ impl Core {
             return Ok(TickOutput::default());
         }
         let data_changed = self.local_sync()?;
+        self.phone_sync();
         let now = self.now();
         let s = self.settings();
         let data = self.data_dir();
@@ -752,6 +765,132 @@ impl Core {
         self.local_on
             .store(true, std::sync::atomic::Ordering::Relaxed);
         let _ = self.local_sync();
+    }
+
+    /// Let the phone view server run when it is turned on (the desktop app only).
+    pub fn enable_phone_view(self: &std::sync::Arc<Self>) {
+        let _ = self.me.set(std::sync::Arc::downgrade(self));
+        self.phone_sync();
+    }
+
+    /// Start or stop the phone view server to match the settings.
+    pub fn phone_sync(&self) {
+        let s = self.settings();
+        let me = self.me.get().cloned();
+        let want = (s.phone_view && me.is_some() && !self.read_only && self.now_override.is_none())
+            .then_some(s.phone_port);
+        self.phone
+            .lock()
+            .unwrap()
+            .sync(want, me.unwrap_or_default());
+    }
+
+    /// Address phones open: the computer's local network address (a fixed example in the demo).
+    fn phone_base(&self, port: u16) -> Option<String> {
+        if self.now_override.is_some() {
+            return Some(format!("http://192.168.1.20:{port}"));
+        }
+        crate::phone::base_url(port)
+    }
+
+    fn phone_status(&self) -> crate::phone::PhoneStatus {
+        let s = self.settings();
+        let st = self.phone.lock().unwrap();
+        let port = st.server.as_ref().map_or(s.phone_port, |x| x.port);
+        let devices = st.pairing.lock().unwrap().devices(self.now());
+        crate::phone::PhoneStatus {
+            enabled: s.phone_view,
+            running: st.server.is_some(),
+            error: st.error.as_ref().map(|(_, e)| e.clone()),
+            port,
+            address: s.phone_view.then(|| self.phone_base(port)).flatten(),
+            devices,
+            link_minutes: s.phone_link_minutes,
+        }
+    }
+
+    /// Summary for the phone page (masked by `call` like every other answer).
+    fn phone_summary(&self) -> Result<Value> {
+        let s = self.settings();
+        let today = self.calendar().today;
+        let last30 = json!({ "fromDay": today - 29, "toDay": today });
+        let ov = self.call("overview", json!({ "filters": {} }))?;
+        let period = |k: &str| json!({ "tokens": ov[k]["tokens"], "cost": ov[k]["cost"], "prevCost": ov[k]["prevCost"] });
+        let limits: Vec<Value> = self
+            .call("limits", json!({}))?
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .into_iter()
+            .map(|l| {
+                let tool = l["tool"].as_str().unwrap_or_default().to_string();
+                json!({
+                    "tool": tool,
+                    "toolName": crate::i18n::tool_name(&tool),
+                    "window": l["window"],
+                    "usedPercent": l["usedPercent"],
+                    "resetsAt": l["resetsAt"],
+                    "account": l["account"],
+                })
+            })
+            .collect();
+        let top = |dim: &str, n: usize, name: &dyn Fn(&str) -> String| -> Result<Vec<Value>> {
+            let v = self.call("breakdown", json!({ "filters": last30, "dimension": dim }))?;
+            let mut rows = v.as_array().cloned().unwrap_or_default();
+            rows.sort_by(|a, b| {
+                let c = |r: &Value| r["cost"].as_f64().unwrap_or(0.0);
+                c(b).total_cmp(&c(a))
+            });
+            Ok(rows
+                .into_iter()
+                .take(n)
+                .map(|r| {
+                    let key = r["key"].as_str().unwrap_or_default().to_string();
+                    json!({ "key": key, "name": name(&key), "cost": r["cost"], "tokens": r["tokens"]["total"] })
+                })
+                .collect())
+        };
+        let same = |k: &str| k.to_string();
+        let tools = top("source", 8, &|k| crate::i18n::tool_name(k))?;
+        let models = top("model", 5, &same)?;
+        let projects = top("project", 5, &same)?;
+        let sessions: Vec<Value> = self.call(
+            "sessions",
+            json!({ "filters": {}, "query": { "limit": 6 } }),
+        )?["rows"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .into_iter()
+            .map(|r| {
+                let tool = r["source"].as_str().unwrap_or_default().to_string();
+                json!({
+                    "toolName": crate::i18n::tool_name(&tool),
+                    "project": r["project"],
+                    "model": r["model"],
+                    "startTs": r["startTs"],
+                    "activeMs": r["activeMs"],
+                    "cost": r["cost"],
+                    "tokens": r["tokens"]["total"],
+                })
+            })
+            .collect();
+        Ok(json!({
+            "lang": s.lang(),
+            "currency": s.currency,
+            "rate": s.currency_rate,
+            "incognito": s.incognito,
+            "generatedAt": self.now(),
+            "today": period("today"),
+            "week": period("week"),
+            "month": period("month"),
+            "last30": ov["last30"],
+            "limits": limits,
+            "tools": tools,
+            "models": models,
+            "projects": projects,
+            "sessions": sessions,
+        }))
     }
 
     /// Start and stop the local model proxies to match the settings, and store what they
@@ -1581,6 +1720,41 @@ impl Core {
             "folder_costs" => self.cached_read(cmd, f, mode, |db| {
                 to_value(crate::code::folders(&db.conn, f, mode)?)
             }),
+            "phone_status" => to_value(self.phone_status()),
+            "phone_link" => {
+                let s = self.settings();
+                if !s.phone_view {
+                    return Err(anyhow!("phone view is off"));
+                }
+                let port = self.phone_status().port;
+                let base = self
+                    .phone_base(port)
+                    .ok_or_else(|| anyhow!("this computer has no local network address"))?;
+                let now = self.now();
+                let (token, expires_at) = self
+                    .phone
+                    .lock()
+                    .unwrap()
+                    .pairing
+                    .lock()
+                    .unwrap()
+                    .new_link(now, s.phone_link_minutes)?;
+                let url = format!("{base}/pair?t={token}");
+                to_value(crate::phone::PhoneLink {
+                    svg: crate::phone::qr_svg(&url)?,
+                    url,
+                    expires_at,
+                })
+            }
+            "phone_disconnect_all" => {
+                self.phone.lock().unwrap().pairing.lock().unwrap().clear();
+                Ok(Value::Null)
+            }
+            "phone_summary" => self.phone_summary(),
+            "phone_page" => {
+                let s = self.settings();
+                to_value(crate::phone::page(s.lang()).replace("__STATE__", "ok"))
+            }
             "local_models" => {
                 let prices = self.prices();
                 self.cached_read(cmd, f, mode, |db| {
@@ -2198,6 +2372,7 @@ impl Core {
                     let _ = self.git_sync(true);
                 }
                 let _ = self.local_sync();
+                self.phone_sync();
                 to_value(self.settings())
             }
             // ---------------------------------------------------------------- sources & scan
@@ -2493,6 +2668,7 @@ mod tests {
             ("accounts", Value::Null),
             ("limits", Value::Null),
             ("limits_accounts", Value::Null),
+            ("phone_summary", Value::Null),
             (
                 "session_work",
                 json!({ "source": "claude_code", "sessionId": "demo-spike-session" }),

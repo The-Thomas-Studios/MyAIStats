@@ -71,6 +71,11 @@ localOllama: boolean, localOllamaPort: number, localOllamaUpstream: string,
  */
 localLmstudio: boolean, localLmstudioPort: number, localLmstudioUpstream: string, 
 /**
+ * Opt-in: a read-only page for a phone on the local network (`core::phone`), on
+ * `phone_port`; pairing links stay valid `phone_link_minutes`.
+ */
+phoneView: boolean, phonePort: number, phoneLinkMinutes: number, 
+/**
  * Opt-in: look for a new release on GitHub once a day.
  */
 updateCheck: boolean, 

@@ -70,7 +70,10 @@
   "localOllamaUpstream": "http://127.0.0.1:11434",
   "localLmstudio": false,
   "localLmstudioPort": 1235,
-  "localLmstudioUpstream": "http://127.0.0.1:1234"
+  "localLmstudioUpstream": "http://127.0.0.1:1234",
+  "phoneView": false,
+  "phonePort": 47321,
+  "phoneLinkMinutes": 10
  },
  "facets": {
   "sources": [
@@ -27431,5 +27434,398 @@
    "lastAt": null,
    "failed": 0
   }
- ]
+ ],
+ "phone_status": {
+  "enabled": true,
+  "running": false,
+  "error": null,
+  "port": 47321,
+  "address": "http://192.168.1.20:47321",
+  "devices": [],
+  "linkMinutes": 10
+ },
+ "phone_link": {
+  "url": "http://192.168.1.20:47321/pair?t=To0Gt2xUzqRY9Ao4RyLEO97LeR_H2cdZvSXSLwqBP8Y",
+  "expiresAt": 1797489428728,
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 45 45\" shape-rendering=\"crispEdges\"><rect width=\"100%\" height=\"100%\" fill=\"#fff\"/><path d=\"M4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM7,4h1v1h-1zM8,4h1v1h-1zM9,4h1v1h-1zM10,4h1v1h-1zM12,4h1v1h-1zM13,4h1v1h-1zM15,4h1v1h-1zM16,4h1v1h-1zM17,4h1v1h-1zM22,4h1v1h-1zM25,4h1v1h-1zM26,4h1v1h-1zM30,4h1v1h-1zM31,4h1v1h-1zM32,4h1v1h-1zM34,4h1v1h-1zM35,4h1v1h-1zM36,4h1v1h-1zM37,4h1v1h-1zM38,4h1v1h-1zM39,4h1v1h-1zM40,4h1v1h-1zM4,5h1v1h-1zM10,5h1v1h-1zM12,5h1v1h-1zM16,5h1v1h-1zM17,5h1v1h-1zM18,5h1v1h-1zM19,5h1v1h-1zM21,5h1v1h-1zM22,5h1v1h-1zM27,5h1v1h-1zM28,5h1v1h-1zM30,5h1v1h-1zM32,5h1v1h-1zM34,5h1v1h-1zM40,5h1v1h-1zM4,6h1v1h-1zM6,6h1v1h-1zM7,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM13,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM23,6h1v1h-1zM27,6h1v1h-1zM29,6h1v1h-1zM30,6h1v1h-1zM34,6h1v1h-1zM36,6h1v1h-1zM37,6h1v1h-1zM38,6h1v1h-1zM40,6h1v1h-1zM4,7h1v1h-1zM6,7h1v1h-1zM7,7h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM12,7h1v1h-1zM15,7h1v1h-1zM16,7h1v1h-1zM18,7h1v1h-1zM19,7h1v1h-1zM20,7h1v1h-1zM21,7h1v1h-1zM23,7h1v1h-1zM24,7h1v1h-1zM29,7h1v1h-1zM31,7h1v1h-1zM32,7h1v1h-1zM34,7h1v1h-1zM36,7h1v1h-1zM37,7h1v1h-1zM38,7h1v1h-1zM40,7h1v1h-1zM4,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM13,8h1v1h-1zM14,8h1v1h-1zM17,8h1v1h-1zM18,8h1v1h-1zM19,8h1v1h-1zM25,8h1v1h-1zM30,8h1v1h-1zM31,8h1v1h-1zM34,8h1v1h-1zM36,8h1v1h-1zM37,8h1v1h-1zM38,8h1v1h-1zM40,8h1v1h-1zM4,9h1v1h-1zM10,9h1v1h-1zM14,9h1v1h-1zM15,9h1v1h-1zM20,9h1v1h-1zM21,9h1v1h-1zM22,9h1v1h-1zM23,9h1v1h-1zM24,9h1v1h-1zM26,9h1v1h-1zM32,9h1v1h-1zM34,9h1v1h-1zM40,9h1v1h-1zM4,10h1v1h-1zM5,10h1v1h-1zM6,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM9,10h1v1h-1zM10,10h1v1h-1zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM26,10h1v1h-1zM28,10h1v1h-1zM30,10h1v1h-1zM32,10h1v1h-1zM34,10h1v1h-1zM35,10h1v1h-1zM36,10h1v1h-1zM37,10h1v1h-1zM38,10h1v1h-1zM39,10h1v1h-1zM40,10h1v1h-1zM12,11h1v1h-1zM13,11h1v1h-1zM15,11h1v1h-1zM19,11h1v1h-1zM20,11h1v1h-1zM30,11h1v1h-1zM31,11h1v1h-1zM32,11h1v1h-1zM4,12h1v1h-1zM6,12h1v1h-1zM7,12h1v1h-1zM9,12h1v1h-1zM10,12h1v1h-1zM11,12h1v1h-1zM22,12h1v1h-1zM24,12h1v1h-1zM28,12h1v1h-1zM29,12h1v1h-1zM30,12h1v1h-1zM31,12h1v1h-1zM32,12h1v1h-1zM34,12h1v1h-1zM37,12h1v1h-1zM39,12h1v1h-1zM40,12h1v1h-1zM4,13h1v1h-1zM7,13h1v1h-1zM8,13h1v1h-1zM11,13h1v1h-1zM15,13h1v1h-1zM16,13h1v1h-1zM17,13h1v1h-1zM19,13h1v1h-1zM21,13h1v1h-1zM22,13h1v1h-1zM24,13h1v1h-1zM26,13h1v1h-1zM29,13h1v1h-1zM30,13h1v1h-1zM32,13h1v1h-1zM34,13h1v1h-1zM35,13h1v1h-1zM37,13h1v1h-1zM38,13h1v1h-1zM39,13h1v1h-1zM4,14h1v1h-1zM5,14h1v1h-1zM6,14h1v1h-1zM8,14h1v1h-1zM10,14h1v1h-1zM12,14h1v1h-1zM15,14h1v1h-1zM16,14h1v1h-1zM20,14h1v1h-1zM22,14h1v1h-1zM24,14h1v1h-1zM25,14h1v1h-1zM26,14h1v1h-1zM27,14h1v1h-1zM29,14h1v1h-1zM33,14h1v1h-1zM34,14h1v1h-1zM35,14h1v1h-1zM36,14h1v1h-1zM37,14h1v1h-1zM6,15h1v1h-1zM9,15h1v1h-1zM13,15h1v1h-1zM14,15h1v1h-1zM15,15h1v1h-1zM16,15h1v1h-1zM17,15h1v1h-1zM18,15h1v1h-1zM20,15h1v1h-1zM22,15h1v1h-1zM23,15h1v1h-1zM27,15h1v1h-1zM28,15h1v1h-1zM29,15h1v1h-1zM33,15h1v1h-1zM35,15h1v1h-1zM36,15h1v1h-1zM38,15h1v1h-1zM6,16h1v1h-1zM10,16h1v1h-1zM11,16h1v1h-1zM14,16h1v1h-1zM16,16h1v1h-1zM17,16h1v1h-1zM18,16h1v1h-1zM19,16h1v1h-1zM20,16h1v1h-1zM21,16h1v1h-1zM22,16h1v1h-1zM23,16h1v1h-1zM24,16h1v1h-1zM26,16h1v1h-1zM29,16h1v1h-1zM34,16h1v1h-1zM35,16h1v1h-1zM36,16h1v1h-1zM38,16h1v1h-1zM39,16h1v1h-1zM40,16h1v1h-1zM4,17h1v1h-1zM5,17h1v1h-1zM6,17h1v1h-1zM8,17h1v1h-1zM9,17h1v1h-1zM12,17h1v1h-1zM14,17h1v1h-1zM16,17h1v1h-1zM17,17h1v1h-1zM19,17h1v1h-1zM20,17h1v1h-1zM21,17h1v1h-1zM22,17h1v1h-1zM23,17h1v1h-1zM24,17h1v1h-1zM26,17h1v1h-1zM29,17h1v1h-1zM31,17h1v1h-1zM34,17h1v1h-1zM36,17h1v1h-1zM37,17h1v1h-1zM5,18h1v1h-1zM7,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM10,18h1v1h-1zM11,18h1v1h-1zM12,18h1v1h-1zM13,18h1v1h-1zM14,18h1v1h-1zM15,18h1v1h-1zM16,18h1v1h-1zM17,18h1v1h-1zM23,18h1v1h-1zM25,18h1v1h-1zM26,18h1v1h-1zM28,18h1v1h-1zM30,18h1v1h-1zM32,18h1v1h-1zM33,18h1v1h-1zM34,18h1v1h-1zM38,18h1v1h-1zM39,18h1v1h-1zM5,19h1v1h-1zM7,19h1v1h-1zM9,19h1v1h-1zM11,19h1v1h-1zM14,19h1v1h-1zM15,19h1v1h-1zM16,19h1v1h-1zM17,19h1v1h-1zM19,19h1v1h-1zM20,19h1v1h-1zM24,19h1v1h-1zM25,19h1v1h-1zM26,19h1v1h-1zM27,19h1v1h-1zM28,19h1v1h-1zM30,19h1v1h-1zM31,19h1v1h-1zM34,19h1v1h-1zM6,20h1v1h-1zM7,20h1v1h-1zM8,20h1v1h-1zM9,20h1v1h-1zM10,20h1v1h-1zM13,20h1v1h-1zM16,20h1v1h-1zM18,20h1v1h-1zM21,20h1v1h-1zM26,20h1v1h-1zM27,20h1v1h-1zM28,20h1v1h-1zM31,20h1v1h-1zM35,20h1v1h-1zM37,20h1v1h-1zM38,20h1v1h-1zM39,20h1v1h-1zM4,21h1v1h-1zM6,21h1v1h-1zM9,21h1v1h-1zM11,21h1v1h-1zM14,21h1v1h-1zM17,21h1v1h-1zM22,21h1v1h-1zM26,21h1v1h-1zM27,21h1v1h-1zM28,21h1v1h-1zM29,21h1v1h-1zM39,21h1v1h-1zM40,21h1v1h-1zM4,22h1v1h-1zM5,22h1v1h-1zM7,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM10,22h1v1h-1zM17,22h1v1h-1zM22,22h1v1h-1zM25,22h1v1h-1zM28,22h1v1h-1zM29,22h1v1h-1zM31,22h1v1h-1zM32,22h1v1h-1zM34,22h1v1h-1zM36,22h1v1h-1zM39,22h1v1h-1zM40,22h1v1h-1zM5,23h1v1h-1zM6,23h1v1h-1zM8,23h1v1h-1zM9,23h1v1h-1zM11,23h1v1h-1zM13,23h1v1h-1zM14,23h1v1h-1zM15,23h1v1h-1zM16,23h1v1h-1zM19,23h1v1h-1zM20,23h1v1h-1zM21,23h1v1h-1zM24,23h1v1h-1zM30,23h1v1h-1zM31,23h1v1h-1zM32,23h1v1h-1zM33,23h1v1h-1zM34,23h1v1h-1zM36,23h1v1h-1zM37,23h1v1h-1zM39,23h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM7,24h1v1h-1zM10,24h1v1h-1zM11,24h1v1h-1zM18,24h1v1h-1zM19,24h1v1h-1zM22,24h1v1h-1zM23,24h1v1h-1zM24,24h1v1h-1zM25,24h1v1h-1zM27,24h1v1h-1zM28,24h1v1h-1zM36,24h1v1h-1zM38,24h1v1h-1zM40,24h1v1h-1zM6,25h1v1h-1zM7,25h1v1h-1zM8,25h1v1h-1zM11,25h1v1h-1zM14,25h1v1h-1zM17,25h1v1h-1zM18,25h1v1h-1zM19,25h1v1h-1zM20,25h1v1h-1zM21,25h1v1h-1zM22,25h1v1h-1zM23,25h1v1h-1zM24,25h1v1h-1zM27,25h1v1h-1zM28,25h1v1h-1zM29,25h1v1h-1zM30,25h1v1h-1zM37,25h1v1h-1zM39,25h1v1h-1zM40,25h1v1h-1zM6,26h1v1h-1zM7,26h1v1h-1zM9,26h1v1h-1zM10,26h1v1h-1zM12,26h1v1h-1zM13,26h1v1h-1zM14,26h1v1h-1zM15,26h1v1h-1zM22,26h1v1h-1zM26,26h1v1h-1zM27,26h1v1h-1zM28,26h1v1h-1zM30,26h1v1h-1zM35,26h1v1h-1zM4,27h1v1h-1zM5,27h1v1h-1zM6,27h1v1h-1zM7,27h1v1h-1zM8,27h1v1h-1zM11,27h1v1h-1zM14,27h1v1h-1zM15,27h1v1h-1zM17,27h1v1h-1zM18,27h1v1h-1zM20,27h1v1h-1zM21,27h1v1h-1zM24,27h1v1h-1zM26,27h1v1h-1zM27,27h1v1h-1zM28,27h1v1h-1zM29,27h1v1h-1zM31,27h1v1h-1zM33,27h1v1h-1zM36,27h1v1h-1zM38,27h1v1h-1zM39,27h1v1h-1zM4,28h1v1h-1zM6,28h1v1h-1zM7,28h1v1h-1zM8,28h1v1h-1zM10,28h1v1h-1zM11,28h1v1h-1zM13,28h1v1h-1zM16,28h1v1h-1zM17,28h1v1h-1zM18,28h1v1h-1zM20,28h1v1h-1zM23,28h1v1h-1zM24,28h1v1h-1zM26,28h1v1h-1zM29,28h1v1h-1zM31,28h1v1h-1zM32,28h1v1h-1zM33,28h1v1h-1zM34,28h1v1h-1zM35,28h1v1h-1zM38,28h1v1h-1zM40,28h1v1h-1zM5,29h1v1h-1zM7,29h1v1h-1zM8,29h1v1h-1zM9,29h1v1h-1zM12,29h1v1h-1zM14,29h1v1h-1zM16,29h1v1h-1zM21,29h1v1h-1zM26,29h1v1h-1zM27,29h1v1h-1zM28,29h1v1h-1zM31,29h1v1h-1zM33,29h1v1h-1zM35,29h1v1h-1zM36,29h1v1h-1zM39,29h1v1h-1zM40,29h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM8,30h1v1h-1zM10,30h1v1h-1zM12,30h1v1h-1zM15,30h1v1h-1zM16,30h1v1h-1zM18,30h1v1h-1zM21,30h1v1h-1zM22,30h1v1h-1zM23,30h1v1h-1zM26,30h1v1h-1zM29,30h1v1h-1zM33,30h1v1h-1zM34,30h1v1h-1zM35,30h1v1h-1zM37,30h1v1h-1zM38,30h1v1h-1zM39,30h1v1h-1zM4,31h1v1h-1zM7,31h1v1h-1zM8,31h1v1h-1zM9,31h1v1h-1zM13,31h1v1h-1zM14,31h1v1h-1zM15,31h1v1h-1zM16,31h1v1h-1zM17,31h1v1h-1zM19,31h1v1h-1zM23,31h1v1h-1zM25,31h1v1h-1zM26,31h1v1h-1zM31,31h1v1h-1zM35,31h1v1h-1zM40,31h1v1h-1zM6,32h1v1h-1zM9,32h1v1h-1zM10,32h1v1h-1zM11,32h1v1h-1zM15,32h1v1h-1zM16,32h1v1h-1zM18,32h1v1h-1zM20,32h1v1h-1zM22,32h1v1h-1zM25,32h1v1h-1zM26,32h1v1h-1zM27,32h1v1h-1zM28,32h1v1h-1zM29,32h1v1h-1zM30,32h1v1h-1zM31,32h1v1h-1zM32,32h1v1h-1zM33,32h1v1h-1zM34,32h1v1h-1zM35,32h1v1h-1zM36,32h1v1h-1zM38,32h1v1h-1zM40,32h1v1h-1zM12,33h1v1h-1zM13,33h1v1h-1zM14,33h1v1h-1zM16,33h1v1h-1zM17,33h1v1h-1zM18,33h1v1h-1zM19,33h1v1h-1zM22,33h1v1h-1zM26,33h1v1h-1zM27,33h1v1h-1zM29,33h1v1h-1zM30,33h1v1h-1zM31,33h1v1h-1zM32,33h1v1h-1zM36,33h1v1h-1zM39,33h1v1h-1zM40,33h1v1h-1zM4,34h1v1h-1zM5,34h1v1h-1zM6,34h1v1h-1zM7,34h1v1h-1zM8,34h1v1h-1zM9,34h1v1h-1zM10,34h1v1h-1zM12,34h1v1h-1zM13,34h1v1h-1zM14,34h1v1h-1zM16,34h1v1h-1zM18,34h1v1h-1zM19,34h1v1h-1zM22,34h1v1h-1zM26,34h1v1h-1zM28,34h1v1h-1zM29,34h1v1h-1zM32,34h1v1h-1zM34,34h1v1h-1zM36,34h1v1h-1zM37,34h1v1h-1zM38,34h1v1h-1zM39,34h1v1h-1zM40,34h1v1h-1zM4,35h1v1h-1zM10,35h1v1h-1zM12,35h1v1h-1zM14,35h1v1h-1zM15,35h1v1h-1zM18,35h1v1h-1zM19,35h1v1h-1zM21,35h1v1h-1zM22,35h1v1h-1zM23,35h1v1h-1zM24,35h1v1h-1zM26,35h1v1h-1zM27,35h1v1h-1zM28,35h1v1h-1zM30,35h1v1h-1zM32,35h1v1h-1zM36,35h1v1h-1zM39,35h1v1h-1zM40,35h1v1h-1zM4,36h1v1h-1zM6,36h1v1h-1zM7,36h1v1h-1zM8,36h1v1h-1zM10,36h1v1h-1zM14,36h1v1h-1zM16,36h1v1h-1zM18,36h1v1h-1zM20,36h1v1h-1zM23,36h1v1h-1zM25,36h1v1h-1zM30,36h1v1h-1zM32,36h1v1h-1zM33,36h1v1h-1zM34,36h1v1h-1zM35,36h1v1h-1zM36,36h1v1h-1zM40,36h1v1h-1zM4,37h1v1h-1zM6,37h1v1h-1zM7,37h1v1h-1zM8,37h1v1h-1zM10,37h1v1h-1zM12,37h1v1h-1zM13,37h1v1h-1zM17,37h1v1h-1zM18,37h1v1h-1zM19,37h1v1h-1zM20,37h1v1h-1zM24,37h1v1h-1zM26,37h1v1h-1zM27,37h1v1h-1zM29,37h1v1h-1zM34,37h1v1h-1zM36,37h1v1h-1zM38,37h1v1h-1zM40,37h1v1h-1zM4,38h1v1h-1zM6,38h1v1h-1zM7,38h1v1h-1zM8,38h1v1h-1zM10,38h1v1h-1zM12,38h1v1h-1zM13,38h1v1h-1zM15,38h1v1h-1zM16,38h1v1h-1zM18,38h1v1h-1zM19,38h1v1h-1zM21,38h1v1h-1zM22,38h1v1h-1zM27,38h1v1h-1zM28,38h1v1h-1zM29,38h1v1h-1zM30,38h1v1h-1zM34,38h1v1h-1zM36,38h1v1h-1zM37,38h1v1h-1zM38,38h1v1h-1zM4,39h1v1h-1zM10,39h1v1h-1zM13,39h1v1h-1zM14,39h1v1h-1zM16,39h1v1h-1zM18,39h1v1h-1zM19,39h1v1h-1zM23,39h1v1h-1zM27,39h1v1h-1zM29,39h1v1h-1zM31,39h1v1h-1zM33,39h1v1h-1zM34,39h1v1h-1zM36,39h1v1h-1zM38,39h1v1h-1zM4,40h1v1h-1zM5,40h1v1h-1zM6,40h1v1h-1zM7,40h1v1h-1zM8,40h1v1h-1zM9,40h1v1h-1zM10,40h1v1h-1zM12,40h1v1h-1zM13,40h1v1h-1zM17,40h1v1h-1zM18,40h1v1h-1zM20,40h1v1h-1zM21,40h1v1h-1zM22,40h1v1h-1zM24,40h1v1h-1zM26,40h1v1h-1zM29,40h1v1h-1zM31,40h1v1h-1zM33,40h1v1h-1zM35,40h1v1h-1zM36,40h1v1h-1zM38,40h1v1h-1zM39,40h1v1h-1zM40,40h1v1h-1z\" fill=\"#000\"/></svg>"
+ },
+ "phone_summary": {
+  "lang": "en",
+  "currency": "USD",
+  "rate": 1.0,
+  "incognito": true,
+  "generatedAt": 1797488828728,
+  "today": {
+   "tokens": 21066438,
+   "cost": 179.14995312500002,
+   "prevCost": 95.7934911985
+  },
+  "week": {
+   "tokens": 375113633,
+   "cost": 433.445895821,
+   "prevCost": 191.2089840055
+  },
+  "month": {
+   "tokens": 1374269923,
+   "cost": 1212.6293656825,
+   "prevCost": 1089.2808726710002
+  },
+  "last30": [
+   {
+    "day": 20775,
+    "tokens": 129683140,
+    "cost": 89.9910805
+   },
+   {
+    "day": 20776,
+    "tokens": 94028598,
+    "cost": 69.97905351
+   },
+   {
+    "day": 20777,
+    "tokens": 125233981,
+    "cost": 99.948686272
+   },
+   {
+    "day": 20778,
+    "tokens": 72857852,
+    "cost": 53.4541460525
+   },
+   {
+    "day": 20779,
+    "tokens": 53193586,
+    "cost": 39.5352150375
+   },
+   {
+    "day": 20780,
+    "tokens": 123399360,
+    "cost": 78.4359747275
+   },
+   {
+    "day": 20781,
+    "tokens": 117349075,
+    "cost": 91.950287665
+   },
+   {
+    "day": 20782,
+    "tokens": 67562464,
+    "cost": 61.1739796835
+   },
+   {
+    "day": 20783,
+    "tokens": 93986821,
+    "cost": 75.17624993
+   },
+   {
+    "day": 20784,
+    "tokens": 90839867,
+    "cost": 72.180393479
+   },
+   {
+    "day": 20785,
+    "tokens": 29480794,
+    "cost": 23.794719079
+   },
+   {
+    "day": 20786,
+    "tokens": 63160483,
+    "cost": 52.181599125
+   },
+   {
+    "day": 20787,
+    "tokens": 84951844,
+    "cost": 66.292958376
+   },
+   {
+    "day": 20788,
+    "tokens": 87573460,
+    "cost": 71.890167313
+   },
+   {
+    "day": 20789,
+    "tokens": 130823162,
+    "cost": 94.5386880735
+   },
+   {
+    "day": 20790,
+    "tokens": 98851849,
+    "cost": 78.715738132
+   },
+   {
+    "day": 20791,
+    "tokens": 161233856,
+    "cost": 124.3433581175
+   },
+   {
+    "day": 20792,
+    "tokens": 7358965,
+    "cost": 3.48253635
+   },
+   {
+    "day": 20793,
+    "tokens": 31060984,
+    "cost": 23.09573558
+   },
+   {
+    "day": 20794,
+    "tokens": 77808999,
+    "cost": 57.137768934
+   },
+   {
+    "day": 20795,
+    "tokens": 85383656,
+    "cost": 69.8615756735
+   },
+   {
+    "day": 20796,
+    "tokens": 95553520,
+    "cost": 64.9089176825
+   },
+   {
+    "day": 20797,
+    "tokens": 79913021,
+    "cost": 56.9596036425
+   },
+   {
+    "day": 20798,
+    "tokens": 63131069,
+    "cost": 61.356266898
+   },
+   {
+    "day": 20799,
+    "tokens": 48145372,
+    "cost": 48.99548363
+   },
+   {
+    "day": 20800,
+    "tokens": 32318377,
+    "cost": 23.897629835
+   },
+   {
+    "day": 20801,
+    "tokens": 96515344,
+    "cost": 70.6327425625
+   },
+   {
+    "day": 20802,
+    "tokens": 128579662,
+    "cost": 87.869708935
+   },
+   {
+    "day": 20803,
+    "tokens": 128952189,
+    "cost": 95.7934911985
+   },
+   {
+    "day": 20804,
+    "tokens": 21066438,
+    "cost": 179.14995312500002
+   }
+  ],
+  "limits": [
+   {
+    "tool": "claude_code",
+    "toolName": "Claude",
+    "window": "5h",
+    "usedPercent": 0.0,
+    "resetsAt": 1797494400000,
+    "account": "Account 1"
+   },
+   {
+    "tool": "claude_code",
+    "toolName": "Claude",
+    "window": "weekly",
+    "usedPercent": 14.7,
+    "resetsAt": 1797948000000,
+    "account": "Account 1"
+   },
+   {
+    "tool": "codex",
+    "toolName": "Codex",
+    "window": "5h",
+    "usedPercent": 0.0,
+    "resetsAt": 1797498000000,
+    "account": "Account 1"
+   },
+   {
+    "tool": "codex",
+    "toolName": "Codex",
+    "window": "weekly",
+    "usedPercent": 48.8,
+    "resetsAt": 1797591600000,
+    "account": "Account 1"
+   }
+  ],
+  "tools": [
+   {
+    "key": "claude_code",
+    "name": "Claude",
+    "cost": 1232.5714738,
+    "tokens": 1229615270
+   },
+   {
+    "key": "codex",
+    "name": "Codex",
+    "cost": 266.91004575,
+    "tokens": 549771560
+   },
+   {
+    "key": "cursor",
+    "name": "Cursor",
+    "cost": 129.3920009375,
+    "tokens": 242483356
+   },
+   {
+    "key": "opencode",
+    "name": "OpenCode",
+    "cost": 82.252883125,
+    "tokens": 155410518
+   },
+   {
+    "key": "gemini",
+    "name": "Gemini",
+    "cost": 132.73253515500002,
+    "tokens": 130041798
+   },
+   {
+    "key": "antigravity",
+    "name": "Antigravity",
+    "cost": 77.9219847,
+    "tokens": 117220728
+   },
+   {
+    "key": "cline",
+    "name": "Cline",
+    "cost": 67.742423292,
+    "tokens": 46233921
+   },
+   {
+    "key": "copilot",
+    "name": "Copilot",
+    "cost": 97.0017196,
+    "tokens": 45565340
+   }
+  ],
+  "models": [
+   {
+    "key": "claude-sonnet-4-5",
+    "name": "claude-sonnet-4-5",
+    "cost": 692.4004731,
+    "tokens": 903060161
+   },
+   {
+    "key": "claude-opus-4-6",
+    "name": "claude-opus-4-6",
+    "cost": 576.1973605000001,
+    "tokens": 465678085
+   },
+   {
+    "key": "gpt-5-codex",
+    "name": "gpt-5-codex",
+    "cost": 197.31771450000002,
+    "tokens": 402938415
+   },
+   {
+    "key": "gpt-5",
+    "name": "gpt-5",
+    "cost": 86.451204125,
+    "tokens": 180034980
+   },
+   {
+    "key": "claude-haiku-4-5",
+    "name": "claude-haiku-4-5",
+    "cost": 28.804355400000002,
+    "tokens": 119267678
+   }
+  ],
+  "projects": [
+   {
+    "key": "Project I",
+    "name": "Project I",
+    "cost": 716.407320628,
+    "tokens": 738109702
+   },
+   {
+    "key": "Project A",
+    "name": "Project A",
+    "cost": 505.0813044465,
+    "tokens": 625685723
+   },
+   {
+    "key": "Project D",
+    "name": "Project D",
+    "cost": 221.532616402,
+    "tokens": 294025451
+   },
+   {
+    "key": "Project E",
+    "name": "Project E",
+    "cost": 156.1671404615,
+    "tokens": 211913924
+   },
+   {
+    "key": "Project J",
+    "name": "Project J",
+    "cost": 143.3595518745,
+    "tokens": 170932650
+   }
+  ],
+  "sessions": [
+   {
+    "toolName": "Cursor",
+    "project": "Project A",
+    "model": "gpt-5",
+    "startTs": 1797478207813,
+    "activeMs": 3954129,
+    "cost": 1.415629075,
+    "tokens": 3089564
+   },
+   {
+    "toolName": "Claude",
+    "project": "Project I",
+    "model": "claude-opus-4-1",
+    "startTs": 1797478028728,
+    "activeMs": 9810000,
+    "cost": 173.068275,
+    "tokens": 11303537
+   },
+   {
+    "toolName": "Codex",
+    "project": "Project J",
+    "model": "gpt-5-codex",
+    "startTs": 1797470687853,
+    "activeMs": 3630617,
+    "cost": 1.10343925,
+    "tokens": 2156137
+   },
+   {
+    "toolName": "Claude",
+    "project": "Project D",
+    "model": "claude-sonnet-4-5",
+    "startTs": 1797469097546,
+    "activeMs": 4445596,
+    "cost": 2.14267985,
+    "tokens": 2695519
+   },
+   {
+    "toolName": "Codex",
+    "project": "Project J",
+    "model": "gpt-5-codex",
+    "startTs": 1797465142064,
+    "activeMs": 1555997,
+    "cost": 0.56153425,
+    "tokens": 655573
+   },
+   {
+    "toolName": "Cline",
+    "project": "Project A",
+    "model": "claude-sonnet-4-5",
+    "startTs": 1797458007489,
+    "activeMs": 6803204,
+    "cost": 5.614570672,
+    "tokens": 2290006
+   }
+  ]
+ },
+ "phone_page": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n<meta name=\"color-scheme\" content=\"dark\">\n<meta name=\"theme-color\" content=\"#0b0b10\">\n<meta name=\"robots\" content=\"noindex\">\n<title>MyAIStats</title>\n<style>\n:root{--bg:#0b0b10;--card:#14141b;--line:#25252f;--fg:#f2f2f5;--fg2:#b4b4c0;--fg3:#7d7d8c;--accent:#8b7cf6;--good:#34d399;--warn:#f59e0b;--bad:#f43f5e}\n*{box-sizing:border-box}\nhtml,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,\"Inter\",sans-serif;-webkit-text-size-adjust:100%}\nmain{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 28px)}\nheader{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}\nh1{font-size:19px;margin:0;font-weight:650;letter-spacing:-.01em}\n.sub{color:var(--fg3);font-size:12px}\n.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}\n.badge{font-size:11px;color:var(--fg2);border:1px solid var(--line);border-radius:99px;padding:1px 8px}\n.badge.inc{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}\nbutton{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;font-size:13px}\nbutton:active{transform:scale(.97)}\n.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;animation:in .35s ease both}\n@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}\n@media (prefers-reduced-motion:reduce){.card{animation:none}}\n.card h2{font-size:13px;color:var(--fg2);font-weight:600;margin:0 0 10px}\n.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}\n.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 10px}\n.tile .v{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.tile .l{font-size:11.5px;color:var(--fg3)}\n.tile .t{font-size:11.5px;color:var(--fg2);font-variant-numeric:tabular-nums}\n.row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}\n.row:first-of-type{border-top:0}\n.row .n{flex:1;min-width:0}\n.row .n div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.row .n .s{font-size:12px;color:var(--fg3)}\n.row .r{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}\n.row .r .s{font-size:12px;color:var(--fg3)}\n.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:5px}\n.bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}\n.bar i.warn{background:var(--warn)}.bar i.bad{background:var(--bad)}\n.chart{display:flex;align-items:flex-end;gap:2px;height:92px}\n.chart i{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}\n.chart i:last-child{opacity:1}\n.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--fg3);margin-top:6px}\n.msg{text-align:center;padding:40px 18px;color:var(--fg2)}\n.msg b{display:block;color:var(--fg);font-size:17px;margin-bottom:8px}\n.empty{color:var(--fg3);font-size:13px}\nfooter{color:var(--fg3);font-size:11.5px;text-align:center;margin-top:16px;line-height:1.5}\n</style>\n</head>\n<body>\n<main id=\"app\"><div class=\"msg\" id=\"loading\"></div></main>\n<script>\n\"use strict\";\nconst S = {\"title\":\"AI usage\",\"updated\":\"Updated at\",\"readonly\":\"Read-only\",\"incognito\":\"Incognito\",\"today\":\"Today\",\"week\":\"This week\",\"month\":\"This month\",\"tokens\":\"tokens\",\"limits\":\"Limits\",\"no_limits\":\"No limit data.\",\"resets\":\"resets\",\"last30\":\"Spend, last 30 days\",\"tools\":\"Tools · 30 days\",\"models\":\"Models · 30 days\",\"projects\":\"Projects · 30 days\",\"sessions\":\"Recent sessions\",\"refresh\":\"Refresh\",\"disconnected\":\"This device was disconnected. Scan a new QR code in MyAIStats on your computer: Settings → Phone view.\",\"offline\":\"The computer does not answer. Is MyAIStats running and is the phone on the same network?\",\"not_paired\":\"This device is not connected. Scan the QR code in MyAIStats on your computer: Settings → Phone view.\",\"link_used\":\"This link was already used or has expired. Create a new one on your computer.\",\"footer\":\"Read-only data from your computer. Disconnect devices in MyAIStats settings.\",\"window_5h\":\"5 hours\",\"window_weekly\":\"Weekly\",\"no_project\":\"No project\",\"loading\":\"Loading…\"};\nconst STATE = \"ok\";\nconst LANG = document.documentElement.lang || \"en\";\nconst app = document.getElementById(\"app\");\nconst esc = (s) => String(s ?? \"\").replace(/[&<>\"']/g, (c) => ({ \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\", \"'\": \"&#39;\" })[c]);\nconst num = (n, d = 0) => new Intl.NumberFormat(LANG, { maximumFractionDigits: d }).format(n);\nconst compact = (n) => new Intl.NumberFormat(LANG, { notation: \"compact\", maximumFractionDigits: 1 }).format(n);\nlet money = (usd) => \"$\" + num(usd, 2);\nconst time = (ms) => new Intl.DateTimeFormat(LANG, { hour: \"2-digit\", minute: \"2-digit\" }).format(new Date(ms));\nconst dayLabel = (d) => new Intl.DateTimeFormat(LANG, { day: \"numeric\", month: \"short\", timeZone: \"UTC\" }).format(new Date(d * 86400000));\nconst when = (ms) => new Intl.DateTimeFormat(LANG, { day: \"numeric\", month: \"short\", hour: \"2-digit\", minute: \"2-digit\" }).format(new Date(ms));\nfunction untilText(ms) {\n  const m = Math.max(0, Math.round((ms - Date.now()) / 60000));\n  const rtf = new Intl.RelativeTimeFormat(LANG, { numeric: \"auto\" });\n  if (m < 60) return rtf.format(m, \"minute\");\n  if (m < 48 * 60) return rtf.format(Math.round(m / 60), \"hour\");\n  return rtf.format(Math.round(m / 1440), \"day\");\n}\nfunction message(key) {\n  app.innerHTML = `<div class=\"msg\" data-state=\"${esc(key)}\"><b>MyAIStats</b>${esc(S[key])}</div>`;\n}\nfunction rows(items, right) {\n  if (!items.length) return `<div class=\"empty\">—</div>`;\n  return items.map((x) => `<div class=\"row\"><div class=\"n\"><div>${esc(x.name)}</div>${x.sub ? `<div class=\"s\">${esc(x.sub)}</div>` : \"\"}</div><div class=\"r\">${right(x)}</div></div>`).join(\"\");\n}\nfunction shareRows(items) {\n  const max = Math.max(...items.map((x) => x.cost), 1e-9);\n  return items.length\n    ? items.map((x) => `<div class=\"row\"><div class=\"n\"><div>${esc(x.name)}</div><div class=\"bar\"><i style=\"width:${Math.max(2, (x.cost / max) * 100).toFixed(1)}%\"></i></div></div><div class=\"r\">${money(x.cost)}<div class=\"s\">${compact(x.tokens)} ${esc(S.tokens)}</div></div></div>`).join(\"\")\n    : `<div class=\"empty\">—</div>`;\n}\nfunction render(d) {\n  money = (usd) => new Intl.NumberFormat(LANG, { style: \"currency\", currency: d.currency || \"USD\", maximumFractionDigits: usd * (d.rate || 1) >= 100 ? 0 : 2 }).format(usd * (d.rate || 1));\n  const tile = (label, p) => `<div class=\"tile\"><div class=\"l\">${esc(label)}</div><div class=\"v\">${money(p.cost)}</div><div class=\"t\">${compact(p.tokens)} ${esc(S.tokens)}</div></div>`;\n  const win = (w) => (w === \"5h\" ? S.window_5h : w === \"weekly\" ? S.window_weekly : w);\n  const limits = d.limits.length\n    ? d.limits.map((l) => {\n        const pct = Math.max(0, Math.min(100, l.usedPercent));\n        const cls = pct >= 90 ? \"bad\" : pct >= 70 ? \"warn\" : \"\";\n        const reset = l.resetsAt ? `${S.resets} ${untilText(l.resetsAt)}` : \"\";\n        return `<div class=\"row\" data-testid=\"phone-limit\"><div class=\"n\"><div>${esc(l.toolName)} · ${esc(win(l.window))}</div><div class=\"s\">${esc([l.account, reset].filter(Boolean).join(\" · \"))}</div><div class=\"bar\"><i class=\"${cls}\" style=\"width:${pct.toFixed(1)}%\"></i></div></div><div class=\"r\">${num(pct)}%</div></div>`;\n      }).join(\"\")\n    : `<div class=\"empty\">${esc(S.no_limits)}</div>`;\n  const maxDay = Math.max(...d.last30.map((x) => x.cost), 1e-9);\n  const chart = d.last30.length\n    ? `<div class=\"chart\">${d.last30.map((x) => `<i title=\"${esc(dayLabel(x.day))}: ${esc(money(x.cost))}\" style=\"height:${Math.max(2, (x.cost / maxDay) * 100).toFixed(1)}%\"></i>`).join(\"\")}</div><div class=\"axis\"><span>${esc(dayLabel(d.last30[0].day))}</span><span>${esc(dayLabel(d.last30[d.last30.length - 1].day))}</span></div>`\n    : `<div class=\"empty\">—</div>`;\n  const sessions = rows(\n    d.sessions.map((s) => ({ ...s, name: s.project || S.no_project, sub: `${s.toolName} · ${s.model} · ${when(s.startTs)}` })),\n    (s) => `${money(s.cost)}<div class=\"s\">${compact(s.tokens)}</div>`,\n  );\n  app.innerHTML = `\n<header><div><h1>${esc(S.title)}</h1><div class=\"badges\"><span class=\"badge\">${esc(S.readonly)}</span>${d.incognito ? `<span class=\"badge inc\">${esc(S.incognito)}</span>` : \"\"}</div></div><button id=\"refresh\">${esc(S.refresh)}</button></header>\n<div class=\"tiles\" data-testid=\"phone-tiles\">${tile(S.today, d.today)}${tile(S.week, d.week)}${tile(S.month, d.month)}</div>\n<section class=\"card\" data-testid=\"phone-limits\"><h2>${esc(S.limits)}</h2>${limits}</section>\n<section class=\"card\"><h2>${esc(S.last30)}</h2>${chart}</section>\n<section class=\"card\" data-testid=\"phone-tools\"><h2>${esc(S.tools)}</h2>${shareRows(d.tools)}</section>\n<section class=\"card\"><h2>${esc(S.models)}</h2>${shareRows(d.models)}</section>\n<section class=\"card\" data-testid=\"phone-projects\"><h2>${esc(S.projects)}</h2>${shareRows(d.projects.map((p) => ({ ...p, name: p.name || S.no_project })))}</section>\n<section class=\"card\" data-testid=\"phone-sessions\"><h2>${esc(S.sessions)}</h2>${sessions}</section>\n<footer>${esc(S.updated)} ${esc(time(d.generatedAt))}<br>${esc(S.footer)}</footer>`;\n  document.getElementById(\"refresh\").onclick = load;\n}\nasync function load() {\n  try {\n    const r = await fetch(\"api/summary\", { cache: \"no-store\", credentials: \"same-origin\" });\n    if (r.status === 401) return message(\"disconnected\");\n    if (!r.ok) throw new Error(String(r.status));\n    render(await r.json());\n  } catch {\n    message(\"offline\");\n  }\n}\nif (STATE === \"ok\") {\n  document.getElementById(\"loading\").textContent = S.loading;\n  load();\n  setInterval(() => document.visibilityState === \"visible\" && load(), 60000);\n  document.addEventListener(\"visibilitychange\", () => document.visibilityState === \"visible\" && load());\n} else {\n  message(STATE);\n}\n</script>\n</body>\n</html>\n"
 }

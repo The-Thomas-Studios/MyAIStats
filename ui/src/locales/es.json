@@ -716,6 +716,16 @@
           "Solo se guardan el nombre del modelo, los tokens y los tiempos de respuesta; los prompts y las respuestas nunca se guardan ni se registran.",
           "Solo se cuentan las herramientas que apuntes al proxy. Al desactivarlo, el proxy se detiene."
         ]
+      },
+      "phoneView": {
+        "label": "Vista en el móvil",
+        "hint": "Desactivado por defecto. Una página de solo lectura para tu móvil en la misma Wi-Fi o red local, que se abre con un código QR.",
+        "consent": [
+          "Un pequeño servidor web escucha en la dirección de red local de este ordenador (puerto 47321 por defecto) y solo responde a dispositivos con dirección de red local, nunca a internet.",
+          "Un móvil solo entra abriendo un enlace de un solo uso del código QR, que caduca tras la duración que elijas; después el móvil guarda una clave de dispositivo en una cookie.",
+          "La página solo muestra totales, límites, herramientas, modelos, proyectos y sesiones recientes; no se puede cambiar nada desde ella. El modo incógnito se aplica.",
+          "Dentro de tu red el tráfico va por HTTP simple. Las claves de dispositivo solo se guardan en memoria: «Desconectar todos los dispositivos», desactivar esto o cerrar la app corta todas las conexiones."
+        ]
       }
     },
     "consent": {
@@ -1841,6 +1851,10 @@
       "local": {
         "title": "Se queda en este equipo",
         "hint": "Sin internet: solo programas de este equipo."
+      },
+      "lan": {
+        "title": "Tu red local",
+        "hint": "Accesible desde tu móvil u otros dispositivos de la misma red, nunca desde internet."
       }
     }
   },
@@ -2199,5 +2213,25 @@
       "ollama": "En tu herramienta, usa {{url}} en lugar de http://localhost:11434 (para la línea de comandos de Ollama: OLLAMA_HOST={{host}}).",
       "lmstudio": "En tu herramienta, usa {{url}}/v1 como URL base compatible con OpenAI en lugar de http://localhost:1234/v1."
     }
+  },
+  "phone": {
+    "intro": "Muestra un código QR y escanéalo con la cámara del móvil. El móvil debe estar en la misma red.",
+    "showQr": "Mostrar código QR",
+    "newLink": "Nuevo enlace",
+    "scan": "Escanéalo con la cámara del móvil. El enlace funciona una vez.",
+    "left": "Caduca en {{time}}",
+    "expired": "El enlace caducó. Crea uno nuevo.",
+    "lifetime": "Duración del enlace",
+    "minutes_one": "{{count}} min",
+    "minutes_many": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "port": "Puerto",
+    "devices": "Dispositivos conectados",
+    "noDevices": "Aún no hay dispositivos.",
+    "device": "{{kind}} · conectado {{paired}}, visto por última vez {{seen}}",
+    "disconnectAll": "Desconectar todos los dispositivos",
+    "noAddress": "Este ordenador no tiene dirección de red local. Conéctalo a Wi-Fi o Ethernet.",
+    "error": "No se pudo iniciar: {{error}}. Elige otro puerto.",
+    "note": "Solo lectura. El modo incógnito se aplica. Al cerrar la app se desconectan todos los dispositivos."
   }
 }

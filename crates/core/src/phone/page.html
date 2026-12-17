@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b10">
+<meta name="robots" content="noindex">
+<title>MyAIStats</title>
+<style>
+:root{--bg:#0b0b10;--card:#14141b;--line:#25252f;--fg:#f2f2f5;--fg2:#b4b4c0;--fg3:#7d7d8c;--accent:#8b7cf6;--good:#34d399;--warn:#f59e0b;--bad:#f43f5e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Inter",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 28px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+h1{font-size:19px;margin:0;font-weight:650;letter-spacing:-.01em}
+.sub{color:var(--fg3);font-size:12px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.badge{font-size:11px;color:var(--fg2);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
+.badge.inc{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;font-size:13px}
+button:active{transform:scale(.97)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+.card h2{font-size:13px;color:var(--fg2);font-weight:600;margin:0 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 10px}
+.tile .v{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .l{font-size:11.5px;color:var(--fg3)}
+.tile .t{font-size:11.5px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .n{flex:1;min-width:0}
+.row .n div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .n .s{font-size:12px;color:var(--fg3)}
+.row .r{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.row .r .s{font-size:12px;color:var(--fg3)}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.bar i.warn{background:var(--warn)}.bar i.bad{background:var(--bad)}
+.chart{display:flex;align-items:flex-end;gap:2px;height:92px}
+.chart i{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.chart i:last-child{opacity:1}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--fg3);margin-top:6px}
+.msg{text-align:center;padding:40px 18px;color:var(--fg2)}
+.msg b{display:block;color:var(--fg);font-size:17px;margin-bottom:8px}
+.empty{color:var(--fg3);font-size:13px}
+footer{color:var(--fg3);font-size:11.5px;text-align:center;margin-top:16px;line-height:1.5}
+</style>
+</head>
+<body>
+<main id="app"><div class="msg" id="loading"></div></main>
+<script>
+"use strict";
+const S = "__STRINGS__";
+const STATE = "__STATE__";
+const LANG = document.documentElement.lang || "en";
+const app = document.getElementById("app");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const num = (n, d = 0) => new Intl.NumberFormat(LANG, { maximumFractionDigits: d }).format(n);
+const compact = (n) => new Intl.NumberFormat(LANG, { notation: "compact", maximumFractionDigits: 1 }).format(n);
+let money = (usd) => "$" + num(usd, 2);
+const time = (ms) => new Intl.DateTimeFormat(LANG, { hour: "2-digit", minute: "2-digit" }).format(new Date(ms));
+const dayLabel = (d) => new Intl.DateTimeFormat(LANG, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(d * 86400000));
+const when = (ms) => new Intl.DateTimeFormat(LANG, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(ms));
+function untilText(ms) {
+  const m = Math.max(0, Math.round((ms - Date.now()) / 60000));
+  const rtf = new Intl.RelativeTimeFormat(LANG, { numeric: "auto" });
+  if (m < 60) return rtf.format(m, "minute");
+  if (m < 48 * 60) return rtf.format(Math.round(m / 60), "hour");
+  return rtf.format(Math.round(m / 1440), "day");
+}
+function message(key) {
+  app.innerHTML = `<div class="msg" data-state="${esc(key)}"><b>MyAIStats</b>${esc(S[key])}</div>`;
+}
+function rows(items, right) {
+  if (!items.length) return `<div class="empty">—</div>`;
+  return items.map((x) => `<div class="row"><div class="n"><div>${esc(x.name)}</div>${x.sub ? `<div class="s">${esc(x.sub)}</div>` : ""}</div><div class="r">${right(x)}</div></div>`).join("");
+}
+function shareRows(items) {
+  const max = Math.max(...items.map((x) => x.cost), 1e-9);
+  return items.length
+    ? items.map((x) => `<div class="row"><div class="n"><div>${esc(x.name)}</div><div class="bar"><i style="width:${Math.max(2, (x.cost / max) * 100).toFixed(1)}%"></i></div></div><div class="r">${money(x.cost)}<div class="s">${compact(x.tokens)} ${esc(S.tokens)}</div></div></div>`).join("")
+    : `<div class="empty">—</div>`;
+}
+function render(d) {
+  money = (usd) => new Intl.NumberFormat(LANG, { style: "currency", currency: d.currency || "USD", maximumFractionDigits: usd * (d.rate || 1) >= 100 ? 0 : 2 }).format(usd * (d.rate || 1));
+  const tile = (label, p) => `<div class="tile"><div class="l">${esc(label)}</div><div class="v">${money(p.cost)}</div><div class="t">${compact(p.tokens)} ${esc(S.tokens)}</div></div>`;
+  const win = (w) => (w === "5h" ? S.window_5h : w === "weekly" ? S.window_weekly : w);
+  const limits = d.limits.length
+    ? d.limits.map((l) => {
+        const pct = Math.max(0, Math.min(100, l.usedPercent));
+        const cls = pct >= 90 ? "bad" : pct >= 70 ? "warn" : "";
+        const reset = l.resetsAt ? `${S.resets} ${untilText(l.resetsAt)}` : "";
+        return `<div class="row" data-testid="phone-limit"><div class="n"><div>${esc(l.toolName)} · ${esc(win(l.window))}</div><div class="s">${esc([l.account, reset].filter(Boolean).join(" · "))}</div><div class="bar"><i class="${cls}" style="width:${pct.toFixed(1)}%"></i></div></div><div class="r">${num(pct)}%</div></div>`;
+      }).join("")
+    : `<div class="empty">${esc(S.no_limits)}</div>`;
+  const maxDay = Math.max(...d.last30.map((x) => x.cost), 1e-9);
+  const chart = d.last30.length
+    ? `<div class="chart">${d.last30.map((x) => `<i title="${esc(dayLabel(x.day))}: ${esc(money(x.cost))}" style="height:${Math.max(2, (x.cost / maxDay) * 100).toFixed(1)}%"></i>`).join("")}</div><div class="axis"><span>${esc(dayLabel(d.last30[0].day))}</span><span>${esc(dayLabel(d.last30[d.last30.length - 1].day))}</span></div>`
+    : `<div class="empty">—</div>`;
+  const sessions = rows(
+    d.sessions.map((s) => ({ ...s, name: s.project || S.no_project, sub: `${s.toolName} · ${s.model} · ${when(s.startTs)}` })),
+    (s) => `${money(s.cost)}<div class="s">${compact(s.tokens)}</div>`,
+  );
+  app.innerHTML = `
+<header><div><h1>${esc(S.title)}</h1><div class="badges"><span class="badge">${esc(S.readonly)}</span>${d.incognito ? `<span class="badge inc">${esc(S.incognito)}</span>` : ""}</div></div><button id="refresh">${esc(S.refresh)}</button></header>
+<div class="tiles" data-testid="phone-tiles">${tile(S.today, d.today)}${tile(S.week, d.week)}${tile(S.month, d.month)}</div>
+<section class="card" data-testid="phone-limits"><h2>${esc(S.limits)}</h2>${limits}</section>
+<section class="card"><h2>${esc(S.last30)}</h2>${chart}</section>
+<section class="card" data-testid="phone-tools"><h2>${esc(S.tools)}</h2>${shareRows(d.tools)}</section>
+<section class="card"><h2>${esc(S.models)}</h2>${shareRows(d.models)}</section>
+<section class="card" data-testid="phone-projects"><h2>${esc(S.projects)}</h2>${shareRows(d.projects.map((p) => ({ ...p, name: p.name || S.no_project })))}</section>
+<section class="card" data-testid="phone-sessions"><h2>${esc(S.sessions)}</h2>${sessions}</section>
+<footer>${esc(S.updated)} ${esc(time(d.generatedAt))}<br>${esc(S.footer)}</footer>`;
+  document.getElementById("refresh").onclick = load;
+}
+async function load() {
+  try {
+    const r = await fetch("api/summary", { cache: "no-store", credentials: "same-origin" });
+    if (r.status === 401) return message("disconnected");
+    if (!r.ok) throw new Error(String(r.status));
+    render(await r.json());
+  } catch {
+    message("offline");
+  }
+}
+if (STATE === "ok") {
+  document.getElementById("loading").textContent = S.loading;
+  load();
+  setInterval(() => document.visibilityState === "visible" && load(), 60000);
+  document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && load());
+} else {
+  message(STATE);
+}
+</script>
+</body>
+</html>

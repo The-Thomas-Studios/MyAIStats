@@ -16,11 +16,12 @@ const GROUPS = [
   { key: "login", items: ["claudeOauthLimits", "claudeCloudSessions", "codexCloudTasks"] },
   { key: "internet", items: ["priceDownload", "updateCheck"] },
   { key: "local", items: ["antigravityRpc", "gitLink", "localOllama", "localLmstudio"] },
+  { key: "lan", items: ["phoneView"] },
 ] as const;
 type Choice = (typeof GROUPS)[number]["items"][number];
 const CHOICES: Choice[] = GROUPS.flatMap((g) => [...g.items]);
 /** Settings whose consent text (what is read, sent and kept) is shown in Settings before they turn on. */
-const WITH_CONSENT = new Set<Choice>(["claudeOauthLimits", "claudeCloudSessions", "codexCloudTasks", "antigravityRpc", "updateCheck", "localOllama", "localLmstudio"]);
+const WITH_CONSENT = new Set<Choice>(["claudeOauthLimits", "claudeCloudSessions", "codexCloudTasks", "antigravityRpc", "updateCheck", "localOllama", "localLmstudio", "phoneView"]);
 
 function label(t: (k: string) => string, k: Choice): { label: string; hint: string } {
   if (k === "priceDownload") return { label: t("settings.priceDownload"), hint: t("settings.priceDownloadHint") };

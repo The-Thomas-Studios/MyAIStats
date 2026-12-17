@@ -26,6 +26,162 @@ fn idx(lang: &str) -> usize {
 /// `[ru, en, de, es]` for every key.
 fn table(key: &str) -> Option<[&'static str; 4]> {
     Some(match key {
+        "phone_title" => [
+            "Статистика ИИ",
+            "AI usage",
+            "KI-Nutzung",
+            "Uso de IA",
+        ],
+        "phone_updated" => [
+            "Обновлено в",
+            "Updated at",
+            "Aktualisiert um",
+            "Actualizado a las",
+        ],
+        "phone_readonly" => [
+            "Только просмотр",
+            "Read-only",
+            "Nur Ansicht",
+            "Solo lectura",
+        ],
+        "phone_incognito" => [
+            "Инкогнито",
+            "Incognito",
+            "Inkognito",
+            "Incógnito",
+        ],
+        "phone_today" => [
+            "Сегодня",
+            "Today",
+            "Heute",
+            "Hoy",
+        ],
+        "phone_week" => [
+            "Эта неделя",
+            "This week",
+            "Diese Woche",
+            "Esta semana",
+        ],
+        "phone_month" => [
+            "Этот месяц",
+            "This month",
+            "Dieser Monat",
+            "Este mes",
+        ],
+        "phone_tokens" => [
+            "ток.",
+            "tokens",
+            "Tokens",
+            "tokens",
+        ],
+        "phone_limits" => [
+            "Лимиты",
+            "Limits",
+            "Limits",
+            "Límites",
+        ],
+        "phone_no_limits" => [
+            "Данных о лимитах нет.",
+            "No limit data.",
+            "Keine Limitdaten.",
+            "No hay datos de límites.",
+        ],
+        "phone_resets" => [
+            "сброс",
+            "resets",
+            "Reset",
+            "se reinicia",
+        ],
+        "phone_last30" => [
+            "Расходы за 30 дней",
+            "Spend, last 30 days",
+            "Ausgaben, letzte 30 Tage",
+            "Gasto, últimos 30 días",
+        ],
+        "phone_tools" => [
+            "Инструменты · 30 дней",
+            "Tools · 30 days",
+            "Tools · 30 Tage",
+            "Herramientas · 30 días",
+        ],
+        "phone_models" => [
+            "Модели · 30 дней",
+            "Models · 30 days",
+            "Modelle · 30 Tage",
+            "Modelos · 30 días",
+        ],
+        "phone_projects" => [
+            "Проекты · 30 дней",
+            "Projects · 30 days",
+            "Projekte · 30 Tage",
+            "Proyectos · 30 días",
+        ],
+        "phone_sessions" => [
+            "Последние сессии",
+            "Recent sessions",
+            "Letzte Sitzungen",
+            "Sesiones recientes",
+        ],
+        "phone_refresh" => [
+            "Обновить",
+            "Refresh",
+            "Aktualisieren",
+            "Actualizar",
+        ],
+        "phone_disconnected" => [
+            "Это устройство отключено. Отсканируйте новый QR-код в MyAIStats на компьютере: Настройки → Просмотр с телефона.",
+            "This device was disconnected. Scan a new QR code in MyAIStats on your computer: Settings → Phone view.",
+            "Dieses Gerät wurde getrennt. Scanne einen neuen QR-Code in MyAIStats auf deinem Computer: Einstellungen → Ansicht auf dem Handy.",
+            "Este dispositivo se desconectó. Escanea un nuevo código QR en MyAIStats en tu ordenador: Ajustes → Vista en el móvil.",
+        ],
+        "phone_offline" => [
+            "Компьютер не отвечает. MyAIStats запущен, а телефон в той же сети?",
+            "The computer does not answer. Is MyAIStats running and is the phone on the same network?",
+            "Der Computer antwortet nicht. Läuft MyAIStats und ist das Handy im selben Netzwerk?",
+            "El ordenador no responde. ¿Está MyAIStats abierto y el móvil en la misma red?",
+        ],
+        "phone_not_paired" => [
+            "Устройство не подключено. Отсканируйте QR-код в MyAIStats на компьютере: Настройки → Просмотр с телефона.",
+            "This device is not connected. Scan the QR code in MyAIStats on your computer: Settings → Phone view.",
+            "Dieses Gerät ist nicht verbunden. Scanne den QR-Code in MyAIStats auf deinem Computer: Einstellungen → Ansicht auf dem Handy.",
+            "Este dispositivo no está conectado. Escanea el código QR en MyAIStats en tu ordenador: Ajustes → Vista en el móvil.",
+        ],
+        "phone_link_used" => [
+            "Ссылка уже использована или устарела. Создайте новую на компьютере.",
+            "This link was already used or has expired. Create a new one on your computer.",
+            "Dieser Link wurde schon benutzt oder ist abgelaufen. Erstelle auf dem Computer einen neuen.",
+            "Este enlace ya se usó o caducó. Crea uno nuevo en tu ordenador.",
+        ],
+        "phone_footer" => [
+            "Данные с вашего компьютера, только для просмотра. Отключить устройства можно в настройках MyAIStats.",
+            "Read-only data from your computer. Disconnect devices in MyAIStats settings.",
+            "Nur lesbare Daten von deinem Computer. Geräte trennst du in den MyAIStats-Einstellungen.",
+            "Datos de solo lectura de tu ordenador. Desconecta dispositivos en los ajustes de MyAIStats.",
+        ],
+        "phone_window_5h" => [
+            "5 часов",
+            "5 hours",
+            "5 Stunden",
+            "5 horas",
+        ],
+        "phone_window_weekly" => [
+            "Неделя",
+            "Weekly",
+            "Woche",
+            "Semanal",
+        ],
+        "phone_no_project" => [
+            "Без проекта",
+            "No project",
+            "Kein Projekt",
+            "Sin proyecto",
+        ],
+        "phone_loading" => [
+            "Загрузка…",
+            "Loading…",
+            "Lädt…",
+            "Cargando…",
+        ],
         "today" => [
             "Сегодня: {tokens} токенов · {cost}",
             "Today: {tokens} tokens · {cost}",
@@ -601,6 +757,8 @@ pub fn tool_name(id: &str) -> String {
         "cursor" => "Cursor".into(),
         "opencode" => "OpenCode".into(),
         "cline" => "Cline".into(),
+        "ollama" => "Ollama".into(),
+        "lmstudio" => "LM Studio".into(),
         other => {
             let mut c = other.chars();
             c.next()

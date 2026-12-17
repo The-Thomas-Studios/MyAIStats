@@ -47,6 +47,9 @@ Linux.
 - **Modelos locales:** peticiones a Ollama y LM Studio contadas por un proxy en 127.0.0.1
   (opcional): tokens, velocidad, tiempo hasta el primer token y lo que costarían los mismos tokens
   en un modelo similar en la nube.
+- **Vista en el móvil:** una página de solo lectura en el móvil dentro de la misma red, conectada
+  con un código QR de un solo uso; el modo incógnito se aplica y un botón desconecta todos los
+  dispositivos.
 - **Límites:**
   - ventanas de 5 horas y semanales de Claude Code: a partir de los datos oficiales de la línea
     de estado (asistente de línea de estado) o de una consulta a Anthropic (activada
@@ -106,6 +109,7 @@ Todas las capturas proceden del modo demo con datos sintéticos.
   consentimiento:
   - el servidor de lenguaje local de Antigravity en `127.0.0.1`;
   - el proxy de Ollama y LM Studio en `127.0.0.1` (solo números, nunca prompts);
+  - la vista en el móvil en tu red local (enlace QR de un solo uso, solo dispositivos de la red);
   - «Contar mis tareas de Codex en la nube»: el número de tareas de Codex cloud, cada 30 minutos,
     desde chatgpt.com con el inicio de sesión de ChatGPT de Codex CLI (solo ids, horas y estado);
   - «Buscar versiones nuevas»: una vez al día, la API pública de versiones de GitHub. Solo
@@ -202,6 +206,7 @@ pnpm --dir ui dev
   coste por carpeta, lenguajes y stack
 - [Cuentas](docs/accounts.md): detección, filtro, nombres, límites por cuenta
 - [Modelos locales](docs/local-models.md): el proxy de Ollama / LM Studio y el equivalente en la nube
+- [Vista en el móvil](docs/phone.md): conexión, qué ve el móvil, seguridad
 - [Wrapped y datos](docs/wrapped-and-data.md): resumen, logros, exportación, copias de seguridad
 - [Informes y compartir](docs/reports-and-sharing.md): informe semanal, tarjeta para el README,
   ciudad 3D, ccusage/Tokscale

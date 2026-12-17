@@ -44,6 +44,8 @@ English · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Españo
 - **Local models:** Ollama and LM Studio requests, counted by an opt-in proxy on 127.0.0.1:
   tokens, speed, time to the first token, and what the same tokens would cost on a similar cloud
   model.
+- **Phone view:** a read-only page for your phone on the same network, paired with a one-time QR
+  code; incognito applies, and one button disconnects every device.
 - **Limits:**
   - Claude Code 5-hour and weekly windows, from the official status-line data
     (status-line helper) or a request to Anthropic (on by default); never estimated;
@@ -96,6 +98,7 @@ All screenshots come from demo mode with synthetic data.
   Every other network feature is off until you turn it on and accept a consent dialog:
   - the local Antigravity language server on `127.0.0.1`;
   - the Ollama and LM Studio recording proxy on `127.0.0.1` (numbers only, never prompts);
+  - the read-only phone view on your local network (one-time QR link, LAN devices only);
   - "Count my Codex cloud tasks": the number of Codex cloud tasks, every 30 minutes, from
     chatgpt.com with Codex CLI's ChatGPT login (task ids, times and status only);
   - "Check for new versions": once a day, GitHub's public releases API. It only shows a link to
@@ -187,6 +190,7 @@ pnpm --dir ui dev
   languages and stack
 - [Accounts](docs/accounts.md): detection, filter, names, limits per account
 - [Local models](docs/local-models.md): the Ollama / LM Studio proxy and the cloud equivalent
+- [Phone view](docs/phone.md): pairing, what the phone sees, security notes
 - [Wrapped and data](docs/wrapped-and-data.md): recap, achievements, export, backup
 - [Reports and sharing](docs/reports-and-sharing.md): weekly report, README stats card, 3D city,
   ccusage/Tokscale

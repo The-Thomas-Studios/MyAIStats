@@ -31,6 +31,7 @@ pub mod mcp;
 pub mod merge;
 pub mod model;
 pub mod net;
+pub mod phone;
 pub mod plans;
 #[cfg(feature = "plugins")]
 pub mod plugins;

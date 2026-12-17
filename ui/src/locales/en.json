@@ -716,6 +716,16 @@
           "Only the model name, token counts and answer times are stored; prompts and answers are never saved or logged.",
           "Only tools you point at the proxy are counted. Turning this off stops the proxy."
         ]
+      },
+      "phoneView": {
+        "label": "Phone view",
+        "hint": "Off by default. A read-only page for your phone on the same Wi-Fi or local network, opened with a QR code.",
+        "consent": [
+          "A small web server listens on this computer's local network address (port 47321 by default) and answers only devices with a local network address, never the internet.",
+          "A phone gets in only by opening a one-time link from the QR code, which expires after the link lifetime you choose; the phone then keeps a device key in a cookie.",
+          "The page only shows totals, limits, tools, models, projects and recent sessions; nothing can be changed from it. Incognito applies.",
+          "Traffic inside your network is plain HTTP. Device keys are kept in memory only: \"Disconnect all devices\", turning this off or quitting the app ends every connection."
+        ]
       }
     },
     "consent": {
@@ -1841,6 +1851,10 @@
       "local": {
         "title": "Stays on this computer",
         "hint": "No internet: these only talk to programs on this computer."
+      },
+      "lan": {
+        "title": "Your local network",
+        "hint": "Reachable from your phone or other devices on the same network, never from the internet."
       }
     }
   },
@@ -2196,5 +2210,24 @@
       "ollama": "In your tool, use {{url}} instead of http://localhost:11434 (for Ollama's own command line: OLLAMA_HOST={{host}}).",
       "lmstudio": "In your tool, use {{url}}/v1 as the OpenAI-compatible base URL instead of http://localhost:1234/v1."
     }
+  },
+  "phone": {
+    "intro": "Show a QR code and scan it with your phone's camera. The phone must be on the same network.",
+    "showQr": "Show QR code",
+    "newLink": "New link",
+    "scan": "Scan with your phone's camera. The link works once.",
+    "left": "Expires in {{time}}",
+    "expired": "The link has expired. Make a new one.",
+    "lifetime": "Link lifetime",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "port": "Port",
+    "devices": "Connected devices",
+    "noDevices": "No devices yet.",
+    "device": "{{kind}} · connected {{paired}}, last seen {{seen}}",
+    "disconnectAll": "Disconnect all devices",
+    "noAddress": "This computer has no local network address. Connect it to Wi-Fi or Ethernet.",
+    "error": "Could not start: {{error}}. Pick another port.",
+    "note": "Read-only. Incognito applies. Quitting the app disconnects every device."
   }
 }

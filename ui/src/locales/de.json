@@ -716,6 +716,16 @@
           "Gespeichert werden nur Modellname, Token-Zahlen und Antwortzeiten; Prompts und Antworten werden nie gespeichert oder protokolliert.",
           "Gezählt werden nur Tools, die du auf den Proxy richtest. Ausschalten stoppt den Proxy."
         ]
+      },
+      "phoneView": {
+        "label": "Ansicht auf dem Handy",
+        "hint": "Standardmäßig aus. Eine Seite nur zum Ansehen für dein Handy im selben WLAN oder lokalen Netzwerk, geöffnet per QR-Code.",
+        "consent": [
+          "Ein kleiner Webserver lauscht auf der lokalen Netzwerkadresse dieses Computers (standardmäßig Port 47321) und antwortet nur Geräten mit lokaler Netzwerkadresse, nie dem Internet.",
+          "Ein Handy kommt nur über einen einmaligen Link aus dem QR-Code hinein, der nach der gewählten Link-Gültigkeit abläuft; danach behält das Handy einen Geräteschlüssel in einem Cookie.",
+          "Die Seite zeigt nur Summen, Limits, Tools, Modelle, Projekte und letzte Sitzungen; ändern lässt sich darüber nichts. Inkognito gilt.",
+          "Im eigenen Netzwerk läuft der Verkehr über einfaches HTTP. Geräteschlüssel liegen nur im Speicher: „Alle Geräte trennen“, Ausschalten oder Beenden der App beendet jede Verbindung."
+        ]
       }
     },
     "consent": {
@@ -1841,6 +1851,10 @@
       "local": {
         "title": "Bleibt auf diesem Computer",
         "hint": "Kein Internet: nur Programme auf diesem Computer."
+      },
+      "lan": {
+        "title": "Dein lokales Netzwerk",
+        "hint": "Erreichbar vom Handy oder anderen Geräten im selben Netzwerk, nie aus dem Internet."
       }
     }
   },
@@ -2196,5 +2210,24 @@
       "ollama": "Nutze in deinem Tool {{url}} statt http://localhost:11434 (für Ollamas eigene Kommandozeile: OLLAMA_HOST={{host}}).",
       "lmstudio": "Nutze in deinem Tool {{url}}/v1 als OpenAI-kompatible Basis-URL statt http://localhost:1234/v1."
     }
+  },
+  "phone": {
+    "intro": "Zeige einen QR-Code und scanne ihn mit der Handykamera. Das Handy muss im selben Netzwerk sein.",
+    "showQr": "QR-Code zeigen",
+    "newLink": "Neuer Link",
+    "scan": "Mit der Handykamera scannen. Der Link funktioniert einmal.",
+    "left": "Läuft ab in {{time}}",
+    "expired": "Der Link ist abgelaufen. Erstelle einen neuen.",
+    "lifetime": "Link-Gültigkeit",
+    "minutes_one": "{{count}} Min.",
+    "minutes_other": "{{count}} Min.",
+    "port": "Port",
+    "devices": "Verbundene Geräte",
+    "noDevices": "Noch keine Geräte.",
+    "device": "{{kind}} · verbunden {{paired}}, zuletzt gesehen {{seen}}",
+    "disconnectAll": "Alle Geräte trennen",
+    "noAddress": "Dieser Computer hat keine lokale Netzwerkadresse. Verbinde ihn mit WLAN oder Ethernet.",
+    "error": "Konnte nicht starten: {{error}}. Wähle einen anderen Port.",
+    "note": "Nur Ansicht. Inkognito gilt. Beim Beenden der App werden alle Geräte getrennt."
   }
 }
