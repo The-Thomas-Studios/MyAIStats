@@ -62,6 +62,15 @@ codexCloudTasks: boolean,
  */
 antigravityRpc: boolean, 
 /**
+ * Opt-in: record Ollama requests through a proxy on 127.0.0.1:`local_ollama_port` that
+ * forwards to `local_ollama_upstream` (numbers only, see `core::local`).
+ */
+localOllama: boolean, localOllamaPort: number, localOllamaUpstream: string, 
+/**
+ * Opt-in: the same for LM Studio.
+ */
+localLmstudio: boolean, localLmstudioPort: number, localLmstudioUpstream: string, 
+/**
  * Opt-in: look for a new release on GitHub once a day.
  */
 updateCheck: boolean, 

@@ -696,6 +696,26 @@
           "No token, account or usage data is sent; GitHub sees an ordinary request from your IP address.",
           "A newer version is offered as a link to its release page. Nothing is downloaded or installed by itself."
         ]
+      },
+      "localOllama": {
+        "label": "Count Ollama requests",
+        "hint": "Off by default. Ollama writes no token logs: when on, a proxy on 127.0.0.1 passes your tool's requests on to Ollama unchanged and counts them.",
+        "consent": [
+          "A small proxy listens on 127.0.0.1 only (port 11435 by default); other computers cannot reach it.",
+          "Requests and answers pass through unchanged to the Ollama address you set (http://127.0.0.1:11434 by default). Nothing goes to the internet.",
+          "Only the model name, token counts and answer times are stored; prompts and answers are never saved or logged.",
+          "Only tools you point at the proxy are counted. Turning this off stops the proxy."
+        ]
+      },
+      "localLmstudio": {
+        "label": "Count LM Studio requests",
+        "hint": "Off by default. LM Studio writes no token logs: when on, a proxy on 127.0.0.1 passes your tool's requests on to LM Studio unchanged and counts them.",
+        "consent": [
+          "A small proxy listens on 127.0.0.1 only (port 1235 by default); other computers cannot reach it.",
+          "Requests and answers pass through unchanged to the LM Studio server address you set (http://127.0.0.1:1234 by default). Nothing goes to the internet.",
+          "Only the model name, token counts and answer times are stored; prompts and answers are never saved or logged.",
+          "Only tools you point at the proxy are counted. Turning this off stops the proxy."
+        ]
       }
     },
     "consent": {
@@ -2143,5 +2163,38 @@
     "label": "Account",
     "unknown": "unknown account",
     "notNow": "not signed in now · last values seen"
+  },
+  "local": {
+    "title": "Local models",
+    "subtitle": "Ollama and LM Studio requests counted by the local proxy, and what the same tokens would cost on a similar cloud model.",
+    "requests": "Requests",
+    "tokens": "Tokens",
+    "busy": "Answering time",
+    "cloudCost": "Cloud cost",
+    "model": "Model",
+    "speed": "Speed",
+    "tps": "{{value}} tok/s",
+    "firstByte": "First token",
+    "equivalent": "Cloud equivalent",
+    "estimated_one": "{{count}} estimated",
+    "estimated_other": "{{count}} estimated",
+    "estimatedHint": "The model server sent no token counts for these requests: their output is counted by streamed parts and their input is unknown.",
+    "pricingNote": "Running a model locally costs nothing. The cloud cost prices the same tokens at the median price of the hosts that sell the same open model, or, when none does, at an OpenAI model of similar size (up to 10B: GPT-4.1 nano, up to 40B: GPT-4.1 mini, larger: GPT-4.1).",
+    "empty": "{{tool}}: no requests yet. Point your tool at {{url}}.",
+    "noLogs": "Ollama and LM Studio write no token logs, so their use cannot be read from files. A local proxy can count it: your tool talks to the proxy, which passes everything on to the model server unchanged.",
+    "proxy": "Count Ollama or LM Studio requests",
+    "port": "Port",
+    "upstream": "Model server",
+    "running": "Listening on {{url}}.",
+    "starting": "Starting on {{url}}…",
+    "error": "Could not start: {{error}}. Pick another port.",
+    "recorded_one": "{{count}} request counted since the app started, last {{when}}.",
+    "recorded_other": "{{count}} requests counted since the app started, last {{when}}.",
+    "failed_one": "{{count}} could not reach the model server.",
+    "failed_other": "{{count}} could not reach the model server.",
+    "how": {
+      "ollama": "In your tool, use {{url}} instead of http://localhost:11434 (for Ollama's own command line: OLLAMA_HOST={{host}}).",
+      "lmstudio": "In your tool, use {{url}}/v1 as the OpenAI-compatible base URL instead of http://localhost:1234/v1."
+    }
   }
 }

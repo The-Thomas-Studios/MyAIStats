@@ -219,6 +219,9 @@ fn tick(
             if out.limits_changed || polled {
                 let _ = app.emit(EV_LIMITS_CHANGED, ());
             }
+            if out.data_changed {
+                let _ = app.emit(EV_DATA_CHANGED, ());
+            }
             for n in out.notices {
                 let _ = app
                     .notification()

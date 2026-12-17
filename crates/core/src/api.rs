@@ -81,6 +81,7 @@ const UNMASKED: &[&str] = &[
     "update_check_now",
     "update_open",
     "cloud_status",
+    "local_status",
 ];
 
 /// Arguments of every command; each command reads the fields it needs.
@@ -163,6 +164,8 @@ pub struct TickOutput {
     pub tray: TrayInfo,
     /// New limit snapshots were stored (the UI should refresh limits).
     pub limits_changed: bool,
+    /// Requests to local models were stored (the UI should refresh).
+    pub data_changed: bool,
 }
 
 #[derive(Debug, Clone, Serialize, TS)]
@@ -224,6 +227,10 @@ pub struct Core {
     survival_at: Mutex<i64>,
     /// When logins were last read (accounts).
     accounts_at: Mutex<i64>,
+    /// Local model proxies (Ollama, LM Studio); started only once the app calls
+    /// [`Core::enable_local_proxies`].
+    local: Mutex<crate::local::Runner>,
+    local_on: std::sync::atomic::AtomicBool,
     /// Incognito alias tables, rebuilt when the sessions change: (version key, mask).
     mask_cache: Mutex<Option<(String, Arc<Mask>)>>,
     /// Incognito: shortened session id → full id, so ids shown can be sent back.
@@ -303,6 +310,8 @@ impl Core {
             git_synced_at: Mutex::new(0),
             survival_at: Mutex::new(0),
             accounts_at: Mutex::new(0),
+            local: Mutex::new(Default::default()),
+            local_on: Default::default(),
             savings_cache: Mutex::new(None),
             heavy_cache: Mutex::new(HashMap::new()),
             mask_cache: Mutex::new(None),
@@ -345,6 +354,8 @@ impl Core {
             git_synced_at: Mutex::new(0),
             survival_at: Mutex::new(0),
             accounts_at: Mutex::new(0),
+            local: Mutex::new(Default::default()),
+            local_on: Default::default(),
             savings_cache: Mutex::new(None),
             heavy_cache: Mutex::new(HashMap::new()),
             mask_cache: Mutex::new(None),
@@ -657,6 +668,7 @@ impl Core {
         if self.read_only {
             return Ok(TickOutput::default());
         }
+        let data_changed = self.local_sync()?;
         let now = self.now();
         let s = self.settings();
         let data = self.data_dir();
@@ -731,7 +743,61 @@ impl Core {
             notices,
             tray,
             limits_changed,
+            data_changed,
         })
+    }
+
+    /// Let the local model proxies run (the desktop app; never tools, tests or the demo).
+    pub fn enable_local_proxies(&self) {
+        self.local_on
+            .store(true, std::sync::atomic::Ordering::Relaxed);
+        let _ = self.local_sync();
+    }
+
+    /// Start and stop the local model proxies to match the settings, and store what they
+    /// recorded. Returns whether anything was stored.
+    pub fn local_sync(&self) -> Result<bool> {
+        let on = self.local_on.load(std::sync::atomic::Ordering::Relaxed)
+            && !self.read_only
+            && self.now_override.is_none();
+        let wanted = if on {
+            crate::local::endpoints(&self.settings())
+        } else {
+            Vec::new()
+        };
+        let records = {
+            let mut r = self.local.lock().unwrap();
+            r.sync(&wanted);
+            r.sink.take()
+        };
+        self.store_local(records)
+    }
+
+    /// Store requests recorded by the local model proxies.
+    pub fn store_local(&self, mut records: Vec<crate::local::Record>) -> Result<bool> {
+        if records.is_empty() {
+            return Ok(false);
+        }
+        let bucketer = self.bucketer();
+        let prices = self.prices();
+        let sink = self.local.lock().unwrap().sink.clone();
+        let mut db = self.write.lock().unwrap();
+        let tx = db.transaction()?;
+        let (events, timings) = crate::local::events(&tx, &mut records, &sink)?;
+        let row = RowCtx {
+            bucketer: &bucketer,
+            prices: &prices,
+            machine: "",
+            file_id: None,
+        };
+        let dirty = Db::upsert_events(&tx, &events, &row)?;
+        crate::local::store_timings(&tx, &timings)?;
+        if !dirty.is_empty() {
+            Db::rebuild_sessions(&tx, &dirty.sessions)?;
+            Db::rebuild_rollups(&tx, &dirty.days)?;
+        }
+        tx.commit()?;
+        Ok(true)
     }
 
     /// Settings files the status-line helper may be installed into, checked against `path`.
@@ -1515,6 +1581,16 @@ impl Core {
             "folder_costs" => self.cached_read(cmd, f, mode, |db| {
                 to_value(crate::code::folders(&db.conn, f, mode)?)
             }),
+            "local_models" => {
+                let prices = self.prices();
+                self.cached_read(cmd, f, mode, |db| {
+                    to_value(crate::local::models(&db.conn, f, &prices)?)
+                })
+            }
+            "local_status" => {
+                let s = self.settings();
+                to_value(self.local.lock().unwrap().status(&s))
+            }
             "languages" => {
                 let demo = self.now_override.is_some();
                 self.cached_read(cmd, f, mode, |db| {
@@ -2121,6 +2197,7 @@ impl Core {
                 if (git_on || (hide_changed && !new.git_hide_subjects)) && new.git_link {
                     let _ = self.git_sync(true);
                 }
+                let _ = self.local_sync();
                 to_value(self.settings())
             }
             // ---------------------------------------------------------------- sources & scan

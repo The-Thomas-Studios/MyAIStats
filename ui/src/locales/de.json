@@ -696,6 +696,26 @@
           "Es werden kein Token, kein Konto und keine Nutzungsdaten gesendet; GitHub sieht eine gewöhnliche Anfrage von Ihrer IP-Adresse.",
           "Eine neuere Version wird als Link zu ihrer Release-Seite angeboten. Nichts wird von selbst heruntergeladen oder installiert."
         ]
+      },
+      "localOllama": {
+        "label": "Ollama-Anfragen zählen",
+        "hint": "Standardmäßig aus. Ollama schreibt keine Token-Protokolle: Ist es an, leitet ein Proxy auf 127.0.0.1 die Anfragen deines Tools unverändert an Ollama weiter und zählt sie.",
+        "consent": [
+          "Ein kleiner Proxy lauscht nur auf 127.0.0.1 (standardmäßig Port 11435); andere Computer erreichen ihn nicht.",
+          "Anfragen und Antworten gehen unverändert an die eingestellte Ollama-Adresse (standardmäßig http://127.0.0.1:11434). Nichts geht ins Internet.",
+          "Gespeichert werden nur Modellname, Token-Zahlen und Antwortzeiten; Prompts und Antworten werden nie gespeichert oder protokolliert.",
+          "Gezählt werden nur Tools, die du auf den Proxy richtest. Ausschalten stoppt den Proxy."
+        ]
+      },
+      "localLmstudio": {
+        "label": "LM-Studio-Anfragen zählen",
+        "hint": "Standardmäßig aus. LM Studio schreibt keine Token-Protokolle: Ist es an, leitet ein Proxy auf 127.0.0.1 die Anfragen deines Tools unverändert an LM Studio weiter und zählt sie.",
+        "consent": [
+          "Ein kleiner Proxy lauscht nur auf 127.0.0.1 (standardmäßig Port 1235); andere Computer erreichen ihn nicht.",
+          "Anfragen und Antworten gehen unverändert an die eingestellte LM-Studio-Serveradresse (standardmäßig http://127.0.0.1:1234). Nichts geht ins Internet.",
+          "Gespeichert werden nur Modellname, Token-Zahlen und Antwortzeiten; Prompts und Antworten werden nie gespeichert oder protokolliert.",
+          "Gezählt werden nur Tools, die du auf den Proxy richtest. Ausschalten stoppt den Proxy."
+        ]
       }
     },
     "consent": {
@@ -2143,5 +2163,38 @@
     "label": "Konto",
     "unknown": "unbekanntes Konto",
     "notNow": "gerade nicht angemeldet · zuletzt gesehene Werte"
+  },
+  "local": {
+    "title": "Lokale Modelle",
+    "subtitle": "Ollama- und LM-Studio-Anfragen, gezählt vom lokalen Proxy, und was dieselben Tokens bei einem ähnlichen Cloud-Modell kosten würden.",
+    "requests": "Anfragen",
+    "tokens": "Tokens",
+    "busy": "Antwortzeit",
+    "cloudCost": "Cloud-Kosten",
+    "model": "Modell",
+    "speed": "Tempo",
+    "tps": "{{value}} Tok/s",
+    "firstByte": "Erstes Token",
+    "equivalent": "Cloud-Entsprechung",
+    "estimated_one": "{{count}} geschätzt",
+    "estimated_other": "{{count}} geschätzt",
+    "estimatedHint": "Für diese Anfragen hat der Modellserver keine Token-Zahlen geschickt: Die Ausgabe ist nach gestreamten Teilen gezählt, die Eingabe ist unbekannt.",
+    "pricingNote": "Ein lokales Modell kostet nichts. Die Cloud-Kosten bewerten dieselben Tokens zum Medianpreis der Anbieter, die dasselbe offene Modell verkaufen, oder – wenn es keinen gibt – zu einem OpenAI-Modell ähnlicher Größe (bis 10B: GPT-4.1 nano, bis 40B: GPT-4.1 mini, größer: GPT-4.1).",
+    "empty": "{{tool}}: noch keine Anfragen. Richte dein Tool auf {{url}}.",
+    "noLogs": "Ollama und LM Studio schreiben keine Token-Protokolle, ihre Nutzung lässt sich also nicht aus Dateien lesen. Ein lokaler Proxy kann sie zählen: Dein Tool spricht mit dem Proxy, der alles unverändert an den Modellserver weitergibt.",
+    "proxy": "Ollama- oder LM-Studio-Anfragen zählen",
+    "port": "Port",
+    "upstream": "Modellserver",
+    "running": "Lauscht auf {{url}}.",
+    "starting": "Startet auf {{url}}…",
+    "error": "Konnte nicht starten: {{error}}. Wähle einen anderen Port.",
+    "recorded_one": "{{count}} Anfrage seit App-Start gezählt, zuletzt {{when}}.",
+    "recorded_other": "{{count}} Anfragen seit App-Start gezählt, zuletzt {{when}}.",
+    "failed_one": "{{count}} hat den Modellserver nicht erreicht.",
+    "failed_other": "{{count}} haben den Modellserver nicht erreicht.",
+    "how": {
+      "ollama": "Nutze in deinem Tool {{url}} statt http://localhost:11434 (für Ollamas eigene Kommandozeile: OLLAMA_HOST={{host}}).",
+      "lmstudio": "Nutze in deinem Tool {{url}}/v1 als OpenAI-kompatible Basis-URL statt http://localhost:1234/v1."
+    }
   }
 }

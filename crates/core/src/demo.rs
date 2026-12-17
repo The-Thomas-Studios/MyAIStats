@@ -302,6 +302,7 @@ pub fn generate(
     // Claude Code sessions that ran in the cloud, and Codex cloud tasks.
     let tx = db.transaction()?;
     demo_cloud(&tx, &mut rng, now_ms, bucketer, prices)?;
+    demo_local(&tx, &mut Rng(seed ^ 0x10ca1), now_ms, bucketer, prices)?;
     tx.commit()?;
     let tx = db.transaction()?;
     Db::rebuild_all_sessions(&tx)?;
@@ -393,6 +394,74 @@ fn demo_cloud(
         })
         .collect();
     crate::cloud::store_tasks(tx, crate::cloud::CODEX_TASKS, &tasks)?;
+    Ok(())
+}
+
+/// Requests to Ollama and LM Studio as the local proxy would have recorded them: bursts of work
+/// over the last 45 days, a few streamed answers without token counts.
+fn demo_local(
+    tx: &rusqlite::Transaction,
+    rng: &mut Rng,
+    now_ms: i64,
+    bucketer: &Bucketer,
+    prices: &PriceBook,
+) -> Result<()> {
+    use crate::local::{LMSTUDIO, OLLAMA};
+    const DAY: i64 = 86_400_000;
+    // (tool, model, output tokens per second, ms to the first token), weight
+    type LocalModel = (&'static str, &'static str, f64, i64);
+    let models: &[(LocalModel, f64)] = &[
+        ((OLLAMA, "qwen2.5-coder:7b", 55.0, 350), 5.0),
+        ((OLLAMA, "llama3.1:8b", 48.0, 420), 2.0),
+        ((OLLAMA, "gpt-oss:20b", 28.0, 900), 2.5),
+        ((LMSTUDIO, "qwen/qwen3-coder-30b", 34.0, 700), 3.0),
+        ((LMSTUDIO, "google/gemma-3-12b", 38.0, 500), 1.0),
+    ];
+    let mut records = Vec::new();
+    for _ in 0..26 {
+        let start = now_ms - rng.range(0, 45 * DAY);
+        let (source, model, tps, first) = *rng.pick(models);
+        let mut ts = start;
+        for i in 0..rng.range(4, 30) {
+            let output = rng.range(40, 1_400);
+            let first_ms = first + rng.range(0, first);
+            let gen_ms = (output as f64 * 1000.0 / (tps * (0.8 + rng.f() * 0.4))) as i64;
+            let estimated = source == LMSTUDIO && i % 9 == 4;
+            let tokens = if estimated {
+                Tokens {
+                    output: output / 3,
+                    ..Default::default()
+                }
+            } else {
+                Tokens {
+                    input: rng.range(800, 24_000),
+                    output,
+                    ..Default::default()
+                }
+            };
+            records.push(crate::local::Record {
+                source,
+                model: model.into(),
+                ts,
+                tokens,
+                estimated,
+                first_ms,
+                last_ms: first_ms + gen_ms,
+            });
+            ts += first_ms + gen_ms + rng.range(20_000, 6 * 60_000);
+        }
+    }
+    records.retain(|r| r.ts <= now_ms);
+    let sink = crate::local::Sink::default();
+    let (events, timings) = crate::local::events(tx, &mut records, &sink)?;
+    let ctx = RowCtx {
+        bucketer,
+        prices,
+        machine: "",
+        file_id: None,
+    };
+    Db::upsert_events(tx, &events, &ctx)?;
+    crate::local::store_timings(tx, &timings)?;
     Ok(())
 }
 

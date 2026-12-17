@@ -24,6 +24,7 @@ import type { WorkKinds } from "@/bindings/WorkKinds";
 import { KIND_COLOR } from "@/components/CodeMore";
 import { tagColor, tagLabel, useTagMap } from "@/components/Tags";
 import { CloudCard } from "@/components/Cloud";
+import { LocalModelsCard } from "@/components/LocalModels";
 import { cssColor } from "@/lib/colors";
 
 export default function Tools() {
@@ -169,6 +170,9 @@ export default function Tools() {
       </Grid>
       <Grid className="mt-4">
         <CloudCard />
+      </Grid>
+      <Grid className="mt-4">
+        <LocalModelsCard />
       </Grid>
       <WorkTypesCard />
     </>

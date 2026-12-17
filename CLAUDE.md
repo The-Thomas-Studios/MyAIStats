@@ -20,7 +20,7 @@ Local desktop dashboard for AI coding tool usage. Tauri 2 + Rust backend, React 
   react-i18next).
 - `docs/` — `data-sources.md`, `pricing.md`, `limits-and-alerts.md`, `code-and-savings.md`,
   `agents-and-models.md`, `efficiency.md`, `time-and-pace.md`, `code-and-projects.md`,
-  `accounts.md`, `wrapped-and-data.md`, `reports-and-sharing.md`, `mcp.md`, `plugins.md`, `portable.md`,
+  `accounts.md`, `local-models.md`, `wrapped-and-data.md`, `reports-and-sharing.md`, `mcp.md`, `plugins.md`, `portable.md`,
   screenshots (demo mode only: `node scripts/screenshots.mjs`).
 
 ## Hard rules
@@ -30,7 +30,8 @@ Local desktop dashboard for AI coding tool usage. Tauri 2 + Rust backend, React 
   that send nothing when there is none: the Claude limits request and the cloud sessions request
   (token and cost totals of Claude Code sessions that run in Anthropic's cloud). The welcome
   dialog names all three. Every other network feature is opt-in, off by default and behind a
-  consent dialog.
+  consent dialog. So are the local servers: the Ollama / LM Studio recording proxy
+  (`core::local`, 127.0.0.1 only, numbers only).
 - Read-only towards other tools' data. Open foreign SQLite with `mode=ro` (copy-to-temp fallback,
   see `core::sqlite_ro`). Never write into `~/.claude`, `~/.codex`, `~/.gemini`, VS Code storage etc.
   The status-line installer is the only exception (explicit user action, backup + exact restore).

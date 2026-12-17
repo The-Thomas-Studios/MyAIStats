@@ -41,6 +41,9 @@ English · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Españo
 - **Accounts:** a personal and a work login of Claude Code, Codex or Gemini CLI are told apart
   from their config folders; filter every screen by account, name them, and see limits per
   account.
+- **Local models:** Ollama and LM Studio requests, counted by an opt-in proxy on 127.0.0.1:
+  tokens, speed, time to the first token, and what the same tokens would cost on a similar cloud
+  model.
 - **Limits:**
   - Claude Code 5-hour and weekly windows, from the official status-line data
     (status-line helper) or a request to Anthropic (on by default); never estimated;
@@ -92,6 +95,7 @@ All screenshots come from demo mode with synthetic data.
 
   Every other network feature is off until you turn it on and accept a consent dialog:
   - the local Antigravity language server on `127.0.0.1`;
+  - the Ollama and LM Studio recording proxy on `127.0.0.1` (numbers only, never prompts);
   - "Count my Codex cloud tasks": the number of Codex cloud tasks, every 30 minutes, from
     chatgpt.com with Codex CLI's ChatGPT login (task ids, times and status only);
   - "Check for new versions": once a day, GitHub's public releases API. It only shows a link to
@@ -116,6 +120,7 @@ All screenshots come from demo mode with synthetic data.
 | Google Antigravity | beta | `~/.gemini/antigravity*/conversations/**/*.db` |
 | Claude Code cloud sessions | beta | Anthropic sessions API with Claude Code's login (on by default) |
 | Codex cloud tasks | beta | task count from chatgpt.com with Codex's login (opt-in) |
+| Ollama, LM Studio | beta | no logs: an opt-in recording proxy on 127.0.0.1 |
 | Cursor | stable | CSV export from cursor.com (Settings → Usage) |
 | GitHub Copilot | stable | `~/.copilot/session-store.db`, OTEL export |
 | Cline / Roo Code / Kilo Code | stable | VS Code `globalStorage/<extension>/tasks/` |
@@ -181,6 +186,7 @@ pnpm --dir ui dev
 - [Code and projects](docs/code-and-projects.md): work type, code survival, cost by folder,
   languages and stack
 - [Accounts](docs/accounts.md): detection, filter, names, limits per account
+- [Local models](docs/local-models.md): the Ollama / LM Studio proxy and the cloud equivalent
 - [Wrapped and data](docs/wrapped-and-data.md): recap, achievements, export, backup
 - [Reports and sharing](docs/reports-and-sharing.md): weekly report, README stats card, 3D city,
   ccusage/Tokscale

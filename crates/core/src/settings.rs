@@ -61,6 +61,15 @@ pub struct AppSettings {
     pub codex_cloud_tasks: bool,
     /// Opt-in: query the local Antigravity language server for quota (localhost only).
     pub antigravity_rpc: bool,
+    /// Opt-in: record Ollama requests through a proxy on 127.0.0.1:`local_ollama_port` that
+    /// forwards to `local_ollama_upstream` (numbers only, see `core::local`).
+    pub local_ollama: bool,
+    pub local_ollama_port: u16,
+    pub local_ollama_upstream: String,
+    /// Opt-in: the same for LM Studio.
+    pub local_lmstudio: bool,
+    pub local_lmstudio_port: u16,
+    pub local_lmstudio_upstream: String,
     /// Opt-in: look for a new release on GitHub once a day.
     pub update_check: bool,
     /// Notify when a limit window resets.
@@ -158,6 +167,12 @@ impl Default for AppSettings {
             claude_cloud_sessions: true,
             codex_cloud_tasks: false,
             antigravity_rpc: false,
+            local_ollama: false,
+            local_ollama_port: 11435,
+            local_ollama_upstream: "http://127.0.0.1:11434".into(),
+            local_lmstudio: false,
+            local_lmstudio_port: 1235,
+            local_lmstudio_upstream: "http://127.0.0.1:1234".into(),
             notify_resets: false,
             notify_saved_resets: true,
             notify_session_end: true,
@@ -530,6 +545,7 @@ mod tests {
         assert_eq!(s.theme, "dark");
         assert!(s.price_download && s.claude_oauth_limits && s.claude_cloud_sessions);
         assert!(!s.antigravity_rpc && !s.update_check && !s.codex_cloud_tasks);
+        assert!(!s.local_ollama && !s.local_lmstudio);
         let mut s2 = s.clone();
         s2.language = "ru".into();
         s2.price_download = false;

@@ -696,6 +696,26 @@
           "No se envía ningún token, cuenta ni dato de uso; GitHub ve una solicitud normal desde tu dirección IP.",
           "Una versión nueva se ofrece como enlace a su página. Nada se descarga ni se instala por sí solo."
         ]
+      },
+      "localOllama": {
+        "label": "Contar las peticiones a Ollama",
+        "hint": "Desactivado por defecto. Ollama no escribe registros de tokens: al activarlo, un proxy en 127.0.0.1 pasa sin cambios las peticiones de tu herramienta a Ollama y las cuenta.",
+        "consent": [
+          "Un pequeño proxy escucha solo en 127.0.0.1 (puerto 11435 por defecto); otros equipos no pueden alcanzarlo.",
+          "Peticiones y respuestas pasan sin cambios a la dirección de Ollama que indiques (http://127.0.0.1:11434 por defecto). Nada sale a internet.",
+          "Solo se guardan el nombre del modelo, los tokens y los tiempos de respuesta; los prompts y las respuestas nunca se guardan ni se registran.",
+          "Solo se cuentan las herramientas que apuntes al proxy. Al desactivarlo, el proxy se detiene."
+        ]
+      },
+      "localLmstudio": {
+        "label": "Contar las peticiones a LM Studio",
+        "hint": "Desactivado por defecto. LM Studio no escribe registros de tokens: al activarlo, un proxy en 127.0.0.1 pasa sin cambios las peticiones de tu herramienta a LM Studio y las cuenta.",
+        "consent": [
+          "Un pequeño proxy escucha solo en 127.0.0.1 (puerto 1235 por defecto); otros equipos no pueden alcanzarlo.",
+          "Peticiones y respuestas pasan sin cambios a la dirección del servidor de LM Studio que indiques (http://127.0.0.1:1234 por defecto). Nada sale a internet.",
+          "Solo se guardan el nombre del modelo, los tokens y los tiempos de respuesta; los prompts y las respuestas nunca se guardan ni se registran.",
+          "Solo se cuentan las herramientas que apuntes al proxy. Al desactivarlo, el proxy se detiene."
+        ]
       }
     },
     "consent": {
@@ -2143,5 +2163,41 @@
     "label": "Cuenta",
     "unknown": "cuenta desconocida",
     "notNow": "sin sesión ahora · últimos valores vistos"
+  },
+  "local": {
+    "title": "Modelos locales",
+    "subtitle": "Peticiones a Ollama y LM Studio contadas por el proxy local, y lo que costarían los mismos tokens en un modelo similar en la nube.",
+    "requests": "Peticiones",
+    "tokens": "Tokens",
+    "busy": "Tiempo respondiendo",
+    "cloudCost": "Coste en la nube",
+    "model": "Modelo",
+    "speed": "Velocidad",
+    "tps": "{{value}} tok/s",
+    "firstByte": "Primer token",
+    "equivalent": "Equivalente en la nube",
+    "estimated_one": "{{count}} estimada",
+    "estimated_many": "{{count}} estimadas",
+    "estimated_other": "{{count}} estimadas",
+    "estimatedHint": "El servidor del modelo no envió tokens para estas peticiones: la salida se cuenta por partes del flujo y la entrada es desconocida.",
+    "pricingNote": "Un modelo local no cuesta nada. El coste en la nube valora los mismos tokens al precio mediano de los proveedores que venden el mismo modelo abierto o, si ninguno lo hace, a un modelo de OpenAI de tamaño similar (hasta 10B: GPT-4.1 nano, hasta 40B: GPT-4.1 mini, mayor: GPT-4.1).",
+    "empty": "{{tool}}: aún no hay peticiones. Apunta tu herramienta a {{url}}.",
+    "noLogs": "Ollama y LM Studio no escriben registros de tokens, así que su uso no se puede leer de archivos. Un proxy local puede contarlo: tu herramienta habla con el proxy, que pasa todo sin cambios al servidor del modelo.",
+    "proxy": "Contar las peticiones a Ollama o LM Studio",
+    "port": "Puerto",
+    "upstream": "Servidor del modelo",
+    "running": "Escuchando en {{url}}.",
+    "starting": "Iniciando en {{url}}…",
+    "error": "No se pudo iniciar: {{error}}. Elige otro puerto.",
+    "recorded_one": "{{count}} petición contada desde que se abrió la app, la última {{when}}.",
+    "recorded_many": "{{count}} peticiones contadas desde que se abrió la app, la última {{when}}.",
+    "recorded_other": "{{count}} peticiones contadas desde que se abrió la app, la última {{when}}.",
+    "failed_one": "{{count}} no llegó al servidor del modelo.",
+    "failed_many": "{{count}} no llegaron al servidor del modelo.",
+    "failed_other": "{{count}} no llegaron al servidor del modelo.",
+    "how": {
+      "ollama": "En tu herramienta, usa {{url}} en lugar de http://localhost:11434 (para la línea de comandos de Ollama: OLLAMA_HOST={{host}}).",
+      "lmstudio": "En tu herramienta, usa {{url}}/v1 como URL base compatible con OpenAI en lugar de http://localhost:1234/v1."
+    }
   }
 }

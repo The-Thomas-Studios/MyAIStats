@@ -46,6 +46,9 @@ Windows 10/11, macOS und Linux.
 - **Konten:** ein privates und ein Arbeitskonto in Claude Code, Codex oder Gemini CLI werden an
   ihren Konfigurationsordnern erkannt; Filter nach Konto auf jedem Bildschirm, eigene Namen und
   Limits pro Konto.
+- **Lokale Modelle:** Ollama- und LM-Studio-Anfragen, gezählt von einem Proxy auf 127.0.0.1
+  (Opt-in): Tokens, Tempo, Zeit bis zum ersten Token und was dieselben Tokens bei einem ähnlichen
+  Cloud-Modell kosten würden.
 - **Limits:**
   - 5-Stunden- und Wochenfenster von Claude Code: aus den offiziellen Statuszeilen-Daten
     (Statuszeilen-Helfer) oder aus einer Anfrage an Anthropic
@@ -103,6 +106,7 @@ Alle Bildschirmfotos stammen aus dem Demo-Modus mit synthetischen Daten.
   Alle anderen Netzwerkfunktionen bleiben aus, bis Sie sie einschalten und einem
   Zustimmungsdialog zustimmen:
   - der lokale Antigravity-Sprachserver auf `127.0.0.1`;
+  - der Zähl-Proxy für Ollama und LM Studio auf `127.0.0.1` (nur Zahlen, nie Prompts);
   - „Meine Codex-Cloud-Aufgaben zählen“: die Zahl der Codex-Cloud-Aufgaben, alle 30 Minuten von
     chatgpt.com mit der ChatGPT-Anmeldung von Codex CLI (nur IDs, Zeiten und Status);
   - „Nach neuen Versionen suchen“: einmal am Tag die öffentliche Release-API von GitHub. Es
@@ -128,6 +132,7 @@ Alle Bildschirmfotos stammen aus dem Demo-Modus mit synthetischen Daten.
 | Google Antigravity | Beta | `~/.gemini/antigravity*/conversations/**/*.db` |
 | Claude-Code-Cloud-Sitzungen | Beta | Sessions-API von Anthropic mit der Anmeldung von Claude Code (standardmäßig an) |
 | Codex-Cloud-Aufgaben | Beta | Aufgabenzahl von chatgpt.com mit der Anmeldung von Codex (Opt-in) |
+| Ollama, LM Studio | Beta | keine Protokolle: Zähl-Proxy auf 127.0.0.1 (Opt-in) |
 | Cursor | stabil | CSV-Export von cursor.com (Settings → Usage) |
 | GitHub Copilot | stabil | `~/.copilot/session-store.db`, OTEL-Export |
 | Cline / Roo Code / Kilo Code | stabil | VS Code `globalStorage/<Erweiterung>/tasks/` |
@@ -197,6 +202,7 @@ pnpm --dir ui dev
 - [Code und Projekte](docs/code-and-projects.md): Art der Arbeit, Code-Überleben, Kosten nach
   Ordner, Sprachen und Stack
 - [Konten](docs/accounts.md): Erkennung, Filter, Namen, Limits pro Konto
+- [Lokale Modelle](docs/local-models.md): der Ollama-/LM-Studio-Proxy und die Cloud-Entsprechung
 - [Wrapped und Daten](docs/wrapped-and-data.md): Rückblick, Erfolge, Export, Sicherung
 - [Berichte und Teilen](docs/reports-and-sharing.md): Wochenbericht, README-Karte, 3D-Stadt,
   ccusage/Tokscale

@@ -44,6 +44,9 @@ Linux.
 - **Cuentas:** una cuenta personal y otra de trabajo en Claude Code, Codex o Gemini CLI se
   distinguen por sus carpetas de configuración; filtro por cuenta en todas las pantallas, nombres
   propios y límites por cuenta.
+- **Modelos locales:** peticiones a Ollama y LM Studio contadas por un proxy en 127.0.0.1
+  (opcional): tokens, velocidad, tiempo hasta el primer token y lo que costarían los mismos tokens
+  en un modelo similar en la nube.
 - **Límites:**
   - ventanas de 5 horas y semanales de Claude Code: a partir de los datos oficiales de la línea
     de estado (asistente de línea de estado) o de una consulta a Anthropic (activada
@@ -102,6 +105,7 @@ Todas las capturas proceden del modo demo con datos sintéticos.
   Las demás funciones de red están desactivadas hasta que las actives y aceptes un diálogo de
   consentimiento:
   - el servidor de lenguaje local de Antigravity en `127.0.0.1`;
+  - el proxy de Ollama y LM Studio en `127.0.0.1` (solo números, nunca prompts);
   - «Contar mis tareas de Codex en la nube»: el número de tareas de Codex cloud, cada 30 minutos,
     desde chatgpt.com con el inicio de sesión de ChatGPT de Codex CLI (solo ids, horas y estado);
   - «Buscar versiones nuevas»: una vez al día, la API pública de versiones de GitHub. Solo
@@ -128,6 +132,7 @@ Todas las capturas proceden del modo demo con datos sintéticos.
 | Google Antigravity | beta | `~/.gemini/antigravity*/conversations/**/*.db` |
 | Sesiones de Claude Code en la nube | beta | API de sesiones de Anthropic con el inicio de sesión de Claude Code (activado por defecto) |
 | Tareas de Codex en la nube | beta | número de tareas desde chatgpt.com con el inicio de sesión de Codex (opcional) |
+| Ollama, LM Studio | beta | sin registros: un proxy en 127.0.0.1 (opcional) |
 | Cursor | estable | exportación CSV desde cursor.com (Settings → Usage) |
 | GitHub Copilot | estable | `~/.copilot/session-store.db`, exportación OTEL |
 | Cline / Roo Code / Kilo Code | estable | VS Code `globalStorage/<extensión>/tasks/` |
@@ -196,6 +201,7 @@ pnpm --dir ui dev
 - [Código y proyectos](docs/code-and-projects.md): tipo de trabajo, supervivencia del código,
   coste por carpeta, lenguajes y stack
 - [Cuentas](docs/accounts.md): detección, filtro, nombres, límites por cuenta
+- [Modelos locales](docs/local-models.md): el proxy de Ollama / LM Studio y el equivalente en la nube
 - [Wrapped y datos](docs/wrapped-and-data.md): resumen, logros, exportación, copias de seguridad
 - [Informes y compartir](docs/reports-and-sharing.md): informe semanal, tarjeta para el README,
   ciudad 3D, ccusage/Tokscale

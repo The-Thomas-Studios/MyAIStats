@@ -313,7 +313,13 @@
   "sessionEndMinMinutes": 5,
   "updateCheck": false,
   "etaLead5hMinutes": 30,
-  "etaLeadWeeklyHours": 12
+  "etaLeadWeeklyHours": 12,
+  "localOllama": false,
+  "localOllamaPort": 11435,
+  "localOllamaUpstream": "http://127.0.0.1:11434",
+  "localLmstudio": false,
+  "localLmstudioPort": 1235,
+  "localLmstudioUpstream": "http://127.0.0.1:1234"
  },
  "achievements": [
   {
@@ -23441,5 +23447,94 @@
    ]
   }
  ],
- "session_account": 2
+ "session_account": 2,
+ "local_models": {
+  "models": [
+   {
+    "source": "ollama",
+    "model": "qwen2.5-coder:7b",
+    "requests": 142,
+    "estimated": 0,
+    "input": 1803509,
+    "output": 101877,
+    "tokens": 1905386,
+    "busyMs": 1975121,
+    "firstMs": 514,
+    "tokensPerSec": 53.5783311656996,
+    "equivalent": "nscale/qwen/qwen2.5-coder-7b-instruct",
+    "cloudCost": 0.021091399999999996
+   },
+   {
+    "source": "lmstudio",
+    "model": "google/gemma-3-12b",
+    "requests": 90,
+    "estimated": 9,
+    "input": 1052203,
+    "output": 61418,
+    "tokens": 1113621,
+    "busyMs": 1837792,
+    "firstMs": 705,
+    "tokensPerSec": 34.639100369243856,
+    "equivalent": "crusoe/google/gemma-3-12b-it",
+    "cloudCost": 0.11136209999999998
+   },
+   {
+    "source": "ollama",
+    "model": "gpt-oss:20b",
+    "requests": 43,
+    "estimated": 0,
+    "input": 455953,
+    "output": 29218,
+    "tokens": 485171,
+    "busyMs": 1089620,
+    "firstMs": 1299,
+    "tokensPerSec": 28.290085205267236,
+    "equivalent": "vertex_ai/openai/gpt-oss-20b-maas",
+    "cloudCost": 0.03922121
+   },
+   {
+    "source": "lmstudio",
+    "model": "qwen/qwen3-coder-30b",
+    "requests": 15,
+    "estimated": 2,
+    "input": 141563,
+    "output": 9556,
+    "tokens": 151119,
+    "busyMs": 342662,
+    "firstMs": 1063,
+    "tokensPerSec": 29.181566386842032,
+    "equivalent": "fireworks_ai/accounts/fireworks/models/qwen3-coder-30b-a3b-instruct",
+    "cloudCost": 0.02696805
+   }
+  ],
+  "requests": 290,
+  "tokens": 3655297,
+  "busyMs": 5245195,
+  "cloudCost": 0.19864275999999997,
+  "ever": true
+ },
+ "local_status": [
+  {
+   "source": "ollama",
+   "enabled": false,
+   "listen": "http://127.0.0.1:11435",
+   "upstream": "http://127.0.0.1:11434",
+   "running": false,
+   "error": null,
+   "requests": 0,
+   "lastAt": null,
+   "failed": 0
+  },
+  {
+   "source": "lmstudio",
+   "enabled": false,
+   "listen": "http://127.0.0.1:1235",
+   "upstream": "http://127.0.0.1:1234",
+   "running": false,
+   "error": null,
+   "requests": 0,
+   "lastAt": null,
+   "failed": 0
+  }
+ ]
 }

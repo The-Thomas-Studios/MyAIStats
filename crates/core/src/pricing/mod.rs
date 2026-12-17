@@ -229,6 +229,8 @@ pub struct PriceBook {
     /// (e.g. `claude-3-5-sonnet-20241022` → `anthropic.claude-3-5-sonnet-20241022-v2:0`).
     by_bare: HashMap<String, String>,
     cache: RwLock<HashMap<String, Option<Resolved>>>,
+    /// Local model id → cloud key it is priced as (see `crate::local::equivalent`).
+    local: RwLock<HashMap<String, String>>,
 }
 
 impl Clone for PriceBook {
@@ -304,6 +306,7 @@ impl PriceBook {
             fuzzy_keys,
             by_bare,
             cache: RwLock::new(HashMap::new()),
+            local: RwLock::new(HashMap::new()),
         }
     }
 
@@ -402,15 +405,43 @@ impl PriceBook {
         matching::fuzzy(&m, &self.fuzzy_keys).and_then(|k| found(&k, "fuzzy"))
     }
 
+    /// The cloud model a local model (Ollama, LM Studio) is priced as (cached).
+    pub fn local_equivalent(&self, model: &str) -> String {
+        if let Some(hit) = self.local.read().ok().and_then(|c| c.get(model).cloned()) {
+            return hit;
+        }
+        let key = crate::local::equivalent(model, self.entries.iter().map(|(k, e)| (k, &e.price)));
+        if let Ok(mut c) = self.local.write() {
+            c.insert(model.to_string(), key.clone());
+        }
+        key
+    }
+
     /// (cost in USD, price source)
     pub fn cost_for(
         &self,
-        _source: &str,
+        source: &str,
         model: &str,
         tokens: &Tokens,
         is_fast: bool,
     ) -> (Option<f64>, PriceOrigin) {
-        let Some(r) = self.resolve(model) else {
+        let resolved = if crate::local::is_local(source) {
+            // A local model costs what the same tokens cost on a similar cloud model, unless the
+            // user set a price for the local id itself.
+            self.resolve(model)
+                .filter(|r| r.origin == ORIGIN_CUSTOM)
+                .or_else(|| {
+                    let key = self.local_equivalent(model);
+                    self.entries.get(&key).map(|e| Resolved {
+                        key,
+                        origin: e.origin,
+                        how: "local",
+                    })
+                })
+        } else {
+            self.resolve(model)
+        };
+        let Some(r) = resolved else {
             return (None, ORIGIN_UNKNOWN);
         };
         let Some(price) = self.price_of(&r) else {

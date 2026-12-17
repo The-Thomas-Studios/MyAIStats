@@ -33,6 +33,7 @@ All token buckets are stored **disjoint**:
 | Kimi CLI / Kimi Code | stable | `~/.kimi/sessions/*/*/wire.jsonl`, `~/.kimi-code/sessions/**/wire.jsonl` | `KIMI_CODE_HOME` |
 | Grok Build | beta | `~/.grok/logs/unified.jsonl` | `GROK_HOME` |
 | Amp | beta | `~/.local/share/amp/threads/*.json` (legacy local threads only) | — |
+| Ollama, LM Studio | opt-in | no logs: counted by a recording proxy on 127.0.0.1 (see [local-models.md](local-models.md)) | — |
 | Kiro | planned | — | — |
 | Generic CSV / JSON | stable | user import with a column-mapping dialog | — |
 
@@ -428,6 +429,13 @@ the ChatGPT login Codex CLI keeps in `$CODEX_HOME/auth.json` (`tokens.access_tok
 leniently (`items` / `tasks` / `data`; `id`; `created_at` as epoch seconds or RFC 3339; a status
 word). Only task ids, times and status are stored, in `cloud_task`. The service reports no
 tokens, so the Tools page shows a count (7 days, 30 days, all) rather than usage.
+
+## 14. Ollama and LM Studio
+
+Neither writes token logs. An opt-in proxy on `127.0.0.1` (Settings → Network) forwards a
+tool's requests to the model server unchanged and keeps the model id, token counts and answer
+times of each answer (source `ollama` / `lmstudio`). Formats, setup and the cloud equivalent used
+for the API cost are in [local-models.md](local-models.md).
 
 ## Pricing notes
 

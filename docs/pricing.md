@@ -88,6 +88,10 @@ OpenCode, Cline / Roo / Kilo, Amp, Copilot CLI and the Cursor CSV report their o
 (`cost_reported`). Every event also gets `cost_api` (the formula above). Totals use a
 user-selectable mode; the default is API equivalent everywhere so tools are comparable.
 
+Ollama and LM Studio (counted by the local proxy) report a cost of 0; their `cost_api` is the
+price of a similar cloud model: the same open model at the median price of the hosts that sell
+it, else an OpenAI model of similar size. See [local-models.md](local-models.md).
+
 ## What if
 
 The Tokens page re-prices the selection with token totals per model (so long-context surcharges

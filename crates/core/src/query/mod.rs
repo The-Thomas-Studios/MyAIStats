@@ -507,7 +507,12 @@ pub fn facets(conn: &Connection) -> Result<Facets> {
     while let Some(r) = rows.next()? {
         let (tokens, cost): (i64, f64) = (r.get(4)?, r.get(5)?);
         for (i, m) in maps.iter_mut().enumerate() {
-            let e = m.entry(r.get(i)?).or_default();
+            let id: String = r.get(i)?;
+            // Requests without a project folder (local models, imports) are no project choice.
+            if i == 2 && id.is_empty() {
+                continue;
+            }
+            let e = m.entry(id).or_default();
             e.0 += tokens;
             e.1 += cost;
         }

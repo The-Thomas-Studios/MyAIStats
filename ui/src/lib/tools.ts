@@ -36,6 +36,8 @@ export const TOOLS: Record<string, ToolMeta> = {
   grok: T("Grok CLI", null, 28),
   zed: T("Zed", null, 29),
   amp: T("Amp", null, 30),
+  ollama: T("Ollama", null, 31),
+  lmstudio: T("LM Studio", null, 32),
 };
 
 export function toolMeta(id: string): ToolMeta {

@@ -13,4 +13,8 @@ notices: Array<Notice>, tray: TrayInfo,
 /**
  * New limit snapshots were stored (the UI should refresh limits).
  */
-limitsChanged: boolean, };
+limitsChanged: boolean, 
+/**
+ * Requests to local models were stored (the UI should refresh).
+ */
+dataChanged: boolean, };
