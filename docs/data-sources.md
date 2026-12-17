@@ -398,7 +398,7 @@ the bytes of matching files in folders the user approves and returns usage event
 Work that runs on a provider's servers leaves no logs on this computer.
 
 **Claude Code cloud sessions** (claude.ai/code, sessions started from GitHub or the Claude app).
-On by default; Settings → Network turns it off. Every 10 minutes, with Claude Code's login (see
+On by default; Settings → Network turns it off. Every 10 minutes, with the Claude Code or Claude app login (see
 [limits-and-alerts.md](limits-and-alerts.md) for where the login is read from):
 
 1. `GET https://api.anthropic.com/api/oauth/profile` → `organization.uuid`;

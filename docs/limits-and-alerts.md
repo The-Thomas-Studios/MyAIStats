@@ -24,13 +24,21 @@ says which source is shown. The login token comes from `CLAUDE_CODE_OAUTH_TOKEN`
 store Claude Code uses is read and the login that expires last wins: the macOS Keychain, the
 Windows Credential Manager (generic items `Claude Code-credentials/claude-code-user`, or pieces
 `…#0`, `…#1` with an index `…#m`, which newer Claude Code builds use on Windows) and
-`.credentials.json` in every Claude config dir. Claude Code can leave an old copy behind when it
-moves its login, so a stale file does not hide a fresh login elsewhere. When every login found is
+`.credentials.json` in every Claude config dir. On Windows the Claude desktop app's own login is
+read too: Claude Code inside the app (its Code tab) uses the app's login, not these stores. The
+app keeps its tokens in `config.json` (`oauth:tokenCacheV2`, older builds `oauth:tokenCache`) in
+`%LOCALAPPDATA%\Claude-Data\claude_<id>`, `%APPDATA%\Claude` or the Microsoft Store folder,
+encrypted like Chromium's OSCrypt: AES-256-GCM with a key in the sibling `Local State` that only
+your Windows account can unwrap (DPAPI). MyAIStats decrypts it in memory for one request, reads
+only those two keys and writes nothing. Claude Code can leave an old copy behind when it moves its
+login, so a stale file does not hide a fresh login elsewhere; a login with the `user:profile`
+scope is preferred. When every login found is
 past its `expiresAt`, it is treated as expired without a request. MyAIStats never renews a
 login. Claude Code logins end on a fixed date and using Claude Code does not extend them, so an
-expired login needs `claude /login` in a terminal. The Claude app signs in on its own: working
-only in the app (its Code tab included) leaves this login to expire, and the app's sessions do not
-run the status line. Cloud sessions are counted by the cloud sessions request, which needs the
+expired Claude Code login needs `claude /login` in a terminal; the Claude app renews its own login
+while it runs. On macOS the app's login is not read (its key is in the app's own Keychain item,
+which would ask for your password), so working only in the app there leaves Claude Code's login to
+expire, and the app's sessions do not run the status line. Cloud sessions are counted by the cloud sessions request, which needs the
 same login. The request sends the same headers as Claude Code
 (`claude-cli/<version> (external, cli)` and `anthropic-beta: oauth-2025-04-20`) to
 `/api/oauth/usage?cedar_ember=1`.

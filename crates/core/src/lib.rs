@@ -10,6 +10,7 @@ pub mod anomaly;
 pub mod api;
 pub mod card;
 pub mod city;
+pub mod claude_desktop;
 pub mod cloud;
 pub mod code;
 pub mod compare;

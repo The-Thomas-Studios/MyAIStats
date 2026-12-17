@@ -164,12 +164,13 @@ pub fn claude_user_agent() -> String {
     format!("claude-cli/{CLAUDE_CLI_VERSION} (external, cli)")
 }
 
-/// Claude Code's OAuth access token: `CLAUDE_CODE_OAUTH_TOKEN`, else the freshest login among the
-/// macOS Keychain, the Windows Credential Manager and `.credentials.json` in every Claude config
-/// dir. Claude Code can move its login between these stores and leave an old, expired copy behind,
-/// so every store is read and the login that expires last wins. Returned to the caller only for
-/// the duration of one request. When every login found is past its `expiresAt`, the result is
-/// "expired" without a request.
+/// Claude's OAuth access token: `CLAUDE_CODE_OAUTH_TOKEN`, else the freshest login among the
+/// macOS Keychain, the Windows Credential Manager, `.credentials.json` in every Claude config dir
+/// and, on Windows, the Claude desktop app's own token cache (Claude Code inside the app uses the
+/// app's login and leaves the others to expire). Claude Code can move its login between these
+/// stores and leave an old, expired copy behind, so every store is read and the login that
+/// expires last wins. Returned to the caller only for the duration of one request. When every
+/// login found is past its expiry, the result is "expired" without a request.
 fn claude_access_token(env: &Env, now_ms: i64) -> Result<String, NetError> {
     if let Some(t) = env.var("CLAUDE_CODE_OAUTH_TOKEN") {
         return Ok(t.to_string());
@@ -200,35 +201,50 @@ fn claude_access_token(env: &Env, now_ms: i64) -> Result<String, NetError> {
             texts.push(text);
         }
     }
-    pick_login(&texts, now_ms)
+    let mut logins: Vec<crate::claude_desktop::Login> =
+        texts.iter().filter_map(|t| cli_login(t)).collect();
+    logins.extend(crate::claude_desktop::logins(env));
+    pick(logins, now_ms)
 }
 
-/// The usable login that expires last (one without `expiresAt` counts as not expiring).
+/// A Claude Code login text (`{"claudeAiOauth": {"accessToken", "expiresAt", "scopes"}}`).
+fn cli_login(text: &str) -> Option<crate::claude_desktop::Login> {
+    let v = serde_json::from_str::<Value>(text.trim()).ok()?;
+    let token = v
+        .pointer("/claudeAiOauth/accessToken")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|t| !t.is_empty())?;
+    // Claude Code's own login always carries `user:profile`; a missing list is taken as such.
+    let scopes = v.pointer("/claudeAiOauth/scopes").and_then(Value::as_array);
+    let has = |s: &str| scopes.is_none_or(|l| l.iter().any(|x| x.as_str() == Some(s)));
+    Some(crate::claude_desktop::Login {
+        token: token.to_string(),
+        expires_at: crate::util::json_ts(v.pointer("/claudeAiOauth/expiresAt")),
+        profile: has("user:profile"),
+        inference: has("user:inference"),
+    })
+}
+
+#[cfg(test)]
 fn pick_login(texts: &[String], now_ms: i64) -> Result<String, NetError> {
+    pick(texts.iter().filter_map(|t| cli_login(t)).collect(), now_ms)
+}
+
+/// The usable login: one with `user:profile` (the usage and profile endpoints need it) before one
+/// without, then the one that expires last (no expiry counts as not expiring).
+fn pick(logins: Vec<crate::claude_desktop::Login>, now_ms: i64) -> Result<String, NetError> {
     let mut expired = false;
-    let mut best: Option<(i64, String)> = None;
-    for text in texts {
-        let Ok(v) = serde_json::from_str::<Value>(text.trim()) else {
-            continue;
-        };
-        let Some(t) = v
-            .pointer("/claudeAiOauth/accessToken")
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|t| !t.is_empty())
-        else {
-            continue;
-        };
-        let exp = v
-            .pointer("/claudeAiOauth/expiresAt")
-            .and_then(|e| crate::util::json_ts(Some(e)))
-            .unwrap_or(i64::MAX);
+    let mut best: Option<((bool, i64), String)> = None;
+    for l in logins {
+        let exp = l.expires_at.unwrap_or(i64::MAX);
         if exp <= now_ms {
             expired = true;
             continue;
         }
-        if best.as_ref().is_none_or(|b| exp > b.0) {
-            best = Some((exp, t.to_string()));
+        let rank = (l.profile, exp);
+        if best.as_ref().is_none_or(|b| rank > b.0) {
+            best = Some((rank, l.token));
         }
     }
     match best {

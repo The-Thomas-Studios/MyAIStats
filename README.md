@@ -88,8 +88,8 @@ All screenshots come from demo mode with synthetic data.
   each in Settings:
   - the public LiteLLM model price list, once a day (a bundled snapshot is used when off);
   - "Ask Anthropic for my Claude limits": your Claude plan limits from Anthropic's unofficial
-    usage endpoint, at most once a minute, with Claude Code's login. Without a login nothing is
-    sent; when off, Claude limits come from the status-line helper;
+    usage endpoint, at most once a minute, with the Claude Code or Claude app login. Without a
+    login nothing is sent; when off, Claude limits come from the status-line helper;
   - "Count my Claude Code cloud sessions": the token and cost totals of Claude Code sessions that
     run in Anthropic's cloud (claude.ai/code, GitHub, the Claude app), every 10 minutes, from the
     unofficial sessions API with the same login and host. Titles and conversations are never

@@ -469,8 +469,8 @@
       "title": "Claude limits come from the status line",
       "titleNone": "Anthropic did not return Claude limits",
       "reasons": {
-        "signed_out": "You are not signed in to Claude Code on this computer.",
-        "expired": "The Claude Code login on this computer has expired. Claude Code logins now end on a fixed date and using Claude Code does not extend them, so run claude /login in a terminal and sign in. The limits show up within a minute. The Claude app signs in on its own and does not renew this login.",
+        "signed_out": "Neither Claude Code nor the Claude app is signed in on this computer.",
+        "expired": "Every Claude login on this computer has expired, both Claude Code's and the Claude app's. Open the Claude app (it renews its own login) or run claude /login in a terminal. The limits show up within a minute.",
         "rate_limited": "Anthropic is limiting requests for now.",
         "http": "Anthropic answered with an error.",
         "network": "Anthropic could not be reached.",
@@ -654,18 +654,18 @@
     "optin": {
       "claudeOauthLimits": {
         "label": "Ask Anthropic for my Claude limits",
-        "hint": "On by default. Reads exact 5-hour and weekly usage of your Claude plan with Claude Code's login; nothing is sent without one. When off, Claude limits come from the status line.",
+        "hint": "On by default. Reads exact 5-hour and weekly usage of your Claude plan with the Claude Code or Claude app login; nothing is sent without one. When off, Claude limits come from the status line.",
         "consent": [
-          "Your Claude Code login token is read from the system keychain or Claude's credentials file at the moment of each request.",
+          "Your Claude login token is read at the moment of each request: Claude Code's from the system keychain or Claude's credentials file, and on Windows the Claude app's from its encrypted token cache, which only your Windows account can open.",
           "It is sent only to api.anthropic.com, at most once a minute, kept in memory, never saved, refreshed or logged.",
           "Only limit percentages and reset times are stored."
         ]
       },
       "claudeCloudSessions": {
         "label": "Count my Claude Code cloud sessions",
-        "hint": "On by default. Sessions on claude.ai/code, started from GitHub or the Claude app leave no logs on this computer; their token and cost totals are read from Anthropic with Claude Code's login every 10 minutes. Nothing is sent without a login.",
+        "hint": "On by default. Sessions on claude.ai/code, started from GitHub or the Claude app leave no logs on this computer; their token and cost totals are read from Anthropic with the Claude Code or Claude app login every 10 minutes. Nothing is sent without a login.",
         "consent": [
-          "Your Claude Code login token is read from the system keychain or Claude's credentials file at the moment of each request.",
+          "Your Claude login token is read at the moment of each request: Claude Code's from the system keychain or Claude's credentials file, and on Windows the Claude app's from its encrypted token cache, which only your Windows account can open.",
           "It is sent only to api.anthropic.com, at most every 10 minutes, kept in memory, never saved, refreshed or logged.",
           "Only each session's token counts, cost, model, repository and times are stored; titles and conversations are never read."
         ]
@@ -1842,7 +1842,7 @@
     "groups": {
       "login": {
         "title": "Uses your login",
-        "hint": "These read the Claude Code or Codex login at the moment of each request, keep it in memory only and never save it. Without a login nothing is sent."
+        "hint": "These read the Claude Code, Claude app or Codex login at the moment of each request, keep it in memory only and never save it. Without a login nothing is sent."
       },
       "internet": {
         "title": "Goes online, no login",

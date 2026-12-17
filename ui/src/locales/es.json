@@ -469,8 +469,8 @@
       "title": "Los límites de Claude vienen de la línea de estado",
       "titleNone": "Anthropic no devolvió los límites de Claude",
       "reasons": {
-        "signed_out": "No has iniciado sesión en Claude Code en este equipo.",
-        "expired": "La sesión de Claude Code en este ordenador ha caducado. Ahora la sesión de Claude Code dura hasta una fecha fija y usar Claude Code no la amplía, así que ejecuta claude /login en una terminal e inicia sesión. Los límites aparecerán en un minuto. La app de Claude inicia sesión por su cuenta y no renueva esta sesión.",
+        "signed_out": "Ni Claude Code ni la app de Claude tienen la sesión iniciada en este ordenador.",
+        "expired": "Todas las sesiones de Claude en este ordenador han caducado, la de Claude Code y la de la app de Claude. Abre la app de Claude (renueva su propia sesión) o ejecuta claude /login en una terminal. Los límites aparecerán en un minuto.",
         "rate_limited": "Anthropic está limitando las solicitudes por ahora.",
         "http": "Anthropic respondió con un error.",
         "network": "No se pudo contactar con Anthropic.",
@@ -654,18 +654,18 @@
     "optin": {
       "claudeOauthLimits": {
         "label": "Consultar a Anthropic mis límites de Claude",
-        "hint": "Activado por defecto. Lee el uso exacto de 5 horas y semanal de tu plan de Claude con el inicio de sesión de Claude Code; sin sesión no se envía nada. Desactivado, los límites de Claude vienen de la línea de estado.",
+        "hint": "Activado por defecto. Lee el uso exacto de 5 horas y semanal de tu plan de Claude con la sesión de Claude Code o de la app de Claude; sin sesión no se envía nada. Si está desactivado, los límites de Claude vienen de la línea de estado.",
         "consent": [
-          "El token de inicio de sesión de Claude Code se lee del llavero del sistema o del archivo de credenciales de Claude en el momento de cada consulta.",
+          "Tu token de sesión de Claude se lee en el momento de cada petición: el de Claude Code desde el llavero del sistema o el archivo de credenciales de Claude, y en Windows el de la app de Claude desde su caché de tokens cifrada, que solo tu cuenta de Windows puede abrir.",
           "Solo se envía a api.anthropic.com, como mucho una vez por minuto; se guarda solo en memoria y nunca se almacena, renueva ni registra.",
           "Solo se guardan porcentajes de límite y horas de reinicio."
         ]
       },
       "claudeCloudSessions": {
         "label": "Contar mis sesiones de Claude Code en la nube",
-        "hint": "Activado por defecto. Las sesiones en claude.ai/code, iniciadas desde GitHub o la app de Claude, no dejan registros en este ordenador; sus totales de tokens y coste se leen de Anthropic cada 10 minutos con el inicio de sesión de Claude Code. Sin sesión no se envía nada.",
+        "hint": "Activado por defecto. Las sesiones en claude.ai/code, iniciadas desde GitHub o la app de Claude no dejan registros en este ordenador; sus totales de tokens y coste se piden a Anthropic con la sesión de Claude Code o de la app de Claude cada 10 minutos. Sin sesión no se envía nada.",
         "consent": [
-          "El token de inicio de sesión de Claude Code se lee del llavero del sistema o del archivo de credenciales de Claude en el momento de cada consulta.",
+          "Tu token de sesión de Claude se lee en el momento de cada petición: el de Claude Code desde el llavero del sistema o el archivo de credenciales de Claude, y en Windows el de la app de Claude desde su caché de tokens cifrada, que solo tu cuenta de Windows puede abrir.",
           "Solo se envía a api.anthropic.com, como mucho cada 10 minutos; se guarda solo en memoria y nunca se almacena, renueva ni registra.",
           "Solo se guardan los tokens, el coste, el modelo, el repositorio y las horas de cada sesión; nunca se leen títulos ni conversaciones."
         ]
@@ -1842,7 +1842,7 @@
     "groups": {
       "login": {
         "title": "Usa tu inicio de sesión",
-        "hint": "Estas funciones leen el inicio de sesión de Claude Code o Codex en cada petición, lo guardan solo en memoria y nunca lo almacenan. Sin inicio de sesión no se envía nada."
+        "hint": "Estas funciones leen la sesión de Claude Code, de la app de Claude o de Codex en cada petición, la guardan solo en memoria y nunca la almacenan. Sin sesión no se envía nada."
       },
       "internet": {
         "title": "Se conecta sin inicio de sesión",

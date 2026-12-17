@@ -98,7 +98,7 @@ Alle Bildschirmfotos stammen aus dem Demo-Modus mit synthetischen Daten.
     verwendet);
   - „Meine Claude-Limits bei Anthropic abfragen“: die Limits Ihres Claude-Plans vom inoffiziellen
     Nutzungs-Endpunkt von Anthropic, höchstens einmal pro Minute, mit der Anmeldung von Claude
-    Code. Ohne Anmeldung wird nichts gesendet; abgeschaltet kommen die Claude-Limits vom
+    Code oder der Claude-App. Ohne Anmeldung wird nichts gesendet; abgeschaltet kommen die Claude-Limits vom
     Statuszeilen-Helfer;
   - „Meine Claude-Code-Cloud-Sitzungen zählen“: Token- und Kostensummen der Claude-Code-Sitzungen
     in Anthropics Cloud (claude.ai/code, GitHub, Claude-App), alle 10 Minuten aus der

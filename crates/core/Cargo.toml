@@ -38,10 +38,11 @@ toml = "0.9"
 tiny_http = "0.12"
 getrandom = "0.3"
 qrcodegen = "1.8"
+aws-lc-rs = { version = "1.20", default-features = false, features = ["aws-lc-sys"] }
 wasmtime = { version = "51", optional = true, default-features = false, features = ["cranelift", "runtime", "component-model", "std", "anyhow", "parallel-compilation"] }
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Credentials"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Credentials", "Win32_Security_Cryptography"] }
 
 [dev-dependencies]
 pretty_assertions = "1"

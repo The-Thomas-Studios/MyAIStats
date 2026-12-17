@@ -98,7 +98,7 @@ Todas las capturas proceden del modo demo con datos sintéticos.
     copia incluida);
   - «Consultar mis límites de Claude a Anthropic»: los límites de tu plan de Claude desde el
     endpoint de uso no oficial de Anthropic, como mucho una vez por minuto, con el inicio de
-    sesión de Claude Code. Sin sesión no se envía nada; desactivada, los límites de Claude
+    sesión de Claude Code o de la app de Claude. Sin sesión no se envía nada; desactivada, los límites de Claude
     vienen del asistente de línea de estado;
   - «Contar mis sesiones de Claude Code en la nube»: los totales de tokens y coste de las sesiones
     de Claude Code en la nube de Anthropic (claude.ai/code, GitHub, la app de Claude), cada 10

@@ -26,9 +26,10 @@ Local desktop dashboard for AI coding tool usage. Tauri 2 + Rust backend, React 
 ## Hard rules
 
 - Fully local. Three network requests are on by default, and each can be turned off in Settings:
-  the LiteLLM price list download, and two requests to api.anthropic.com with Claude Code's login
-  that send nothing when there is none: the Claude limits request and the cloud sessions request
-  (token and cost totals of Claude Code sessions that run in Anthropic's cloud). The welcome
+  the LiteLLM price list download, and two requests to api.anthropic.com with the login of
+  Claude Code or the Claude app that send nothing when there is none: the Claude limits request
+  and the cloud sessions request (token and cost totals of Claude Code sessions that run in
+  Anthropic's cloud). The welcome
   dialog names all three. Every other network feature is opt-in, off by default and behind a
   consent dialog. So are the local servers: the Ollama / LM Studio recording proxy
   (`core::local`, 127.0.0.1 only, numbers only) and the phone view (`core::phone`, LAN peers

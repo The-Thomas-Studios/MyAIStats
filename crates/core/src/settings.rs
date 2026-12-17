@@ -50,11 +50,11 @@ pub struct AppSettings {
     /// Percent at which a limit warning fires.
     pub limit_threshold: f64,
     pub notify_budgets: bool,
-    /// Ask Anthropic for Claude plan limits with Claude Code's login (network, on by default; does
+    /// Ask Anthropic for Claude plan limits with the Claude Code or Claude app login (network, on by default; does
     /// nothing without a login).
     pub claude_oauth_limits: bool,
     /// Ask Anthropic for the totals of Claude Code sessions that run in the cloud (claude.ai/code,
-    /// GitHub, the Claude app) with Claude Code's login (network, on by default; does nothing
+    /// GitHub, the Claude app) with the Claude Code or Claude app login (network, on by default; does nothing
     /// without a login).
     pub claude_cloud_sessions: bool,
     /// Opt-in: count Codex cloud tasks with Codex CLI's ChatGPT login.

@@ -469,8 +469,8 @@
       "title": "Claude-Limits stammen aus der Statuszeile",
       "titleNone": "Anthropic hat keine Claude-Limits geliefert",
       "reasons": {
-        "signed_out": "Sie sind auf diesem Computer nicht bei Claude Code angemeldet.",
-        "expired": "Die Claude-Code-Anmeldung auf diesem Computer ist abgelaufen. Claude-Code-Anmeldungen enden jetzt an einem festen Datum, und die Nutzung von Claude Code verlängert sie nicht. Führen Sie daher claude /login im Terminal aus und melden Sie sich an. Die Limits erscheinen innerhalb einer Minute. Die Claude-App meldet sich separat an und erneuert diese Anmeldung nicht.",
+        "signed_out": "Weder Claude Code noch die Claude-App ist auf diesem Computer angemeldet.",
+        "expired": "Alle Claude-Anmeldungen auf diesem Computer sind abgelaufen, die von Claude Code und die der Claude-App. Öffnen Sie die Claude-App (sie erneuert ihre Anmeldung selbst) oder führen Sie claude /login im Terminal aus. Die Limits erscheinen innerhalb einer Minute.",
         "rate_limited": "Anthropic begrenzt die Anfragen vorübergehend.",
         "http": "Anthropic hat mit einem Fehler geantwortet.",
         "network": "Anthropic war nicht erreichbar.",
@@ -654,18 +654,18 @@
     "optin": {
       "claudeOauthLimits": {
         "label": "Claude-Limits bei Anthropic abfragen",
-        "hint": "Standardmäßig an. Liest die genaue 5-Stunden- und Wochennutzung Ihres Claude-Tarifs mit der Anmeldung von Claude Code; ohne Anmeldung wird nichts gesendet. Abgeschaltet kommen die Claude-Limits aus der Statuszeile.",
+        "hint": "Standardmäßig an. Liest die genaue 5-Stunden- und Wochennutzung deines Claude-Plans mit der Anmeldung von Claude Code oder der Claude-App; ohne Anmeldung wird nichts gesendet. Wenn aus, kommen die Claude-Limits aus der Statuszeile.",
         "consent": [
-          "Ihr Claude-Code-Anmeldetoken wird bei jeder Anfrage aus dem Systemschlüsselbund oder der Anmeldedatei von Claude gelesen.",
+          "Dein Claude-Anmeldetoken wird bei jeder Anfrage gelesen: das von Claude Code aus dem Schlüsselbund des Systems oder der Anmeldedatei von Claude, unter Windows das der Claude-App aus ihrem verschlüsselten Token-Cache, den nur dein Windows-Konto öffnen kann.",
           "Er wird nur an api.anthropic.com gesendet, höchstens einmal pro Minute, nur im Arbeitsspeicher gehalten und nie gespeichert, erneuert oder protokolliert.",
           "Gespeichert werden nur Limit-Prozente und Rücksetzzeiten."
         ]
       },
       "claudeCloudSessions": {
         "label": "Meine Claude-Code-Cloud-Sitzungen zählen",
-        "hint": "Standardmäßig an. Sitzungen auf claude.ai/code, aus GitHub oder der Claude-App hinterlassen keine Logs auf diesem Computer; ihre Token- und Kostensummen werden alle 10 Minuten mit der Anmeldung von Claude Code bei Anthropic gelesen. Ohne Anmeldung wird nichts gesendet.",
+        "hint": "Standardmäßig an. Sitzungen auf claude.ai/code, aus GitHub oder der Claude-App gestartet, hinterlassen keine Logs auf diesem Computer; ihre Token- und Kostensummen werden alle 10 Minuten mit der Anmeldung von Claude Code oder der Claude-App bei Anthropic abgefragt. Ohne Anmeldung wird nichts gesendet.",
         "consent": [
-          "Ihr Claude-Code-Anmeldetoken wird bei jeder Anfrage aus dem Systemschlüsselbund oder der Anmeldedatei von Claude gelesen.",
+          "Dein Claude-Anmeldetoken wird bei jeder Anfrage gelesen: das von Claude Code aus dem Schlüsselbund des Systems oder der Anmeldedatei von Claude, unter Windows das der Claude-App aus ihrem verschlüsselten Token-Cache, den nur dein Windows-Konto öffnen kann.",
           "Er wird nur an api.anthropic.com gesendet, höchstens alle 10 Minuten, nur im Arbeitsspeicher gehalten und nie gespeichert, erneuert oder protokolliert.",
           "Gespeichert werden nur Tokens, Kosten, Modell, Repository und Zeiten jeder Sitzung; Titel und Unterhaltungen werden nie gelesen."
         ]
@@ -1842,7 +1842,7 @@
     "groups": {
       "login": {
         "title": "Nutzt deine Anmeldung",
-        "hint": "Diese Funktionen lesen die Anmeldung von Claude Code oder Codex bei jeder Anfrage, halten sie nur im Speicher und speichern sie nie. Ohne Anmeldung wird nichts gesendet."
+        "hint": "Diese Funktionen lesen die Anmeldung von Claude Code, der Claude-App oder Codex bei jeder Anfrage, halten sie nur im Speicher und speichern sie nie. Ohne Anmeldung wird nichts gesendet."
       },
       "internet": {
         "title": "Geht online, ohne Anmeldung",
