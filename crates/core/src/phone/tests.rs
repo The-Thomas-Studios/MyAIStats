@@ -257,13 +257,13 @@ fn settings_turn_the_server_on_and_links_need_it() {
     assert_eq!(st["running"], true, "{st}");
     assert_eq!(st["port"], s.phone_port);
     if st["address"].is_string() {
+        let before = core.now();
         let link = core.call("phone_link", Value::Null).unwrap();
+        let after = core.now();
         assert!(link["url"].as_str().unwrap().contains("/pair?t="));
         assert!(link["svg"].as_str().unwrap().starts_with("<svg"));
-        assert_eq!(
-            link["expiresAt"].as_i64().unwrap(),
-            core.now() + 10 * 60_000
-        );
+        let expires = link["expiresAt"].as_i64().unwrap() - 10 * 60_000;
+        assert!((before..=after).contains(&expires), "{expires}");
     }
     // Turning it off stops the server.
     s.phone_view = false;
