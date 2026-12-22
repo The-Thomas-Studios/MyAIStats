@@ -148,6 +148,7 @@ fn fixture() -> (tempfile::TempDir, std::path::PathBuf, Core) {
                     clears: vec!["5h".into(), "weekly".into()],
                     paused: false,
                     usable_now: true,
+                    unavailable_reason: None,
                 }],
             },
         )

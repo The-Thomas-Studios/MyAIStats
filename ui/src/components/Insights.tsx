@@ -264,7 +264,7 @@ export function ForecastCard({ className }: { className?: string }) {
   );
 }
 
-/** "at this pace 100% at 16:40" / "will not hit 100% before reset". */
+/** "at this pace 100% at 16:40"; nothing while the window will last until its reset. */
 export function paceText(
   t: TFunction,
   f: LimitForecast | undefined,
@@ -275,7 +275,5 @@ export function paceText(
       time: fmtWhen(f.hitsAt),
     });
   }
-  if (f.ratePerHour != null && f.ratePerHour > 0 && f.usedPercent < 100)
-    return t("forecast.paceSafe");
   return null;
 }

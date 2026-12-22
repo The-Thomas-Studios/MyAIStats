@@ -327,6 +327,12 @@ fn table(key: &str) -> Option<[&'static str; 4]> {
             "sin sesión en Claude Code",
         ],
         "fallback_expired" => ["вход истёк", "the login expired", "die Anmeldung ist abgelaufen", "la sesión caducó"],
+        "fallback_forbidden" => [
+            "вход не даёт доступа к лимитам",
+            "the login may not read limits",
+            "die Anmeldung darf keine Limits lesen",
+            "la sesión no puede leer los límites",
+        ],
         "fallback_rate_limited" => [
             "Anthropic ограничил запросы",
             "Anthropic is rate limiting",
@@ -828,6 +834,7 @@ mod tests {
             "fallback_line",
             "fallback_signed_out",
             "fallback_expired",
+            "fallback_forbidden",
             "fallback_rate_limited",
             "fallback_http",
             "fallback_network",

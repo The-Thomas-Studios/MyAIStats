@@ -206,7 +206,8 @@ test("limits show the source, saved resets, extra usage and the bonus from reset
   await expect(page.getByTestId("limit-source")).toHaveText("From Anthropic");
   const saved = page.getByTestId("saved-resets");
   await expect(saved.getByTestId("saved-reset")).toHaveCount(2);
-  await expect(saved).toContainText("2 available");
+  await expect(saved).toContainText("2 saved");
+  await expect(page.getByTestId("saved-line")).toContainText("2 saved resets");
   await expect(saved).toContainText("1 of 2 left");
   await expect(page.getByTestId("extra-usage")).toContainText("$18.40");
   await expect(page.getByTestId("reset-bonus").getByTestId("bonus-period")).toHaveCount(3);
@@ -354,4 +355,33 @@ test("a newer release shows a banner that opens the release page", async ({ page
   await expect(page.getByTestId("update-banner")).toContainText("9.9.0");
   await expect(page.getByTestId("update-row")).toContainText("Version 9.9.0 is available");
   await expect(page.getByTestId("update-check")).toBeEnabled();
+});
+
+test("a reset held until a limit is hit counts as saved, and a missing answer is explained", async ({ page }) => {
+  const resets = structuredClone(fixtures.resets) as unknown as { banked: Record<string, unknown> };
+  const held = { label: "Weekly reset", resetsTotal: 1, resetsLeft: 1, startsAt: null, endsAt: null, clears: ["weekly"], paused: false, usableNow: false, unavailableReason: "needs_limit" };
+  resets.banked = { ...resets.banked, available: 0, saved: 1, grants: [{ grant: held, available: false }] };
+  await mockApi(page, { resets });
+  await page.goto("/#/limits");
+  await expect(page.getByTestId("saved-line")).toContainText("1 saved reset");
+  await expect(page.getByTestId("saved-reset")).toContainText("Usable once you hit a limit");
+  await expect(page.getByTestId("limit-card").first()).not.toContainText("Will not hit 100%");
+  await mockApi(page, { resets: { ...resets, banked: { ...resets.banked, eligible: false, ineligibleReason: "surface", available: 0, saved: 0, grants: [] } } });
+  await page.reload();
+  await expect(page.getByTestId("saved-ineligible")).toContainText("claude.ai");
+  await expect(page.getByTestId("saved-line")).toHaveCount(0);
+});
+
+test("the cloud card says what Anthropic listed when nothing is counted", async ({ page }) => {
+  const claude = { ...fixtures.cloud_status.claude, sessions: 0, cost: 0, okAt: Date.now() - 60_000 };
+  await mockApi(page, { cloud_status: { ...fixtures.cloud_status, claude: { ...claude, listed: 0 } } });
+  await page.goto("/#/tools");
+  const none = page.getByTestId("cloud-claude-none");
+  await expect(none).toContainText("lists no cloud sessions");
+  await mockApi(page, { cloud_status: { ...fixtures.cloud_status, claude: { ...claude, listed: 3 } } });
+  await page.reload();
+  await expect(none).toContainText("3 cloud sessions, but without usage numbers");
+  await mockApi(page, { cloud_status: { ...fixtures.cloud_status, claude: { ...claude, listed: null, error: "HTTP 500", errorKind: "http" } } });
+  await page.reload();
+  await expect(page.getByTestId("cloud-error-claude")).toContainText("HTTP 500");
 });

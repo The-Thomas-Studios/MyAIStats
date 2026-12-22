@@ -45,6 +45,7 @@ fn grant(left: i64) -> Banked {
             clears: vec!["5h".into()],
             paused: false,
             usable_now: true,
+            unavailable_reason: None,
         }],
     }
 }

@@ -8,7 +8,7 @@ test("the efficiency page shows health, losses, context, compactions, unused ite
   const calls = await mockApi(page);
   await page.goto("/#/efficiency");
   await expect(page.getByRole("heading", { name: "Efficiency", level: 1 })).toBeVisible();
-  expect(bodiesOf(calls, "efficiency")[0]).toHaveProperty("filters");
+  await expect.poll(() => bodiesOf(calls, "efficiency")[0]).toHaveProperty("filters");
   for (const id of ["eff-health", "eff-losses", "eff-context", "eff-compact", "eff-unused", "eff-perm"]) {
     await expect(page.getByTestId(id)).toBeVisible();
   }

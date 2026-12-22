@@ -13643,6 +13643,7 @@
   "banked": {
    "observedAt": 1797368400000,
    "available": 2,
+   "saved": 2,
    "eligible": true,
    "ineligibleReason": null,
    "grants": [
@@ -15903,6 +15904,7 @@
    "enabled": true,
    "sessions": 14,
    "cost": 212.4,
+   "listed": null,
    "okAt": null,
    "error": null,
    "errorKind": null

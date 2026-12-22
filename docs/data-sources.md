@@ -401,16 +401,23 @@ Work that runs on a provider's servers leaves no logs on this computer.
 On by default; Settings → Network turns it off. Every 10 minutes, with the Claude Code or Claude app login (see
 [limits-and-alerts.md](limits-and-alerts.md) for where the login is read from):
 
-1. `GET https://api.anthropic.com/api/oauth/profile` → `organization.uuid`;
-2. `GET https://api.anthropic.com/v1/sessions` with `x-organization-uuid`,
+1. `GET https://api.anthropic.com/v1/code/sessions?limit=200` with
    `anthropic-beta: ccr-byoc-2025-07-29` and `anthropic-version: 2023-06-01`, following
-   `has_more` / `last_id` → `after_id` (at most 20 pages). This is the unofficial API
-   `claude --teleport` uses.
+   `next_cursor` → `cursor` (at most 20 pages). This is the unofficial API Claude Code itself uses;
+   it needs a login with the `user:sessions:claude_code` scope, so such a login is tried first.
+2. Only where that answers 404 or 410, the list Claude Code used before:
+   `GET /api/oauth/profile` → `organization.uuid`, then `GET /v1/sessions` with
+   `x-organization-uuid`, following `has_more` / `last_id` → `after_id`.
+3. Only when no session in the list has a total: `GET /v1/code/sessions/<id>` for the newest 20.
 
 Each session object carries a running total in `external_metadata.usage` (`input_tokens`,
-`output_tokens`, `cache_read_tokens`, `cache_write_tokens`, `cost_usd`), the model in
-`session_context.model`, the repository in `session_context.sources[].git_repository.url` and
-`created_at` / `updated_at`. Titles, prompts and events are never read. Because the API gives one
+`output_tokens`, `cache_read_tokens`, `cache_write_tokens` and sometimes `cost_usd`), the model in
+`config.model` (older list: `session_context.model`), the repository in
+`session_context.sources[].git_repository.url` or `external_metadata.current_branches` and
+`created_at` / `updated_at`. Ids are stored as `session_…` whichever list they came from
+(`cse_…` in the current one). Sessions with `environment_kind: "bridge"` are Remote Control
+sessions: they run on a person's own computer and are counted from its logs, so they are left out,
+and rows earlier versions stored for them are removed. Titles, prompts and events are never read. Because the API gives one
 total per session, not per request, `core::cloud` stores it as rows per local day under source
 `claude_code`, machine `cloud`, dedup key `cloud:<session>:<day>`:
 
@@ -419,7 +426,8 @@ total per session, not per request, `core::cloud` stores it as rows per local da
 - later, whatever the total grew by is added to the day of `updated_at`.
 
 The rows count in every total and show up in the machine filter as "Cloud". Cache writes are
-counted as 5-minute writes; the reported `cost_usd` is kept as the tool's own cost.
+counted as 5-minute writes; a reported `cost_usd` is kept as the tool's own cost, and without one
+the tokens are priced like any other usage.
 
 **Codex cloud tasks** (chatgpt.com/codex). Opt-in behind a consent dialog. Every 30 minutes, with
 the ChatGPT login Codex CLI keeps in `$CODEX_HOME/auth.json` (`tokens.access_token`, and

@@ -20,6 +20,7 @@ import {
   FallbackBanner,
   LimitHeatmapCard,
   ResetTimeline,
+  SavedLine,
   SavedResets,
   SpendHints,
   UnusedCard,
@@ -134,7 +135,7 @@ export default function Limits() {
         ) : (
           <>
             {[...byTool.entries()].map(([tool, ws]) => (
-              <ToolLimits key={tool} tool={tool} windows={ws} source={tool === "claude_code" ? claude?.source : undefined} account={multi.has(tool) ? ws[0]?.account : undefined} />
+              <ToolLimits key={tool} tool={tool} windows={ws} source={tool === "claude_code" ? claude?.source : undefined} resets={tool === "claude_code" ? resets : undefined} account={multi.has(tool) ? ws[0]?.account : undefined} />
             ))}
             {[...byAccount.entries()].map(([k, ws]) => (
               <ToolLimits key={k} tool={ws[0].tool} windows={ws} account={ws[0].account} other />
@@ -207,12 +208,15 @@ function ToolLimits({
   tool,
   windows,
   source,
+  resets,
   account,
   other = false,
 }: {
   tool: string;
   windows: LimitWindow[];
   source?: ClaudeStatus["source"];
+  /** Claude only: its saved resets are named under the windows. */
+  resets?: ResetsData;
   /** The account's name, when the tool has several. */
   account?: string | null;
   /** An account not signed in now: no forecast, last values as seen. */
@@ -275,6 +279,7 @@ function ToolLimits({
           );
         })}
       </div>
+      <SavedLine data={resets} />
     </Card>
   );
 }

@@ -239,3 +239,43 @@ fn codex_tasks_are_stored_once_and_counted_by_period() {
         }
     );
 }
+
+/// A row of the current list (`/v1/code/sessions`); every value is made up.
+fn code_session_json() -> Value {
+    json!({
+        "id": "cse_demo1",
+        "status": "active",
+        "environment_kind": "anthropic_cloud",
+        "config": { "model": "claude-opus-5-6", "origin": "web" },
+        "created_at": "2026-03-01T10:00:00Z",
+        "last_event_at": "2026-03-01T11:00:00Z",
+        "external_metadata": {
+            "model": "claude-other",
+            "current_branches": { "demo/app": "main" },
+            "usage": { "input_tokens": 2466, "output_tokens": "145", "cache_read_tokens": 9, "cache_write_tokens": 0 }
+        }
+    })
+}
+
+#[test]
+fn parses_a_row_of_the_current_list() {
+    let s = parse_session(&code_session_json()).unwrap();
+    // The same id as in the older list, so nothing is counted twice.
+    assert_eq!(s.id, "session_demo1");
+    assert_eq!(s.model, "claude-opus-5-6");
+    assert_eq!(s.repo.as_deref(), Some("github.com/demo/app"));
+    assert_eq!((s.tokens.input, s.tokens.output), (2466, 145));
+    assert_eq!(s.updated_ms - s.created_ms, 3_600_000);
+    // No cost reported: left to the price list.
+    let rows = plan(&[s], &HashMap::new(), &utc());
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].cost_reported, None);
+}
+
+#[test]
+fn remote_control_sessions_are_left_out() {
+    let mut v = code_session_json();
+    v["environment_kind"] = json!("bridge");
+    assert!(is_remote_control(&v) && has_usage(&v));
+    assert!(parse_session(&v).is_none());
+}

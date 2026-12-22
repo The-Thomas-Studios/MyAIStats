@@ -919,6 +919,7 @@ fn demo_limits(tx: &rusqlite::Transaction, rng: &mut Rng, now_ms: i64) -> Result
                 clears: vec!["5h".into(), "weekly".into()],
                 paused: false,
                 usable_now: true,
+                unavailable_reason: None,
             },
             Grant {
                 label: "Launch week".into(),
@@ -929,6 +930,7 @@ fn demo_limits(tx: &rusqlite::Transaction, rng: &mut Rng, now_ms: i64) -> Result
                 clears: vec!["5h".into()],
                 paused: false,
                 usable_now: true,
+                unavailable_reason: None,
             },
         ],
     };

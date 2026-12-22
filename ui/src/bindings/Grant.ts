@@ -7,4 +7,8 @@ export type Grant = { label: string, resetsTotal: number, resetsLeft: number, st
 /**
  * Windows a reset clears (`5h`, `weekly`, …).
  */
-clears: Array<string>, paused: boolean, usableNow: boolean, };
+clears: Array<string>, paused: boolean, usableNow: boolean, 
+/**
+ * Why it cannot be spent now, in Anthropic's words (`needs_limit`, `cooldown`, …).
+ */
+unavailableReason: string | null, };

@@ -430,7 +430,7 @@
   },
   "limits": {
     "title": "Limits & budgets",
-    "subtitle": "Plan windows seen in your tools' logs, your budgets and what your plans are worth",
+    "subtitle": "Your plan windows, your budgets and what your plans are worth",
     "resets": "Resets {{when}}",
     "observed": "Seen {{when}} · {{origin}}",
     "windows": {
@@ -471,6 +471,7 @@
       "reasons": {
         "signed_out": "Neither Claude Code nor the Claude app is signed in on this computer.",
         "expired": "Every Claude login on this computer has expired, both Claude Code's and the Claude app's. Open the Claude app (it renews its own login) or run claude /login in a terminal. The limits show up within a minute.",
+        "forbidden": "The Claude login found on this computer may not read limits. Open Claude Code in the Claude app once, or run claude /login in a terminal.",
         "rate_limited": "Anthropic is limiting requests for now.",
         "http": "Anthropic answered with an error.",
         "network": "Anthropic could not be reached.",
@@ -874,7 +875,6 @@
     "budgetExceed": "At this pace you exceed the monthly budget of {{amount}} on {{date}}.",
     "budgetOver": "The monthly budget of {{amount}} is already used up.",
     "paceHit": "Runs out at this pace: {{time}}",
-    "paceSafe": "Will not hit 100% before the reset",
     "basisUsage": "from the last hour of usage"
   },
   "context": {
@@ -1598,17 +1598,25 @@
     "saved": {
       "title": "Saved resets",
       "subtitle": "Spend one when a window runs out",
-      "available_one": "{{count}} available",
-      "available_other": "{{count}} available",
+      "count_one": "{{count}} saved",
+      "count_other": "{{count}} saved",
       "none": "No saved resets",
       "needApi": "Saved resets come from Anthropic: turn on “Ask Anthropic for my Claude limits” in Settings.",
       "ineligible": "Saved resets are not offered to this account ({{reason}}).",
+      "surface": "Anthropic did not share this account's saved resets with the app. They are listed on claude.ai: Settings → Usage.",
+      "line_one": "{{count}} saved reset",
+      "line_other": "{{count}} saved resets",
+      "until": "use by {{date}}",
       "left": "{{left}} of {{total}} left",
       "ends": "Use by {{date}} ({{when}})",
       "paused": "Paused",
-      "notYet": "Not usable yet",
       "ready": "Ready",
-      "clears": "Clears: {{windows}}"
+      "clears": "Clears: {{windows}}",
+      "hold": {
+        "needsLimit": "Usable once you hit a limit",
+        "otherLimit": "Not for the limit you hit",
+        "cooldown": "Usable a little later"
+      }
     },
     "extra": {
       "title": "Extra usage",
@@ -1802,6 +1810,9 @@
     "machine": "Cloud",
     "checked": "Checked {{when}}",
     "waiting": "Waiting for the first request…",
+    "none": "Anthropic lists no cloud sessions for this account. Sessions that run on a computer are counted from its logs.",
+    "noUsage_one": "Anthropic lists {{count}} cloud session, but without usage numbers.",
+    "noUsage_other": "Anthropic lists {{count}} cloud sessions, but without usage numbers.",
     "tool": {
       "claude": "Claude Code",
       "codex": "Codex"
@@ -1809,13 +1820,16 @@
     "error": {
       "signed_out": "No {{tool}} login on this computer, so nothing was sent.",
       "expired": "The {{tool}} login on this computer has expired. Run {{fix}} in a terminal to sign in again.",
+      "expiredClaude": "Every Claude login on this computer has expired. Open the Claude app (it renews its own login) or run claude /login in a terminal.",
+      "forbidden": "The {{tool}} login on this computer may not read cloud tasks. Run {{fix}} in a terminal to sign in again.",
+      "forbiddenClaude": "The Claude login found on this computer may not read cloud sessions. Open Claude Code in the Claude app once, or run claude /login in a terminal.",
       "rate_limited": "Too many requests; the app will try again later.",
-      "other": "The last request failed; the app will try again later."
+      "other": "The last request failed ({{error}}); the app will try again later."
     },
     "claude": {
       "title": "Claude Code cloud sessions",
       "sessions": "sessions",
-      "cost": "cost reported",
+      "cost": "cost",
       "hint": "Counted in every total as Claude Code on the machine “Cloud”."
     },
     "codex": {

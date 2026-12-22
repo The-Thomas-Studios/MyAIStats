@@ -27,6 +27,8 @@ export interface ResetsData {
   banked: {
     observedAt: number;
     available: number;
+    /** Every reset still there, usable now or only once a limit is hit. */
+    saved: number;
     eligible: boolean;
     ineligibleReason: string | null;
     grants: { grant: Grant; available: boolean }[];
@@ -47,6 +49,28 @@ export function windowName(t: TFunction, w: string) {
   return w;
 }
 
+/** Why a saved reset cannot be spent now. */
+function holdText(t: TFunction, reason: string | null) {
+  if (reason === "cooldown") return t("resets.saved.hold.cooldown");
+  if (reason?.startsWith("blocked_") || reason === "cannot_clear") return t("resets.saved.hold.otherLimit");
+  return t("resets.saved.hold.needsLimit");
+}
+
+/** "2 saved resets · use by …" under the Claude windows. */
+export function SavedLine({ data }: { data: ResetsData | undefined }) {
+  const { t } = useTranslation();
+  const b = data?.banked;
+  if (!b || b.saved === 0) return null;
+  const ends = b.grants.filter(({ grant: g }) => !g.paused && g.resetsLeft > 0 && g.endsAt != null).map(({ grant: g }) => g.endsAt!);
+  return (
+    <div className="mt-3 flex items-center gap-1.5 border-t border-line pt-3 text-xs text-fg-2" data-testid="saved-line">
+      <RotateCcw size={12} className="text-good" />
+      {t("resets.saved.line", { count: b.saved })}
+      {ends.length > 0 && <span className="text-fg-3">· {t("resets.saved.until", { date: fmtTs(Math.min(...ends)) })}</span>}
+    </div>
+  );
+}
+
 /** Saved resets of the Claude account. */
 export function SavedResets({ data, network }: { data: ResetsData | undefined; network: boolean }) {
   const { t } = useTranslation();
@@ -57,13 +81,15 @@ export function SavedResets({ data, network }: { data: ResetsData | undefined; n
       <CardHeader
         title={t("resets.saved.title")}
         subtitle={t("resets.saved.subtitle")}
-        right={b && b.available > 0 ? <Badge tone="good">{t("resets.saved.available", { count: b.available })}</Badge> : undefined}
+        right={b && b.saved > 0 ? <Badge tone="good">{t("resets.saved.count", { count: b.saved })}</Badge> : undefined}
       />
       <div className="space-y-2 p-5 pt-4">
         {!b ? (
           <Empty icon={<RotateCcw size={18} />} title={t("resets.saved.none")} body={network ? undefined : t("resets.saved.needApi")} />
-        ) : !b.eligible ? (
-          <p className="text-xs text-fg-2">{t("resets.saved.ineligible", { reason: b.ineligibleReason ?? "—" })}</p>
+        ) : b.grants.length === 0 && !b.eligible ? (
+          <p className="text-xs text-fg-2" data-testid="saved-ineligible">
+            {b.ineligibleReason === "surface" ? t("resets.saved.surface") : t("resets.saved.ineligible", { reason: b.ineligibleReason ?? "—" })}
+          </p>
         ) : b.grants.length === 0 ? (
           <Empty icon={<RotateCcw size={18} />} title={t("resets.saved.none")} />
         ) : (
@@ -73,10 +99,10 @@ export function SavedResets({ data, network }: { data: ResetsData | undefined; n
                 <span className="font-medium">{g.label}</span>
                 {g.paused ? (
                   <Badge tone="warn">{t("resets.saved.paused")}</Badge>
-                ) : !g.usableNow ? (
-                  <Badge>{t("resets.saved.notYet")}</Badge>
                 ) : available ? (
                   <Badge tone="good">{t("resets.saved.ready")}</Badge>
+                ) : g.resetsLeft > 0 ? (
+                  <Badge>{holdText(t, g.unavailableReason)}</Badge>
                 ) : null}
                 <span className="ml-auto text-xs tabular text-fg-2">{t("resets.saved.left", { left: g.resetsLeft, total: g.resetsTotal })}</span>
               </div>
@@ -200,7 +226,7 @@ export function FallbackBanner({
         <div className="mt-0.5">
           {reason ? t(`limits.fallback.reasons.${reason}`, { defaultValue: reason }) : t("limits.netError", { error })}
           {/* The raw error only adds something to the reasons that are not self-explanatory. */}
-          {reason && error && !["signed_out", "expired", "rate_limited"].includes(reason) && <span className="text-fg-3"> · {error}</span>}
+          {reason && error && !["signed_out", "expired", "forbidden", "rate_limited"].includes(reason) && <span className="text-fg-3"> · {error}</span>}
         </div>
       </div>
     </div>

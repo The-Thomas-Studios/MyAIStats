@@ -144,7 +144,7 @@ test("the Tools page shows cloud sessions and Codex cloud tasks", async ({ page 
     },
   });
   await page.reload();
-  await expect(card.getByTestId("cloud-error-claude")).toContainText("Run claude /login in a terminal");
+  await expect(card.getByTestId("cloud-error-claude")).toContainText("Open the Claude app (it renews its own login) or run claude /login in a terminal");
   await expect(card.getByTestId("cloud-codex")).toContainText("38");
   await expect(card.getByTestId("cloud-codex")).toContainText("4 failed.");
 });

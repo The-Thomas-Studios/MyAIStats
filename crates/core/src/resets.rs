@@ -62,9 +62,21 @@ pub struct Grant {
     pub clears: Vec<String>,
     pub paused: bool,
     pub usable_now: bool,
+    /// Why it cannot be spent now, in Anthropic's words (`needs_limit`, `cooldown`, …).
+    #[serde(default)]
+    pub unavailable_reason: Option<String>,
 }
 
 impl Grant {
+    /// Resets of this grant that are still there at `now`, whether or not they can be spent yet:
+    /// Anthropic holds some until a limit is reached.
+    pub fn saved(&self, now: i64) -> i64 {
+        if self.paused || self.ends_at.is_some_and(|e| e <= now) {
+            return 0;
+        }
+        self.resets_left.max(0)
+    }
+
     /// A reset of this grant can be spent now.
     pub fn available(&self, eligible: bool) -> bool {
         eligible && self.usable_now && !self.paused && self.resets_left > 0
@@ -90,13 +102,18 @@ impl Banked {
             .map(|g| g.resets_left)
             .sum()
     }
+
+    /// Resets the account still has at `now`, usable now or later.
+    pub fn saved(&self, now: i64) -> i64 {
+        self.grants.iter().map(|g| g.saved(now)).sum()
+    }
 }
 
 /// Map an Anthropic window key to ours.
 pub fn window_id(key: &str) -> String {
     match key.trim() {
         "five_hour" | "5h" | "session" => "5h".into(),
-        "seven_day" | "weekly" | "week" => "weekly".into(),
+        "seven_day" | "weekly" | "weekly_all" | "week" => "weekly".into(),
         k => match k.strip_prefix("seven_day_") {
             Some(m) => format!("model_weekly:{m}"),
             None => k.to_string(),

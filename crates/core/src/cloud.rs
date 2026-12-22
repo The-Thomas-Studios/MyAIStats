@@ -1,6 +1,8 @@
 //! Claude Code sessions that run in Anthropic's cloud (claude.ai/code, sessions started from
 //! GitHub or the Claude app). They leave no logs on this computer, so their totals come from the
-//! sessions API that `claude --teleport` uses (see `net::claude_cloud_sessions`).
+//! sessions API that Claude Code itself uses (see `net::claude_cloud_sessions`). That list also
+//! holds Remote Control sessions, which run on a person's own computer: their logs are counted
+//! there, so they are left out here.
 //!
 //! The API gives one running total per session (tokens by kind and cost), not per request. Each
 //! session is stored as rows per local day under source `claude_code`, machine `cloud`, with the
@@ -37,9 +39,13 @@ pub struct CloudSession {
 }
 
 fn num(v: Option<&Value>) -> i64 {
-    v.and_then(|x| x.as_i64().or_else(|| x.as_f64().map(|f| f as i64)))
-        .unwrap_or(0)
-        .max(0)
+    v.and_then(|x| {
+        x.as_i64()
+            .or_else(|| x.as_f64().map(|f| f as i64))
+            .or_else(|| x.as_str()?.parse().ok())
+    })
+    .unwrap_or(0)
+    .max(0)
 }
 
 fn ts(v: Option<&Value>) -> Option<i64> {
@@ -63,14 +69,42 @@ fn repo_of(url: &str) -> Option<String> {
     (s.matches('/').count() >= 2).then_some(s)
 }
 
-/// One session object of the sessions API; `None` without an id or without any usage.
-pub fn parse_session(v: &Value) -> Option<CloudSession> {
-    let id = v.get("id")?.as_str()?.to_string();
-    // The running totals: `external_metadata.usage` (as the API serves it), with lenient
-    // fallbacks in case the nesting changes.
-    let usage = ["/external_metadata/usage", "/metadata/usage", "/usage"]
+/// The session's id. The current list names a session `cse_…`, the older one `session_…`; the
+/// rest is the same, and the older form is the one stored.
+pub fn session_id(v: &Value) -> Option<String> {
+    let id = v.get("id")?.as_str()?;
+    Some(match id.strip_prefix("cse_") {
+        Some(rest) => format!("session_{rest}"),
+        None => id.to_string(),
+    })
+}
+
+/// A Remote Control session: it runs on a person's own computer, not in the cloud.
+pub fn is_remote_control(v: &Value) -> bool {
+    v.get("environment_kind").and_then(Value::as_str) == Some("bridge")
+}
+
+/// The running totals: `external_metadata.usage` (as the API serves it), with lenient fallbacks
+/// in case the nesting changes.
+fn usage_of(v: &Value) -> Option<&Value> {
+    ["/external_metadata/usage", "/metadata/usage", "/usage"]
         .iter()
-        .find_map(|p| v.pointer(p))?;
+        .find_map(|p| v.pointer(p))
+        .filter(|u| u.is_object())
+}
+
+pub fn has_usage(v: &Value) -> bool {
+    usage_of(v).is_some()
+}
+
+/// One session object of the sessions API; `None` for a Remote Control session, or without an id
+/// or any usage.
+pub fn parse_session(v: &Value) -> Option<CloudSession> {
+    if is_remote_control(v) {
+        return None;
+    }
+    let id = session_id(v)?;
+    let usage = usage_of(v)?;
     let tokens = Tokens {
         input: num(usage.get("input_tokens")),
         output: num(usage.get("output_tokens")),
@@ -91,25 +125,36 @@ pub fn parse_session(v: &Value) -> Option<CloudSession> {
         return None;
     }
     let created_ms = ts(v.get("created_at"))?;
-    let updated_ms = ts(v.get("updated_at"))
+    let updated_ms = ts(v.get("updated_at").or(v.get("last_event_at")))
         .unwrap_or(created_ms)
         .max(created_ms);
-    let ctx = v.get("session_context");
-    let model = ctx
-        .and_then(|c| c.get("model"))
-        .and_then(Value::as_str)
-        .unwrap_or("claude")
-        .to_string();
-    let repo = ctx
-        .and_then(|c| c.get("sources"))
-        .and_then(Value::as_array)
-        .and_then(|a| {
-            a.iter().find_map(|s| {
+    // The older list has `session_context`, the current one `config`.
+    let model = [
+        "/session_context/model",
+        "/config/model",
+        "/external_metadata/model",
+    ]
+    .iter()
+    .find_map(|p| v.pointer(p)?.as_str().filter(|m| !m.is_empty()))
+    .unwrap_or("claude")
+    .to_string();
+    let repo = ["/session_context/sources", "/config/sources"]
+        .iter()
+        .find_map(|p| {
+            v.pointer(p)?.as_array()?.iter().find_map(|s| {
                 s.pointer("/git_repository/url")
                     .or(s.get("url"))
                     .and_then(Value::as_str)
                     .and_then(repo_of)
             })
+        })
+        .or_else(|| {
+            // `{"owner/repo": "branch"}`
+            let repos = v
+                .pointer("/external_metadata/current_branches")?
+                .as_object()?;
+            let name = repos.keys().find(|k| k.matches('/').count() == 1)?;
+            Some(format!("github.com/{name}"))
         });
     Some(CloudSession {
         id,
@@ -132,6 +177,34 @@ pub fn parse_list(v: &Value) -> Vec<CloudSession> {
     items
         .map(|a| a.iter().filter_map(parse_session).collect())
         .unwrap_or_default()
+}
+
+/// Delete what earlier versions stored for Remote Control sessions (they were counted twice: here
+/// and from the logs of the computer they ran on). Returns the sessions and days to rebuild.
+pub fn forget(conn: &Connection, ids: &[String]) -> rusqlite::Result<crate::db::Dirty> {
+    let mut dirty = crate::db::Dirty::default();
+    for id in ids {
+        let mut st = conn.prepare_cached(
+            "SELECT DISTINCT day FROM usage_event
+             WHERE source = 'claude_code' AND session_id = ?1 AND dedup_key LIKE 'cloud:%'",
+        )?;
+        let days = st
+            .query_map([id], |r| r.get::<_, i64>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        if days.is_empty() {
+            continue;
+        }
+        conn.execute(
+            "DELETE FROM usage_event
+             WHERE source = 'claude_code' AND session_id = ?1 AND dedup_key LIKE 'cloud:%'",
+            [id],
+        )?;
+        dirty.days.extend(days);
+        dirty
+            .sessions
+            .insert((crate::sources::claude_code::ID.to_string(), id.clone()));
+    }
+    Ok(dirty)
 }
 
 /// What is stored for one cloud session and day.
@@ -215,7 +288,8 @@ fn event(s: &CloudSession, day: i64, ts: i64, row: &DayRow) -> UsageEvent {
     e.session_id = Some(s.id.clone());
     e.project_path = s.repo.clone();
     e.tokens = row.tokens;
-    e.cost_reported = Some(row.cost);
+    // Without a reported cost the row is priced like any other usage.
+    e.cost_reported = (row.cost > 0.0).then_some(row.cost);
     e.quality = 10;
     e.replace = true;
     e

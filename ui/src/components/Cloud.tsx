@@ -15,7 +15,8 @@ interface RequestStatus {
 }
 
 export interface CloudStatus {
-  claude: RequestStatus & { sessions: number; cost: number };
+  /** `listed`: cloud sessions in Anthropic's last answer, with or without usage. */
+  claude: RequestStatus & { sessions: number; cost: number; listed: number | null };
   codex: RequestStatus & { total: number; last7: number; last30: number; failed: number };
 }
 
@@ -28,10 +29,12 @@ function StatusLine({ s, tool }: { s: RequestStatus; tool: string }) {
     return <TurnOn where="settings" anchor="network" what={t(tool === "claude" ? "settings.optin.claudeCloudSessions.label" : "settings.optin.codexCloudTasks.label")} />;
   }
   if (s.errorKind) {
-    const kind = ["signed_out", "expired", "rate_limited"].includes(s.errorKind) ? s.errorKind : "other";
+    const known = ["signed_out", "expired", "forbidden", "rate_limited"].includes(s.errorKind) ? s.errorKind : "other";
+    // The Claude app can renew a Claude login too, not only a terminal.
+    const kind = tool === "claude" && ["expired", "forbidden"].includes(known) ? `${known}Claude` : known;
     return (
       <p className="text-xs text-warn" data-testid={`cloud-error-${tool}`}>
-        {t(`cloud.error.${kind}`, { tool: t(`cloud.tool.${tool}`), fix: t(`cloud.fix.${tool}`) })}
+        {t(`cloud.error.${kind}`, { tool: t(`cloud.tool.${tool}`), fix: t(`cloud.fix.${tool}`), error: s.error ?? s.errorKind })}
       </p>
     );
   }
@@ -68,6 +71,11 @@ export function CloudCard() {
             </div>
           ) : null}
           <p className="text-[11px] leading-relaxed text-fg-3">{t("cloud.claude.hint")}</p>
+          {!c.claude.errorKind && c.claude.enabled && c.claude.sessions === 0 && c.claude.listed != null && (
+            <p className="text-xs text-fg-2" data-testid="cloud-claude-none">
+              {c.claude.listed === 0 ? t("cloud.none") : t("cloud.noUsage", { count: c.claude.listed })}
+            </p>
+          )}
           <StatusLine s={c.claude} tool="claude" />
         </div>
         <div className="space-y-2.5 rounded-xl border border-line p-4" data-testid="cloud-codex">

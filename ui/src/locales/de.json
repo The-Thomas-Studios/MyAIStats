@@ -430,7 +430,7 @@
   },
   "limits": {
     "title": "Limits & Budgets",
-    "subtitle": "Tarif-Zeitfenster aus den Protokollen Ihrer Tools, Ihre Budgets und was Ihre Abos wert sind",
+    "subtitle": "Ihre Tarif-Zeitfenster, Ihre Budgets und was Ihre Abos wert sind",
     "resets": "Zurückgesetzt {{when}}",
     "observed": "Erfasst {{when}} · {{origin}}",
     "windows": {
@@ -471,6 +471,7 @@
       "reasons": {
         "signed_out": "Weder Claude Code noch die Claude-App ist auf diesem Computer angemeldet.",
         "expired": "Alle Claude-Anmeldungen auf diesem Computer sind abgelaufen, die von Claude Code und die der Claude-App. Öffnen Sie die Claude-App (sie erneuert ihre Anmeldung selbst) oder führen Sie claude /login im Terminal aus. Die Limits erscheinen innerhalb einer Minute.",
+        "forbidden": "Die auf diesem Computer gefundene Claude-Anmeldung darf keine Limits lesen. Öffnen Sie Claude Code einmal in der Claude-App oder führen Sie claude /login im Terminal aus.",
         "rate_limited": "Anthropic begrenzt die Anfragen vorübergehend.",
         "http": "Anthropic hat mit einem Fehler geantwortet.",
         "network": "Anthropic war nicht erreichbar.",
@@ -874,7 +875,6 @@
     "budgetExceed": "Bei diesem Tempo überschreiten Sie das Monatsbudget von {{amount}} am {{date}}.",
     "budgetOver": "Das Monatsbudget von {{amount}} ist bereits aufgebraucht.",
     "paceHit": "Bei diesem Tempo aufgebraucht: {{time}}",
-    "paceSafe": "Erreicht vor dem Zurücksetzen keine 100 %",
     "basisUsage": "aus der Nutzung der letzten Stunde"
   },
   "context": {
@@ -1598,17 +1598,25 @@
     "saved": {
       "title": "Gespeicherte Resets",
       "subtitle": "Einsetzbar, wenn ein Fenster voll ist",
-      "available_one": "{{count}} verfügbar",
-      "available_other": "{{count}} verfügbar",
+      "count_one": "{{count}} gespeichert",
+      "count_other": "{{count}} gespeichert",
       "none": "Keine gespeicherten Resets",
       "needApi": "Gespeicherte Resets kommen von Anthropic: Aktivieren Sie „Claude-Limits bei Anthropic abfragen“ in den Einstellungen.",
       "ineligible": "Gespeicherte Resets sind für dieses Konto nicht verfügbar ({{reason}}).",
+      "surface": "Anthropic hat der App die gespeicherten Resets dieses Kontos nicht mitgeteilt. Sie stehen auf claude.ai: Einstellungen → Nutzung.",
+      "line_one": "{{count}} gespeicherter Reset",
+      "line_other": "{{count}} gespeicherte Resets",
+      "until": "nutzen bis {{date}}",
       "left": "{{left}} von {{total}} übrig",
       "ends": "Nutzen bis {{date}} ({{when}})",
       "paused": "Pausiert",
-      "notYet": "Noch nicht nutzbar",
       "ready": "Bereit",
-      "clears": "Setzt zurück: {{windows}}"
+      "clears": "Setzt zurück: {{windows}}",
+      "hold": {
+        "needsLimit": "Nutzbar, sobald ein Limit erreicht ist",
+        "otherLimit": "Nicht für das erreichte Limit",
+        "cooldown": "Etwas später nutzbar"
+      }
     },
     "extra": {
       "title": "Zusätzliche Nutzung",
@@ -1802,6 +1810,9 @@
     "machine": "Cloud",
     "checked": "Geprüft {{when}}",
     "waiting": "Warte auf die erste Anfrage…",
+    "none": "Anthropic führt für dieses Konto keine Cloud-Sitzungen. Sitzungen auf einem Computer werden aus dessen Protokollen gezählt.",
+    "noUsage_one": "Anthropic führt {{count}} Cloud-Sitzung, aber ohne Verbrauchszahlen.",
+    "noUsage_other": "Anthropic führt {{count}} Cloud-Sitzungen, aber ohne Verbrauchszahlen.",
     "tool": {
       "claude": "Claude Code",
       "codex": "Codex"
@@ -1809,13 +1820,16 @@
     "error": {
       "signed_out": "Keine {{tool}}-Anmeldung auf diesem Computer, daher wurde nichts gesendet.",
       "expired": "Die {{tool}}-Anmeldung auf diesem Computer ist abgelaufen. Führen Sie {{fix}} im Terminal aus, um sich erneut anzumelden.",
+      "expiredClaude": "Alle Claude-Anmeldungen auf diesem Computer sind abgelaufen. Öffnen Sie die Claude-App (sie erneuert ihre Anmeldung selbst) oder führen Sie claude /login im Terminal aus.",
+      "forbidden": "Die {{tool}}-Anmeldung auf diesem Computer darf keine Cloud-Aufgaben lesen. Führen Sie {{fix}} im Terminal aus, um sich erneut anzumelden.",
+      "forbiddenClaude": "Die auf diesem Computer gefundene Claude-Anmeldung darf keine Cloud-Sitzungen lesen. Öffnen Sie Claude Code einmal in der Claude-App oder führen Sie claude /login im Terminal aus.",
       "rate_limited": "Zu viele Anfragen; die App versucht es später erneut.",
-      "other": "Die letzte Anfrage ist fehlgeschlagen; die App versucht es später erneut."
+      "other": "Die letzte Anfrage ist fehlgeschlagen ({{error}}); die App versucht es später erneut."
     },
     "claude": {
       "title": "Claude-Code-Cloud-Sitzungen",
       "sessions": "Sitzungen",
-      "cost": "gemeldete Kosten",
+      "cost": "Kosten",
       "hint": "In allen Summen als Claude Code auf dem Rechner „Cloud“ enthalten."
     },
     "codex": {

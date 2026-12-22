@@ -502,6 +502,15 @@ CREATE TABLE session_account (
 CREATE INDEX ix_session_account ON session_account(account_id);
 ALTER TABLE limit_snapshot ADD COLUMN account_id INTEGER;
 "#,
+    // Claude's 5-hour and weekly windows were also stored under Anthropic's other names for them.
+    r#"
+UPDATE OR IGNORE limit_snapshot SET window = '5h' WHERE tool = 'claude_code' AND window = 'session';
+UPDATE OR IGNORE limit_snapshot SET window = 'weekly' WHERE tool = 'claude_code' AND window = 'weekly_all';
+DELETE FROM limit_snapshot WHERE tool = 'claude_code' AND window IN ('session', 'weekly_all');
+UPDATE OR IGNORE limit_reset SET window = '5h' WHERE tool = 'claude_code' AND window = 'session';
+UPDATE OR IGNORE limit_reset SET window = 'weekly' WHERE tool = 'claude_code' AND window = 'weekly_all';
+DELETE FROM limit_reset WHERE tool = 'claude_code' AND window IN ('session', 'weekly_all');
+"#,
 ];
 
 pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;
@@ -524,4 +533,56 @@ pub fn migrate(conn: &Connection) -> Result<()> {
         tx.commit()?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn windows_stored_under_two_names_are_merged() {
+        let conn = Connection::open_in_memory().unwrap();
+        migrate(&conn).unwrap();
+        // Back to the version before the merge, with what it stored.
+        let merge = MIGRATIONS
+            .iter()
+            .position(|m| m.contains("'weekly_all'"))
+            .unwrap();
+        conn.execute_batch(&format!("PRAGMA user_version = {merge}"))
+            .unwrap();
+        for (tool, window, at) in [
+            ("claude_code", "5h", 1),
+            ("claude_code", "session", 1),
+            ("claude_code", "weekly_all", 2),
+            ("other", "session", 1),
+        ] {
+            conn.execute(
+                "INSERT INTO limit_snapshot(tool, window, observed_at, origin) VALUES(?1, ?2, ?3, 'x')",
+                rusqlite::params![tool, window, at],
+            )
+            .unwrap();
+            conn.execute(
+                "INSERT INTO limit_reset(tool, window, kind, at) VALUES(?1, ?2, 'scheduled', ?3)",
+                rusqlite::params![tool, window, at],
+            )
+            .unwrap();
+        }
+        migrate(&conn).unwrap();
+        for table in ["limit_snapshot", "limit_reset"] {
+            let mut st = conn
+                .prepare(&format!(
+                    "SELECT tool || ':' || window FROM {table} ORDER BY 1"
+                ))
+                .unwrap();
+            let got: Vec<String> = st
+                .query_map([], |r| r.get(0))
+                .unwrap()
+                .map(Result::unwrap)
+                .collect();
+            assert_eq!(
+                got,
+                ["claude_code:5h", "claude_code:weekly", "other:session"]
+            );
+        }
+    }
 }

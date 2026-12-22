@@ -502,6 +502,7 @@ pub fn call(core: &Core, name: &str, args: &Value, cwd: Option<&Path>) -> Result
             let banked = &r["banked"];
             json!({
                 "saved": {
+                    "saved": banked["saved"].as_i64().unwrap_or(0),
                     "availableNow": banked["available"].as_i64().unwrap_or(0),
                     "eligible": banked["eligible"],
                     "grants": banked["grants"].as_array().into_iter().flatten().map(|g| {
@@ -513,6 +514,7 @@ pub fn call(core: &Core, name: &str, args: &Value, cwd: Option<&Path>) -> Result
                             "endsAt": x["endsAt"].as_i64().map(iso_ts),
                             "clears": x["clears"],
                             "usableNow": g["available"],
+                            "unavailableReason": x["unavailableReason"],
                         })
                     }).collect::<Vec<_>>(),
                 },

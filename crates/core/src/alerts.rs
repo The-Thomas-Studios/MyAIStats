@@ -331,11 +331,7 @@ fn saved_reset_notices(conn: &Connection, c: &Ctx, out: &mut Vec<Notice>) -> Res
     let banked = resets::banked_at(conn, claude, i64::MAX)?.map(|(_, b)| b);
     if let Some(b) = &banked {
         // A grant that still has resets and runs out within a day.
-        for g in b
-            .grants
-            .iter()
-            .filter(|g| b.eligible && !g.paused && g.resets_left > 0)
-        {
+        for g in b.grants.iter().filter(|g| g.saved(c.now) > 0) {
             let Some(end) = g.ends_at.filter(|e| *e > c.now && *e - c.now <= 24 * HOUR) else {
                 continue;
             };
@@ -829,22 +825,21 @@ pub fn tray(conn: &Connection, c: &Ctx) -> Result<TrayInfo> {
     })
 }
 
-/// "Saved resets: 2 · next runs out 17:00" when any can be spent.
+/// "Saved resets: 2 · next runs out 17:00" while the account has any.
 fn saved_line(conn: &Connection, c: &Ctx) -> Result<Option<String>> {
     let lang = c.lang();
     let Some((_, b)) = resets::banked_at(conn, crate::sources::claude_code::ID, i64::MAX)? else {
         return Ok(None);
     };
-    let count = b.available();
+    let count = b.saved(c.now);
     if count == 0 {
         return Ok(None);
     }
     let next = b
         .grants
         .iter()
-        .filter(|g| g.available(b.eligible))
+        .filter(|g| g.saved(c.now) > 0)
         .filter_map(|g| g.ends_at)
-        .filter(|e| *e > c.now)
         .min();
     Ok(Some(match next {
         Some(e) => t(
@@ -1185,6 +1180,7 @@ mod tests {
                 clears: clears.iter().map(|c| c.to_string()).collect(),
                 paused: false,
                 usable_now: true,
+                unavailable_reason: None,
             }],
         }
     }

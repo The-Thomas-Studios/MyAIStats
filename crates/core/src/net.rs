@@ -9,7 +9,7 @@
 //!   it off); without a Claude Code login nothing is sent. When it works it is the main source of
 //!   Claude limits; the status-line helper is the fallback.
 //! * "Count my Claude Code cloud sessions": the running totals of the sessions that run in
-//!   Anthropic's cloud (the sessions API `claude --teleport` uses; undocumented). On by default,
+//!   Anthropic's cloud (the sessions API Claude Code itself uses; undocumented). On by default,
 //!   same login and host as the limits request; Settings turns it off.
 //! * "Count my Codex cloud tasks": the task list of Codex cloud (chatgpt.com, undocumented) with
 //!   the ChatGPT login Codex CLI keeps in `~/.codex/auth.json`. Opt-in, off by default, behind a
@@ -158,23 +158,77 @@ pub const ANTHROPIC_USAGE_URL: &str = "https://api.anthropic.com/api/oauth/usage
 const USAGE_QUERY: &str = "cedar_ember=1";
 const ANTHROPIC_BETA: &str = "oauth-2025-04-20";
 /// The saved-resets block is only sent to Claude Code's own client string.
-const CLAUDE_CLI_VERSION: &str = "2.1.0";
+const CLAUDE_CLI_VERSION: &str = "2.1.356";
 
 pub fn claude_user_agent() -> String {
     format!("claude-cli/{CLAUDE_CLI_VERSION} (external, cli)")
 }
 
-/// Claude's OAuth access token: `CLAUDE_CODE_OAUTH_TOKEN`, else the freshest login among the
-/// macOS Keychain, the Windows Credential Manager, `.credentials.json` in every Claude config dir
-/// and, on Windows, the Claude desktop app's own token cache (Claude Code inside the app uses the
-/// app's login and leaves the others to expire). Claude Code can move its login between these
-/// stores and leave an old, expired copy behind, so every store is read and the login that
-/// expires last wins. Returned to the caller only for the duration of one request. When every
-/// login found is past its expiry, the result is "expired" without a request.
-fn claude_access_token(env: &Env, now_ms: i64) -> Result<String, NetError> {
-    if let Some(t) = env.var("CLAUDE_CODE_OAUTH_TOKEN") {
-        return Ok(t.to_string());
+/// What a request needs the login for; decides which login is tried first.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Need {
+    /// The usage and profile endpoints: `user:profile`.
+    Usage,
+    /// The cloud sessions endpoint: `user:sessions:claude_code`.
+    Sessions,
+}
+
+/// Claude logins tried for one request at most.
+const MAX_LOGINS: usize = 4;
+
+/// Claude's OAuth access tokens worth trying, best first: `CLAUDE_CODE_OAUTH_TOKEN`, then the
+/// logins in the macOS Keychain, the Windows Credential Manager, `.credentials.json` in every
+/// Claude config dir and, on Windows, the Claude desktop app's own token cache (Claude Code
+/// inside the app uses the app's login and leaves the others to expire). Claude Code can move its
+/// login between these stores and leave an old copy behind, so every store is read. The tokens
+/// are returned to the caller only for the duration of one request. When every login found is
+/// past its expiry, the result is "expired" without a request.
+fn claude_tokens(env: &Env, now_ms: i64, need: Need) -> Result<Vec<String>, NetError> {
+    let from_env = env
+        .var("CLAUDE_CODE_OAUTH_TOKEN")
+        .map(|t| t.trim().to_string())
+        .filter(|t| !t.is_empty());
+    let stored = rank(stored_logins(env), now_ms, need);
+    match (from_env, stored) {
+        (None, stored) => stored,
+        (Some(t), stored) => {
+            let mut out = vec![t];
+            for s in stored.unwrap_or_default() {
+                if !out.contains(&s) {
+                    out.push(s);
+                }
+            }
+            out.truncate(MAX_LOGINS);
+            Ok(out)
+        }
     }
+}
+
+/// Run a request with each login in turn until one is accepted: a login can be revoked before
+/// its expiry, or lack the right the endpoint asks for. Only 401 and 403 move on to the next one.
+fn with_logins<T>(
+    tokens: Vec<String>,
+    mut f: impl FnMut(&str) -> Result<T, NetError>,
+) -> Result<T, NetError> {
+    let mut refused: Option<u16> = None;
+    for t in &tokens {
+        match f(t) {
+            // "Not allowed" says more than "not valid": keep it over a later 401.
+            Err(NetError::Unauthorized(c)) => {
+                refused = Some(if refused == Some(403) { 403 } else { c });
+            }
+            r => return r,
+        }
+    }
+    Err(refused.map_or_else(no_login, NetError::Unauthorized))
+}
+
+fn no_login() -> NetError {
+    NetError::NotSignedIn("no Claude Code login found; run `claude` and log in".into())
+}
+
+/// Every Claude login stored on this computer.
+fn stored_logins(env: &Env) -> Vec<crate::claude_desktop::Login> {
     let mut texts: Vec<String> = Vec::new();
     if env.os == Os::MacOs && !env.is_wsl {
         if let Ok(out) = std::process::Command::new("security")
@@ -204,7 +258,7 @@ fn claude_access_token(env: &Env, now_ms: i64) -> Result<String, NetError> {
     let mut logins: Vec<crate::claude_desktop::Login> =
         texts.iter().filter_map(|t| cli_login(t)).collect();
     logins.extend(crate::claude_desktop::logins(env));
-    pick(logins, now_ms)
+    logins
 }
 
 /// A Claude Code login text (`{"claudeAiOauth": {"accessToken", "expiresAt", "scopes"}}`).
@@ -215,7 +269,7 @@ fn cli_login(text: &str) -> Option<crate::claude_desktop::Login> {
         .and_then(Value::as_str)
         .map(str::trim)
         .filter(|t| !t.is_empty())?;
-    // Claude Code's own login always carries `user:profile`; a missing list is taken as such.
+    // Claude Code's own login carries every scope used here; a missing list is taken as such.
     let scopes = v.pointer("/claudeAiOauth/scopes").and_then(Value::as_array);
     let has = |s: &str| scopes.is_none_or(|l| l.iter().any(|x| x.as_str() == Some(s)));
     Some(crate::claude_desktop::Login {
@@ -223,37 +277,39 @@ fn cli_login(text: &str) -> Option<crate::claude_desktop::Login> {
         expires_at: crate::util::json_ts(v.pointer("/claudeAiOauth/expiresAt")),
         profile: has("user:profile"),
         inference: has("user:inference"),
+        sessions: has("user:sessions:claude_code"),
     })
 }
 
-#[cfg(test)]
-fn pick_login(texts: &[String], now_ms: i64) -> Result<String, NetError> {
-    pick(texts.iter().filter_map(|t| cli_login(t)).collect(), now_ms)
-}
-
-/// The usable login: one with `user:profile` (the usage and profile endpoints need it) before one
-/// without, then the one that expires last (no expiry counts as not expiring).
-fn pick(logins: Vec<crate::claude_desktop::Login>, now_ms: i64) -> Result<String, NetError> {
-    let mut expired = false;
-    let mut best: Option<((bool, i64), String)> = None;
-    for l in logins {
-        let exp = l.expires_at.unwrap_or(i64::MAX);
-        if exp <= now_ms {
-            expired = true;
-            continue;
-        }
-        let rank = (l.profile, exp);
-        if best.as_ref().is_none_or(|b| rank > b.0) {
-            best = Some((rank, l.token));
+/// The usable logins, best first: those with the scope the request needs, then `user:profile`,
+/// then the one that expires last (no expiry counts as not expiring).
+fn rank(
+    logins: Vec<crate::claude_desktop::Login>,
+    now_ms: i64,
+    need: Need,
+) -> Result<Vec<String>, NetError> {
+    if logins.is_empty() {
+        return Err(no_login());
+    }
+    let mut live: Vec<_> = logins
+        .into_iter()
+        .filter(|l| l.expires_at.unwrap_or(i64::MAX) > now_ms)
+        .collect();
+    if live.is_empty() {
+        return Err(NetError::Expired);
+    }
+    live.sort_by_key(|l| {
+        let scope = need == Need::Sessions && l.sessions;
+        std::cmp::Reverse((scope, l.profile, l.expires_at.unwrap_or(i64::MAX)))
+    });
+    let mut out: Vec<String> = Vec::new();
+    for l in live {
+        if !out.contains(&l.token) {
+            out.push(l.token);
         }
     }
-    match best {
-        Some((_, t)) => Ok(t),
-        None if expired => Err(NetError::Expired),
-        None => Err(NetError::NotSignedIn(
-            "no Claude Code login found; run `claude` and log in".into(),
-        )),
-    }
+    out.truncate(MAX_LOGINS);
+    Ok(out)
 }
 
 fn iso_ms(v: Option<&Value>) -> Option<i64> {
@@ -315,7 +371,18 @@ pub fn parse_claude_usage(v: &Value, observed_at: i64) -> Vec<LimitSnapshot> {
             .and_then(Value::as_str)
             .map(|m| m.trim().to_ascii_lowercase());
         let window = match (kind, model) {
-            ("weekly_scoped", Some(m)) => format!("model_weekly:{m}"),
+            // The windows above under their other names: the same numbers, listed twice.
+            ("session" | "weekly_all", None) => window_id(kind),
+            ("weekly_scoped", Some(m)) => {
+                let listed = ["opus", "sonnet"].iter().any(|f| {
+                    let w = format!("model_weekly:{f}");
+                    m.contains(f) && out.iter().any(|s: &LimitSnapshot| s.window == w)
+                });
+                if listed {
+                    continue;
+                }
+                format!("model_weekly:{m}")
+            }
             // Other kinds keep their name, so a new limit still shows up.
             (k, m) if !k.is_empty() => match m {
                 Some(m) => format!("{k}:{m}"),
@@ -323,7 +390,9 @@ pub fn parse_claude_usage(v: &Value, observed_at: i64) -> Vec<LimitSnapshot> {
             },
             _ => continue,
         };
-        let minutes = if kind.starts_with("weekly") {
+        let minutes = if window == "5h" {
+            Some(300)
+        } else if kind.starts_with("weekly") {
             Some(10080)
         } else {
             l.get("window_minutes").and_then(Value::as_i64)
@@ -405,7 +474,7 @@ pub fn parse_banked(v: &Value) -> Option<Banked> {
                 label: g
                     .get("label")
                     .and_then(Value::as_str)
-                    .unwrap_or("reset")
+                    .unwrap_or("Limit reset")
                     .to_string(),
                 resets_total: num(g.get("resets_total")).unwrap_or(0.0) as i64,
                 resets_left: num(g.get("resets_left")).unwrap_or(0.0) as i64,
@@ -417,6 +486,10 @@ pub fn parse_banked(v: &Value) -> Option<Banked> {
                     .get("usable_now")
                     .and_then(Value::as_bool)
                     .unwrap_or(false),
+                unavailable_reason: g
+                    .get("unavailable_reason")
+                    .and_then(Value::as_str)
+                    .map(str::to_string),
             }
         })
         .collect();
@@ -449,21 +522,15 @@ pub fn parse_claude_response(v: &Value, observed_at: i64) -> ClaudeUsage {
 /// One request to Anthropic's usage endpoint, with the headers Claude Code sends. The caller
 /// polls at most once a minute and backs off after errors.
 pub fn claude_usage(env: &Env, now_ms: i64) -> Result<ClaudeUsage, NetError> {
-    let token = claude_access_token(env, now_ms)?;
-    let resp = client()?
-        .get(format!("{ANTHROPIC_USAGE_URL}?{USAGE_QUERY}"))
-        .bearer_auth(&token)
-        .header("anthropic-beta", ANTHROPIC_BETA)
-        .header("User-Agent", claude_user_agent())
-        .header("Accept", "application/json")
-        .header("Content-Type", "application/json")
-        .send()
-        .map_err(|e| NetError::Network(e.without_url().to_string()))?;
-    drop(token);
-    check(&resp)?;
-    let v: Value = resp
-        .json()
-        .map_err(|e| NetError::BadResponse(e.without_url().to_string()))?;
+    let tokens = claude_tokens(env, now_ms, Need::Usage)?;
+    let http = client()?;
+    let v = with_logins(tokens, |token| {
+        get_json(
+            http.get(format!("{ANTHROPIC_USAGE_URL}?{USAGE_QUERY}"))
+                .header("anthropic-beta", ANTHROPIC_BETA),
+            token,
+        )
+    })?;
     let usage = parse_claude_response(&v, now_ms);
     if usage.windows.is_empty() {
         // The format changed: the status-line helper takes over.
@@ -476,10 +543,15 @@ pub fn claude_usage(env: &Env, now_ms: i64) -> Result<ClaudeUsage, NetError> {
 
 // ------------------------------------------------------------------------- Cloud sessions
 
-pub const ANTHROPIC_PROFILE_URL: &str = "https://api.anthropic.com/api/oauth/profile";
-pub const ANTHROPIC_SESSIONS_URL: &str = "https://api.anthropic.com/v1/sessions";
+pub const ANTHROPIC_API: &str = "https://api.anthropic.com";
+const PROFILE_PATH: &str = "/api/oauth/profile";
+const SESSIONS_PATH: &str = "/v1/code/sessions";
+/// The list Claude Code used before; asked only where the current one is not offered.
+const OLD_SESSIONS_PATH: &str = "/v1/sessions";
 const SESSIONS_BETA: &str = "ccr-byoc-2025-07-29";
 const SESSIONS_MAX_PAGES: usize = 20;
+/// Sessions asked for one by one when the list carries no totals at all.
+const SESSIONS_MAX_DETAILS: usize = 20;
 
 fn get_json(req: reqwest::blocking::RequestBuilder, token: &str) -> Result<Value, NetError> {
     let resp = req
@@ -494,35 +566,97 @@ fn get_json(req: reqwest::blocking::RequestBuilder, token: &str) -> Result<Value
         .map_err(|e| NetError::BadResponse(e.without_url().to_string()))
 }
 
-/// The Claude Code cloud sessions of the signed-in account: the organisation id from the
-/// profile, then the session list, page by page. Returns the raw session objects; the caller
-/// keeps only numbers, model ids, repositories and timestamps (`cloud::parse_session`).
+/// The Claude Code sessions of the signed-in account, page by page. Returns the raw session
+/// objects; the caller keeps only numbers, model ids, repositories and timestamps
+/// (`cloud::parse_session`).
 pub fn claude_cloud_sessions(env: &Env, now_ms: i64) -> Result<Vec<Value>, NetError> {
-    let token = claude_access_token(env, now_ms)?;
+    let tokens = claude_tokens(env, now_ms, Need::Sessions)?;
     let http = client()?;
-    let profile = get_json(
-        http.get(ANTHROPIC_PROFILE_URL)
-            .header("anthropic-beta", ANTHROPIC_BETA),
-        &token,
-    )?;
-    let org = profile
-        .pointer("/organization/uuid")
-        .and_then(Value::as_str)
-        .ok_or_else(|| NetError::BadResponse("no organization in the profile".into()))?
-        .to_string();
+    with_logins(tokens, |t| cloud_sessions_with(&http, ANTHROPIC_API, t))
+}
+
+fn cloud_sessions_with(
+    http: &reqwest::blocking::Client,
+    base: &str,
+    token: &str,
+) -> Result<Vec<Value>, NetError> {
+    let get = |url: String, org: Option<&str>| {
+        let mut req = http
+            .get(url)
+            .header("anthropic-beta", SESSIONS_BETA)
+            .header("anthropic-version", "2023-06-01");
+        if let Some(o) = org {
+            req = req.header("x-organization-uuid", o);
+        }
+        get_json(req, token)
+    };
+    let first = format!("{base}{SESSIONS_PATH}?limit=200");
+    let mut out = match session_pages(&first, "cursor", |u| get(u, None)) {
+        Err(NetError::Http(404 | 410)) => {
+            let profile = get_json(
+                http.get(format!("{base}{PROFILE_PATH}"))
+                    .header("anthropic-beta", ANTHROPIC_BETA),
+                token,
+            )?;
+            let org = profile
+                .pointer("/organization/uuid")
+                .and_then(Value::as_str)
+                .ok_or_else(|| NetError::BadResponse("no organization in the profile".into()))?;
+            let first = format!("{base}{OLD_SESSIONS_PATH}?limit=100");
+            return session_pages(&first, "after_id", |u| get(u, Some(org)));
+        }
+        r => r?,
+    };
+    // Totals come with the list. Should it stop carrying them, ask for the newest sessions one
+    // by one; a session that fails is left as it was listed.
+    let cloud = |v: &Value| !crate::cloud::is_remote_control(v);
+    if !out.iter().any(|v| cloud(v) && crate::cloud::has_usage(v)) {
+        for v in out
+            .iter_mut()
+            .filter(|v| cloud(v))
+            .take(SESSIONS_MAX_DETAILS)
+        {
+            let Some(id) = v.get("id").and_then(Value::as_str) else {
+                continue;
+            };
+            let url = format!("{base}{SESSIONS_PATH}/{}", encode_query(id));
+            match get(url, None) {
+                Ok(d) => {
+                    if let Some(s) = unwrap_session(&d) {
+                        *v = s.clone();
+                    }
+                }
+                Err(e @ NetError::RateLimited(_)) => return Err(e),
+                Err(_) => {}
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// The session in a single-session answer, which can be wrapped in an object with one key.
+fn unwrap_session(v: &Value) -> Option<&Value> {
+    if v.get("id").is_some() {
+        return Some(v);
+    }
+    v.as_object()?.values().find(|x| x.get("id").is_some())
+}
+
+/// Every page of a session list. The next page is named by `next_cursor`, or by `last_id` while
+/// `has_more` is set (the old list); `param` is the query parameter that takes it.
+fn session_pages(
+    first: &str,
+    param: &str,
+    get: impl Fn(String) -> Result<Value, NetError>,
+) -> Result<Vec<Value>, NetError> {
     let mut out = Vec::new();
     let mut after: Option<String> = None;
     for _ in 0..SESSIONS_MAX_PAGES {
         let url = match &after {
-            Some(a) => format!("{ANTHROPIC_SESSIONS_URL}?after_id={}", encode_query(a)),
-            None => ANTHROPIC_SESSIONS_URL.to_string(),
+            Some(a) => format!("{first}&{param}={}", encode_query(a)),
+            None => first.to_string(),
         };
-        let req = http
-            .get(url)
-            .header("x-organization-uuid", &org)
-            .header("anthropic-beta", SESSIONS_BETA)
-            .header("anthropic-version", "2023-06-01");
-        let page = get_json(req, &token)?;
+        let page = get(url)?;
         let items = page
             .get("data")
             .or(page.get("sessions"))
@@ -530,20 +664,18 @@ pub fn claude_cloud_sessions(env: &Env, now_ms: i64) -> Result<Vec<Value>, NetEr
             .or(page.as_array())
             .ok_or_else(|| NetError::BadResponse("no session list in the response".into()))?;
         out.extend(items.iter().cloned());
-        let more = page
-            .get("has_more")
-            .and_then(Value::as_bool)
-            .unwrap_or(false);
-        let last = page
-            .get("last_id")
+        let more = page.get("has_more").and_then(Value::as_bool) == Some(true);
+        let next = page
+            .get("next_cursor")
             .and_then(Value::as_str)
+            .or_else(|| page.get("last_id").and_then(Value::as_str).filter(|_| more))
+            .filter(|n| !n.is_empty())
             .map(str::to_string);
-        match (more, last) {
-            (true, Some(l)) if after.as_deref() != Some(l.as_str()) => after = Some(l),
-            _ => break,
+        if next.is_none() || next == after {
+            break;
         }
+        after = next;
     }
-    drop(token);
     Ok(out)
 }
 
@@ -692,6 +824,7 @@ impl Throttle {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::claude_desktop::Login;
     use serde_json::json;
 
     #[test]
@@ -737,6 +870,8 @@ mod tests {
                      "starts_at": "2026-12-01T00:00:00Z", "ends_at": "2026-12-31T00:00:00Z",
                      "clears": ["five_hour", "seven_day"], "paused": false, "usable_now": true},
                     {"label": "Paused", "resets_total": 1, "resets_left": 1, "paused": true, "usable_now": true},
+                    {"label": "Held", "resets_total": 1, "resets_left": 1, "usable_now": false,
+                     "use_requires_limit": true, "unavailable_reason": "needs_limit"},
                     "garbage"
                 ]
             }
@@ -750,11 +885,18 @@ mod tests {
         assert_eq!(e.spend.len(), 3);
         let b = u.banked.unwrap();
         assert!(b.eligible);
-        assert_eq!(b.grants.len(), 2);
+        assert_eq!(b.grants.len(), 3);
         assert_eq!(b.grants[0].clears, vec!["5h", "weekly"]);
         assert_eq!(b.grants[0].ends_at, Some(1_798_675_200_000));
         // Only the first grant can be spent now.
         assert_eq!(b.available(), 1);
+        // The held one is saved all the same; one past its end is not.
+        assert_eq!(b.saved(1_798_000_000_000), 2);
+        assert_eq!(b.saved(1_798_675_200_000), 1);
+        assert_eq!(
+            b.grants[2].unavailable_reason.as_deref(),
+            Some("needs_limit")
+        );
         // Ineligible accounts and missing blocks.
         let v =
             serde_json::json!({"cedar_ember": {"eligible": false, "ineligible_reason": "surface"}});
@@ -782,18 +924,23 @@ mod tests {
         )
         .unwrap();
         assert!(matches!(
-            claude_access_token(&env, 1_797_000_000_001),
+            claude_tokens(&env, 1_797_000_000_001, Need::Usage),
             Err(NetError::Expired)
         ));
         assert_eq!(
-            claude_access_token(&env, 1_796_999_999_999).unwrap(),
-            "placeholder-token"
+            claude_tokens(&env, 1_796_999_999_999, Need::Usage).unwrap(),
+            ["placeholder-token"]
         );
         env.vars
             .insert("CLAUDE_CODE_OAUTH_TOKEN".into(), "env-placeholder".into());
+        // The variable comes first; a stored login that still works backs it up.
         assert_eq!(
-            claude_access_token(&env, 1_797_000_000_001).unwrap(),
-            "env-placeholder"
+            claude_tokens(&env, 1_797_000_000_001, Need::Usage).unwrap(),
+            ["env-placeholder"]
+        );
+        assert_eq!(
+            claude_tokens(&env, 1_796_999_999_999, Need::Sessions).unwrap(),
+            ["env-placeholder", "placeholder-token"]
         );
     }
 
@@ -810,18 +957,225 @@ mod tests {
             login("fresh-placeholder", 1_797_000_000_000),
             login("older-placeholder", 1_796_500_000_000),
         ];
+        let ranked = |texts: &[String]| {
+            let logins = texts.iter().filter_map(|t| cli_login(t)).collect();
+            rank(logins, 1_796_000_000_000, Need::Usage)
+        };
         assert_eq!(
-            pick_login(&texts, 1_796_000_000_000).unwrap(),
-            "fresh-placeholder"
+            ranked(&texts).unwrap(),
+            ["fresh-placeholder", "older-placeholder"]
         );
+        assert!(matches!(ranked(&texts[..2]), Err(NetError::Expired)));
+        assert!(matches!(ranked(&[]), Err(NetError::NotSignedIn(_))));
+    }
+
+    #[test]
+    fn the_login_with_the_needed_scope_comes_first() {
+        let login = |t: &str, exp: i64, profile: bool, sessions: bool| Login {
+            token: t.into(),
+            expires_at: Some(exp),
+            profile,
+            inference: true,
+            sessions,
+        };
+        let logins = vec![
+            login("profile-only", 300, true, false),
+            login("sessions-only", 200, false, true),
+            login("both", 100, true, true),
+            login("both", 90, true, true),
+            login("neither", 400, false, false),
+        ];
+        assert_eq!(
+            rank(logins.clone(), 1, Need::Usage).unwrap(),
+            ["profile-only", "both", "neither", "sessions-only"]
+        );
+        assert_eq!(
+            rank(logins, 1, Need::Sessions).unwrap(),
+            ["both", "sessions-only", "profile-only", "neither"]
+        );
+    }
+
+    #[test]
+    fn a_refused_login_gives_way_to_the_next_one() {
+        let tokens = || vec!["a".to_string(), "b".to_string(), "c".to_string()];
+        let mut seen = Vec::new();
+        let r = with_logins(tokens(), |t| {
+            seen.push(t.to_string());
+            match t {
+                "a" => Err(NetError::Unauthorized(401)),
+                _ => Ok(t.to_string()),
+            }
+        });
+        assert_eq!(r.unwrap(), "b");
+        assert_eq!(seen, ["a", "b"]);
+        // Every login refused: 403 is reported over 401.
+        let r: Result<(), _> = with_logins(tokens(), |t| {
+            Err(NetError::Unauthorized(if t == "b" { 403 } else { 401 }))
+        });
+        assert!(matches!(r, Err(NetError::Unauthorized(403))));
+        // Other errors stop at once.
+        let mut n = 0;
+        let r: Result<(), _> = with_logins(tokens(), |_| {
+            n += 1;
+            Err(NetError::RateLimited(5))
+        });
+        assert!(matches!(r, Err(NetError::RateLimited(5))));
+        assert_eq!(n, 1);
+    }
+
+    /// A server on a free port that answers by path and query, and records what was asked.
+    fn fake_api(
+        answers: Vec<(&'static str, u16, Value)>,
+    ) -> (String, std::sync::Arc<std::sync::Mutex<Vec<String>>>) {
+        use std::io::{BufRead, BufReader, Write};
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", l.local_addr().unwrap());
+        let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let log = seen.clone();
+        std::thread::spawn(move || {
+            for c in l.incoming().flatten() {
+                let mut c = c;
+                let mut lines = BufReader::new(c.try_clone().unwrap()).lines();
+                let line = lines.next().unwrap().unwrap();
+                for h in lines.by_ref() {
+                    if h.unwrap().is_empty() {
+                        break;
+                    }
+                }
+                let path = line.split(' ').nth(1).unwrap().to_string();
+                let (code, body) = answers
+                    .iter()
+                    .find(|(p, _, _)| *p == path)
+                    .map_or((404, String::new()), |(_, c, b)| (*c, b.to_string()));
+                log.lock().unwrap().push(path);
+                let _ = write!(
+                    c,
+                    "HTTP/1.1 {code} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+            }
+        });
+        (base, seen)
+    }
+
+    fn direct() -> reqwest::blocking::Client {
+        reqwest::blocking::Client::builder()
+            .no_proxy()
+            .build()
+            .unwrap()
+    }
+
+    #[test]
+    fn cloud_sessions_follow_the_cursor() {
+        let row =
+            |id: &str| json!({ "id": id, "external_metadata": { "usage": { "input_tokens": 1 } } });
+        let (base, seen) = fake_api(vec![
+            (
+                "/v1/code/sessions?limit=200",
+                200,
+                json!({ "data": [row("cse_a")], "next_cursor": "n 1" }),
+            ),
+            (
+                "/v1/code/sessions?limit=200&cursor=n%201",
+                200,
+                json!({ "data": [row("cse_b")], "next_cursor": null }),
+            ),
+        ]);
+        let got = cloud_sessions_with(&direct(), &base, "placeholder").unwrap();
+        assert_eq!(got.len(), 2);
+        assert_eq!(seen.lock().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn cloud_sessions_without_totals_are_asked_for_one_by_one() {
+        let (base, seen) = fake_api(vec![
+            (
+                "/v1/code/sessions?limit=200",
+                200,
+                json!({ "data": [
+                    { "id": "cse_a", "environment_kind": "anthropic_cloud" },
+                    { "id": "cse_local", "environment_kind": "bridge" },
+                    { "id": "cse_gone", "environment_kind": "anthropic_cloud" },
+                ] }),
+            ),
+            (
+                "/v1/code/sessions/cse_a",
+                200,
+                json!({ "session": { "id": "cse_a", "external_metadata": { "usage": { "input_tokens": 7 } } } }),
+            ),
+        ]);
+        let got = cloud_sessions_with(&direct(), &base, "placeholder").unwrap();
+        assert_eq!(got.len(), 3);
+        assert_eq!(got[0]["external_metadata"]["usage"]["input_tokens"], 7);
+        assert_eq!(got[2]["id"], "cse_gone");
+        // A session that runs on a person's computer is not asked for.
+        assert_eq!(seen.lock().unwrap().len(), 3);
+    }
+
+    #[test]
+    fn cloud_sessions_use_the_old_list_where_the_new_one_is_missing() {
+        let row = |id: &str| json!({ "id": id });
+        let (base, _) = fake_api(vec![
+            (
+                "/api/oauth/profile",
+                200,
+                json!({ "organization": { "uuid": "org-demo" } }),
+            ),
+            (
+                "/v1/sessions?limit=100",
+                200,
+                json!({ "data": [row("session_a")], "has_more": true, "last_id": "session_a" }),
+            ),
+            (
+                "/v1/sessions?limit=100&after_id=session_a",
+                200,
+                json!({ "data": [row("session_b")], "has_more": false, "last_id": "session_b" }),
+            ),
+        ]);
+        let got = cloud_sessions_with(&direct(), &base, "placeholder").unwrap();
+        assert_eq!(got.len(), 2);
+        // Refused: reported, not read as a missing list.
+        let (base, _) = fake_api(vec![("/v1/code/sessions?limit=200", 403, json!({}))]);
         assert!(matches!(
-            pick_login(&texts[..2], 1_796_000_000_000),
-            Err(NetError::Expired)
+            cloud_sessions_with(&direct(), &base, "placeholder"),
+            Err(NetError::Unauthorized(403))
         ));
-        assert!(matches!(
-            pick_login(&[], 1_796_000_000_000),
-            Err(NetError::NotSignedIn(_))
-        ));
+    }
+
+    #[test]
+    fn the_same_window_under_two_names_is_listed_once() {
+        let v = json!({
+            "five_hour": {"utilization": 0.0, "resets_at": "2026-12-14T20:00:00Z"},
+            "seven_day": {"utilization": 57.0, "resets_at": "2026-12-15T05:00:00Z"},
+            "seven_day_opus": {"utilization": 12.0, "resets_at": "2026-12-15T05:00:00Z"},
+            "limits": [
+                {"kind": "session", "percent": 0, "resets_at": "2026-12-14T20:00:00Z"},
+                {"kind": "weekly_all", "percent": 57, "resets_at": "2026-12-15T05:00:00Z"},
+                {"kind": "weekly_scoped", "percent": 12, "scope": {"model": {"id": "claude-opus-5"}}},
+                {"kind": "weekly_scoped", "percent": 3, "scope": {"model": {"display_name": "Fable"}}}
+            ]
+        });
+        let names = |v: &Value| -> Vec<String> {
+            parse_claude_usage(v, 1)
+                .into_iter()
+                .map(|s| s.window)
+                .collect()
+        };
+        assert_eq!(
+            names(&v),
+            ["5h", "weekly", "model_weekly:opus", "model_weekly:fable"]
+        );
+        // Only the list is there: its windows get the usual names.
+        let only = json!({ "limits": v["limits"] });
+        let s = parse_claude_usage(&only, 1);
+        assert_eq!(
+            (s[0].window.as_str(), s[0].window_minutes),
+            ("5h", Some(300))
+        );
+        assert_eq!(
+            (s[1].window.as_str(), s[1].window_minutes),
+            ("weekly", Some(10080))
+        );
     }
 
     #[test]

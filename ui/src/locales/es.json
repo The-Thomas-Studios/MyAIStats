@@ -430,7 +430,7 @@
   },
   "limits": {
     "title": "Límites y presupuestos",
-    "subtitle": "Ventanas del plan vistas en los registros, tus presupuestos y lo que rinden tus planes",
+    "subtitle": "Las ventanas de tu plan, tus presupuestos y lo que rinden tus planes",
     "resets": "Se reinicia {{when}}",
     "observed": "Visto {{when}} · {{origin}}",
     "windows": {
@@ -471,6 +471,7 @@
       "reasons": {
         "signed_out": "Ni Claude Code ni la app de Claude tienen la sesión iniciada en este ordenador.",
         "expired": "Todas las sesiones de Claude en este ordenador han caducado, la de Claude Code y la de la app de Claude. Abre la app de Claude (renueva su propia sesión) o ejecuta claude /login en una terminal. Los límites aparecerán en un minuto.",
+        "forbidden": "La sesión de Claude encontrada en este ordenador no puede leer los límites. Abre Claude Code una vez en la app de Claude o ejecuta claude /login en una terminal.",
         "rate_limited": "Anthropic está limitando las solicitudes por ahora.",
         "http": "Anthropic respondió con un error.",
         "network": "No se pudo contactar con Anthropic.",
@@ -874,7 +875,6 @@
     "budgetExceed": "A este ritmo superarás el presupuesto mensual de {{amount}} el {{date}}.",
     "budgetOver": "Ya has agotado el presupuesto mensual de {{amount}}.",
     "paceHit": "A este ritmo se agota: {{time}}",
-    "paceSafe": "No llegará al 100 % antes del reinicio",
     "basisUsage": "según el uso de la última hora"
   },
   "context": {
@@ -1598,17 +1598,25 @@
     "saved": {
       "title": "Reinicios guardados",
       "subtitle": "Úsalos cuando se agote una ventana",
-      "available_one": "{{count}} disponible",
-      "available_other": "{{count}} disponibles",
+      "count_one": "{{count}} guardado",
+      "count_other": "{{count}} guardados",
       "none": "No hay reinicios guardados",
       "needApi": "Los reinicios guardados vienen de Anthropic: activa «Pedir mis límites de Claude a Anthropic» en Ajustes.",
       "ineligible": "Los reinicios guardados no están disponibles para esta cuenta ({{reason}}).",
+      "surface": "Anthropic no compartió con la aplicación los reinicios guardados de esta cuenta. Están en claude.ai: Ajustes → Uso.",
+      "line_one": "{{count}} reinicio guardado",
+      "line_other": "{{count}} reinicios guardados",
+      "until": "usar antes del {{date}}",
       "left": "Quedan {{left}} de {{total}}",
       "ends": "Usar antes del {{date}} ({{when}})",
       "paused": "En pausa",
-      "notYet": "Aún no disponible",
       "ready": "Listo",
-      "clears": "Reinicia: {{windows}}"
+      "clears": "Reinicia: {{windows}}",
+      "hold": {
+        "needsLimit": "Se puede usar al alcanzar un límite",
+        "otherLimit": "No sirve para el límite alcanzado",
+        "cooldown": "Disponible un poco más tarde"
+      }
     },
     "extra": {
       "title": "Uso adicional",
@@ -1802,6 +1810,9 @@
     "machine": "Nube",
     "checked": "Comprobado {{when}}",
     "waiting": "Esperando la primera consulta…",
+    "none": "Anthropic no tiene sesiones en la nube de esta cuenta. Las sesiones que se ejecutan en un ordenador se cuentan por sus registros.",
+    "noUsage_one": "Anthropic tiene {{count}} sesión en la nube, pero sin datos de uso.",
+    "noUsage_other": "Anthropic tiene {{count}} sesiones en la nube, pero sin datos de uso.",
     "tool": {
       "claude": "Claude Code",
       "codex": "Codex"
@@ -1809,13 +1820,16 @@
     "error": {
       "signed_out": "No hay sesión de {{tool}} en este ordenador, así que no se envió nada.",
       "expired": "La sesión de {{tool}} en este ordenador ha caducado. Ejecuta {{fix}} en una terminal para volver a iniciar sesión.",
+      "expiredClaude": "Todas las sesiones de Claude en este ordenador han caducado. Abre la app de Claude (renueva su propia sesión) o ejecuta claude /login en una terminal.",
+      "forbidden": "La sesión de {{tool}} en este ordenador no puede leer las tareas en la nube. Ejecuta {{fix}} en una terminal para volver a iniciar sesión.",
+      "forbiddenClaude": "La sesión de Claude encontrada en este ordenador no puede leer las sesiones en la nube. Abre Claude Code una vez en la app de Claude o ejecuta claude /login en una terminal.",
       "rate_limited": "Demasiadas consultas; la aplicación lo intentará más tarde.",
-      "other": "La última consulta falló; la aplicación lo intentará más tarde."
+      "other": "La última consulta falló ({{error}}); la aplicación lo intentará más tarde."
     },
     "claude": {
       "title": "Sesiones de Claude Code en la nube",
       "sessions": "sesiones",
-      "cost": "coste informado",
+      "cost": "coste",
       "hint": "Se cuentan en todos los totales como Claude Code en la máquina «Nube»."
     },
     "codex": {

@@ -20,8 +20,8 @@ on (the default since 0.3.0; settings saved by 0.2 had it off and turn it on onc
 answer is the main source of Claude windows: an API value younger than 10 minutes wins over newer
 status-line values. When there is no login, the login expired, the request fails or the response
 no longer has the expected windows, the status-line helper's values are used, and the Limits card
-says which source is shown. The login token comes from `CLAUDE_CODE_OAUTH_TOKEN`; otherwise every
-store Claude Code uses is read and the login that expires last wins: the macOS Keychain, the
+says which source is shown. The login token comes from `CLAUDE_CODE_OAUTH_TOKEN` first; then every
+store Claude Code uses is read, the login that expires last first: the macOS Keychain, the
 Windows Credential Manager (generic items `Claude Code-credentials/claude-code-user`, or pieces
 `…#0`, `…#1` with an index `…#m`, which newer Claude Code builds use on Windows) and
 `.credentials.json` in every Claude config dir. On Windows the Claude desktop app's own login is
@@ -32,7 +32,8 @@ encrypted like Chromium's OSCrypt: AES-256-GCM with a key in the sibling `Local 
 your Windows account can unwrap (DPAPI). MyAIStats decrypts it in memory for one request, reads
 only those two keys and writes nothing. Claude Code can leave an old copy behind when it moves its
 login, so a stale file does not hide a fresh login elsewhere; a login with the `user:profile`
-scope is preferred. When every login found is
+scope is preferred. A login Anthropic refuses (401 or 403) gives way to the next one, at most four
+per request. When every login found is
 past its `expiresAt`, it is treated as expired without a request. MyAIStats never renews a
 login. Claude Code logins end on a fixed date and using Claude Code does not extend them, so an
 expired Claude Code login needs `claude /login` in a terminal; the Claude app renews its own login
@@ -59,13 +60,15 @@ on the Limits page; notifications, the tray and the MCP server follow the same r
 The same Anthropic answer carries:
 
 - `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet` and `limits[]`: the windows.
-  Entries of `limits[]` with an unknown `kind` still show up, under that kind's name.
+  `limits[]` repeats the first two as `session` and `weekly_all`; each window is kept once. Entries
+  with an unknown `kind` still show up, under that kind's name.
 - `extra_usage` (`is_enabled`, `monthly_limit`, `used_credits`, `utilization`): pay-as-you-go use
   beyond the plan. Anthropic reports money in cents; MyAIStats stores dollars. Numeric fields of
   `spend` are kept alongside.
 - `cedar_ember` (only sent to Claude Code's client string): saved resets with `eligible` and
   `grants[]` (`label`, `resets_total`, `resets_left`, `starts_at`, `ends_at`, `clears`, `paused`,
-  `usable_now`). A reset can be spent when the account is eligible and the grant is `usable_now`,
+  `usable_now`, `unavailable_reason`). Every unpaused reset that has not run out counts as saved,
+  also one Anthropic holds until you hit a limit (`needs_limit`). A reset can be spent when the account is eligible and the grant is `usable_now`,
   not `paused` and has `resets_left > 0`.
 
 Extra usage and saved resets are stored only when they change (and once an hour otherwise), so
@@ -199,7 +202,7 @@ or installed: the button opens the release page in the browser, and only links u
 project's releases are opened.
 
 The tray lists each window with its pace, the fallback reason when Claude limits come from the
-status line, and "Saved resets: N · next runs out …" while any can be spent.
+status line, and "Saved resets: N · next runs out …" while the account has any.
 
 Sent notifications are recorded in `notification_log` (keys only, no text) and pruned after 60
 days. During quiet hours nothing is sent and nothing is recorded, so conditions that still hold

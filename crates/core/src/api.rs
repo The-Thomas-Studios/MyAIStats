@@ -255,7 +255,9 @@ pub struct Core {
 pub const CLOUD_ERROR: &str = "net.cloud_sessions.error";
 pub const CLOUD_ERROR_KIND: &str = "net.cloud_sessions.error_kind";
 pub const CLOUD_OK_AT: &str = "net.cloud_sessions.ok_at";
+/// Sessions with usage in the last answer, and all cloud sessions in it.
 pub const CLOUD_COUNT: &str = "net.cloud_sessions.count";
+pub const CLOUD_LISTED: &str = "net.cloud_sessions.listed";
 /// The cloud sessions list is asked for at most this often.
 const CLOUD_EVERY_MS: i64 = 10 * 60_000;
 /// Codex cloud tasks request (opt-in): the same four keys.
@@ -265,7 +267,7 @@ pub const CODEX_TASKS_OK_AT: &str = "net.codex_tasks.ok_at";
 const CODEX_TASKS_EVERY_MS: i64 = 30 * 60_000;
 
 pub const CLAUDE_LIMITS_ERROR: &str = "net.claude_limits.error";
-/// Kind of that error: `signed_out`, `expired`, `rate_limited`, `http`, `network`, `format`.
+/// Kind of that error: `signed_out`, `expired`, `forbidden`, `rate_limited`, `http`, `network`, `format`.
 pub const CLAUDE_LIMITS_ERROR_KIND: &str = "net.claude_limits.error_kind";
 /// Last time the request worked (UTC ms).
 pub const CLAUDE_LIMITS_OK_AT: &str = "net.claude_limits.ok_at";
@@ -275,6 +277,8 @@ pub fn net_error_kind(e: &crate::net::NetError) -> &'static str {
     use crate::net::NetError::*;
     match e {
         NotSignedIn(_) | TokenEncrypted => "signed_out",
+        // Valid, but without the right this endpoint asks for.
+        Unauthorized(403) => "forbidden",
         Expired | Unauthorized(_) => "expired",
         RateLimited(_) => "rate_limited",
         Http(_) => "http",
@@ -470,13 +474,24 @@ impl Core {
         match crate::net::claude_cloud_sessions(&self.env, now) {
             Ok(raw) => {
                 throttle.success_in(now, CLOUD_EVERY_MS);
-                let sessions: Vec<_> = raw.iter().filter_map(crate::cloud::parse_session).collect();
-                let changed = self.store_cloud_sessions(&sessions)?;
+                let (local, cloud): (Vec<_>, Vec<_>) =
+                    raw.iter().partition(|v| crate::cloud::is_remote_control(v));
+                let sessions: Vec<_> = cloud
+                    .iter()
+                    .filter_map(|v| crate::cloud::parse_session(v))
+                    .collect();
+                let local: Vec<_> = local
+                    .iter()
+                    .filter_map(|v| crate::cloud::session_id(v))
+                    .collect();
+                let forgotten = self.forget_cloud_sessions(&local)?;
+                let changed = self.store_cloud_sessions(&sessions)? || forgotten;
                 let db = self.write.lock().unwrap();
                 db.set_setting(CLOUD_ERROR, "")?;
                 db.set_setting(CLOUD_ERROR_KIND, "")?;
                 db.set_setting(CLOUD_OK_AT, &now.to_string())?;
                 db.set_setting(CLOUD_COUNT, &sessions.len().to_string())?;
+                db.set_setting(CLOUD_LISTED, &cloud.len().to_string())?;
                 Ok(changed)
             }
             Err(e) => {
@@ -525,6 +540,20 @@ impl Core {
                 Ok(false)
             }
         }
+    }
+
+    /// Remove cloud rows of sessions that turned out to run on a person's own computer.
+    pub fn forget_cloud_sessions(&self, ids: &[String]) -> Result<bool> {
+        let mut db = self.write.lock().unwrap();
+        let tx = db.transaction()?;
+        let dirty = crate::cloud::forget(&tx, ids)?;
+        if dirty.days.is_empty() {
+            return Ok(false);
+        }
+        Db::rebuild_sessions(&tx, &dirty.sessions)?;
+        Db::rebuild_rollups(&tx, &dirty.days)?;
+        tx.commit()?;
+        Ok(true)
     }
 
     /// Bring the stored cloud rows up to the sessions' current totals (see `cloud::plan`).
@@ -1809,7 +1838,7 @@ impl Core {
                         Ok(db.get_setting(k)?.filter(|e| !e.is_empty()))
                     };
                     let (sessions, cost): (i64, f64) = db.conn.query_row(
-                        "SELECT COUNT(DISTINCT session_id), COALESCE(SUM(cost_reported), 0)
+                        "SELECT COUNT(DISTINCT session_id), COALESCE(SUM(COALESCE(cost_reported, cost_api)), 0)
                          FROM usage_event WHERE source = 'claude_code' AND dedup_key LIKE 'cloud:%'",
                         [],
                         |r| Ok((r.get(0)?, r.get(1)?)),
@@ -1826,6 +1855,7 @@ impl Core {
                             "enabled": on,
                             "sessions": sessions,
                             "cost": cost,
+                            "listed": setting(CLOUD_LISTED)?.and_then(|v| v.parse::<i64>().ok()),
                             "okAt": setting(CLOUD_OK_AT)?.and_then(|v| v.parse::<i64>().ok()),
                             "error": if on { setting(CLOUD_ERROR)? } else { None },
                             "errorKind": if on { setting(CLOUD_ERROR_KIND)? } else { None },
@@ -1913,6 +1943,7 @@ impl Core {
                         "banked": banked.map(|(at, b)| json!({
                             "observedAt": at,
                             "available": b.available(),
+                            "saved": b.saved(now),
                             "eligible": b.eligible,
                             "ineligibleReason": b.ineligible_reason,
                             "grants": b.grants.iter().map(|g| json!({
@@ -3021,6 +3052,14 @@ mod tests {
         let sessions = core.call("sessions", json!({ "filters": {} })).unwrap();
         let text = sessions.to_string();
         assert!(text.contains("session_demo"), "{text}");
+        // It turns out to be a Remote Control session: counted from its computer's logs only.
+        assert!(!core.forget_cloud_sessions(&["other".into()]).unwrap());
+        assert!(core
+            .forget_cloud_sessions(&["session_demo".into()])
+            .unwrap());
+        assert_eq!(total(&core), 0);
+        let sessions = core.call("sessions", json!({ "filters": {} })).unwrap();
+        assert!(!sessions.to_string().contains("session_demo"));
     }
 
     #[test]

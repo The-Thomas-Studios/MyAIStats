@@ -39,6 +39,8 @@ pub struct Login {
     pub profile: bool,
     /// The entry carries `user:inference`.
     pub inference: bool,
+    /// The entry carries `user:sessions:claude_code` (needed by the cloud sessions endpoint).
+    pub sessions: bool,
 }
 
 /// The app's data folders, the migrated one first: `%LOCALAPPDATA%\Claude-Data\claude_<id>`,
@@ -189,6 +191,7 @@ pub fn entries(cache: &Value) -> Vec<Login> {
             expires_at,
             profile: k.contains("user:profile"),
             inference: k.contains("user:inference"),
+            sessions: k.contains("user:sessions"),
         });
     }
     out
@@ -271,7 +274,7 @@ mod tests {
         let cache = json!({
             "inst:user:https://api.anthropic.com:user:profile user:inference":
                 { "token": "placeholder-a", "expiresAt": 1_797_000_000_000_i64 },
-            "inst:user:https://api.anthropic.com:user:inference":
+            "inst:user:https://api.anthropic.com:user:inference user:sessions:claude_code":
                 { "token": "placeholder-b", "expiresAt": 1_797_000_100_000_i64 },
             "inst:user:https://api-staging.example.com:user:profile":
                 { "token": "placeholder-c", "expiresAt": 1_797_000_000_000_i64 },
@@ -293,12 +296,14 @@ mod tests {
                     expires_at: Some(1_797_000_000_000),
                     profile: true,
                     inference: true,
+                    sessions: false,
                 },
                 Login {
                     token: "placeholder-b".into(),
                     expires_at: Some(1_797_000_100_000),
                     profile: false,
                     inference: true,
+                    sessions: true,
                 },
             ]
         );
