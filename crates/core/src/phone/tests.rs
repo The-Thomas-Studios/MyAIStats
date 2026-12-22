@@ -241,11 +241,11 @@ fn settings_turn_the_server_on_and_links_need_it() {
     );
     let mut s = core.settings();
     s.phone_view = true;
-    s.phone_port = std::net::TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
-        .port();
+    let free_port = || {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        l.local_addr().unwrap().port()
+    };
+    s.phone_port = free_port();
     core.call("settings_set", json!({ "settings": s })).unwrap();
     // Not running until the app allows it (tests, tools and the demo never do).
     assert_eq!(
@@ -253,7 +253,16 @@ fn settings_turn_the_server_on_and_links_need_it() {
         false
     );
     core.enable_phone_view();
-    let st = core.call("phone_status", Value::Null).unwrap();
+    let mut st = core.call("phone_status", Value::Null).unwrap();
+    // Another test can take the port first: try a few.
+    for _ in 0..20 {
+        if st["running"] == true {
+            break;
+        }
+        s.phone_port = free_port();
+        core.call("settings_set", json!({ "settings": s })).unwrap();
+        st = core.call("phone_status", Value::Null).unwrap();
+    }
     assert_eq!(st["running"], true, "{st}");
     assert_eq!(st["port"], s.phone_port);
     if st["address"].is_string() {

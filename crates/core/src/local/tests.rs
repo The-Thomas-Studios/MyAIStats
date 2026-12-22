@@ -369,20 +369,30 @@ fn free_port() -> u16 {
         .port()
 }
 
+/// Start a proxy on a free port. Another test can take the port between picking it and
+/// listening on it, so a taken port means another try.
+fn start_proxy(source: &'static str, upstream: &str, sink: &Arc<Sink>) -> (Proxy, u16) {
+    let mut last = None;
+    for _ in 0..20 {
+        let port = free_port();
+        let ep = Endpoint {
+            source,
+            port,
+            upstream: upstream.into(),
+        };
+        match Proxy::start(ep, sink.clone()) {
+            Ok(p) => return (p, port),
+            Err(e) => last = Some(e),
+        }
+    }
+    panic!("no free port: {last:?}");
+}
+
 #[test]
 fn the_proxy_forwards_unchanged_streams_early_and_records_numbers_only() {
     let (up, server) = fake_upstream(Duration::from_millis(400));
     let sink = Arc::new(Sink::default());
-    let port = free_port();
-    let _p = Proxy::start(
-        Endpoint {
-            source: OLLAMA,
-            port,
-            upstream: format!("http://127.0.0.1:{up}"),
-        },
-        sink.clone(),
-    )
-    .unwrap();
+    let (_p, port) = start_proxy(OLLAMA, &format!("http://127.0.0.1:{up}"), &sink);
     let req = r#"{"model":"qwen2.5-coder:7b","messages":[{"role":"user","content":"hi"}]}"#;
     let t = Instant::now();
     let resp = reqwest::blocking::Client::builder()
@@ -436,17 +446,8 @@ fn the_proxy_forwards_unchanged_streams_early_and_records_numbers_only() {
 #[test]
 fn an_unreachable_model_server_answers_502_and_is_counted() {
     let sink = Arc::new(Sink::default());
-    let port = free_port();
-    let dead = free_port();
-    let _p = Proxy::start(
-        Endpoint {
-            source: LMSTUDIO,
-            port,
-            upstream: format!("http://127.0.0.1:{dead}"),
-        },
-        sink.clone(),
-    )
-    .unwrap();
+    // Nothing listens on port 1; a freed port could be taken by another test.
+    let (_p, port) = start_proxy(LMSTUDIO, "http://127.0.0.1:1", &sink);
     let resp = reqwest::blocking::Client::builder()
         .no_proxy()
         .build()
@@ -484,8 +485,14 @@ fn proxies_follow_the_settings_and_never_run_in_the_demo() {
         }]
     );
     let mut r = Runner::default();
-    s.local_lmstudio_port = free_port();
-    r.sync(&endpoints(&s));
+    // Another test can take the port first: try a few.
+    for _ in 0..20 {
+        s.local_lmstudio_port = free_port();
+        r.sync(&endpoints(&s));
+        if r.status(&s)[1].running {
+            break;
+        }
+    }
     let st = r.status(&s);
     assert!(st[1].running && st[1].enabled && !st[0].running, "{st:?}");
     r.sync(&[]);
