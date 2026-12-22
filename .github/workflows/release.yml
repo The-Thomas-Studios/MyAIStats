@@ -74,7 +74,9 @@ jobs:
   draft:
     name: Release files
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
+    # Also runs when one platform failed or got no runner: the files that were built are attached,
+    # and "Re-run failed jobs" adds the missing ones and updates the checksums.
+    if: ${{ !cancelled() && (startsWith(github.ref, 'refs/tags/v') || inputs.tag != '') }}
     runs-on: ubuntu-22.04
     env:
       GH_TOKEN: ${{ github.token }}
