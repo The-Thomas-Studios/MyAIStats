@@ -1603,7 +1603,7 @@
       "none": "No saved resets",
       "needApi": "Saved resets come from Anthropic: turn on “Ask Anthropic for my Claude limits” in Settings.",
       "ineligible": "Saved resets are not offered to this account ({{reason}}).",
-      "surface": "Anthropic did not share this account's saved resets with the app. They are listed on claude.ai: Settings → Usage.",
+      "surface": "Anthropic does not tell this app whether you have saved resets. Check on claude.ai: Settings → Usage. If you also use Claude Code in a terminal with the same account, sign in there: the app then asks with that login too.",
       "line_one": "{{count}} saved reset",
       "line_other": "{{count}} saved resets",
       "until": "use by {{date}}",

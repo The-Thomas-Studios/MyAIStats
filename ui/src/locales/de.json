@@ -1603,7 +1603,7 @@
       "none": "Keine gespeicherten Resets",
       "needApi": "Gespeicherte Resets kommen von Anthropic: Aktivieren Sie „Claude-Limits bei Anthropic abfragen“ in den Einstellungen.",
       "ineligible": "Gespeicherte Resets sind für dieses Konto nicht verfügbar ({{reason}}).",
-      "surface": "Anthropic hat der App die gespeicherten Resets dieses Kontos nicht mitgeteilt. Sie stehen auf claude.ai: Einstellungen → Nutzung.",
+      "surface": "Anthropic teilt dieser App nicht mit, ob Sie gespeicherte Resets haben. Nachsehen können Sie auf claude.ai: Einstellungen → Nutzung. Wenn Sie Claude Code auch im Terminal mit demselben Konto nutzen, melden Sie sich dort an: Die App fragt dann auch mit dieser Anmeldung.",
       "line_one": "{{count}} gespeicherter Reset",
       "line_other": "{{count}} gespeicherte Resets",
       "until": "nutzen bis {{date}}",

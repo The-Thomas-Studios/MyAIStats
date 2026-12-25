@@ -1603,7 +1603,7 @@
       "none": "No hay reinicios guardados",
       "needApi": "Los reinicios guardados vienen de Anthropic: activa «Pedir mis límites de Claude a Anthropic» en Ajustes.",
       "ineligible": "Los reinicios guardados no están disponibles para esta cuenta ({{reason}}).",
-      "surface": "Anthropic no compartió con la aplicación los reinicios guardados de esta cuenta. Están en claude.ai: Ajustes → Uso.",
+      "surface": "Anthropic no indica a esta aplicación si tienes reinicios guardados. Compruébalo en claude.ai: Ajustes → Uso. Si también usas Claude Code en la terminal con la misma cuenta, inicia sesión allí: la aplicación preguntará también con esa sesión.",
       "line_one": "{{count}} reinicio guardado",
       "line_other": "{{count}} reinicios guardados",
       "until": "usar antes del {{date}}",

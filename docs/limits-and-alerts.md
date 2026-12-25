@@ -71,6 +71,12 @@ The same Anthropic answer carries:
   also one Anthropic holds until you hit a limit (`needs_limit`). A reset can be spent when the account is eligible and the grant is `usable_now`,
   not `paused` and has `resets_left > 0`.
 
+Anthropic can refuse to share saved resets with a login (`ineligible_reason: "surface"`); the card
+then says that the app does not know whether there are any. If this computer has other Claude logins
+(for example Claude Code's own next to the Claude app's), they are asked as well, at most every 30
+minutes and only when `/api/oauth/profile` shows the same account and organisation. The login that
+gets the resets is used first from then on.
+
 Extra usage and saved resets are stored only when they change (and once an hour otherwise), so
 polling does not grow the database.
 

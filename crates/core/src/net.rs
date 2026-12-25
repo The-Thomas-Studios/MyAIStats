@@ -153,7 +153,7 @@ pub use cursor_sync_impl::{cursor_sync, CURSOR_USAGE_URL};
 
 // ------------------------------------------------------------------------------------ Claude
 
-pub const ANTHROPIC_USAGE_URL: &str = "https://api.anthropic.com/api/oauth/usage";
+const USAGE_PATH: &str = "/api/oauth/usage";
 /// `?cedar_ember=1` adds the saved-resets block to the same response.
 const USAGE_QUERY: &str = "cedar_ember=1";
 const ANTHROPIC_BETA: &str = "oauth-2025-04-20";
@@ -519,18 +519,45 @@ pub fn parse_claude_response(v: &Value, observed_at: i64) -> ClaudeUsage {
     }
 }
 
+/// How long an answer without saved resets stands before the other logins are asked again.
+const RESETS_RETRY_MS: i64 = 30 * 60_000;
+
+/// Which login Anthropic shares the saved resets with. Kept in memory only, as hashes.
+#[derive(Debug, Default)]
+struct ResetsLogin {
+    /// The logins this was found out for; a new or renewed login starts over.
+    logins: u64,
+    /// The login that got the resets.
+    works: Option<u64>,
+    /// When the other logins were last asked.
+    asked_at: Option<i64>,
+}
+
+static RESETS_LOGIN: std::sync::Mutex<ResetsLogin> = std::sync::Mutex::new(ResetsLogin {
+    logins: 0,
+    works: None,
+    asked_at: None,
+});
+
+fn hash_of(v: impl std::hash::Hash) -> u64 {
+    use std::hash::Hasher;
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    v.hash(&mut h);
+    h.finish()
+}
+
+/// Anthropic does not share saved resets with the login that asked.
+fn resets_withheld(v: &Value) -> bool {
+    parse_banked(v)
+        .is_some_and(|b| !b.eligible && b.ineligible_reason.as_deref() == Some("surface"))
+}
+
 /// One request to Anthropic's usage endpoint, with the headers Claude Code sends. The caller
 /// polls at most once a minute and backs off after errors.
 pub fn claude_usage(env: &Env, now_ms: i64) -> Result<ClaudeUsage, NetError> {
     let tokens = claude_tokens(env, now_ms, Need::Usage)?;
-    let http = client()?;
-    let v = with_logins(tokens, |token| {
-        get_json(
-            http.get(format!("{ANTHROPIC_USAGE_URL}?{USAGE_QUERY}"))
-                .header("anthropic-beta", ANTHROPIC_BETA),
-            token,
-        )
-    })?;
+    let mut known = RESETS_LOGIN.lock().unwrap_or_else(|e| e.into_inner());
+    let v = usage_with(&client()?, ANTHROPIC_API, tokens, now_ms, &mut known)?;
     let usage = parse_claude_response(&v, now_ms);
     if usage.windows.is_empty() {
         // The format changed: the status-line helper takes over.
@@ -539,6 +566,69 @@ pub fn claude_usage(env: &Env, now_ms: i64) -> Result<ClaudeUsage, NetError> {
         ));
     }
     Ok(usage)
+}
+
+/// The usage answer. When the saved resets are withheld from the login that answered, the other
+/// logins on this computer are asked too, as long as they belong to the same account and
+/// organisation; the one that gets the resets is asked first from then on.
+fn usage_with(
+    http: &reqwest::blocking::Client,
+    base: &str,
+    mut tokens: Vec<String>,
+    now_ms: i64,
+    known: &mut ResetsLogin,
+) -> Result<Value, NetError> {
+    let get = |path: &str, token: &str| {
+        get_json(
+            http.get(format!("{base}{path}"))
+                .header("anthropic-beta", ANTHROPIC_BETA),
+            token,
+        )
+    };
+    let usage = |token: &str| get(&format!("{USAGE_PATH}?{USAGE_QUERY}"), token);
+
+    let logins = hash_of(&tokens);
+    if known.logins != logins {
+        *known = ResetsLogin {
+            logins,
+            ..Default::default()
+        };
+    }
+    if let Some(i) = tokens.iter().position(|t| Some(hash_of(t)) == known.works) {
+        tokens[..=i].rotate_right(1);
+    }
+    let (asked, v) = with_logins(tokens.clone(), |t| Ok((t.to_string(), usage(t)?)))?;
+    let due = known
+        .asked_at
+        .is_none_or(|at| !(0..RESETS_RETRY_MS).contains(&(now_ms - at)));
+    if tokens.len() < 2 || !resets_withheld(&v) || !due {
+        return Ok(v);
+    }
+    known.asked_at = Some(now_ms);
+    known.works = None;
+    // Nothing below fails the request: the limits are already here.
+    let owner = |token: &str| {
+        let p = get(PROFILE_PATH, token).ok()?;
+        let id = |k: &str| p.pointer(k).and_then(Value::as_str).map(str::to_string);
+        Some((id("/account/uuid")?, id("/organization/uuid")?))
+    };
+    let Some(me) = owner(&asked) else {
+        return Ok(v);
+    };
+    for t in tokens.iter().filter(|t| **t != asked) {
+        if owner(t).as_ref() != Some(&me) {
+            continue;
+        }
+        match usage(t) {
+            Ok(other) if parse_banked(&other).is_some() && !resets_withheld(&other) => {
+                known.works = Some(hash_of(t));
+                return Ok(other);
+            }
+            Err(NetError::RateLimited(_)) => break,
+            _ => {}
+        }
+    }
+    Ok(v)
 }
 
 // ------------------------------------------------------------------------- Cloud sessions
@@ -1056,6 +1146,127 @@ mod tests {
             }
         });
         (base, seen)
+    }
+
+    /// Like `fake_api`, with the answer chosen by login: `(login, path, status, body)`. Records
+    /// `login path`.
+    fn fake_api_by_login(
+        answers: Vec<(&'static str, &'static str, u16, Value)>,
+    ) -> (String, std::sync::Arc<std::sync::Mutex<Vec<String>>>) {
+        use std::io::{BufRead, BufReader, Write};
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", l.local_addr().unwrap());
+        let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let log = seen.clone();
+        std::thread::spawn(move || {
+            for mut c in l.incoming().flatten() {
+                let mut lines = BufReader::new(c.try_clone().unwrap()).lines();
+                let line = lines.next().unwrap().unwrap();
+                let mut login = String::new();
+                for h in lines.by_ref() {
+                    let h = h.unwrap();
+                    if h.is_empty() {
+                        break;
+                    }
+                    if h.to_ascii_lowercase().starts_with("authorization: ") {
+                        login = h.rsplit(' ').next().unwrap().to_string();
+                    }
+                }
+                let path = line.split(' ').nth(1).unwrap().to_string();
+                let (code, body) = answers
+                    .iter()
+                    .find(|(t, p, _, _)| *t == login && *p == path)
+                    .map_or((404, String::new()), |(_, _, c, b)| (*c, b.to_string()));
+                log.lock().unwrap().push(format!("{login} {path}"));
+                let _ = write!(
+                    c,
+                    "HTTP/1.1 {code} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+            }
+        });
+        (base, seen)
+    }
+
+    const USAGE: &str = "/api/oauth/usage?cedar_ember=1";
+
+    fn withheld() -> Value {
+        json!({ "five_hour": {"utilization": 1.0},
+                "cedar_ember": {"eligible": false, "ineligible_reason": "surface"} })
+    }
+
+    fn shared() -> Value {
+        json!({ "five_hour": {"utilization": 1.0}, "cedar_ember": {"eligible": true, "grants": [
+            {"label": "Demo", "resets_total": 1, "resets_left": 1, "usable_now": true}]} })
+    }
+
+    fn profile(account: &str, org: &str) -> Value {
+        json!({ "account": {"uuid": account}, "organization": {"uuid": org} })
+    }
+
+    #[test]
+    fn withheld_resets_are_asked_for_with_another_login_of_the_account() {
+        let (base, seen) = fake_api_by_login(vec![
+            ("app", USAGE, 200, withheld()),
+            ("app", PROFILE_PATH, 200, profile("a", "o")),
+            // Another account and another organisation: their resets are not this account's.
+            ("stranger", USAGE, 200, shared()),
+            ("stranger", PROFILE_PATH, 200, profile("b", "o")),
+            ("team", USAGE, 200, shared()),
+            ("team", PROFILE_PATH, 200, profile("a", "team")),
+            ("cli", USAGE, 200, shared()),
+            ("cli", PROFILE_PATH, 200, profile("a", "o")),
+        ]);
+        let logins = || {
+            ["app", "stranger", "team", "cli"]
+                .map(String::from)
+                .to_vec()
+        };
+        let mut known = ResetsLogin::default();
+        let v = usage_with(&direct(), &base, logins(), 0, &mut known).unwrap();
+        assert_eq!(parse_banked(&v).unwrap().available(), 1);
+        assert!(!seen
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| s == &format!("stranger {USAGE}") || s == &format!("team {USAGE}")));
+        // From now on that login is asked first, with a single request.
+        seen.lock().unwrap().clear();
+        usage_with(&direct(), &base, logins(), 60_000, &mut known).unwrap();
+        assert_eq!(*seen.lock().unwrap(), [format!("cli {USAGE}")]);
+        // Other logins on the computer: start over with the best one.
+        seen.lock().unwrap().clear();
+        let v = usage_with(&direct(), &base, vec!["app".into()], 120_000, &mut known).unwrap();
+        assert!(resets_withheld(&v));
+        assert_eq!(*seen.lock().unwrap(), [format!("app {USAGE}")]);
+    }
+
+    #[test]
+    fn withheld_resets_do_not_add_requests_every_minute() {
+        let (base, seen) = fake_api_by_login(vec![
+            ("app", USAGE, 200, withheld()),
+            ("app", PROFILE_PATH, 200, profile("a", "o")),
+            ("old", USAGE, 429, json!({})),
+            ("old", PROFILE_PATH, 200, profile("a", "o")),
+        ]);
+        let logins = || ["app", "old"].map(String::from).to_vec();
+        let mut known = ResetsLogin::default();
+        let mut requests = |now| {
+            seen.lock().unwrap().clear();
+            // A refused second login never costs the limits of the first.
+            let v = usage_with(&direct(), &base, logins(), now, &mut known).unwrap();
+            assert!(resets_withheld(&v));
+            let n = seen.lock().unwrap().len();
+            n
+        };
+        assert_eq!(requests(0), 4);
+        assert_eq!(requests(60_000), 1);
+        assert_eq!(requests(RESETS_RETRY_MS), 4);
+        // The first login already gets the resets: nothing else is asked.
+        let (base, seen) = fake_api_by_login(vec![("app", USAGE, 200, shared())]);
+        let mut known = ResetsLogin::default();
+        usage_with(&direct(), &base, logins(), 0, &mut known).unwrap();
+        assert_eq!(seen.lock().unwrap().len(), 1);
     }
 
     fn direct() -> reqwest::blocking::Client {
