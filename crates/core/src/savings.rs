@@ -566,7 +566,7 @@ pub fn savings(
     Ok(Savings {
         days,
         cache_saved,
-        cache_hit_rate: (prompt_all > 0).then(|| read_all as f64 / prompt_all as f64),
+        cache_hit_rate: (prompt_all > 0).then_some(read_all as f64 / prompt_all as f64),
         cache_rows,
         simple_requests,
         requests,

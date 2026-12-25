@@ -124,7 +124,7 @@ fn parse_session_store(path: &Path, out: &mut ParseOutput) -> Result<()> {
         let mut e = UsageEvent::new(ID, format!("copilot-cli:{session}:{id}"), &model, ts);
         e.session_id = Some(session);
         e.tokens = tokens;
-        e.cost_reported = (nano > 0).then(|| nano as f64 / NANO_AIU_PER_USD);
+        e.cost_reported = (nano > 0).then_some(nano as f64 / NANO_AIU_PER_USD);
         e.provider = infer_provider(&model).or_else(|| Some("github-copilot".into()));
         e.project_path = r
             .get::<_, Option<String>>(11)?

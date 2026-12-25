@@ -622,7 +622,7 @@ pub fn subscription_value(conn: &Connection, today: i64) -> Result<Vec<Subscript
                         api_cost: u.cost,
                         tokens: u.tokens.total,
                         requests: u.events,
-                        multiple: (s.price > 0.0).then(|| u.cost / s.price),
+                        multiple: (s.price > 0.0).then_some(u.cost / s.price),
                         bonus_usd: bonus,
                     });
                 }
@@ -640,7 +640,7 @@ pub fn subscription_value(conn: &Connection, today: i64) -> Result<Vec<Subscript
                 next_charge_day,
                 paid,
                 api_cost,
-                multiple: (paid > 0.0).then(|| api_cost / paid),
+                multiple: (paid > 0.0).then_some(api_cost / paid),
                 bonus_usd: plan_bonus,
                 cycles,
             });
@@ -665,9 +665,9 @@ pub fn subscription_value(conn: &Connection, today: i64) -> Result<Vec<Subscript
             active: plans.iter().any(|p| p.status == PlanStatus::Active),
             paid,
             api_cost,
-            multiple: (paid > 0.0).then(|| api_cost / paid),
+            multiple: (paid > 0.0).then_some(api_cost / paid),
             bonus_usd,
-            multiple_with_bonus: (paid > 0.0).then(|| (api_cost + bonus_usd) / paid),
+            multiple_with_bonus: (paid > 0.0).then_some((api_cost + bonus_usd) / paid),
             next_charge_day: plans
                 .iter()
                 .zip(subs.iter().filter(|s| s.tool == tool))

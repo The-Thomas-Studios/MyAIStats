@@ -356,7 +356,7 @@ pub fn slope(points: &[(i64, f64)]) -> Option<f64> {
         sxy += dx * (p.1 - my);
         sxx += dx * dx;
     }
-    (sxx > 0.0).then(|| sxy / sxx)
+    (sxx > 0.0).then_some(sxy / sxx)
 }
 
 /// When `used` reaches 100 at `rate_per_ms`.

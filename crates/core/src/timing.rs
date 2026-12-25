@@ -357,7 +357,7 @@ pub fn speed_days(conn: &Connection, f: &Filters, b: &Bucketer) -> Result<Vec<Sp
             e.2 += last;
         }
     }
-    let tps = |toks: i64, ms: i64| (ms > 0).then(|| toks as f64 / (ms as f64 / 1000.0));
+    let tps = |toks: i64, ms: i64| (ms > 0).then_some(toks as f64 / (ms as f64 / 1000.0));
     let mut out: Vec<SpeedSeries> = by
         .into_iter()
         .map(|((model, source), days)| {

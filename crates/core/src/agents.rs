@@ -705,7 +705,7 @@ pub fn speed(conn: &Connection, f: &Filters) -> Result<Vec<ModelSpeed>> {
                 requests: first.len() as i64,
                 median_first_ms: median(&mut first),
                 median_total_ms: median(&mut total),
-                tokens_per_sec: (ms > 0).then(|| toks as f64 / (ms as f64 / 1000.0)),
+                tokens_per_sec: (ms > 0).then_some(toks as f64 / (ms as f64 / 1000.0)),
             },
         )
         .filter(|m| m.requests >= 3)
@@ -763,7 +763,7 @@ pub fn line_cost(conn: &Connection, f: &Filters, mode: CostMode) -> Result<Vec<L
                 model: r.get(1)?,
                 cost,
                 lines,
-                per_line: (lines >= 1.0).then(|| cost / lines),
+                per_line: (lines >= 1.0).then_some(cost / lines),
             })
         })?
         .collect::<rusqlite::Result<_>>()?;

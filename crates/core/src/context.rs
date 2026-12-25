@@ -119,7 +119,7 @@ fn growth(reqs: &[Request]) -> Option<f64> {
     }
     let avg = |s: &[Request]| s.iter().map(|r| r.cost).sum::<f64>() / s.len() as f64;
     let (c0, c1) = (avg(&reqs[..EDGE]), avg(&reqs[n - EDGE..]));
-    (c0 > 0.0).then(|| c1 / c0)
+    (c0 > 0.0).then_some(c1 / c0)
 }
 
 fn requests(

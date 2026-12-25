@@ -1005,7 +1005,7 @@ pub fn code_stats(conn: &Connection, f: &Filters, mode: CostMode) -> Result<Code
     }
     let commits = rows.len() as i64;
     let prs_n = prs.len() as i64;
-    let div = |a: f64, b: i64| (b > 0).then(|| a / b as f64);
+    let div = |a: f64, b: i64| (b > 0).then_some(a / b as f64);
     Ok(CodeStats {
         repos,
         commits,

@@ -257,7 +257,7 @@ fn points(a: &[Acc]) -> Vec<SurvivalPoint> {
             days: *d,
             added: x.added,
             alive: x.alive,
-            rate: (x.added > 0.0).then(|| x.alive / x.added),
+            rate: (x.added > 0.0).then_some(x.alive / x.added),
             commits: x.commits.len() as i64,
             pending: x.pending.len() as i64,
             unmerged: x.unmerged.len() as i64,

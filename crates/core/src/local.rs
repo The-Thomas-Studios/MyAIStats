@@ -795,7 +795,8 @@ pub fn models(conn: &Connection, f: &Filters, book: &PriceBook) -> Result<LocalM
     for (_, mut a) in by {
         a.firsts.sort_unstable();
         a.m.first_ms = a.firsts.get(a.firsts.len() / 2).copied();
-        a.m.tokens_per_sec = (a.gen_ms >= 200).then(|| a.gen_out as f64 * 1000.0 / a.gen_ms as f64);
+        a.m.tokens_per_sec =
+            (a.gen_ms >= 200).then_some(a.gen_out as f64 * 1000.0 / a.gen_ms as f64);
         out.requests += a.m.requests;
         out.tokens += a.m.tokens;
         out.busy_ms += a.m.busy_ms;

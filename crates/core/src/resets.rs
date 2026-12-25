@@ -353,7 +353,7 @@ fn value_of(
         usd += spend(conn, tool, end - minutes * MIN, end)?;
         pct += used;
     }
-    Ok((usd > 0.0 && pct > 0.0).then(|| usd / pct * prev.used))
+    Ok((usd > 0.0 && pct > 0.0).then_some(usd / pct * prev.used))
 }
 
 fn insert_reset(conn: &Connection, r: &Reset) -> Result<bool> {
